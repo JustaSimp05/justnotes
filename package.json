@@ -1,0 +1,10 @@
+{
+    "name": "justnotes",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Offline-first notes app for mobile and desktop with sync and math support",
+    "packageManager": "pnpm@12.23.0",
+    "engines": {
+      "node": ">=22.0.0"
+    }
+  }
