@@ -1,2 +1,3 @@
 # justnotes
-Offline-first notes app for mobile and desktop with sync support. 
+
+Offline-first notes app for mobile and desktop with sync support.
