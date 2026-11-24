@@ -1,0 +1,28 @@
+---
+description: JustNotes project context, stack and product requirements
+alwaysApply: true
+---
+
+# JustNotes: project context
+
+JustNotes is a notes app for mobile and desktop (working name). Code, comments and commit messages are written in English.
+
+## Product requirements
+
+- Offline-first: every feature except sync works without internet. Notes, folders and images are stored locally first.
+- Account and sync: the same account syncs notes between phone and PC almost instantly while online.
+- Sync conflicts: if the same note is edited on two devices while offline, keep both versions and mark the note in yellow. The user can compare them, edit them, copy parts, merge them or delete one. Nothing is deleted automatically. The note stays yellow until the user resolves the conflict.
+- Same look and feel on every platform (one codebase, one design).
+- Rich notes with math formulas rendered clearly (secondary feature), images, and folders that contain notes.
+
+## Stack
+
+- Monorepo managed with pnpm workspaces. The app lives in `apps/app` (React, TypeScript, Vite, Tailwind CSS).
+- Tests: Vitest with Testing Library (jsdom).
+- Planned, not installed yet: TipTap editor, KaTeX, Dexie (local storage), Supabase (auth, database, storage, realtime), Tauri (desktop), Capacitor (mobile).
+- Do not install or add dependencies unless the task asks for it.
+
+## Versioning
+
+- The project is pre-release: versions are always 0.x.y (for example 0.1.0-alpha.1).
+- Never create, suggest or bump to 1.0.0. The owner decides when version 1.0.0 happens.

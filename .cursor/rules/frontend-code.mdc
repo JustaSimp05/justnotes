@@ -1,0 +1,15 @@
+---
+description: Code conventions for the React app source files
+globs: apps/app/src/**/*.ts,apps/app/src/**/*.tsx
+alwaysApply: false
+---
+
+# Frontend code conventions
+
+- TypeScript in strict mode. Do not use `any`; type props and data explicitly.
+- Function components with hooks.
+- Style with Tailwind utility classes. Avoid adding new custom CSS files.
+- Responsive from the start: the same UI must work on phone and desktop screens.
+- Keep code that talks to storage or the network out of UI components.
+- Prettier style is enforced: no semicolons, single quotes, trailing commas, 100 columns.
+- Tests live next to the code as `*.test.ts` or `*.test.tsx`, using Vitest and Testing Library. Import `describe`, `it` and `expect` from `vitest`.
