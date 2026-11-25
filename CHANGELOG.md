@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0-alpha.1] - 2026-11-25
+
 ### Added
 
 - pnpm workspace monorepo with the app in `apps/app` (Vite, React, TypeScript).
@@ -16,3 +18,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - GitHub Actions workflow for format check, lint, tests and build.
 - Cursor project rules.
 - README, contributing guide and changelog.
+- Design tokens with light and dark themes (red accent, yellow reserved for sync conflicts).
+- Inter font bundled with the app so it works offline.
+- Button, text field and modal components.
+- Responsive app layout: fixed sidebar on desktop, slide-over menu on mobile.
+- Note data model with soft delete.
+- Local note storage with Dexie (IndexedDB), working without internet.
+- Create, edit and delete notes.
+- Live note list, note editor and main screen connected to the notes.
