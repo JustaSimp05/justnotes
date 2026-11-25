@@ -35,4 +35,21 @@ describe('AppLayout', () => {
     await user.keyboard('{Escape}')
     expect(menuButton).toHaveAttribute('aria-expanded', 'false')
   })
+
+  it('gives the sidebar a function to close itself', async () => {
+    const user = userEvent.setup()
+    render(
+      <AppLayout
+        menuLabel="Open menu"
+        sidebar={({ closeSidebar }) => <button onClick={closeSidebar}>Close from sidebar</button>}
+      >
+        Main content
+      </AppLayout>,
+    )
+    const menuButton = screen.getByRole('button', { name: 'Open menu' })
+    await user.click(menuButton)
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+    await user.click(screen.getByRole('button', { name: 'Close from sidebar' }))
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+  })
 })
