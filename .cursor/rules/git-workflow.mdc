@@ -1,0 +1,31 @@
+---
+description: Git branches, commit messages and checks for JustNotes
+alwaysApply: true
+---
+
+# Git workflow
+
+## Branches
+
+- `main`: stable code. Releases are tagged from here.
+- `develop`: integration branch.
+- One short-lived working branch at a time, named `feat/<name>`, `fix/<name>`, `chore/<name>` or `docs/<name>`. Delete it after it is merged.
+- Do not create extra branches unless asked.
+
+## Commits
+
+- Conventional Commits: `type(scope): description`, in English, lowercase, imperative, no final period.
+- Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert. commitlint rejects anything else.
+- One purpose per commit. Push after each commit.
+- Never commit, push or rewrite history unless the user asks for it.
+
+## Checks before a commit
+
+Run from the repository root:
+
+- `pnpm format:check` (use `pnpm format` to fix)
+- `pnpm -C apps/app lint`
+- `pnpm -C apps/app test`
+- `pnpm -C apps/app build` (includes the TypeScript check)
+
+Use pnpm, never npm or yarn.

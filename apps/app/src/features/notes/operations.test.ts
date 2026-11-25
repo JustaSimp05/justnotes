@@ -1,0 +1,71 @@
+import 'fake-indexeddb/auto'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { db } from './db'
+import { createNote, markNoteDeleted } from './note'
+import { addNote, deleteNote, editNote } from './operations'
+import { getNote, listNotes, saveNote } from './storage'
+
+beforeEach(async () => {
+  await db.notes.clear()
+})
+
+describe('addNote', () => {
+  it('saves a new empty note by default', async () => {
+    const note = await addNote()
+    expect(note.title).toBe('')
+    expect(await getNote(note.id)).toEqual(note)
+  })
+
+  it('saves the given title and content', async () => {
+    const note = await addNote({ title: 'Ideas', content: 'Buy milk' })
+    expect(await getNote(note.id)).toMatchObject({
+      title: 'Ideas',
+      content: 'Buy milk',
+    })
+  })
+})
+
+describe('editNote', () => {
+  it('saves the changes and refreshes updatedAt', async () => {
+    await saveNote(createNote({ title: 'Old', content: 'Text' }, 1000, 'a'))
+    const updated = await editNote('a', { title: 'New' }, 2000)
+    expect(updated).toMatchObject({
+      title: 'New',
+      content: 'Text',
+      updatedAt: 2000,
+    })
+    expect(await getNote('a')).toEqual(updated)
+  })
+
+  it('returns undefined for a note that does not exist', async () => {
+    expect(await editNote('missing', { title: 'New' })).toBeUndefined()
+  })
+
+  it('does not edit a deleted note', async () => {
+    const note = createNote({ title: 'Old' }, 1000, 'a')
+    await saveNote(markNoteDeleted(note, 2000))
+    expect(await editNote('a', { title: 'New' }, 3000)).toBeUndefined()
+    expect((await getNote('a'))?.title).toBe('Old')
+  })
+})
+
+describe('deleteNote', () => {
+  it('marks the note as deleted and keeps it stored', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    const deleted = await deleteNote('a', 3000)
+    expect(deleted?.deletedAt).toBe(3000)
+    expect(await getNote('a')).toEqual(deleted)
+  })
+
+  it('removes the note from the list', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    await saveNote(createNote({}, 2000, 'b'))
+    await deleteNote('a', 3000)
+    const notes = await listNotes()
+    expect(notes.map((note) => note.id)).toEqual(['b'])
+  })
+
+  it('returns undefined for a note that does not exist', async () => {
+    expect(await deleteNote('missing')).toBeUndefined()
+  })
+})
