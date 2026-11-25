@@ -4,9 +4,10 @@ on:
   pull_request:
     branches: [main, develop]
     paths:
-      - 'apps/app/**'
-      - 'pnpm-lock.yaml'
+      - 'apps/app/src-tauri/**'
       - '.github/workflows/desktop.yml'
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
