@@ -2,8 +2,12 @@ import { useEffect, useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from './ui/Button'
 
+export type SidebarControls = {
+  closeSidebar: () => void
+}
+
 export type AppLayoutProps = {
-  sidebar: ReactNode
+  sidebar: ReactNode | ((controls: SidebarControls) => ReactNode)
   menuLabel: string
   children?: ReactNode
 }
@@ -11,6 +15,8 @@ export type AppLayoutProps = {
 export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const sidebarId = useId()
+
+  const closeSidebar = () => setSidebarOpen(false)
 
   useEffect(() => {
     if (!sidebarOpen) return
@@ -29,7 +35,7 @@ export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
         <div
           aria-hidden="true"
           className="fixed inset-0 z-20 bg-black/50 md:hidden"
-          onClick={() => setSidebarOpen(false)}
+          onClick={closeSidebar}
         />
       ) : null}
 
@@ -39,7 +45,7 @@ export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
           sidebarOpen ? 'translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
-        {sidebar}
+        {typeof sidebar === 'function' ? sidebar({ closeSidebar }) : sidebar}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
