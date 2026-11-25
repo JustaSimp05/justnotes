@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest'
+import { createNote, markNoteDeleted, updateNote } from './note'
+
+describe('createNote', () => {
+  it('creates an empty note with matching timestamps', () => {
+    expect(createNote({}, 1000, 'note-1')).toEqual({
+      id: 'note-1',
+      title: '',
+      content: '',
+      createdAt: 1000,
+      updatedAt: 1000,
+      deletedAt: null,
+    })
+  })
+
+  it('uses the given title and content', () => {
+    const note = createNote({ title: 'Ideas', content: 'Buy milk' }, 1000, 'a')
+    expect(note.title).toBe('Ideas')
+    expect(note.content).toBe('Buy milk')
+  })
+
+  it('generates a different id for each note by default', () => {
+    expect(createNote().id).not.toBe(createNote().id)
+  })
+})
+
+describe('updateNote', () => {
+  it('changes only the given fields and refreshes updatedAt', () => {
+    const note = createNote({ title: 'Old', content: 'Text' }, 1000, 'a')
+    const updated = updateNote(note, { title: 'New' }, 2000)
+    expect(updated).toEqual({
+      ...note,
+      title: 'New',
+      content: 'Text',
+      updatedAt: 2000,
+    })
+  })
+
+  it('does not modify the original note', () => {
+    const note = createNote({ title: 'Old' }, 1000, 'a')
+    updateNote(note, { title: 'New' }, 2000)
+    expect(note.title).toBe('Old')
+    expect(note.updatedAt).toBe(1000)
+  })
+})
+
+describe('markNoteDeleted', () => {
+  it('sets deletedAt and refreshes updatedAt', () => {
+    const note = createNote({}, 1000, 'a')
+    const deleted = markNoteDeleted(note, 3000)
+    expect(deleted.deletedAt).toBe(3000)
+    expect(deleted.updatedAt).toBe(3000)
+  })
+})
