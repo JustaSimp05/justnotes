@@ -1,0 +1,63 @@
+import { useEffect, useId, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Button } from './ui/Button'
+
+export type AppLayoutProps = {
+  sidebar: ReactNode
+  menuLabel: string
+  children?: ReactNode
+}
+
+export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const sidebarId = useId()
+
+  useEffect(() => {
+    if (!sidebarOpen) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setSidebarOpen(false)
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [sidebarOpen])
+
+  return (
+    <div className="flex h-dvh bg-surface text-ink">
+      {sidebarOpen ? (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-20 bg-black/50 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      ) : null}
+
+      <aside
+        id={sidebarId}
+        className={`fixed inset-y-0 left-0 z-30 w-72 shrink-0 overflow-y-auto border-r border-line bg-surface-raised transition-transform md:static md:visible md:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : 'invisible -translate-x-full'
+        }`}
+      >
+        {sidebar}
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-3 md:hidden">
+          <Button
+            variant="ghost"
+            aria-label={menuLabel}
+            aria-expanded={sidebarOpen}
+            aria-controls={sidebarId}
+            onClick={() => setSidebarOpen(true)}
+          >
+            ☰
+          </Button>
+          <span className="font-semibold">JustNotes</span>
+        </header>
+
+        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+      </div>
+    </div>
+  )
+}
