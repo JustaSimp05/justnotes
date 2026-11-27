@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">JustNotes</string>
+    <string name="title_activity_main">JustNotes</string>
+    <string name="package_name">com.justnotes.mobile</string>
+    <string name="custom_url_scheme">com.justnotes.mobile</string>
+</resources>
