@@ -22,3 +22,11 @@ export function renameFolder(folder: Folder, name: string, now: number = Date.no
 export function markFolderDeleted(folder: Folder, now: number = Date.now()): Folder {
   return { ...folder, deletedAt: now, updatedAt: now }
 }
+
+export function moveFolder(
+  folder: Folder,
+  parentId: string | null,
+  now: number = Date.now(),
+): Folder {
+  return { ...folder, parentId, updatedAt: now }
+}
