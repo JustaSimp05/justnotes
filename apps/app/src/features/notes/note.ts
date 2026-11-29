@@ -1,7 +1,7 @@
-import type { Note, NoteInput } from './types'
+import type { NewNoteInput, Note, NoteInput } from './types'
 
 export function createNote(
-  input: NoteInput = {},
+  input: NewNoteInput = {},
   now: number = Date.now(),
   id: string = crypto.randomUUID(),
 ): Note {
@@ -9,6 +9,7 @@ export function createNote(
     id,
     title: input.title ?? '',
     content: input.content ?? '',
+    folderId: input.folderId ?? null,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
@@ -22,6 +23,10 @@ export function updateNote(note: Note, changes: NoteInput, now: number = Date.no
     content: changes.content ?? note.content,
     updatedAt: now,
   }
+}
+
+export function moveNote(note: Note, folderId: string | null, now: number = Date.now()): Note {
+  return { ...note, folderId, updatedAt: now }
 }
 
 export function markNoteDeleted(note: Note, now: number = Date.now()): Note {

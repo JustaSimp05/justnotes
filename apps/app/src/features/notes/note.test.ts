@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { createNote, markNoteDeleted, updateNote } from './note'
+import { createNote, markNoteDeleted, moveNote, updateNote } from './note'
 
 describe('createNote', () => {
-  it('creates an empty note with matching timestamps', () => {
+  it('creates an empty top-level note with matching timestamps', () => {
     expect(createNote({}, 1000, 'note-1')).toEqual({
       id: 'note-1',
       title: '',
       content: '',
+      folderId: null,
       createdAt: 1000,
       updatedAt: 1000,
       deletedAt: null,
@@ -17,6 +18,11 @@ describe('createNote', () => {
     const note = createNote({ title: 'Ideas', content: 'Buy milk' }, 1000, 'a')
     expect(note.title).toBe('Ideas')
     expect(note.content).toBe('Buy milk')
+  })
+
+  it('uses the given folder', () => {
+    const note = createNote({ folderId: 'folder-1' }, 1000, 'a')
+    expect(note.folderId).toBe('folder-1')
   })
 
   it('generates a different id for each note by default', () => {
@@ -40,6 +46,29 @@ describe('updateNote', () => {
     const note = createNote({ title: 'Old' }, 1000, 'a')
     updateNote(note, { title: 'New' }, 2000)
     expect(note.title).toBe('Old')
+    expect(note.updatedAt).toBe(1000)
+  })
+})
+
+describe('moveNote', () => {
+  it('sets the folder and refreshes updatedAt', () => {
+    const note = createNote({ title: 'Ideas' }, 1000, 'a')
+    expect(moveNote(note, 'folder-1', 2000)).toEqual({
+      ...note,
+      folderId: 'folder-1',
+      updatedAt: 2000,
+    })
+  })
+
+  it('moves a note back to the top level with null', () => {
+    const note = createNote({ folderId: 'folder-1' }, 1000, 'a')
+    expect(moveNote(note, null, 2000).folderId).toBeNull()
+  })
+
+  it('does not modify the original note', () => {
+    const note = createNote({}, 1000, 'a')
+    moveNote(note, 'folder-1', 2000)
+    expect(note.folderId).toBeNull()
     expect(note.updatedAt).toBe(1000)
   })
 })

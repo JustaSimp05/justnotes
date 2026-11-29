@@ -14,6 +14,18 @@ export class JustNotesDatabase extends Dexie {
     this.version(2).stores({
       folders: 'id, updatedAt',
     })
+    this.version(3)
+      .stores({
+        notes: 'id, updatedAt',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('notes')
+          .toCollection()
+          .modify((note) => {
+            if (note.folderId === undefined) note.folderId = null
+          }),
+      )
   }
 }
 
