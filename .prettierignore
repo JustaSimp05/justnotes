@@ -2,3 +2,6 @@ node_modules
 dist
 coverage
 pnpm-lock.yaml
+apps/app/src-tauri/target
+apps/app/src-tauri/gen
+apps/app/android

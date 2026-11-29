@@ -30,7 +30,7 @@ export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
   }, [sidebarOpen])
 
   return (
-    <div className="flex h-dvh bg-surface text-ink">
+    <div className="flex h-dvh bg-surface pt-[var(--sat)] pr-[var(--sar)] pb-[var(--sab)] pl-[var(--sal)] text-ink">
       {sidebarOpen ? (
         <div
           aria-hidden="true"
@@ -41,7 +41,7 @@ export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
 
       <aside
         id={sidebarId}
-        className={`fixed inset-y-0 left-0 z-30 w-72 shrink-0 overflow-y-auto border-r border-line bg-surface-raised transition-transform md:static md:visible md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-30 w-72 shrink-0 overflow-y-auto pt-[var(--sat)] pb-[var(--sab)] pl-[var(--sal)] md:p-0 border-r border-line bg-surface-raised transition-transform md:static md:visible md:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : 'invisible -translate-x-full'
         }`}
       >

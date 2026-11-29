@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0-alpha.1] - 2026-11-29
+
+### Added
+
+- Windows desktop app shell built with Tauri 2.
+- GitHub Actions workflow that builds the Windows installer.
+- Android app shell built with Capacitor 8.
+
+### Changed
+
+- Desktop build workflow runs only when the desktop shell changes.
+- The desktop app version is read from the app package.json.
+
+### Fixed
+
+- Layout respects the status bar, navigation bar and notch on phones.
+
 ## [0.1.0-alpha.1] - 2026-11-25
 
 ### Added
