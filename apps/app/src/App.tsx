@@ -7,6 +7,7 @@ const labels: NotesScreenLabels = {
   newNote: 'Nueva nota',
   untitled: 'Sin título',
   emptyList: 'Todavía no hay notas',
+  emptyFolder: 'Esta carpeta está vacía',
   noNoteSelected: 'Elige una nota o crea una nueva.',
   title: 'Título',
   content: 'Contenido',
@@ -15,6 +16,8 @@ const labels: NotesScreenLabels = {
   deleteMessage: 'La nota desaparecerá de tu lista.',
   confirmDelete: 'Borrar',
   cancel: 'Cancelar',
+  folders: 'Carpetas',
+  allNotes: 'Todas las notas',
 }
 
 export default function App() {

@@ -1,7 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AppLayout } from '../../components/AppLayout'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
+import { buildFolderTree } from '../folders/folderTree'
+import { FolderTreeView } from '../folders/FolderTreeView'
+import { useFolders } from '../folders/useFolders'
 import { NoteEditor } from './NoteEditor'
 import { NoteList } from './NoteList'
 import { addNote, deleteNote, editNote } from './operations'
@@ -12,6 +15,7 @@ export type NotesScreenLabels = {
   newNote: string
   untitled: string
   emptyList: string
+  emptyFolder: string
   noNoteSelected: string
   title: string
   content: string
@@ -20,6 +24,8 @@ export type NotesScreenLabels = {
   deleteMessage: string
   confirmDelete: string
   cancel: string
+  folders: string
+  allNotes: string
 }
 
 export type NotesScreenProps = {
@@ -28,13 +34,25 @@ export type NotesScreenProps = {
 
 export function NotesScreen({ labels }: NotesScreenProps) {
   const notes = useNotes()
+  const folders = useFolders()
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
+  const folderTree = useMemo(() => buildFolderTree(folders ?? []), [folders])
+
+  // If the chosen folder no longer exists, fall back to "all notes".
+  const activeFolderId = folders?.some((folder) => folder.id === selectedFolderId)
+    ? selectedFolderId
+    : null
+
+  const visibleNotes = notes?.filter(
+    (note) => activeFolderId === null || note.folderId === activeFolderId,
+  )
   const selectedNote = notes?.find((note) => note.id === selectedId)
 
   async function handleNewNote(closeSidebar: () => void) {
-    const note = await addNote()
+    const note = await addNote({ folderId: activeFolderId })
     setSelectedId(note.id)
     closeSidebar()
   }
@@ -52,17 +70,26 @@ export function NotesScreen({ labels }: NotesScreenProps) {
         <div className="flex flex-col gap-2 p-3">
           <p className="px-1 pt-1 text-lg font-semibold">JustNotes</p>
           <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
-          {notes ? (
-            <NoteList
-              notes={notes}
-              selectedId={selectedId}
-              onSelect={(id) => {
-                setSelectedId(id)
-                closeSidebar()
-              }}
-              untitledLabel={labels.untitled}
-              emptyLabel={labels.emptyList}
-            />
+          <FolderTreeView
+            nodes={folderTree}
+            selectedId={activeFolderId}
+            onSelect={setSelectedFolderId}
+            label={labels.folders}
+            allNotesLabel={labels.allNotes}
+          />
+          {visibleNotes ? (
+            <div className="border-t border-line pt-1">
+              <NoteList
+                notes={visibleNotes}
+                selectedId={selectedId}
+                onSelect={(id) => {
+                  setSelectedId(id)
+                  closeSidebar()
+                }}
+                untitledLabel={labels.untitled}
+                emptyLabel={activeFolderId === null ? labels.emptyList : labels.emptyFolder}
+              />
+            </div>
           ) : null}
         </div>
       )}
