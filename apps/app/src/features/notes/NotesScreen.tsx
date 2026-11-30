@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { AppLayout } from '../../components/AppLayout'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
+import { FolderManager } from '../folders/FolderManager'
+import type { FolderManagerLabels } from '../folders/FolderManager'
 import { buildFolderTree } from '../folders/folderTree'
 import { FolderTreeView } from '../folders/FolderTreeView'
 import { useFolders } from '../folders/useFolders'
@@ -26,6 +28,7 @@ export type NotesScreenLabels = {
   cancel: string
   folders: string
   allNotes: string
+  folderManager: FolderManagerLabels
 }
 
 export type NotesScreenProps = {
@@ -45,6 +48,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const activeFolderId = folders?.some((folder) => folder.id === selectedFolderId)
     ? selectedFolderId
     : null
+  const selectedFolder = folders?.find((folder) => folder.id === activeFolderId) ?? null
 
   const visibleNotes = notes?.filter(
     (note) => activeFolderId === null || note.folderId === activeFolderId,
@@ -76,6 +80,11 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             onSelect={setSelectedFolderId}
             label={labels.folders}
             allNotesLabel={labels.allNotes}
+          />
+          <FolderManager
+            selectedFolder={selectedFolder}
+            onSelectFolder={setSelectedFolderId}
+            labels={labels.folderManager}
           />
           {visibleNotes ? (
             <div className="border-t border-line pt-1">
