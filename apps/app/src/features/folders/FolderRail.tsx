@@ -1,0 +1,204 @@
+import { useState } from 'react'
+import type { DragEvent, KeyboardEvent, MouseEvent } from 'react'
+import { ContextMenu } from '../../components/ui/ContextMenu'
+import type { MenuItem } from '../../components/ui/ContextMenu'
+import { FOLDER_COLORS, getFolderColor, getFolderInitial } from './folderStyle'
+import { getDraggedNoteId, isNoteDrag } from './noteDrag'
+import type { Folder } from './types'
+
+export type FolderRailLabels = {
+  label: string
+  allNotes: string
+  newFolder: string
+  folderOptions: string
+  rename: string
+  delete: string
+  // Display name of each color, by color key (red, orange, ...).
+  colors: Record<string, string>
+}
+
+export type FolderRailProps = {
+  folders: Folder[]
+  // null means "all notes".
+  selectedId: string | null
+  onSelect: (folderId: string | null) => void
+  onCreate: () => void
+  onRename: (folder: Folder) => void
+  onDelete: (folder: Folder) => void
+  onChangeColor: (folder: Folder, color: string) => void
+  // folderId is null when a note is dropped on "all notes" (it leaves its folder).
+  onDropNote: (folderId: string | null, noteId: string) => void
+  labels: FolderRailLabels
+}
+
+type MenuState = {
+  folder: Folder
+  x: number
+  y: number
+}
+
+const HOME_KEY = '__all-notes__'
+
+const tileStyles =
+  'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
+
+export function FolderRail({
+  folders,
+  selectedId,
+  onSelect,
+  onCreate,
+  onRename,
+  onDelete,
+  onChangeColor,
+  onDropNote,
+  labels,
+}: FolderRailProps) {
+  const [menu, setMenu] = useState<MenuState | null>(null)
+  const [dropKey, setDropKey] = useState<string | null>(null)
+
+  // Lets a tile receive a note dragged from the list.
+  function dropHandlers(targetId: string | null, key: string) {
+    return {
+      onDragEnter(event: DragEvent<HTMLButtonElement>) {
+        if (!isNoteDrag(event.dataTransfer)) return
+        event.preventDefault()
+        setDropKey(key)
+      },
+      onDragOver(event: DragEvent<HTMLButtonElement>) {
+        if (!isNoteDrag(event.dataTransfer)) return
+        event.preventDefault()
+        event.dataTransfer.dropEffect = 'move'
+        setDropKey(key)
+      },
+      onDragLeave(event: DragEvent<HTMLButtonElement>) {
+        // Moving over a child of the tile also fires dragleave; ignore it.
+        if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
+        setDropKey((current) => (current === key ? null : current))
+      },
+      onDrop(event: DragEvent<HTMLButtonElement>) {
+        setDropKey(null)
+        const noteId = getDraggedNoteId(event.dataTransfer)
+        if (!isNoteDrag(event.dataTransfer) || noteId === null) return
+        event.preventDefault()
+        onDropNote(targetId, noteId)
+      },
+    }
+  }
+
+  function handleContextMenu(event: MouseEvent<HTMLButtonElement>, folder: Folder) {
+    event.preventDefault()
+    setMenu({ folder, x: event.clientX, y: event.clientY })
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, folder: Folder) {
+    const isMenuKey = event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')
+    if (!isMenuKey) return
+    event.preventDefault()
+    const rect = event.currentTarget.getBoundingClientRect()
+    setMenu({ folder, x: rect.right, y: rect.top })
+  }
+
+  function buildMenuItems(folder: Folder): MenuItem[] {
+    const currentColor = getFolderColor(folder).key
+    return [
+      { id: 'rename', label: labels.rename, onSelect: () => onRename(folder) },
+      ...FOLDER_COLORS.map((color, index) => ({
+        id: `color-${color.key}`,
+        label: labels.colors[color.key] ?? color.key,
+        checked: color.key === currentColor,
+        separatorBefore: index === 0,
+        onSelect: () => onChangeColor(folder, color.key),
+      })),
+      {
+        id: 'delete',
+        label: labels.delete,
+        danger: true,
+        separatorBefore: true,
+        onSelect: () => onDelete(folder),
+      },
+    ]
+  }
+
+  const allSelected = selectedId === null
+
+  return (
+    <nav
+      aria-label={labels.label}
+      className="flex w-16 shrink-0 flex-col items-center gap-2 overflow-y-auto py-3"
+    >
+      <button
+        type="button"
+        title={labels.allNotes}
+        aria-label={labels.allNotes}
+        aria-current={allSelected ? 'true' : undefined}
+        onClick={() => onSelect(null)}
+        {...dropHandlers(null, HOME_KEY)}
+        className={`${tileStyles} ${
+          allSelected
+            ? 'bg-accent text-on-accent'
+            : 'border border-line bg-surface text-ink hover:bg-accent-soft'
+        } ${dropKey === HOME_KEY ? 'scale-110 brightness-110' : ''}`}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="h-6 w-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M3 11.5 12 4l9 7.5" />
+          <path d="M5 10.5V20h14v-9.5" />
+        </svg>
+      </button>
+
+      <div aria-hidden="true" className="h-px w-8 shrink-0 bg-line" />
+
+      {folders.map((folder) => {
+        const selected = folder.id === selectedId
+        return (
+          <button
+            key={folder.id}
+            type="button"
+            title={folder.name}
+            aria-label={folder.name}
+            aria-current={selected ? 'true' : undefined}
+            onClick={() => onSelect(folder.id)}
+            onContextMenu={(event) => handleContextMenu(event, folder)}
+            onKeyDown={(event) => handleKeyDown(event, folder)}
+            {...dropHandlers(folder.id, folder.id)}
+            style={{ backgroundColor: getFolderColor(folder).hex }}
+            className={`${tileStyles} ${
+              selected ? 'ring-2 ring-ink ring-offset-2 ring-offset-surface-raised' : ''
+            } ${dropKey === folder.id ? 'scale-110 brightness-110' : ''}`}
+          >
+            <span aria-hidden="true" className="text-lg font-semibold text-white">
+              {getFolderInitial(folder.name)}
+            </span>
+          </button>
+        )
+      })}
+
+      <button
+        type="button"
+        title={labels.newFolder}
+        aria-label={labels.newFolder}
+        onClick={() => onCreate()}
+        className={`${tileStyles} border-2 border-dashed border-line text-2xl leading-none text-ink-muted hover:border-accent hover:text-accent`}
+      >
+        +
+      </button>
+
+      <ContextMenu
+        open={menu !== null}
+        x={menu?.x ?? 0}
+        y={menu?.y ?? 0}
+        items={menu ? buildMenuItems(menu.folder) : []}
+        label={labels.folderOptions}
+        onClose={() => setMenu(null)}
+      />
+    </nav>
+  )
+}
