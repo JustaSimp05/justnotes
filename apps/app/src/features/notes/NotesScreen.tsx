@@ -1,21 +1,42 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import type { ComponentProps } from 'react'
 import { AppLayout } from '../../components/AppLayout'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
-import { FolderManager } from '../folders/FolderManager'
-import type { FolderManagerLabels } from '../folders/FolderManager'
-import { buildFolderTree } from '../folders/folderTree'
-import { FolderTreeView } from '../folders/FolderTreeView'
+import { createFolderNamed, renameFolderNamed } from '../folders/folderActions'
+import type { FolderContents } from '../folders/folderActions'
+import { changeFolderColor } from '../folders/folderColorActions'
+import { FolderDeleteDialog } from '../folders/FolderDeleteDialog'
+import { FolderNameDialog } from '../folders/FolderNameDialog'
+import { FolderRail } from '../folders/FolderRail'
+import { groupNotesIntoFolder } from '../folders/groupNotes'
+import { deleteFolder } from '../folders/operations'
+import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
 import { NoteEditor } from './NoteEditor'
-import { NoteList } from './NoteList'
-import { addNote, deleteNote, editNote } from './operations'
+import { NoteSidebarList } from './NoteSidebarList'
+import { addNote, deleteNote, editNote, moveNoteToFolder } from './operations'
 import { useNotes } from './useNotes'
+
+type FolderRailLabels = ComponentProps<typeof FolderRail>['labels']
+type NoteListLabels = ComponentProps<typeof NoteSidebarList>['labels']
+
+export type FolderDialogLabels = {
+  nameField: string
+  emptyName: string
+  notFound: string
+  createTitle: string
+  create: string
+  renameTitle: string
+  save: string
+  deleteTitle: string
+  deleteConfirm: string
+  deleteMessage: (folder: Folder, contents: FolderContents) => string
+}
 
 export type NotesScreenLabels = {
   menu: string
   newNote: string
-  untitled: string
   emptyList: string
   emptyFolder: string
   noNoteSelected: string
@@ -26,34 +47,47 @@ export type NotesScreenLabels = {
   deleteMessage: string
   confirmDelete: string
   cancel: string
-  folders: string
-  allNotes: string
-  folderManager: FolderManagerLabels
+  // Name suggested for the folder that is created when two notes are grouped
+  // and the note it is dropped on has no title.
+  newFolderName: string
+  rail: FolderRailLabels
+  noteList: Omit<NoteListLabels, 'empty'>
+  folderDialogs: FolderDialogLabels
 }
 
 export type NotesScreenProps = {
   labels: NotesScreenLabels
 }
 
+type FolderDialog =
+  { kind: 'create' } | { kind: 'rename'; folder: Folder } | { kind: 'delete'; folder: Folder }
+
 export function NotesScreen({ labels }: NotesScreenProps) {
   const notes = useNotes()
   const folders = useFolders()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [folderDialog, setFolderDialog] = useState<FolderDialog | null>(null)
+  const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null)
 
-  const folderTree = useMemo(() => buildFolderTree(folders ?? []), [folders])
+  // The sidebar only shows the top-level folders, like the servers of Discord.
+  const railFolders = (folders ?? []).filter((folder) => folder.parentId === null)
 
   // If the chosen folder no longer exists, fall back to "all notes".
-  const activeFolderId = folders?.some((folder) => folder.id === selectedFolderId)
+  const activeFolderId = railFolders.some((folder) => folder.id === selectedFolderId)
     ? selectedFolderId
     : null
-  const selectedFolder = folders?.find((folder) => folder.id === activeFolderId) ?? null
+  const activeFolder = railFolders.find((folder) => folder.id === activeFolderId) ?? null
 
   const visibleNotes = notes?.filter(
     (note) => activeFolderId === null || note.folderId === activeFolderId,
   )
   const selectedNote = notes?.find((note) => note.id === selectedId)
+
+  const creatingFolder = folderDialog?.kind === 'create'
+  const renamingFolder = folderDialog?.kind === 'rename' ? folderDialog.folder : null
+  const deletingFolder = folderDialog?.kind === 'delete' ? folderDialog.folder : null
+  const closeFolderDialog = () => setFolderDialog(null)
 
   async function handleNewNote(closeSidebar: () => void) {
     const note = await addNote({ folderId: activeFolderId })
@@ -61,45 +95,73 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     closeSidebar()
   }
 
-  async function handleConfirmDelete() {
-    if (selectedNote) await deleteNote(selectedNote.id)
-    setSelectedId(null)
-    setConfirmingDelete(false)
+  async function handleConfirmDeleteNote() {
+    if (deletingNoteId !== null) await deleteNote(deletingNoteId)
+    if (deletingNoteId === selectedId) setSelectedId(null)
+    setDeletingNoteId(null)
+  }
+
+  async function handleCreateFolder(name: string) {
+    const result = await createFolderNamed(name)
+    if (result.ok) setSelectedFolderId(result.folder.id)
+    return result
+  }
+
+  async function handleConfirmDeleteFolder(folder: Folder) {
+    await deleteFolder(folder.id)
+    if (folder.id === selectedFolderId) setSelectedFolderId(null)
+    setFolderDialog(null)
+  }
+
+  async function handleDropNoteOnNote(sourceId: string, targetId: string) {
+    const result = await groupNotesIntoFolder(sourceId, targetId, labels.newFolderName)
+    if (result?.created) setSelectedFolderId(result.folder.id)
   }
 
   return (
     <AppLayout
       menuLabel={labels.menu}
       sidebar={({ closeSidebar }) => (
-        <div className="flex flex-col gap-2 p-3">
-          <p className="px-1 pt-1 text-lg font-semibold">JustNotes</p>
-          <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
-          <FolderTreeView
-            nodes={folderTree}
-            selectedId={activeFolderId}
-            onSelect={setSelectedFolderId}
-            label={labels.folders}
-            allNotesLabel={labels.allNotes}
-          />
-          <FolderManager
-            selectedFolder={selectedFolder}
-            onSelectFolder={setSelectedFolderId}
-            labels={labels.folderManager}
-          />
-          {visibleNotes ? (
-            <div className="border-t border-line pt-1">
-              <NoteList
+        <div className="flex min-h-full">
+          <div className="w-16 shrink-0 border-r border-line">
+            <FolderRail
+              folders={railFolders}
+              selectedId={activeFolderId}
+              onSelect={setSelectedFolderId}
+              onCreate={() => setFolderDialog({ kind: 'create' })}
+              onRename={(folder) => setFolderDialog({ kind: 'rename', folder })}
+              onDelete={(folder) => setFolderDialog({ kind: 'delete', folder })}
+              onChangeColor={(folder, colorKey) => changeFolderColor(folder.id, colorKey)}
+              onDropNote={(folderId, noteId) => moveNoteToFolder(noteId, folderId)}
+              labels={labels.rail}
+            />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
+            <p className="truncate px-1 pt-1 text-lg font-semibold">
+              {activeFolder
+                ? activeFolder.name || labels.noteList.unnamedFolder
+                : labels.rail.allNotes}
+            </p>
+            <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
+            {visibleNotes ? (
+              <NoteSidebarList
                 notes={visibleNotes}
+                folders={railFolders}
                 selectedId={selectedId}
+                labels={{
+                  ...labels.noteList,
+                  empty: activeFolderId === null ? labels.emptyList : labels.emptyFolder,
+                }}
                 onSelect={(id) => {
                   setSelectedId(id)
                   closeSidebar()
                 }}
-                untitledLabel={labels.untitled}
-                emptyLabel={activeFolderId === null ? labels.emptyList : labels.emptyFolder}
+                onMoveToFolder={(noteId, folderId) => moveNoteToFolder(noteId, folderId)}
+                onDeleteNote={(noteId) => setDeletingNoteId(noteId)}
+                onDropNoteOnNote={handleDropNoteOnNote}
               />
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
       )}
     >
@@ -108,7 +170,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           key={selectedNote.id}
           note={selectedNote}
           onChange={(changes) => editNote(selectedNote.id, changes)}
-          onDelete={() => setConfirmingDelete(true)}
+          onDelete={() => setDeletingNoteId(selectedNote.id)}
           titleLabel={labels.title}
           contentLabel={labels.content}
           deleteLabel={labels.deleteNote}
@@ -118,20 +180,62 @@ export function NotesScreen({ labels }: NotesScreenProps) {
       )}
 
       <Modal
-        open={confirmingDelete}
-        onClose={() => setConfirmingDelete(false)}
+        open={deletingNoteId !== null}
+        onClose={() => setDeletingNoteId(null)}
         title={labels.deleteTitle}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>
+            <Button variant="ghost" onClick={() => setDeletingNoteId(null)}>
               {labels.cancel}
             </Button>
-            <Button onClick={handleConfirmDelete}>{labels.confirmDelete}</Button>
+            <Button onClick={handleConfirmDeleteNote}>{labels.confirmDelete}</Button>
           </>
         }
       >
         <p className="text-ink-muted">{labels.deleteMessage}</p>
       </Modal>
+
+      {creatingFolder ? (
+        <FolderNameDialog
+          open
+          title={labels.folderDialogs.createTitle}
+          fieldLabel={labels.folderDialogs.nameField}
+          confirmLabel={labels.folderDialogs.create}
+          cancelLabel={labels.cancel}
+          emptyNameMessage={labels.folderDialogs.emptyName}
+          notFoundMessage={labels.folderDialogs.notFound}
+          onSubmit={handleCreateFolder}
+          onClose={closeFolderDialog}
+        />
+      ) : null}
+
+      {renamingFolder ? (
+        <FolderNameDialog
+          open
+          title={labels.folderDialogs.renameTitle}
+          fieldLabel={labels.folderDialogs.nameField}
+          confirmLabel={labels.folderDialogs.save}
+          cancelLabel={labels.cancel}
+          emptyNameMessage={labels.folderDialogs.emptyName}
+          notFoundMessage={labels.folderDialogs.notFound}
+          initialName={renamingFolder.name}
+          onSubmit={(name) => renameFolderNamed(renamingFolder.id, name)}
+          onClose={closeFolderDialog}
+        />
+      ) : null}
+
+      {deletingFolder ? (
+        <FolderDeleteDialog
+          open
+          folder={deletingFolder}
+          title={labels.folderDialogs.deleteTitle}
+          message={labels.folderDialogs.deleteMessage}
+          confirmLabel={labels.folderDialogs.deleteConfirm}
+          cancelLabel={labels.cancel}
+          onConfirm={() => handleConfirmDeleteFolder(deletingFolder)}
+          onClose={closeFolderDialog}
+        />
+      ) : null}
     </AppLayout>
   )
 }

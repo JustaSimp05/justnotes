@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { addFolder } from '../folders/operations'
-import { listFolders } from '../folders/storage'
+import { getFolder } from '../folders/storage'
 import { db } from './db'
 import { NotesScreen } from './NotesScreen'
 import type { NotesScreenLabels } from './NotesScreen'
@@ -13,7 +13,6 @@ import { getNote, listNotesInFolder } from './storage'
 const labels: NotesScreenLabels = {
   menu: 'Open menu',
   newNote: 'New note',
-  untitled: 'Untitled',
   emptyList: 'No notes yet',
   emptyFolder: 'This folder is empty',
   noNoteSelected: 'Pick a note',
@@ -24,21 +23,39 @@ const labels: NotesScreenLabels = {
   deleteMessage: 'The note will leave your list.',
   confirmDelete: 'Delete',
   cancel: 'Cancel',
-  folders: 'Folders',
-  allNotes: 'All notes',
-  folderManager: {
-    actions: {
-      newFolder: 'New folder',
-      newSubfolder: 'New subfolder',
-      rename: 'Rename',
-      remove: 'Delete folder',
+  newFolderName: 'Grouped notes',
+  rail: {
+    label: 'Folders',
+    allNotes: 'All notes',
+    newFolder: 'New folder',
+    folderOptions: 'Folder options',
+    rename: 'Rename',
+    delete: 'Delete folder',
+    colors: {
+      red: 'Red',
+      orange: 'Orange',
+      green: 'Green',
+      teal: 'Teal',
+      blue: 'Blue',
+      violet: 'Violet',
+      pink: 'Pink',
+      gray: 'Gray',
     },
+  },
+  noteList: {
+    untitled: 'Untitled',
+    options: 'Note options',
+    moreOptions: 'More options',
+    moveToFolder: 'Move to folder',
+    noFolder: 'No folder',
+    unnamedFolder: 'Unnamed folder',
+    deleteNote: 'Remove note',
+  },
+  folderDialogs: {
     nameField: 'Name',
-    cancel: 'Cancel',
     emptyName: 'Write a name',
     notFound: 'Folder not found',
     createTitle: 'Create folder',
-    createSubfolderTitle: 'Create subfolder',
     create: 'Create',
     renameTitle: 'Rename folder',
     save: 'Save',
@@ -88,7 +105,7 @@ describe('NotesScreen', () => {
     expect(await screen.findByRole('button', { name: /Ideas!/ })).toBeInTheDocument()
   })
 
-  it('deletes a note after the user confirms', async () => {
+  it('deletes a note from the editor after the user confirms', async () => {
     const user = userEvent.setup()
     await addNote({ title: 'Ideas' })
     render(<NotesScreen labels={labels} />)
@@ -123,7 +140,7 @@ describe('NotesScreen', () => {
     expect(menuButton).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('shows "All notes" and the folders in the sidebar', async () => {
+  it('shows "All notes" and the folders in the rail', async () => {
     await addFolder({ name: 'Projects' })
     render(<NotesScreen labels={labels} />)
     expect(await screen.findByRole('button', { name: 'Projects' })).toBeInTheDocument()
@@ -169,7 +186,7 @@ describe('NotesScreen', () => {
     expect(await screen.findByText('This folder is empty')).toBeInTheDocument()
   })
 
-  it('creates a folder from the sidebar and selects it', async () => {
+  it('creates a folder from the rail and selects it', async () => {
     const user = userEvent.setup()
     render(<NotesScreen labels={labels} />)
     await user.click(await screen.findByRole('button', { name: 'New folder' }))
@@ -180,52 +197,46 @@ describe('NotesScreen', () => {
       'aria-current',
       'true',
     )
-    expect(screen.getByText('This folder is empty')).toBeInTheDocument()
+    expect(await screen.findByText('This folder is empty')).toBeInTheDocument()
   })
 
-  it('creates a subfolder inside the selected folder', async () => {
-    const user = userEvent.setup()
-    const parent = await addFolder({ name: 'Projects' })
-    render(<NotesScreen labels={labels} />)
-    await user.click(await screen.findByRole('button', { name: 'Projects' }))
-    await user.click(screen.getByRole('button', { name: 'New subfolder' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Create subfolder' })
-    await user.type(within(dialog).getByLabelText('Name'), 'Plans')
-    await user.click(within(dialog).getByRole('button', { name: 'Create' }))
-    expect(await screen.findByRole('button', { name: 'Plans' })).toHaveAttribute(
-      'aria-current',
-      'true',
-    )
-    const folders = await listFolders()
-    expect(folders.find((folder) => folder.name === 'Plans')?.parentId).toBe(parent.id)
-  })
-
-  it('renames the selected folder', async () => {
+  it('renames a folder from its menu', async () => {
     const user = userEvent.setup()
     await addFolder({ name: 'Projects' })
     render(<NotesScreen labels={labels} />)
-    await user.click(await screen.findByRole('button', { name: 'Projects' }))
-    await user.click(screen.getByRole('button', { name: 'Rename' }))
+    fireEvent.contextMenu(await screen.findByRole('button', { name: 'Projects' }))
+    const menu = await screen.findByRole('menu', { name: 'Folder options' })
+    await user.click(within(menu).getByRole('menuitem', { name: 'Rename' }))
     const dialog = await screen.findByRole('dialog', { name: 'Rename folder' })
     const input = within(dialog).getByLabelText('Name')
     expect(input).toHaveValue('Projects')
     await user.clear(input)
     await user.type(input, 'Work')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-    expect(await screen.findByRole('button', { name: 'Work' })).toHaveAttribute(
-      'aria-current',
-      'true',
-    )
+    expect(await screen.findByRole('button', { name: 'Work' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Projects' })).not.toBeInTheDocument()
   })
 
-  it('deletes the selected folder, keeps its notes and goes back to all notes', async () => {
+  it('changes the color of a folder from its menu', async () => {
+    const user = userEvent.setup()
+    const folder = await addFolder({ name: 'Projects' })
+    render(<NotesScreen labels={labels} />)
+    fireEvent.contextMenu(await screen.findByRole('button', { name: 'Projects' }))
+    const menu = await screen.findByRole('menu', { name: 'Folder options' })
+    await user.click(within(menu).getByRole('menuitemradio', { name: 'Blue' }))
+    await waitFor(async () => expect((await getFolder(folder.id))?.color).toBe('blue'))
+  })
+
+  it('deletes a folder from its menu, keeps its notes and goes back to all notes', async () => {
     const user = userEvent.setup()
     const folder = await addFolder({ name: 'Projects' })
     const note = await addNote({ title: 'Plan', folderId: folder.id })
     render(<NotesScreen labels={labels} />)
-    await user.click(await screen.findByRole('button', { name: 'Projects' }))
-    await user.click(screen.getByRole('button', { name: 'Delete folder' }))
+    const projects = await screen.findByRole('button', { name: 'Projects' })
+    await user.click(projects)
+    fireEvent.contextMenu(projects)
+    const menu = await screen.findByRole('menu', { name: 'Folder options' })
+    await user.click(within(menu).getByRole('menuitem', { name: 'Delete folder' }))
     const dialog = await screen.findByRole('dialog', { name: 'Delete folder?' })
     expect(
       await within(dialog).findByText('Projects has 1 notes and 0 folders.'),
@@ -240,5 +251,38 @@ describe('NotesScreen', () => {
     )
     expect(await screen.findByRole('button', { name: /Plan/ })).toBeInTheDocument()
     expect((await getNote(note.id))?.folderId).toBeNull()
+  })
+
+  it('moves a note to a folder from its menu', async () => {
+    const user = userEvent.setup()
+    const folder = await addFolder({ name: 'Projects' })
+    const note = await addNote({ title: 'Plan' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: /More options/ }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Move to folder' }))
+    await user.click(await screen.findByRole('menuitemradio', { name: 'Projects' }))
+    await waitFor(async () => expect((await getNote(note.id))?.folderId).toBe(folder.id))
+  })
+
+  it('moves a note out of its folder from its menu', async () => {
+    const user = userEvent.setup()
+    const folder = await addFolder({ name: 'Projects' })
+    const note = await addNote({ title: 'Plan', folderId: folder.id })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: /More options/ }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Move to folder' }))
+    await user.click(await screen.findByRole('menuitemradio', { name: 'No folder' }))
+    await waitFor(async () => expect((await getNote(note.id))?.folderId).toBeNull())
+  })
+
+  it('deletes a note from its menu after the user confirms', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: /More options/ }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove note' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Delete this note?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
+    expect(await screen.findByText('No notes yet')).toBeInTheDocument()
   })
 })
