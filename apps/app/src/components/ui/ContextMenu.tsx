@@ -145,11 +145,15 @@ function MenuList({ items, label, autoFocus, onChoose, onBack }: MenuListProps) 
                 aria-expanded={hasSubmenu ? isOpen : undefined}
                 onClick={(event) => {
                   if (item.items) {
-                    setOpenSubmenu(
-                      openSubmenu?.id === item.id
-                        ? null
-                        : { id: item.id, viaKeyboard: event.detail === 0 },
-                    )
+                    // A click opens the submenu and never closes it: the pointer already opened
+                    // it when it arrived on the item, so toggling here would close it right away.
+                    const viaKeyboard = event.detail === 0
+                    setOpenSubmenu((previous) => ({
+                      id: item.id,
+                      viaKeyboard:
+                        viaKeyboard ||
+                        (previous !== null && previous.id === item.id && previous.viaKeyboard),
+                    }))
                   } else {
                     onChoose(item)
                   }
