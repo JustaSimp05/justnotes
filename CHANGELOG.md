@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0-alpha.1] - 2026-12-14
+
+### Added
+
+- Folders for notes, each with its own color, stored on the device. Existing notes are kept.
+- Folder column in the sidebar: one tile per folder with its letter and color, a home button for all notes and a button to create folders.
+- Right-click menus for folders (rename, change color, delete) and for notes (move to folder, delete). Each note also has a button with three dots for the same menu.
+- Drag a note onto a folder to move it, onto the home button to take it out of its folder, or onto another note to group both in a new folder.
+- Deleting a folder keeps its notes and subfolders: they move up one level.
+- Drag and drop also works inside the desktop window.
+- Context menu component with submenus and full keyboard support.
+- Nested folders are supported by the data model; the screen shows only top-level folders for now.
+
 ## [0.2.0-alpha.1] - 2026-11-29
 
 ### Added
