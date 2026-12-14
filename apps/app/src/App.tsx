@@ -1,12 +1,34 @@
 import { NotesScreen } from './features/notes/NotesScreen'
 import type { NotesScreenLabels } from './features/notes/NotesScreen'
 
+function countLabel(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`
+}
+
+// Tells the user what happens to the content of a folder that is about to be deleted.
+const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] = (
+  folder,
+  contents,
+) => {
+  if (contents.notes === 0 && contents.subfolders === 0) {
+    return `La carpeta «${folder.name}» está vacía y se borrará.`
+  }
+  const parts: string[] = []
+  if (contents.notes > 0) parts.push(countLabel(contents.notes, 'nota', 'notas'))
+  if (contents.subfolders > 0) {
+    parts.push(countLabel(contents.subfolders, 'subcarpeta', 'subcarpetas'))
+  }
+  const destination =
+    folder.parentId === null ? 'pasa al nivel principal' : 'pasa a la carpeta de arriba'
+  return `Se borrará la carpeta «${folder.name}». Su contenido (${parts.join(' y ')}) no se pierde: ${destination}.`
+}
+
 // All the texts of the screen live here, so the language can be changed in one place.
 const labels: NotesScreenLabels = {
   menu: 'Abrir menú',
   newNote: 'Nueva nota',
-  untitled: 'Sin título',
   emptyList: 'Todavía no hay notas',
+  emptyFolder: 'Esta carpeta está vacía',
   noNoteSelected: 'Elige una nota o crea una nueva.',
   title: 'Título',
   content: 'Contenido',
@@ -15,6 +37,46 @@ const labels: NotesScreenLabels = {
   deleteMessage: 'La nota desaparecerá de tu lista.',
   confirmDelete: 'Borrar',
   cancel: 'Cancelar',
+  newFolderName: 'Carpeta nueva',
+  rail: {
+    label: 'Carpetas',
+    allNotes: 'Todas las notas',
+    newFolder: 'Nueva carpeta',
+    folderOptions: 'Opciones de la carpeta',
+    rename: 'Renombrar',
+    delete: 'Borrar carpeta',
+    colors: {
+      red: 'Rojo',
+      orange: 'Naranja',
+      green: 'Verde',
+      teal: 'Turquesa',
+      blue: 'Azul',
+      violet: 'Violeta',
+      pink: 'Rosa',
+      gray: 'Gris',
+    },
+  },
+  noteList: {
+    untitled: 'Sin título',
+    options: 'Opciones de la nota',
+    moreOptions: 'Más opciones de la nota',
+    moveToFolder: 'Mover a carpeta',
+    noFolder: 'Sin carpeta',
+    unnamedFolder: 'Carpeta sin nombre',
+    deleteNote: 'Borrar nota',
+  },
+  folderDialogs: {
+    nameField: 'Nombre',
+    emptyName: 'Escribe un nombre para la carpeta.',
+    notFound: 'Esa carpeta ya no existe.',
+    createTitle: 'Crear carpeta',
+    create: 'Crear',
+    renameTitle: 'Renombrar carpeta',
+    save: 'Guardar',
+    deleteTitle: '¿Borrar esta carpeta?',
+    deleteConfirm: 'Borrar',
+    deleteMessage: folderDeleteMessage,
+  },
 }
 
 export default function App() {

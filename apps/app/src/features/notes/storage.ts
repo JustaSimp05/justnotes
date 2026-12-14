@@ -13,3 +13,8 @@ export async function listNotes(): Promise<Note[]> {
   const notes = await db.notes.orderBy('updatedAt').reverse().toArray()
   return notes.filter((note) => note.deletedAt === null)
 }
+
+export async function listNotesInFolder(folderId: string | null): Promise<Note[]> {
+  const notes = await listNotes()
+  return notes.filter((note) => note.folderId === folderId)
+}
