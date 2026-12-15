@@ -29,6 +29,11 @@ describe('parseStoredSettings', () => {
     ['an unknown text size', JSON.stringify({ textSize: { value: 'huge', updatedAt: 1 } })],
     ['an unknown editor font', JSON.stringify({ editorFont: { value: 'comic', updatedAt: 1 } })],
     ['an unknown editor width', JSON.stringify({ editorWidth: { value: 'huge', updatedAt: 1 } })],
+    [
+      'an unknown interface size',
+      JSON.stringify({ interfaceSize: { value: 'tiny', updatedAt: 1 } }),
+    ],
+    ['an unknown motion', JSON.stringify({ motion: { value: 'maybe', updatedAt: 1 } })],
     ['an unknown note order', JSON.stringify({ noteSort: { value: 'random', updatedAt: 1 } })],
     ['an unknown list layout', JSON.stringify({ noteListView: { value: 'grid', updatedAt: 1 } })],
     ['a theme that is not an object', JSON.stringify({ theme: 'dark' })],
@@ -49,6 +54,17 @@ describe('parseStoredSettings', () => {
     expect(parseStoredSettings(text)).toEqual({
       editorFont: { value: 'serif', updatedAt: 3 },
       editorWidth: { value: 'narrow', updatedAt: 4 },
+    })
+  })
+
+  it('reads the size of the interface and the motion', () => {
+    const text = JSON.stringify({
+      interfaceSize: { value: 'xlarge', updatedAt: 7 },
+      motion: { value: 'reduced', updatedAt: 8 },
+    })
+    expect(parseStoredSettings(text)).toEqual({
+      interfaceSize: { value: 'xlarge', updatedAt: 7 },
+      motion: { value: 'reduced', updatedAt: 8 },
     })
   })
 
@@ -79,6 +95,9 @@ describe('resolveSettings', () => {
     // The editor looks as it always did until the user changes it.
     expect(DEFAULT_SETTINGS.editorFont).toBe('sans')
     expect(DEFAULT_SETTINGS.editorWidth).toBe('wide')
+    // The size is the usual one, and the motion follows the device.
+    expect(DEFAULT_SETTINGS.interfaceSize).toBe('normal')
+    expect(DEFAULT_SETTINGS.motion).toBe('system')
     // The list is as it always was: the last edited first, with only the title.
     expect(DEFAULT_SETTINGS.noteSort).toBe('edited')
     expect(DEFAULT_SETTINGS.noteListView).toBe('title')

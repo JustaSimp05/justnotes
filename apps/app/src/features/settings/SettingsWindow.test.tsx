@@ -49,6 +49,8 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-accent')
   document.documentElement.removeAttribute('data-editor-font')
   document.documentElement.removeAttribute('data-editor-width')
+  document.documentElement.removeAttribute('data-ui-size')
+  document.documentElement.removeAttribute('data-motion')
 })
 
 describe('SettingsWindow', () => {
@@ -203,6 +205,39 @@ describe('SettingsWindow', () => {
     renderWindow()
     await userEvent.click(screen.getByRole('button', { name: 'About' }))
     expect(screen.getByText(APP_VERSION)).toBeInTheDocument()
+  })
+
+  it('applies and saves the size of the interface that is chosen', async () => {
+    const store = renderWindow()
+    await userEvent.click(screen.getByRole('button', { name: 'Accessibility' }))
+    expect(screen.getByRole('radio', { name: /Standard/ })).toBeChecked()
+    expect(document.documentElement).not.toHaveAttribute('data-ui-size')
+
+    await userEvent.click(screen.getByRole('radio', { name: /Very big/ }))
+    expect(document.documentElement).toHaveAttribute('data-ui-size', 'xlarge')
+    expect(store.getSnapshot().interfaceSize?.value).toBe('xlarge')
+    // The size of the text of the editor is not touched by it.
+    expect(store.getSnapshot().textSize).toBeUndefined()
+
+    await userEvent.click(screen.getByRole('radio', { name: /Standard/ }))
+    expect(document.documentElement).not.toHaveAttribute('data-ui-size')
+  })
+
+  it('applies and saves the motion that is chosen', async () => {
+    const store = renderWindow()
+    await userEvent.click(screen.getByRole('button', { name: 'Accessibility' }))
+    expect(screen.getByRole('radio', { name: /Like the device/ })).toBeChecked()
+    expect(document.documentElement).not.toHaveAttribute('data-motion')
+
+    await userEvent.click(screen.getByRole('radio', { name: /Reduced/ }))
+    expect(document.documentElement).toHaveAttribute('data-motion', 'reduced')
+    expect(store.getSnapshot().motion?.value).toBe('reduced')
+
+    await userEvent.click(screen.getByRole('radio', { name: /Full/ }))
+    expect(document.documentElement).toHaveAttribute('data-motion', 'full')
+
+    await userEvent.click(screen.getByRole('radio', { name: /Like the device/ }))
+    expect(document.documentElement).not.toHaveAttribute('data-motion')
   })
 
   it('changes the order of the list of notes and what each note shows', async () => {

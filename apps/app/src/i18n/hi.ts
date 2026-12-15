@@ -142,6 +142,7 @@ export const hi: NotesScreenLabels = {
     sections: {
       appearance: 'दिखावट',
       notes: 'नोट',
+      accessibility: 'सुगम्यता',
       language: 'भाषा',
       shortcuts: 'कीबोर्ड शॉर्टकट',
       about: 'इसके बारे में',
@@ -191,6 +192,26 @@ export const hi: NotesScreenLabels = {
           name: 'शीर्षक, तारीख और झलक',
           description: 'कब लिखा गया और टेक्स्ट की शुरुआत दिखाता है।',
         },
+      },
+    },
+    accessibility: {
+      sizeTitle: 'इंटरफ़ेस का आकार',
+      sizeDescription: 'पूरे ऐप के बटन, मेनू और टेक्स्ट को बड़ा या छोटा करता है।',
+      sizes: {
+        compact: { name: 'सघन', description: 'स्क्रीन पर ज़्यादा चीज़ें।' },
+        normal: { name: 'मानक', description: 'हमेशा वाला आकार।' },
+        large: { name: 'बड़ा', description: 'सब कुछ थोड़ा बड़ा।' },
+        xlarge: { name: 'बहुत बड़ा', description: 'सबसे बड़ा, आसानी से पढ़ने के लिए।' },
+      },
+      motionTitle: 'एनिमेशन',
+      motionDescription: 'ऐप की हलचल और बदलाव।',
+      motions: {
+        system: {
+          name: 'डिवाइस के अनुसार',
+          description: 'सिस्टम की गति कम करने वाली सेटिंग का पालन करता है।',
+        },
+        reduced: { name: 'कम', description: 'कोई बदलाव या हलचल नहीं।' },
+        full: { name: 'पूरे', description: 'हमेशा एनिमेशन के साथ।' },
       },
     },
     language: {

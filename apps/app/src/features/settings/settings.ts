@@ -16,6 +16,12 @@ export type EditorFont = 'sans' | 'serif' | 'mono'
 // How wide the column of the editor is. Wide is all the room there is, as it always was.
 export type EditorWidth = 'narrow' | 'medium' | 'wide'
 
+// How big the whole interface is: the buttons, the menus and the texts. Normal is 100%.
+export type InterfaceSize = 'compact' | 'normal' | 'large' | 'xlarge'
+
+// Whether the app moves: "system" follows the setting of the device to reduce motion.
+export type MotionChoice = 'system' | 'reduced' | 'full'
+
 // The order of the list of notes.
 export type NoteSort = 'edited' | 'created' | 'title'
 
@@ -33,6 +39,8 @@ export type SettingsValues = {
   accent: AccentChoice
   editorFont: EditorFont
   editorWidth: EditorWidth
+  interfaceSize: InterfaceSize
+  motion: MotionChoice
   noteSort: NoteSort
   noteListView: NoteListView
   // The language of the app. Spanish until the user chooses another or "system".
@@ -49,6 +57,8 @@ export const DEFAULT_SETTINGS: SettingsValues = {
   accent: 'red',
   editorFont: 'sans',
   editorWidth: 'wide',
+  interfaceSize: 'normal',
+  motion: 'system',
   noteSort: 'edited',
   noteListView: 'title',
   language: 'es',
@@ -69,6 +79,10 @@ const ACCEPTED_VALUES: { [K in SettingKey]: (value: unknown) => value is Setting
     value === 'sans' || value === 'serif' || value === 'mono',
   editorWidth: (value): value is EditorWidth =>
     value === 'narrow' || value === 'medium' || value === 'wide',
+  interfaceSize: (value): value is InterfaceSize =>
+    value === 'compact' || value === 'normal' || value === 'large' || value === 'xlarge',
+  motion: (value): value is MotionChoice =>
+    value === 'system' || value === 'reduced' || value === 'full',
   noteSort: (value): value is NoteSort =>
     value === 'edited' || value === 'created' || value === 'title',
   noteListView: (value): value is NoteListView => value === 'title' || value === 'preview',
@@ -113,6 +127,10 @@ export function parseStoredSettings(text: string | null): StoredSettings {
   if (editorFont) stored.editorFont = editorFont
   const editorWidth = readSetting('editorWidth', raw)
   if (editorWidth) stored.editorWidth = editorWidth
+  const interfaceSize = readSetting('interfaceSize', raw)
+  if (interfaceSize) stored.interfaceSize = interfaceSize
+  const motion = readSetting('motion', raw)
+  if (motion) stored.motion = motion
   const noteSort = readSetting('noteSort', raw)
   if (noteSort) stored.noteSort = noteSort
   const noteListView = readSetting('noteListView', raw)
@@ -132,6 +150,8 @@ export function resolveSettings(stored: StoredSettings): SettingsValues {
     accent: stored.accent?.value ?? DEFAULT_SETTINGS.accent,
     editorFont: stored.editorFont?.value ?? DEFAULT_SETTINGS.editorFont,
     editorWidth: stored.editorWidth?.value ?? DEFAULT_SETTINGS.editorWidth,
+    interfaceSize: stored.interfaceSize?.value ?? DEFAULT_SETTINGS.interfaceSize,
+    motion: stored.motion?.value ?? DEFAULT_SETTINGS.motion,
     noteSort: stored.noteSort?.value ?? DEFAULT_SETTINGS.noteSort,
     noteListView: stored.noteListView?.value ?? DEFAULT_SETTINGS.noteListView,
     language: stored.language?.value ?? DEFAULT_SETTINGS.language,

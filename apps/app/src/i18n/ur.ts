@@ -142,6 +142,7 @@ export const ur: NotesScreenLabels = {
     sections: {
       appearance: 'ظاہری شکل',
       notes: 'نوٹس',
+      accessibility: 'رسائی',
       language: 'زبان',
       shortcuts: 'کی بورڈ شارٹ کٹس',
       about: 'ایپ کے بارے میں',
@@ -197,6 +198,26 @@ export const ur: NotesScreenLabels = {
           name: 'عنوان، تاریخ اور جھلک',
           description: 'لکھنے کا وقت اور متن کی ابتدا دکھاتا ہے۔',
         },
+      },
+    },
+    accessibility: {
+      sizeTitle: 'انٹرفیس کا سائز',
+      sizeDescription: 'پوری ایپ کے بٹن، مینو اور متن کو بڑا یا چھوٹا کرتا ہے۔',
+      sizes: {
+        compact: { name: 'مختصر', description: 'اسکرین پر زیادہ چیزیں۔' },
+        normal: { name: 'معیاری', description: 'معمول کا سائز۔' },
+        large: { name: 'بڑا', description: 'سب کچھ تھوڑا بڑا۔' },
+        xlarge: { name: 'بہت بڑا', description: 'سب سے بڑا، آسانی سے پڑھنے کے لیے۔' },
+      },
+      motionTitle: 'حرکت',
+      motionDescription: 'ایپ کی حرکات اور تبدیلیاں۔',
+      motions: {
+        system: {
+          name: 'ڈیوائس کے مطابق',
+          description: 'سسٹم کی حرکت کم کرنے کی ترتیب پر چلتا ہے۔',
+        },
+        reduced: { name: 'کم', description: 'کوئی تبدیلی یا حرکت نہیں۔' },
+        full: { name: 'مکمل', description: 'ہمیشہ حرکت کے ساتھ۔' },
       },
     },
     language: {

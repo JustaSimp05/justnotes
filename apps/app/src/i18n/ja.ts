@@ -142,6 +142,7 @@ export const ja: NotesScreenLabels = {
     sections: {
       appearance: '外観',
       notes: 'ノート',
+      accessibility: 'アクセシビリティ',
       language: '言語',
       shortcuts: 'キーボードショートカット',
       about: 'このアプリについて',
@@ -194,6 +195,26 @@ export const ja: NotesScreenLabels = {
           name: 'タイトル、日付、プレビュー',
           description: '書いた日時と本文の冒頭を表示します。',
         },
+      },
+    },
+    accessibility: {
+      sizeTitle: 'インターフェースのサイズ',
+      sizeDescription: 'アプリ全体のボタン、メニュー、文字を大きくしたり小さくしたりします。',
+      sizes: {
+        compact: { name: 'コンパクト', description: '画面にたくさん表示します。' },
+        normal: { name: '標準', description: 'いつものサイズ。' },
+        large: { name: '大', description: 'すべてが少し大きくなります。' },
+        xlarge: { name: '特大', description: 'いちばん大きく、楽に読めます。' },
+      },
+      motionTitle: 'アニメーション',
+      motionDescription: 'アプリの動きと切り替え効果。',
+      motions: {
+        system: {
+          name: 'デバイスに合わせる',
+          description: 'システムの視覚効果を減らす設定に従います。',
+        },
+        reduced: { name: '控えめ', description: '切り替え効果や動きなし。' },
+        full: { name: 'フル', description: '常にアニメーションあり。' },
       },
     },
     language: {

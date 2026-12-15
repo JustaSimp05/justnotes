@@ -8,7 +8,9 @@ import {
   applyAccent,
   applyEditorFont,
   applyEditorWidth,
+  applyInterfaceSize,
   applyLanguage,
+  applyMotion,
   applyTextSize,
   applyTheme,
 } from './theme'
@@ -35,6 +37,8 @@ export function useApplyAppearance() {
   const [accent] = useSetting('accent')
   const [editorFont] = useSetting('editorFont')
   const [editorWidth] = useSetting('editorWidth')
+  const [interfaceSize] = useSetting('interfaceSize')
+  const [motion] = useSetting('motion')
   const language = useLanguage()
   useEffect(() => {
     applyTheme(theme)
@@ -51,6 +55,12 @@ export function useApplyAppearance() {
   useEffect(() => {
     applyEditorWidth(editorWidth)
   }, [editorWidth])
+  useEffect(() => {
+    applyInterfaceSize(interfaceSize)
+  }, [interfaceSize])
+  useEffect(() => {
+    applyMotion(motion)
+  }, [motion])
   useEffect(() => {
     applyLanguage(language)
   }, [language])

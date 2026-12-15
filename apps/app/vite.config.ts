@@ -17,5 +17,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // Vitest leaves style sheets empty. The one of the app is read as text by a test that guards
+    // the rules the settings depend on.
+    css: { include: [/src\/index\.css/] },
   },
 })

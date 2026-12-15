@@ -171,6 +171,7 @@ export const ar: NotesScreenLabels = {
     sections: {
       appearance: 'المظهر',
       notes: 'الملاحظات',
+      accessibility: 'إمكانية الوصول',
       language: 'اللغة',
       shortcuts: 'اختصارات لوحة المفاتيح',
       about: 'حول التطبيق',
@@ -220,6 +221,23 @@ export const ar: NotesScreenLabels = {
       views: {
         title: { name: 'العنوان فقط', description: 'سطر واحد لكل ملاحظة.' },
         preview: { name: 'العنوان والتاريخ ومعاينة', description: 'يعرض وقت الكتابة وبداية النص.' },
+      },
+    },
+    accessibility: {
+      sizeTitle: 'حجم الواجهة',
+      sizeDescription: 'يكبّر أو يصغّر الأزرار والقوائم والنصوص في التطبيق كله.',
+      sizes: {
+        compact: { name: 'مضغوط', description: 'محتوى أكثر على الشاشة.' },
+        normal: { name: 'قياسي', description: 'الحجم المعتاد.' },
+        large: { name: 'كبير', description: 'كل شيء أكبر قليلًا.' },
+        xlarge: { name: 'كبير جدًا', description: 'الأكبر، لقراءة مريحة.' },
+      },
+      motionTitle: 'الحركة',
+      motionDescription: 'حركات التطبيق وانتقالاته.',
+      motions: {
+        system: { name: 'مثل الجهاز', description: 'يتبع إعداد تقليل الحركة في النظام.' },
+        reduced: { name: 'مخفّضة', description: 'بلا انتقالات أو حركة.' },
+        full: { name: 'كاملة', description: 'دائمًا مع الحركة.' },
       },
     },
     language: {

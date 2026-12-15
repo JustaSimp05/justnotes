@@ -368,6 +368,49 @@
   --color-conflict-soft: var(--conflict-soft);
 }
 
+/*
+ * The size of the whole interface, from the settings (data-ui-size on the page). Tailwind measures
+ * spacing and text in rem, so changing the size of the root text scales all of it.
+ */
+[data-ui-size='compact'] {
+  font-size: 90%;
+}
+
+[data-ui-size='large'] {
+  font-size: 115%;
+}
+
+[data-ui-size='xlarge'] {
+  font-size: 130%;
+}
+
+/*
+ * Motion. A device that asks to reduce motion gets no transitions, unless the user chose full
+ * animations in the settings; reduced takes them away on any device. The duration is not zero so
+ * the events that wait for a transition to end still fire.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']),
+  :root:not([data-motion='full']) *,
+  :root:not([data-motion='full']) *::before,
+  :root:not([data-motion='full']) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-motion='reduced'],
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 @layer base {
   html {
     background-color: var(--surface);

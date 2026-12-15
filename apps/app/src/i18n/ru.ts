@@ -161,6 +161,7 @@ export const ru: NotesScreenLabels = {
     sections: {
       appearance: 'Внешний вид',
       notes: 'Заметки',
+      accessibility: 'Специальные возможности',
       language: 'Язык',
       shortcuts: 'Сочетания клавиш',
       about: 'О приложении',
@@ -216,6 +217,26 @@ export const ru: NotesScreenLabels = {
           name: 'Название, дата и начало',
           description: 'Показывает, когда заметка написана, и начало текста.',
         },
+      },
+    },
+    accessibility: {
+      sizeTitle: 'Размер интерфейса',
+      sizeDescription: 'Увеличивает или уменьшает кнопки, меню и тексты во всём приложении.',
+      sizes: {
+        compact: { name: 'Компактный', description: 'Больше всего на экране.' },
+        normal: { name: 'Стандартный', description: 'Привычный размер.' },
+        large: { name: 'Крупный', description: 'Всё немного крупнее.' },
+        xlarge: { name: 'Очень крупный', description: 'Самый крупный, чтобы читать без усилий.' },
+      },
+      motionTitle: 'Анимации',
+      motionDescription: 'Движения и переходы в приложении.',
+      motions: {
+        system: {
+          name: 'Как на устройстве',
+          description: 'Следует настройке системы об уменьшении движения.',
+        },
+        reduced: { name: 'Уменьшенные', description: 'Без переходов и движения.' },
+        full: { name: 'Полные', description: 'Всегда с анимацией.' },
       },
     },
     language: {

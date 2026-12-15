@@ -3,7 +3,9 @@ import {
   applyAccent,
   applyEditorFont,
   applyEditorWidth,
+  applyInterfaceSize,
   applyLanguage,
+  applyMotion,
   applyTextSize,
   applyTheme,
 } from './theme'
@@ -63,6 +65,30 @@ describe('applyEditorWidth', () => {
     expect(root).toHaveAttribute('data-editor-width', 'medium')
     applyEditorWidth('wide', root)
     expect(root).not.toHaveAttribute('data-editor-width')
+  })
+})
+
+describe('applyInterfaceSize', () => {
+  it('sets the attribute for every size but normal', () => {
+    const root = document.createElement('div')
+    applyInterfaceSize('compact', root)
+    expect(root).toHaveAttribute('data-ui-size', 'compact')
+    applyInterfaceSize('xlarge', root)
+    expect(root).toHaveAttribute('data-ui-size', 'xlarge')
+    applyInterfaceSize('normal', root)
+    expect(root).not.toHaveAttribute('data-ui-size')
+  })
+})
+
+describe('applyMotion', () => {
+  it('sets the attribute for reduced and full, and removes it for the device', () => {
+    const root = document.createElement('div')
+    applyMotion('reduced', root)
+    expect(root).toHaveAttribute('data-motion', 'reduced')
+    applyMotion('full', root)
+    expect(root).toHaveAttribute('data-motion', 'full')
+    applyMotion('system', root)
+    expect(root).not.toHaveAttribute('data-motion')
   })
 })
 

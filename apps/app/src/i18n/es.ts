@@ -148,6 +148,7 @@ export const es: NotesScreenLabels = {
     sections: {
       appearance: 'Apariencia',
       notes: 'Notas',
+      accessibility: 'Accesibilidad',
       language: 'Idioma',
       shortcuts: 'Atajos de teclado',
       about: 'Acerca de',
@@ -200,6 +201,27 @@ export const es: NotesScreenLabels = {
           name: 'Título, fecha y avance',
           description: 'Muestra cuándo se escribió y el comienzo del texto.',
         },
+      },
+    },
+    accessibility: {
+      sizeTitle: 'Tamaño de la interfaz',
+      sizeDescription:
+        'Agranda o reduce los botones, los menús y los textos de toda la aplicación.',
+      sizes: {
+        compact: { name: 'Compacto', description: 'Más cosas en pantalla.' },
+        normal: { name: 'Estándar', description: 'El tamaño de siempre.' },
+        large: { name: 'Grande', description: 'Todo un poco más grande.' },
+        xlarge: { name: 'Muy grande', description: 'Lo más grande, para leer sin esfuerzo.' },
+      },
+      motionTitle: 'Animaciones',
+      motionDescription: 'Los movimientos y las transiciones de la aplicación.',
+      motions: {
+        system: {
+          name: 'Como el dispositivo',
+          description: 'Sigue el ajuste de reducir movimiento del sistema.',
+        },
+        reduced: { name: 'Reducidas', description: 'Sin transiciones ni movimiento.' },
+        full: { name: 'Completas', description: 'Siempre con animaciones.' },
       },
     },
     language: {

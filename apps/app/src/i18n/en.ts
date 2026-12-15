@@ -147,6 +147,7 @@ export const en: NotesScreenLabels = {
     sections: {
       appearance: 'Appearance',
       notes: 'Notes',
+      accessibility: 'Accessibility',
       language: 'Language',
       shortcuts: 'Keyboard shortcuts',
       about: 'About',
@@ -205,6 +206,26 @@ export const en: NotesScreenLabels = {
           name: 'Title, date and preview',
           description: 'Shows when it was written and the start of its text.',
         },
+      },
+    },
+    accessibility: {
+      sizeTitle: 'Interface size',
+      sizeDescription: 'Makes the buttons, menus and text of the whole app bigger or smaller.',
+      sizes: {
+        compact: { name: 'Compact', description: 'More on the screen.' },
+        normal: { name: 'Standard', description: 'The usual size.' },
+        large: { name: 'Large', description: 'Everything a little bigger.' },
+        xlarge: { name: 'Extra large', description: 'The biggest, for easy reading.' },
+      },
+      motionTitle: 'Animations',
+      motionDescription: 'The movement and transitions of the app.',
+      motions: {
+        system: {
+          name: 'Like the device',
+          description: 'Follows the reduce motion setting of the system.',
+        },
+        reduced: { name: 'Reduced', description: 'No transitions or movement.' },
+        full: { name: 'Full', description: 'Always with animations.' },
       },
     },
     language: {

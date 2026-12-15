@@ -141,6 +141,7 @@ export const zh: NotesScreenLabels = {
     sections: {
       appearance: '外观',
       notes: '笔记',
+      accessibility: '辅助功能',
       language: '语言',
       shortcuts: '键盘快捷键',
       about: '关于',
@@ -187,6 +188,23 @@ export const zh: NotesScreenLabels = {
       views: {
         title: { name: '仅标题', description: '每条笔记一行。' },
         preview: { name: '标题、日期和预览', description: '显示写作时间和正文开头。' },
+      },
+    },
+    accessibility: {
+      sizeTitle: '界面大小',
+      sizeDescription: '放大或缩小整个应用的按钮、菜单和文字。',
+      sizes: {
+        compact: { name: '紧凑', description: '屏幕上显示更多内容。' },
+        normal: { name: '标准', description: '通常的大小。' },
+        large: { name: '大', description: '一切稍大一些。' },
+        xlarge: { name: '特大', description: '最大，阅读毫不费力。' },
+      },
+      motionTitle: '动画',
+      motionDescription: '应用中的动作和过渡效果。',
+      motions: {
+        system: { name: '跟随设备', description: '遵循系统的减少动态效果设置。' },
+        reduced: { name: '减弱', description: '没有过渡和动态效果。' },
+        full: { name: '完整', description: '始终带有动画。' },
       },
     },
     language: {

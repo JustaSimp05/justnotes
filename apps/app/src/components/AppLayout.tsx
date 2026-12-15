@@ -41,7 +41,7 @@ export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
 
       <aside
         id={sidebarId}
-        className={`fixed inset-y-0 start-0 z-30 w-72 shrink-0 overflow-y-auto pt-[var(--sat)] pb-[var(--sab)] ltr:pl-[var(--sal)] rtl:pr-[var(--sar)] md:p-0 border-e border-line bg-surface-raised transition-transform md:static md:visible md:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-30 w-72 max-w-[calc(100%-3.5rem)] shrink-0 overflow-y-auto pt-[var(--sat)] pb-[var(--sab)] ltr:pl-[var(--sal)] rtl:pr-[var(--sar)] md:p-0 border-e border-line bg-surface-raised transition-transform md:static md:max-w-none md:visible md:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : 'invisible translate-x-[calc(var(--flip)*-100%)]'
         }`}
       >
