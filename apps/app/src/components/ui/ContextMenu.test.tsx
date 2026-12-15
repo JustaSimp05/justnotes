@@ -153,6 +153,59 @@ describe('ContextMenu', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
+  describe('keeping the focus where it was (touch from a text editor)', () => {
+    function renderKeepFocus() {
+      const handlers = makeHandlers()
+      render(
+        <>
+          <input aria-label="Text" autoFocus />
+          <ContextMenu
+            open
+            x={10}
+            y={10}
+            items={makeItems(handlers)}
+            label="Note options"
+            keepFocus
+            onClose={handlers.onClose}
+          />
+        </>,
+      )
+      return handlers
+    }
+
+    it('does not take the focus when it opens', () => {
+      renderKeepFocus()
+      expect(screen.getByLabelText('Text')).toHaveFocus()
+    })
+
+    it('does not take the focus when an item is pressed', async () => {
+      const user = userEvent.setup()
+      const handlers = renderKeepFocus()
+      screen.getByLabelText('Text').focus()
+      await user.click(screen.getByRole('menuitem', { name: 'Rename' }))
+      expect(handlers.onRename).toHaveBeenCalledTimes(1)
+      expect(screen.getByLabelText('Text')).toHaveFocus()
+    })
+
+    it('stays open when only the height changes, like when the phone keyboard opens', () => {
+      const handlers = renderKeepFocus()
+      const height = window.innerHeight
+      window.innerHeight = height - 300
+      fireEvent.resize(window)
+      window.innerHeight = height
+      expect(handlers.onClose).not.toHaveBeenCalled()
+    })
+
+    it('closes when the width changes', () => {
+      const handlers = renderKeepFocus()
+      const width = window.innerWidth
+      window.innerWidth = width + 200
+      fireEvent.resize(window)
+      window.innerWidth = width
+      expect(handlers.onClose).toHaveBeenCalledTimes(1)
+    })
+  })
+
   it('moves the focus with the arrow keys, Home and End', async () => {
     const user = userEvent.setup()
     renderMenu()

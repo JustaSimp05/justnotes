@@ -24,6 +24,11 @@ export type ContextMenuProps = {
   items: MenuItem[]
   label: string
   onClose: () => void
+  // For a menu opened with a finger or the mouse from a text editor: the menu does not take the
+  // focus, so the cursor stays where it is and the phone keyboard stays open. Because the keyboard
+  // changes the height of the window, only a change of width closes the menu. Keyboard users open
+  // the menu with the focus inside it, so they do not use this.
+  keepFocus?: boolean
 }
 
 // Space kept between the menu and the edges of the window.
@@ -207,7 +212,14 @@ function MenuList({ items, label, autoFocus, onChoose, onBack }: MenuListProps) 
   )
 }
 
-function OpenMenu({ x, y, items, label, onClose }: Omit<ContextMenuProps, 'open'>) {
+function OpenMenu({
+  x,
+  y,
+  items,
+  label,
+  onClose,
+  keepFocus = false,
+}: Omit<ContextMenuProps, 'open'>) {
   const rootRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef(onClose)
   // Remember who had the focus, to give it back when the menu closes.
@@ -241,23 +253,27 @@ function OpenMenu({ x, y, items, label, onClose }: Omit<ContextMenuProps, 'open'
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape' || event.key === 'Tab') close()
     }
+    const width = window.innerWidth
+    function handleResize() {
+      if (!keepFocus || window.innerWidth !== width) close()
+    }
     function handleScroll(event: Event) {
       if (!isInside(event.target)) close()
     }
 
     document.addEventListener('pointerdown', handlePointerDown)
     document.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('resize', close)
+    window.addEventListener('resize', handleResize)
     window.addEventListener('blur', close)
     window.addEventListener('scroll', handleScroll, true)
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown)
       document.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('resize', close)
+      window.removeEventListener('resize', handleResize)
       window.removeEventListener('blur', close)
       window.removeEventListener('scroll', handleScroll, true)
     }
-  }, [])
+  }, [keepFocus])
 
   useEffect(() => {
     return () => {
@@ -270,12 +286,14 @@ function OpenMenu({ x, y, items, label, onClose }: Omit<ContextMenuProps, 'open'
       ref={rootRef}
       style={{ left: x, top: y }}
       onContextMenu={(event) => event.preventDefault()}
+      // Pressing the menu must not move the focus out of the text.
+      onMouseDown={keepFocus ? (event) => event.preventDefault() : undefined}
       className={`fixed z-50 min-w-48 max-w-72 ${panelStyles}`}
     >
       <MenuList
         items={items}
         label={label}
-        autoFocus
+        autoFocus={!keepFocus}
         onChoose={(item) => {
           item.onSelect?.()
           onClose()

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
@@ -127,6 +127,36 @@ describe('math button', () => {
       '\\pi',
     )
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
+  it('keeps the cursor in the text when a finger or the mouse opens the menu', async () => {
+    const user = userEvent.setup()
+    const { editorElement } = renderEditor()
+    await user.click(editorElement)
+    expect(editorElement).toHaveFocus()
+    await openMenu(user)
+    expect(editorElement).toHaveFocus()
+    await user.click(screen.getByRole('menuitem', { name: 'Templates' }))
+    expect(editorElement).toHaveFocus()
+  })
+
+  it('stays open when the phone keyboard changes the height of the window', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    await openMenu(user)
+    const height = window.innerHeight
+    window.innerHeight = height - 300
+    fireEvent.resize(window)
+    window.innerHeight = height
+    expect(screen.getByRole('menu', { name: 'Math options' })).toBeInTheDocument()
+  })
+
+  it('moves the focus into the menu when the keyboard opens it', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    screen.getByRole('button', { name: 'Math' }).focus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByRole('menuitem', { name: 'Inline formula' })).toHaveFocus()
   })
 
   it('has a name for every template and symbol', () => {

@@ -185,11 +185,15 @@ const BUTTON_CLASS =
 
 export function EditorToolbar({ editor, labels, math }: EditorToolbarProps) {
   const mathButton = useRef<HTMLButtonElement>(null)
-  const [mathMenuAt, setMathMenuAt] = useState<{ x: number; y: number } | null>(null)
+  const [mathMenuAt, setMathMenuAt] = useState<{
+    x: number
+    y: number
+    byKeyboard: boolean
+  } | null>(null)
 
-  function openMathMenu() {
+  function openMathMenu(byKeyboard: boolean) {
     const rect = mathButton.current?.getBoundingClientRect()
-    if (rect) setMathMenuAt({ x: rect.left, y: rect.bottom + 4 })
+    if (rect) setMathMenuAt({ x: rect.left, y: rect.bottom + 4, byKeyboard })
   }
 
   const states = useEditorState({
@@ -256,7 +260,10 @@ export function EditorToolbar({ editor, labels, math }: EditorToolbarProps) {
             // The open menu closes when the pointer goes down outside it. Not on this button:
             // its click closes the menu, so it does not open again right away.
             onPointerDown={(event) => event.stopPropagation()}
-            onClick={() => (mathMenuAt ? setMathMenuAt(null) : openMathMenu())}
+            // A click with no pointer (detail 0) comes from the keyboard.
+            onClick={(event) =>
+              mathMenuAt ? setMathMenuAt(null) : openMathMenu(event.detail === 0)
+            }
             className={BUTTON_CLASS}
           >
             <Glyph>∑</Glyph>
@@ -268,6 +275,7 @@ export function EditorToolbar({ editor, labels, math }: EditorToolbarProps) {
             labels={math.labels}
             onWrite={math.onWrite}
             onInsert={(kind, latex) => insertMath(editor, kind, latex)}
+            keepFocus={!(mathMenuAt?.byKeyboard ?? false)}
             onClose={() => setMathMenuAt(null)}
           />
         </div>
