@@ -1,6 +1,7 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
+import { RichTextEditor } from '../editor/RichTextEditor'
 import type { Note, NoteInput } from './types'
 
 export type NoteEditorProps = {
@@ -24,7 +25,6 @@ export function NoteEditor({
 }: NoteEditorProps) {
   const [title, setTitle] = useState(note.title)
   const [content, setContent] = useState(note.content)
-  const contentId = useId()
 
   function handleTitleChange(value: string) {
     setTitle(value)
@@ -43,17 +43,7 @@ export function NoteEditor({
         value={title}
         onChange={(event) => handleTitleChange(event.target.value)}
       />
-      <div className="flex min-h-0 flex-1 flex-col gap-1.5">
-        <label htmlFor={contentId} className="text-sm font-medium text-ink">
-          {contentLabel}
-        </label>
-        <textarea
-          id={contentId}
-          value={content}
-          onChange={(event) => handleContentChange(event.target.value)}
-          className="min-h-48 flex-1 resize-none rounded-lg border border-line bg-surface-raised p-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        />
-      </div>
+      <RichTextEditor content={note.content} onChange={handleContentChange} label={contentLabel} />
       <div className="flex justify-end">
         <Button variant="secondary" onClick={onDelete}>
           {deleteLabel}

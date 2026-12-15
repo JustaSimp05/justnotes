@@ -18,6 +18,23 @@ if (typeof HTMLDialogElement !== 'undefined') {
   }
 }
 
+// ProseMirror (the engine of the rich text editor) measures the page with APIs
+// that jsdom does not implement. These empty versions are enough for tests.
+if (typeof Range !== 'undefined') {
+  if (typeof Range.prototype.getClientRects !== 'function') {
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList
+  }
+  if (typeof Range.prototype.getBoundingClientRect !== 'function') {
+    Range.prototype.getBoundingClientRect = () => new DOMRect()
+  }
+}
+if (typeof Element !== 'undefined' && typeof Element.prototype.getClientRects !== 'function') {
+  Element.prototype.getClientRects = () => [] as unknown as DOMRectList
+}
+if (typeof document.elementFromPoint !== 'function') {
+  document.elementFromPoint = () => null
+}
+
 afterEach(() => {
   cleanup()
 })

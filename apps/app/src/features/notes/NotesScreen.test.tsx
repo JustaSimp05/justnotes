@@ -92,7 +92,7 @@ describe('NotesScreen', () => {
     render(<NotesScreen labels={labels} />)
     await user.click(await screen.findByRole('button', { name: /Ideas/ }))
     expect(await screen.findByLabelText('Title')).toHaveValue('Ideas')
-    expect(screen.getByLabelText('Content')).toHaveValue('Buy milk')
+    expect(screen.getByLabelText('Content')).toHaveTextContent('Buy milk')
   })
 
   it('saves the edits and shows them in the list', async () => {
