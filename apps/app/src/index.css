@@ -180,4 +180,16 @@
   .rich-text .ProseMirror-selectednode.tiptap-mathematics-render {
     @apply bg-accent-soft;
   }
+
+  .rich-text [data-type='block-math'] {
+    @apply my-2 overflow-x-auto py-2 text-center;
+  }
+
+  .rich-text [data-type='block-math'] .katex-display {
+    @apply m-0;
+  }
+
+  .rich-text .block-math-error {
+    @apply font-mono text-accent;
+  }
 }

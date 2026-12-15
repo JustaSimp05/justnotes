@@ -5,6 +5,7 @@ import 'katex/dist/katex.min.css'
 import { useId, useState } from 'react'
 import { parseContent, serializeContent } from './content'
 import { EditorToolbar } from './EditorToolbar'
+import { BlockMathWithDollars } from './blockMathExtension'
 import { InlineMathWithDollars } from './inlineMathExtension'
 import type { EditorToolbarLabels } from './EditorToolbar'
 import { MathEditDialog } from './MathEditDialog'
@@ -21,7 +22,7 @@ export type RichTextEditorProps = {
 }
 
 // The formula that is being edited in the dialog, and where it is in the document.
-type MathEdit = { pos: number; latex: string }
+type MathEdit = { kind: 'inline' | 'block'; pos: number; latex: string }
 
 // The editor keeps its own document while the user types.
 // Use key={note.id} so a different note starts with a fresh editor.
@@ -42,7 +43,13 @@ export function RichTextEditor({
       TaskList,
       TaskItem.configure({ nested: true }),
       InlineMathWithDollars.configure({
-        onClick: (node, pos) => setMathEdit({ pos, latex: String(node.attrs.latex ?? '') }),
+        onClick: (node, pos) =>
+          setMathEdit({ kind: 'inline', pos, latex: String(node.attrs.latex ?? '') }),
+      }),
+      BlockMathWithDollars.configure({
+        katexOptions: { displayMode: true },
+        onClick: (node, pos) =>
+          setMathEdit({ kind: 'block', pos, latex: String(node.attrs.latex ?? '') }),
       }),
     ],
     content: initialDocument,
@@ -76,11 +83,17 @@ export function RichTextEditor({
           latex={mathEdit.latex}
           labels={mathLabels}
           onSave={(latex) => {
-            editor.chain().updateInlineMath({ latex, pos: mathEdit.pos }).run()
+            const chain = editor.chain()
+            if (mathEdit.kind === 'block') chain.updateBlockMath({ latex, pos: mathEdit.pos })
+            else chain.updateInlineMath({ latex, pos: mathEdit.pos })
+            chain.run()
             closeMathDialog()
           }}
           onDelete={() => {
-            editor.chain().deleteInlineMath({ pos: mathEdit.pos }).run()
+            const chain = editor.chain()
+            if (mathEdit.kind === 'block') chain.deleteBlockMath({ pos: mathEdit.pos })
+            else chain.deleteInlineMath({ pos: mathEdit.pos })
+            chain.run()
             closeMathDialog()
           }}
           onClose={closeMathDialog}

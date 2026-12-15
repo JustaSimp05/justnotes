@@ -126,3 +126,72 @@ describe('typing and pasting formulas', () => {
     expect(latex).toEqual(['a=1', 'b=2'])
   })
 })
+
+function storedWithBlock(latex: string) {
+  return serializeContent({
+    type: 'doc',
+    content: [
+      { type: 'paragraph', content: [{ type: 'text', text: 'Solve:' }] },
+      { type: 'blockMath', attrs: { latex } },
+    ],
+  })
+}
+
+describe('block math', () => {
+  function blockOf(editorElement: HTMLElement) {
+    return editorElement.querySelector('[data-type="block-math"]')
+  }
+
+  it('draws a stored block formula in display mode', () => {
+    const { editorElement } = renderEditor(storedWithBlock('\\frac{18000}{300}'))
+    expect(blockOf(editorElement)?.querySelector('.katex-display')).not.toBeNull()
+  })
+
+  it('turns a line typed as $$x^2$$ into a block formula', async () => {
+    const user = userEvent.setup()
+    const { editorElement, onChange } = renderEditor('')
+    await user.click(editorElement)
+    await user.keyboard('$$x^2$$')
+    expect(blockOf(editorElement)).toHaveAttribute('data-latex', 'x^2')
+    expect(contentToPlainText(onChange.mock.lastCall?.[0] ?? '')).toBe('$$x^2$$\n')
+  })
+
+  it('turns a line typed as \\[x\\] into a block formula', async () => {
+    const user = userEvent.setup()
+    const { editorElement } = renderEditor('')
+    await user.click(editorElement)
+    // In user-event, [ must be doubled to type a literal bracket.
+    await user.keyboard('\\[[x=1\\]')
+    expect(blockOf(editorElement)).toHaveAttribute('data-latex', 'x=1')
+  })
+
+  it('keeps a single-dollar formula inline', async () => {
+    const user = userEvent.setup()
+    const { editorElement, formula } = renderEditor('')
+    await user.click(editorElement)
+    await user.keyboard('$x$')
+    expect(formula()).toHaveAttribute('data-latex', 'x')
+    expect(blockOf(editorElement)).toBeNull()
+  })
+
+  it('edits a block formula in the same window', async () => {
+    const user = userEvent.setup()
+    const { editorElement, onChange } = renderEditor(storedWithBlock('x=1'))
+    await user.click(blockOf(editorElement)!)
+    const field = await screen.findByLabelText('Formula (LaTeX)')
+    expect(field).toHaveValue('x=1')
+    await user.clear(field)
+    await user.type(field, 'x=2')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(blockOf(editorElement)).toHaveAttribute('data-latex', 'x=2')
+    expect(contentToPlainText(onChange.mock.lastCall?.[0] ?? '')).toBe('Solve:\n$$x=2$$\n')
+  })
+
+  it('deletes a block formula from the edit window', async () => {
+    const user = userEvent.setup()
+    const { editorElement } = renderEditor(storedWithBlock('x=1'))
+    await user.click(blockOf(editorElement)!)
+    await user.click(await screen.findByRole('button', { name: 'Delete formula' }))
+    expect(blockOf(editorElement)).toBeNull()
+  })
+})

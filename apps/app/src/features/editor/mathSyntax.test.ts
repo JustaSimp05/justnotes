@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findPastedInlineMath, findTypedInlineMath } from './mathSyntax'
+import { findPastedInlineMath, findTypedBlockMath, findTypedInlineMath } from './mathSyntax'
 
 describe('findTypedInlineMath', () => {
   it('finds a formula that ends where the text ends', () => {
@@ -66,5 +66,33 @@ describe('findPastedInlineMath', () => {
 
   it('finds nothing in a text without formulas', () => {
     expect(findPastedInlineMath('Just words')).toEqual([])
+  })
+})
+
+describe('findTypedBlockMath', () => {
+  it('finds a line that is only a $$ formula', () => {
+    expect(findTypedBlockMath('$$x^2$$')).toEqual({
+      index: 0,
+      text: '$$x^2$$',
+      data: { latex: 'x^2' },
+    })
+  })
+
+  it('finds a line that is only a \\[ formula, with or without spaces', () => {
+    expect(findTypedBlockMath('\\[ x=\\frac{18,000}{300} \\]')?.data.latex).toBe(
+      'x=\\frac{18,000}{300}',
+    )
+    expect(findTypedBlockMath('\\[x\\]')?.data.latex).toBe('x')
+  })
+
+  it('ignores text around the formula and empty formulas', () => {
+    expect(findTypedBlockMath('so $$x$$')).toBeNull()
+    expect(findTypedBlockMath('$$x$$ done')).toBeNull()
+    expect(findTypedBlockMath('$$$$')).toBeNull()
+    expect(findTypedBlockMath('\\[  \\]')).toBeNull()
+  })
+
+  it('does not take a single-dollar formula', () => {
+    expect(findTypedBlockMath('$x$')).toBeNull()
   })
 })

@@ -48,3 +48,12 @@ export function findPastedInlineMath(text: string): MathMatch[] {
   }
   return matches.sort((a, b) => a.index - b.index)
 }
+
+// Used while typing a block formula: the whole text of the line must be the formula,
+// written as $$...$$ or \[...\].
+export function findTypedBlockMath(text: string): MathMatch | null {
+  const match = /^(?:\$\$([^$\n]+)\$\$|\\\[\s*([^\n]+?)\s*\\\])$/.exec(text)
+  const latex = match?.[1] ?? match?.[2]
+  if (!match || latex === undefined || latex.trim() === '') return null
+  return { index: 0, text: match[0], data: { latex: latex.trim() } }
+}
