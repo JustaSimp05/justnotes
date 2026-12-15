@@ -1,3 +1,4 @@
+import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { useId, useState } from 'react'
@@ -18,14 +19,18 @@ export function RichTextEditor({ content, onChange, label }: RichTextEditorProps
   const [initialDocument] = useState(() => parseContent(content))
 
   const editor = useEditor({
-    extensions: [StarterKit],
+    extensions: [
+      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      TaskList,
+      TaskItem.configure({ nested: true }),
+    ],
     content: initialDocument,
     editorProps: {
       attributes: {
         role: 'textbox',
         'aria-multiline': 'true',
         'aria-labelledby': labelId,
-        class: 'flex-1 p-3 text-base text-ink outline-none',
+        class: 'rich-text flex-1 p-3 text-base text-ink outline-none',
       },
     },
     onUpdate: ({ editor: updated }) => onChange(serializeContent(updated.getJSON())),
