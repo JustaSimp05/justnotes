@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0-alpha.1] - 2026-12-15
+
+### Added
+
+- Rich text editor for notes: headings, bold, italic, underline, strikethrough, code, bulleted, numbered and task lists, indent and outdent, quotes, code blocks and separator lines. Every action has a button with its shortcut in the tooltip.
+- Math formulas, drawn with KaTeX and working offline: inline formulas (`$x^2$`) and block formulas (`$$x^2$$`, `\[ x^2 \]`). Click a formula to edit or delete it.
+- One math button in the toolbar with a menu: inline formula, block formula, templates (fraction, square root, power, subscript, sum, integral, limit), Greek letters and operators.
+- Live preview while writing a formula, with a message when it is empty or not valid yet.
+- Pasting formulas: text copied from AI chats, web pages and documents becomes real formulas, whether they are written as `\[ ... \]`, `$$ ... $$`, `\( ... \)`, `$ ... $`, or drawn with KaTeX or MathML. Text without formulas is pasted as before.
+
+### Changed
+
+- Notes are now stored as rich text. Notes written before this version are kept and shown as plain paragraphs; they are converted only when edited.
+
 ## [0.3.0-alpha.1] - 2026-12-14
 
 ### Added
