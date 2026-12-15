@@ -27,6 +27,8 @@ describe('parseStoredSettings', () => {
     ['an unknown language', JSON.stringify({ language: { value: 'xx', updatedAt: 1 } })],
     ['an unknown accent', JSON.stringify({ accent: { value: 'yellow', updatedAt: 1 } })],
     ['an unknown text size', JSON.stringify({ textSize: { value: 'huge', updatedAt: 1 } })],
+    ['an unknown editor font', JSON.stringify({ editorFont: { value: 'comic', updatedAt: 1 } })],
+    ['an unknown editor width', JSON.stringify({ editorWidth: { value: 'huge', updatedAt: 1 } })],
     ['a theme that is not an object', JSON.stringify({ theme: 'dark' })],
   ])('ignores %s', (_name, text) => {
     expect(parseStoredSettings(text)).toEqual({})
@@ -35,6 +37,17 @@ describe('parseStoredSettings', () => {
   it('reads the text size', () => {
     const text = JSON.stringify({ textSize: { value: 'large', updatedAt: 8 } })
     expect(parseStoredSettings(text)).toEqual({ textSize: { value: 'large', updatedAt: 8 } })
+  })
+
+  it('reads the editor font and width', () => {
+    const text = JSON.stringify({
+      editorFont: { value: 'serif', updatedAt: 3 },
+      editorWidth: { value: 'narrow', updatedAt: 4 },
+    })
+    expect(parseStoredSettings(text)).toEqual({
+      editorFont: { value: 'serif', updatedAt: 3 },
+      editorWidth: { value: 'narrow', updatedAt: 4 },
+    })
   })
 
   it('ignores settings it does not know', () => {
@@ -50,6 +63,9 @@ describe('resolveSettings', () => {
     expect(DEFAULT_SETTINGS.textSize).toBe('normal')
     expect(DEFAULT_SETTINGS.accent).toBe('red')
     expect(DEFAULT_SETTINGS.language).toBe('es')
+    // The editor looks as it always did until the user changes it.
+    expect(DEFAULT_SETTINGS.editorFont).toBe('sans')
+    expect(DEFAULT_SETTINGS.editorWidth).toBe('wide')
   })
 
   it('uses the saved value over the default', () => {

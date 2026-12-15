@@ -35,6 +35,12 @@ export const settingsLabels: SettingsLabels = {
       violet: 'Violet',
       pink: 'Pink',
     },
+    editorFontTitle: 'Editor font',
+    editorFontDescription: 'Typeface of the editor.',
+    editorFonts: { sans: 'Sans-serif', serif: 'Serif', mono: 'Monospace' },
+    editorWidthTitle: 'Text width',
+    editorWidthDescription: 'Width of the column of the editor.',
+    editorWidths: { narrow: 'Narrow', medium: 'Medium', wide: 'Wide' },
   },
   language: {
     title: 'Language',

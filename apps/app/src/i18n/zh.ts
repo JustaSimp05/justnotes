@@ -161,6 +161,12 @@ export const zh: NotesScreenLabels = {
         violet: '紫色',
         pink: '粉色',
       },
+      editorFontTitle: '编辑器字体',
+      editorFontDescription: '笔记使用的字体。',
+      editorFonts: { sans: '无衬线', serif: '衬线', mono: '等宽' },
+      editorWidthTitle: '文本宽度',
+      editorWidthDescription: '书写区域的宽度。',
+      editorWidths: { narrow: '窄', medium: '中', wide: '宽' },
     },
     language: {
       title: '语言',

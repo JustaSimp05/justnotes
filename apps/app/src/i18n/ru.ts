@@ -189,6 +189,12 @@ export const ru: NotesScreenLabels = {
         violet: 'Фиолетовый',
         pink: 'Розовый',
       },
+      editorFontTitle: 'Шрифт редактора',
+      editorFontDescription: 'Шрифт ваших заметок.',
+      editorFonts: { sans: 'Без засечек', serif: 'С засечками', mono: 'Моноширинный' },
+      editorWidthTitle: 'Ширина текста',
+      editorWidthDescription: 'Ширина колонки, в которой вы пишете.',
+      editorWidths: { narrow: 'Узкая', medium: 'Средняя', wide: 'Широкая' },
     },
     language: {
       title: 'Язык',

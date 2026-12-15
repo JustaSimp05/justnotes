@@ -175,6 +175,12 @@ export const pt: NotesScreenLabels = {
         violet: 'Violeta',
         pink: 'Rosa',
       },
+      editorFontTitle: 'Fonte do editor',
+      editorFontDescription: 'O tipo de letra das suas notas.',
+      editorFonts: { sans: 'Sem serifa', serif: 'Com serifa', mono: 'Monoespaçada' },
+      editorWidthTitle: 'Largura do texto',
+      editorWidthDescription: 'Largura da coluna onde você escreve.',
+      editorWidths: { narrow: 'Estreita', medium: 'Média', wide: 'Larga' },
     },
     language: {
       title: 'Idioma',

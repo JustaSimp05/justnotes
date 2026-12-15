@@ -43,7 +43,7 @@ export function NoteEditor({
   }
 
   return (
-    <div className="flex h-full flex-col gap-4">
+    <div className="mx-auto flex h-full w-full max-w-[var(--editor-max-width)] flex-col gap-4">
       <TextField
         label={titleLabel}
         value={title}

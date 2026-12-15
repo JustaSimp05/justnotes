@@ -1,6 +1,6 @@
 import { languageDirection, languageTag } from '../../i18n/languages'
 import type { LanguageCode } from '../../i18n/languages'
-import type { AccentChoice, TextSize, ThemeChoice } from './settings'
+import type { AccentChoice, EditorFont, EditorWidth, TextSize, ThemeChoice } from './settings'
 
 // "system" has no attribute: the colors follow the light or dark mode of the device.
 // Light and dark set the attribute that the color tokens in index.css look for.
@@ -14,6 +14,18 @@ export function applyTheme(theme: ThemeChoice, root: HTMLElement = document.docu
 export function applyTextSize(size: TextSize, root: HTMLElement = document.documentElement) {
   if (size === 'normal') root.removeAttribute('data-text-size')
   else root.setAttribute('data-text-size', size)
+}
+
+// The typeface of the editor. The sans-serif one is the one of index.css with no attribute.
+export function applyEditorFont(font: EditorFont, root: HTMLElement = document.documentElement) {
+  if (font === 'sans') root.removeAttribute('data-editor-font')
+  else root.setAttribute('data-editor-font', font)
+}
+
+// The width of the column of the editor. Wide is the one of index.css with no attribute.
+export function applyEditorWidth(width: EditorWidth, root: HTMLElement = document.documentElement) {
+  if (width === 'wide') root.removeAttribute('data-editor-width')
+  else root.setAttribute('data-editor-width', width)
 }
 
 // The accent color. Red is the one of index.css with no attribute; the others are painted by

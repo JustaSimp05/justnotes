@@ -196,6 +196,12 @@ export const ar: NotesScreenLabels = {
         violet: 'بنفسجي',
         pink: 'وردي',
       },
+      editorFontTitle: 'خط المحرر',
+      editorFontDescription: 'نوع الخط لملاحظاتك.',
+      editorFonts: { sans: 'بدون زخارف', serif: 'بزخارف', mono: 'أحادي المسافة' },
+      editorWidthTitle: 'عرض النص',
+      editorWidthDescription: 'عرض العمود الذي تكتب فيه.',
+      editorWidths: { narrow: 'ضيق', medium: 'متوسط', wide: 'عريض' },
     },
     language: {
       title: 'اللغة',

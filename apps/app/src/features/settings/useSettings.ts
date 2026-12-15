@@ -4,7 +4,14 @@ import type { SettingKey, SettingsValues } from './settings'
 import { getDefaultStore, SettingsContext } from './settingsContext'
 import { resolveLanguage } from '../../i18n/languages'
 import type { LanguageCode } from '../../i18n/languages'
-import { applyAccent, applyLanguage, applyTextSize, applyTheme } from './theme'
+import {
+  applyAccent,
+  applyEditorFont,
+  applyEditorWidth,
+  applyLanguage,
+  applyTextSize,
+  applyTheme,
+} from './theme'
 
 export function useSetting<K extends SettingKey>(
   key: K,
@@ -20,12 +27,14 @@ export function useLanguage(): LanguageCode {
   return resolveLanguage(choice, navigator.languages)
 }
 
-// Keeps the page painted with the theme, the text size, the accent and the language of the settings.
+// Keeps the page painted with the theme, the text size, the accent, the editor and the language of the settings.
 // Call it once, at the top of the app.
 export function useApplyAppearance() {
   const [theme] = useSetting('theme')
   const [textSize] = useSetting('textSize')
   const [accent] = useSetting('accent')
+  const [editorFont] = useSetting('editorFont')
+  const [editorWidth] = useSetting('editorWidth')
   const language = useLanguage()
   useEffect(() => {
     applyTheme(theme)
@@ -36,6 +45,12 @@ export function useApplyAppearance() {
   useEffect(() => {
     applyAccent(accent)
   }, [accent])
+  useEffect(() => {
+    applyEditorFont(editorFont)
+  }, [editorFont])
+  useEffect(() => {
+    applyEditorWidth(editorWidth)
+  }, [editorWidth])
   useEffect(() => {
     applyLanguage(language)
   }, [language])

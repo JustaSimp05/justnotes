@@ -47,6 +47,8 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-theme')
   document.documentElement.removeAttribute('data-text-size')
   document.documentElement.removeAttribute('data-accent')
+  document.documentElement.removeAttribute('data-editor-font')
+  document.documentElement.removeAttribute('data-editor-width')
 })
 
 describe('SettingsWindow', () => {
@@ -100,6 +102,35 @@ describe('SettingsWindow', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: 'Normal' }))
     expect(document.documentElement).not.toHaveAttribute('data-text-size')
+  })
+
+  it('applies and saves the editor font that is chosen', async () => {
+    const store = renderWindow()
+    expect(screen.getByRole('radio', { name: 'Sans-serif' })).toBeChecked()
+    expect(document.documentElement).not.toHaveAttribute('data-editor-font')
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Serif' }))
+    expect(document.documentElement).toHaveAttribute('data-editor-font', 'serif')
+    expect(store.getSnapshot().editorFont?.value).toBe('serif')
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Sans-serif' }))
+    expect(document.documentElement).not.toHaveAttribute('data-editor-font')
+  })
+
+  it('applies and saves the editor width that is chosen', async () => {
+    const store = renderWindow()
+    expect(screen.getByRole('radio', { name: 'Wide' })).toBeChecked()
+    expect(document.documentElement).not.toHaveAttribute('data-editor-width')
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Narrow' }))
+    expect(document.documentElement).toHaveAttribute('data-editor-width', 'narrow')
+    expect(store.getSnapshot().editorWidth?.value).toBe('narrow')
+    // The text size and the font are not touched by it.
+    expect(store.getSnapshot().textSize).toBeUndefined()
+    expect(store.getSnapshot().editorFont).toBeUndefined()
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Wide' }))
+    expect(document.documentElement).not.toHaveAttribute('data-editor-width')
   })
 
   it('closes with the close button', async () => {

@@ -167,6 +167,12 @@ export const hi: NotesScreenLabels = {
         violet: 'बैंगनी',
         pink: 'गुलाबी',
       },
+      editorFontTitle: 'एडिटर का फ़ॉन्ट',
+      editorFontDescription: 'आपके नोट का अक्षर-रूप।',
+      editorFonts: { sans: 'सैन्स-सेरिफ़', serif: 'सेरिफ़', mono: 'मोनोस्पेस' },
+      editorWidthTitle: 'टेक्स्ट की चौड़ाई',
+      editorWidthDescription: 'जिस कॉलम में आप लिखते हैं उसकी चौड़ाई।',
+      editorWidths: { narrow: 'संकरी', medium: 'मध्यम', wide: 'चौड़ी' },
     },
     language: {
       title: 'भाषा',

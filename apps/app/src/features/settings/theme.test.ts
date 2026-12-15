@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { applyAccent, applyLanguage, applyTextSize, applyTheme } from './theme'
+import {
+  applyAccent,
+  applyEditorFont,
+  applyEditorWidth,
+  applyLanguage,
+  applyTextSize,
+  applyTheme,
+} from './theme'
 
 describe('applyTheme', () => {
   it('sets the attribute for light and dark', () => {
@@ -32,6 +39,30 @@ describe('applyTextSize', () => {
     applyTextSize('large', root)
     applyTextSize('normal', root)
     expect(root).not.toHaveAttribute('data-text-size')
+  })
+})
+
+describe('applyEditorFont', () => {
+  it('sets the attribute for serif and mono, and removes it for sans', () => {
+    const root = document.createElement('div')
+    applyEditorFont('serif', root)
+    expect(root).toHaveAttribute('data-editor-font', 'serif')
+    applyEditorFont('mono', root)
+    expect(root).toHaveAttribute('data-editor-font', 'mono')
+    applyEditorFont('sans', root)
+    expect(root).not.toHaveAttribute('data-editor-font')
+  })
+})
+
+describe('applyEditorWidth', () => {
+  it('sets the attribute for narrow and medium, and removes it for wide', () => {
+    const root = document.createElement('div')
+    applyEditorWidth('narrow', root)
+    expect(root).toHaveAttribute('data-editor-width', 'narrow')
+    applyEditorWidth('medium', root)
+    expect(root).toHaveAttribute('data-editor-width', 'medium')
+    applyEditorWidth('wide', root)
+    expect(root).not.toHaveAttribute('data-editor-width')
   })
 })
 

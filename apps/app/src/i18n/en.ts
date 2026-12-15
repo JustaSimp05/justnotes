@@ -175,6 +175,12 @@ export const en: NotesScreenLabels = {
         violet: 'Violet',
         pink: 'Pink',
       },
+      editorFontTitle: 'Editor font',
+      editorFontDescription: 'The typeface of your notes.',
+      editorFonts: { sans: 'Sans-serif', serif: 'Serif', mono: 'Monospace' },
+      editorWidthTitle: 'Text width',
+      editorWidthDescription: 'How wide the column where you write is.',
+      editorWidths: { narrow: 'Narrow', medium: 'Medium', wide: 'Wide' },
     },
     language: {
       title: 'Language',

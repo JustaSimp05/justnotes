@@ -167,6 +167,12 @@ export const ja: NotesScreenLabels = {
         violet: '紫',
         pink: 'ピンク',
       },
+      editorFontTitle: 'エディターのフォント',
+      editorFontDescription: 'ノートの書体。',
+      editorFonts: { sans: 'ゴシック体', serif: '明朝体', mono: '等幅' },
+      editorWidthTitle: 'テキストの幅',
+      editorWidthDescription: '書き込む欄の幅。',
+      editorWidths: { narrow: '狭い', medium: '中間', wide: '広い' },
     },
     language: {
       title: '言語',

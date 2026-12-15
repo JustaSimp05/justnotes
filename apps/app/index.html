@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>app</title>
     <script>
-      // Applies the saved theme, text size, accent and direction before the first paint, so there is no flash.
+      // Applies the saved theme, text size, accent, editor and direction before the first paint, so there is no flash.
       // The key and the shape are the ones of features/settings (settingsStore.ts).
       try {
         var saved = JSON.parse(localStorage.getItem('justnotes.settings') || '{}')
@@ -25,6 +25,14 @@
         if (language === 'ar' || language === 'ur') {
           document.documentElement.setAttribute('lang', language)
           document.documentElement.setAttribute('dir', 'rtl')
+        }
+        var font = saved.editorFont && saved.editorFont.value
+        if (font === 'serif' || font === 'mono') {
+          document.documentElement.setAttribute('data-editor-font', font)
+        }
+        var width = saved.editorWidth && saved.editorWidth.value
+        if (width === 'narrow' || width === 'medium') {
+          document.documentElement.setAttribute('data-editor-width', width)
         }
         var accent = saved.accent && saved.accent.value
         if (['orange', 'green', 'teal', 'blue', 'violet', 'pink'].indexOf(accent) !== -1) {

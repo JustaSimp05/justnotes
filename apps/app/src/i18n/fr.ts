@@ -174,6 +174,12 @@ export const fr: NotesScreenLabels = {
         violet: 'Violet',
         pink: 'Rose',
       },
+      editorFontTitle: 'Police de l’éditeur',
+      editorFontDescription: 'La police de vos notes.',
+      editorFonts: { sans: 'Sans empattement', serif: 'Avec empattement', mono: 'Monospace' },
+      editorWidthTitle: 'Largeur du texte',
+      editorWidthDescription: 'Largeur de la colonne où vous écrivez.',
+      editorWidths: { narrow: 'Étroite', medium: 'Moyenne', wide: 'Large' },
     },
     language: {
       title: 'Langue',

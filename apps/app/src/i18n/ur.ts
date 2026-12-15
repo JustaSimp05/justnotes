@@ -170,6 +170,12 @@ export const ur: NotesScreenLabels = {
         violet: 'بنفشی',
         pink: 'گلابی',
       },
+      editorFontTitle: 'ایڈیٹر کا فونٹ',
+      editorFontDescription: 'آپ کے نوٹ کا فونٹ۔',
+      editorFonts: { sans: 'سان سیرف', serif: 'سیرف', mono: 'مونو اسپیس' },
+      editorWidthTitle: 'متن کی چوڑائی',
+      editorWidthDescription: 'جس کالم میں آپ لکھتے ہیں اس کی چوڑائی۔',
+      editorWidths: { narrow: 'تنگ', medium: 'درمیانی', wide: 'چوڑی' },
     },
     language: {
       title: 'زبان',

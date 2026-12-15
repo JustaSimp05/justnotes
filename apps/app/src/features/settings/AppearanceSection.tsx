@@ -1,6 +1,6 @@
 import { useSetting } from './useSettings'
 import { ACCENT_CHOICES } from './settings'
-import type { AccentChoice, TextSize, ThemeChoice } from './settings'
+import type { AccentChoice, EditorFont, EditorWidth, TextSize, ThemeChoice } from './settings'
 
 export type AppearanceLabels = {
   themeTitle: string
@@ -12,6 +12,12 @@ export type AppearanceLabels = {
   accentTitle: string
   accentDescription: string
   accents: Record<AccentChoice, string>
+  editorFontTitle: string
+  editorFontDescription: string
+  editorFonts: Record<EditorFont, string>
+  editorWidthTitle: string
+  editorWidthDescription: string
+  editorWidths: Record<EditorWidth, string>
 }
 
 const THEME_ORDER: ThemeChoice[] = ['system', 'light', 'dark']
@@ -22,6 +28,23 @@ const TEXT_SIZE_PREVIEW: Record<TextSize, string> = {
   small: 'text-sm',
   normal: 'text-base',
   large: 'text-xl',
+}
+
+const EDITOR_FONT_ORDER: EditorFont[] = ['sans', 'serif', 'mono']
+const EDITOR_WIDTH_ORDER: EditorWidth[] = ['narrow', 'medium', 'wide']
+
+// The letters of each typeface in the picker, written in that typeface.
+const EDITOR_FONT_PREVIEW: Record<EditorFont, string> = {
+  sans: 'font-sans',
+  serif: 'font-serif',
+  mono: 'font-mono',
+}
+
+// How much of the line each width takes in its drawing.
+const EDITOR_WIDTH_PREVIEW: Record<EditorWidth, string> = {
+  narrow: 'w-1/3',
+  medium: 'w-2/3',
+  wide: 'w-full',
 }
 
 // A small drawing of the app in one theme. The data-theme attribute paints it with that
@@ -49,6 +72,8 @@ export function AppearanceSection({ labels }: { labels: AppearanceLabels }) {
   const [theme, setTheme] = useSetting('theme')
   const [textSize, setTextSize] = useSetting('textSize')
   const [accent, setAccent] = useSetting('accent')
+  const [editorFont, setEditorFont] = useSetting('editorFont')
+  const [editorWidth, setEditorWidth] = useSetting('editorWidth')
 
   return (
     <div className="flex flex-col gap-8">
@@ -108,6 +133,82 @@ export function AppearanceSection({ labels }: { labels: AppearanceLabels }) {
                 Aa
               </span>
               <span className="text-sm font-medium">{labels.textSizes[choice]}</span>
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div>
+          <h3 className="text-base font-semibold">{labels.editorFontTitle}</h3>
+          <p className="text-sm text-ink-muted">{labels.editorFontDescription}</p>
+        </div>
+        <div
+          role="radiogroup"
+          aria-label={labels.editorFontTitle}
+          className="grid grid-cols-3 gap-3"
+        >
+          {EDITOR_FONT_ORDER.map((choice) => (
+            <label
+              key={choice}
+              className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-line bg-surface-raised p-3 transition-colors hover:bg-accent-soft has-checked:border-accent has-checked:ring-2 has-checked:ring-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            >
+              <input
+                type="radio"
+                name="editorFont"
+                value={choice}
+                checked={editorFont === choice}
+                onChange={() => setEditorFont(choice)}
+                className="sr-only"
+              />
+              {/* The letters are Latin on purpose: they show the shape of the typeface. */}
+              <span
+                aria-hidden="true"
+                dir="ltr"
+                lang="en"
+                className={`text-xl font-semibold ${EDITOR_FONT_PREVIEW[choice]}`}
+              >
+                Aa
+              </span>
+              <span className="text-center text-sm font-medium">{labels.editorFonts[choice]}</span>
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div>
+          <h3 className="text-base font-semibold">{labels.editorWidthTitle}</h3>
+          <p className="text-sm text-ink-muted">{labels.editorWidthDescription}</p>
+        </div>
+        <div
+          role="radiogroup"
+          aria-label={labels.editorWidthTitle}
+          className="grid grid-cols-3 gap-3"
+        >
+          {EDITOR_WIDTH_ORDER.map((choice) => (
+            <label
+              key={choice}
+              className="flex cursor-pointer flex-col gap-2 rounded-xl border border-line bg-surface-raised p-3 transition-colors hover:bg-accent-soft has-checked:border-accent has-checked:ring-2 has-checked:ring-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            >
+              <input
+                type="radio"
+                name="editorWidth"
+                value={choice}
+                checked={editorWidth === choice}
+                onChange={() => setEditorWidth(choice)}
+                className="sr-only"
+              />
+              {/* The column of text, centered, as wide as the choice makes it. */}
+              <span
+                aria-hidden="true"
+                className="flex h-10 flex-col items-center justify-center gap-1 rounded-md border border-line bg-surface"
+              >
+                <span className={`h-1 rounded-full bg-ink-muted ${EDITOR_WIDTH_PREVIEW[choice]}`} />
+                <span className={`h-1 rounded-full bg-line ${EDITOR_WIDTH_PREVIEW[choice]}`} />
+                <span className={`h-1 rounded-full bg-ink-muted ${EDITOR_WIDTH_PREVIEW[choice]}`} />
+              </span>
+              <span className="text-center text-sm font-medium">{labels.editorWidths[choice]}</span>
             </label>
           ))}
         </div>

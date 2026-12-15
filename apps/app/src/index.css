@@ -286,6 +286,28 @@
   --editor-font-size: 1.25rem;
 }
 
+/* The typeface and the width of the column of the editor, from the settings. */
+:root {
+  --editor-font-family: var(--font-sans);
+  --editor-max-width: none;
+}
+
+[data-editor-font='serif'] {
+  --editor-font-family: ui-serif, Georgia, Cambria, 'Times New Roman', 'Noto Serif', serif;
+}
+
+[data-editor-font='mono'] {
+  --editor-font-family: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace;
+}
+
+[data-editor-width='narrow'] {
+  --editor-max-width: 36rem;
+}
+
+[data-editor-width='medium'] {
+  --editor-max-width: 48rem;
+}
+
 /*
  * Safe areas: the space taken by the status bar, the navigation bar and
  * the notch on phones. Capacitor injects --safe-area-inset-* on Android;
@@ -369,6 +391,7 @@
    * The headings use em, so they grow and shrink with it.
    */
   .rich-text {
+    font-family: var(--editor-font-family);
     font-size: var(--editor-font-size);
   }
 

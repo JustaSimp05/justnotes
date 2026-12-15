@@ -10,6 +10,12 @@ export type ThemeChoice = 'system' | 'light' | 'dark'
 
 export type TextSize = 'small' | 'normal' | 'large'
 
+// The typeface of the text of the editor.
+export type EditorFont = 'sans' | 'serif' | 'mono'
+
+// How wide the column of the editor is. Wide is all the room there is, as it always was.
+export type EditorWidth = 'narrow' | 'medium' | 'wide'
+
 // The colors the user can pick for the accent. Yellow is not here on purpose: it is reserved for
 // notes in conflict. The colors themselves are in index.css.
 export const ACCENT_CHOICES = ['red', 'orange', 'green', 'teal', 'blue', 'violet', 'pink'] as const
@@ -19,6 +25,8 @@ export type SettingsValues = {
   theme: ThemeChoice
   textSize: TextSize
   accent: AccentChoice
+  editorFont: EditorFont
+  editorWidth: EditorWidth
   // The language of the app. Spanish until the user chooses another or "system".
   language: LanguageChoice
   // The shortcuts the user changed, by action. An action that is not here has its default.
@@ -31,6 +39,8 @@ export const DEFAULT_SETTINGS: SettingsValues = {
   theme: 'system',
   textSize: 'normal',
   accent: 'red',
+  editorFont: 'sans',
+  editorWidth: 'wide',
   language: 'es',
   shortcuts: {},
 }
@@ -45,6 +55,10 @@ const ACCEPTED_VALUES: { [K in SettingKey]: (value: unknown) => value is Setting
   textSize: (value): value is TextSize =>
     value === 'small' || value === 'normal' || value === 'large',
   accent: (value): value is AccentChoice => ACCENT_CHOICES.some((accent) => accent === value),
+  editorFont: (value): value is EditorFont =>
+    value === 'sans' || value === 'serif' || value === 'mono',
+  editorWidth: (value): value is EditorWidth =>
+    value === 'narrow' || value === 'medium' || value === 'wide',
   language: isLanguageChoice,
   shortcuts: (value): value is ShortcutOverrides =>
     isRecord(value) && Object.values(value).every((shortcut) => typeof shortcut === 'string'),
@@ -82,6 +96,10 @@ export function parseStoredSettings(text: string | null): StoredSettings {
   if (textSize) stored.textSize = textSize
   const accent = readSetting('accent', raw)
   if (accent) stored.accent = accent
+  const editorFont = readSetting('editorFont', raw)
+  if (editorFont) stored.editorFont = editorFont
+  const editorWidth = readSetting('editorWidth', raw)
+  if (editorWidth) stored.editorWidth = editorWidth
   const language = readSetting('language', raw)
   if (language) stored.language = language
   const shortcuts = readSetting('shortcuts', raw)
@@ -95,6 +113,8 @@ export function resolveSettings(stored: StoredSettings): SettingsValues {
     theme: stored.theme?.value ?? DEFAULT_SETTINGS.theme,
     textSize: stored.textSize?.value ?? DEFAULT_SETTINGS.textSize,
     accent: stored.accent?.value ?? DEFAULT_SETTINGS.accent,
+    editorFont: stored.editorFont?.value ?? DEFAULT_SETTINGS.editorFont,
+    editorWidth: stored.editorWidth?.value ?? DEFAULT_SETTINGS.editorWidth,
     language: stored.language?.value ?? DEFAULT_SETTINGS.language,
     shortcuts: stored.shortcuts?.value ?? DEFAULT_SETTINGS.shortcuts,
   }
