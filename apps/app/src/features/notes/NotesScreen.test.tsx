@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { toolbarLabels } from '../../test/toolbarLabels'
 import { addFolder } from '../folders/operations'
 import { getFolder } from '../folders/storage'
 import { db } from './db'
@@ -18,6 +19,7 @@ const labels: NotesScreenLabels = {
   noNoteSelected: 'Pick a note',
   title: 'Title',
   content: 'Content',
+  editorToolbar: toolbarLabels,
   deleteNote: 'Delete note',
   deleteTitle: 'Delete this note?',
   deleteMessage: 'The note will leave your list.',
@@ -92,7 +94,7 @@ describe('NotesScreen', () => {
     render(<NotesScreen labels={labels} />)
     await user.click(await screen.findByRole('button', { name: /Ideas/ }))
     expect(await screen.findByLabelText('Title')).toHaveValue('Ideas')
-    expect(screen.getByLabelText('Content')).toHaveValue('Buy milk')
+    expect(screen.getByLabelText('Content')).toHaveTextContent('Buy milk')
   })
 
   it('saves the edits and shows them in the list', async () => {
