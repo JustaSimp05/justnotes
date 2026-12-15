@@ -57,4 +57,10 @@ describe('applyLanguage', () => {
     expect(root.lang).toBe('en')
     expect(root.dir).toBe('ltr')
   })
+
+  it('uses the tag that picks the right fonts for Chinese', () => {
+    const root = document.createElement('div')
+    applyLanguage('zh', root)
+    expect(root.lang).toBe('zh-Hans')
+  })
 })

@@ -89,9 +89,29 @@ describe('LABELS', () => {
   })
 
   it('translates each language: none is a copy of English', () => {
-    for (const code of ['fr', 'pt', 'ru'] as const) {
+    for (const code of ['fr', 'pt', 'ru', 'zh', 'hi', 'ja'] as const) {
       expect(LABELS[code].newNote, code).not.toBe(LABELS.en.newNote)
       expect(LABELS[code].settings.title, code).not.toBe(LABELS.en.settings.title)
     }
+  })
+
+  it('counts notes and subfolders in Chinese, Hindi and Japanese', () => {
+    const folder = {
+      id: 'f',
+      name: 'X',
+      parentId: null,
+      createdAt: 0,
+      updatedAt: 0,
+      deletedAt: null,
+    }
+    expect(LABELS.zh.folderDialogs.deleteMessage(folder, { notes: 2, subfolders: 1 })).toContain(
+      '2 条笔记和1 个子文件夹',
+    )
+    expect(LABELS.hi.folderDialogs.deleteMessage(folder, { notes: 2, subfolders: 1 })).toContain(
+      '2 नोट और 1 उप-फ़ोल्डर',
+    )
+    expect(LABELS.ja.folderDialogs.deleteMessage(folder, { notes: 2, subfolders: 1 })).toContain(
+      '2件のノート、1個のサブフォルダ',
+    )
   })
 })

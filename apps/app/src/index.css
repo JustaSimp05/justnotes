@@ -289,6 +289,28 @@
   --sal: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
 }
 
+/*
+ * The fonts of the scripts that Inter does not have. The page has the lang attribute of the
+ * language, so each one gets the fonts that fit it. Inter stays first for the Latin letters.
+ */
+:root:lang(zh-Hans) {
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei UI',
+    'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+}
+
+:root:lang(ja) {
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI',
+    'Meiryo UI', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+}
+
+:root:lang(hi) {
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Nirmala UI', 'Noto Sans Devanagari',
+    'Kohinoor Devanagari', sans-serif;
+}
+
 @theme {
   --font-sans:
     'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

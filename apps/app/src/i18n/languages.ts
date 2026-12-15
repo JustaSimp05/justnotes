@@ -3,13 +3,23 @@
 
 export type TextDirection = 'ltr' | 'rtl'
 
+// htmlLang is the tag for the lang attribute of the page, when it needs more than the code: the
+// browser picks the fonts of the language from it.
 export const LANGUAGES = [
   { code: 'es', name: 'Español', direction: 'ltr' },
   { code: 'en', name: 'English', direction: 'ltr' },
   { code: 'fr', name: 'Français', direction: 'ltr' },
   { code: 'pt', name: 'Português', direction: 'ltr' },
   { code: 'ru', name: 'Русский', direction: 'ltr' },
-] as const satisfies readonly { code: string; name: string; direction: TextDirection }[]
+  { code: 'zh', name: '简体中文', direction: 'ltr', htmlLang: 'zh-Hans' },
+  { code: 'hi', name: 'हिन्दी', direction: 'ltr' },
+  { code: 'ja', name: '日本語', direction: 'ltr' },
+] as const satisfies readonly {
+  code: string
+  name: string
+  direction: TextDirection
+  htmlLang?: string
+}[]
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code']
 
@@ -27,6 +37,14 @@ export function isLanguageCode(value: unknown): value is LanguageCode {
 
 export function isLanguageChoice(value: unknown): value is LanguageChoice {
   return value === 'system' || isLanguageCode(value)
+}
+
+// The value of the lang attribute of the page for a language.
+export function languageTag(code: LanguageCode): string {
+  const language: { code: string; htmlLang?: string } | undefined = LANGUAGES.find(
+    (item) => item.code === code,
+  )
+  return language?.htmlLang ?? code
 }
 
 export function languageDirection(code: LanguageCode): TextDirection {

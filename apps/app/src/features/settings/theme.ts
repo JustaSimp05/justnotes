@@ -1,4 +1,4 @@
-import { languageDirection } from '../../i18n/languages'
+import { languageDirection, languageTag } from '../../i18n/languages'
 import type { LanguageCode } from '../../i18n/languages'
 import type { AccentChoice, TextSize, ThemeChoice } from './settings'
 
@@ -28,6 +28,6 @@ export function applyLanguage(
   language: LanguageCode,
   root: HTMLElement = document.documentElement,
 ) {
-  root.lang = language
+  root.lang = languageTag(language)
   root.dir = languageDirection(language)
 }

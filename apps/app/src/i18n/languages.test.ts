@@ -4,6 +4,7 @@ import {
   LANGUAGES,
   isLanguageChoice,
   languageDirection,
+  languageTag,
   resolveLanguage,
 } from './languages'
 
@@ -51,6 +52,13 @@ describe('resolveLanguage', () => {
     expect(resolveLanguage('system', ['ru-RU'])).toBe('ru')
   })
 
+  it('finds Chinese, Hindi and Japanese', () => {
+    expect(resolveLanguage('system', ['zh-CN'])).toBe('zh')
+    expect(resolveLanguage('system', ['zh-TW'])).toBe('zh')
+    expect(resolveLanguage('system', ['hi-IN'])).toBe('hi')
+    expect(resolveLanguage('system', ['ja-JP'])).toBe('ja')
+  })
+
   it('counts a regional tag as its main language, in any case', () => {
     expect(resolveLanguage('system', ['EN-gb'])).toBe('en')
   })
@@ -58,5 +66,13 @@ describe('resolveLanguage', () => {
   it('falls back when the device has none of the languages', () => {
     expect(resolveLanguage('system', ['xx', 'yy-ZZ'])).toBe(FALLBACK_LANGUAGE)
     expect(resolveLanguage('system', [])).toBe(FALLBACK_LANGUAGE)
+  })
+})
+
+describe('languageTag', () => {
+  it('is the code, unless the language needs a longer tag for its fonts', () => {
+    expect(languageTag('es')).toBe('es')
+    expect(languageTag('ja')).toBe('ja')
+    expect(languageTag('zh')).toBe('zh-Hans')
   })
 })
