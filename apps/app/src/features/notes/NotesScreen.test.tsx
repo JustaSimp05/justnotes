@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
 import { settingsLabels } from '../../test/settingsLabels'
 import { SettingsProvider } from '../settings/SettingsProvider'
@@ -32,6 +33,7 @@ const labels: NotesScreenLabels = {
   cancel: 'Cancel',
   newFolderName: 'Grouped notes',
   lock: lockLabels,
+  folderLock: folderLockLabels,
   settings: settingsLabels,
   rail: {
     label: 'Folders',
@@ -40,6 +42,11 @@ const labels: NotesScreenLabels = {
     folderOptions: 'Folder options',
     rename: 'Rename',
     delete: 'Delete folder',
+    setPin: 'Set PIN',
+    changePin: 'Change PIN',
+    removePin: 'Remove PIN',
+    lockNow: 'Lock now',
+    locked: 'Locked',
     colors: {
       red: 'Red',
       orange: 'Orange',

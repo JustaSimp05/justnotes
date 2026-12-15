@@ -47,6 +47,15 @@ function readAttempts(value: unknown): Attempts {
   return { failures, lockedUntil }
 }
 
+// A PIN with its attempts from something that was saved, or null when it is not one.
+export function parseLockConfig(raw: unknown): LockConfig | null {
+  if (!isRecord(raw) || !isPinRecord(raw.pin)) return null
+  return {
+    pin: { salt: raw.pin.salt, hash: raw.pin.hash, iterations: raw.pin.iterations },
+    attempts: readAttempts(raw.attempts),
+  }
+}
+
 // What was saved, or null when there is no PIN. Anything broken counts as no PIN, never an error:
 // a lock that cannot be read must not stop the user from opening their notes.
 export function readLock(storage: LockStorage): LockConfig | null {
@@ -58,11 +67,7 @@ export function readLock(storage: LockStorage): LockConfig | null {
   } catch {
     return null
   }
-  if (!isRecord(raw) || !isPinRecord(raw.pin)) return null
-  return {
-    pin: { salt: raw.pin.salt, hash: raw.pin.hash, iterations: raw.pin.iterations },
-    attempts: readAttempts(raw.attempts),
-  }
+  return parseLockConfig(raw)
 }
 
 export function writeLock(storage: LockStorage, config: LockConfig): void {

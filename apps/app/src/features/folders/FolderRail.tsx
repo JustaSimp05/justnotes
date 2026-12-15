@@ -3,6 +3,7 @@ import type { DragEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { ContextMenu } from '../../components/ui/ContextMenu'
 import type { MenuItem } from '../../components/ui/ContextMenu'
 import { FOLDER_COLORS, getFolderColor, getFolderInitial } from './folderStyle'
+import type { FolderLockState } from '../lock/folderLocked'
 import { getDraggedNoteId, isNoteDrag } from './noteDrag'
 import type { Folder } from './types'
 
@@ -13,6 +14,12 @@ export type FolderRailLabels = {
   folderOptions: string
   rename: string
   delete: string
+  setPin: string
+  changePin: string
+  removePin: string
+  lockNow: string
+  // Said about a folder whose notes are hidden until its PIN is given.
+  locked: string
   // Display name of each color, by color key (red, orange, ...).
   colors: Record<string, string>
 }
@@ -26,6 +33,12 @@ export type FolderRailProps = {
   onRename: (folder: Folder) => void
   onDelete: (folder: Folder) => void
   onChangeColor: (folder: Folder, color: string) => void
+  // The PIN of each folder that has one. A folder that is not here has no PIN.
+  lockStates: Readonly<Record<string, FolderLockState>>
+  onSetPin: (folder: Folder) => void
+  onChangePin: (folder: Folder) => void
+  onRemovePin: (folder: Folder) => void
+  onLockNow: (folder: Folder) => void
   // folderId is null when a note is dropped on "all notes" (it leaves its folder).
   onDropNote: (folderId: string | null, noteId: string) => void
   // Shown at the bottom of the rail, below the folders (the settings button).
@@ -52,6 +65,11 @@ export function FolderRail({
   onRename,
   onDelete,
   onChangeColor,
+  lockStates,
+  onSetPin,
+  onChangePin,
+  onRemovePin,
+  onLockNow,
   onDropNote,
   footer,
   labels,
@@ -103,8 +121,20 @@ export function FolderRail({
 
   function buildMenuItems(folder: Folder): MenuItem[] {
     const currentColor = getFolderColor(folder).key
+    const lock = lockStates[folder.id] ?? 'none'
+    const lockItems: MenuItem[] =
+      lock === 'none'
+        ? [{ id: 'set-pin', label: labels.setPin, onSelect: () => onSetPin(folder) }]
+        : [
+            { id: 'change-pin', label: labels.changePin, onSelect: () => onChangePin(folder) },
+            { id: 'remove-pin', label: labels.removePin, onSelect: () => onRemovePin(folder) },
+            ...(lock === 'unlocked'
+              ? [{ id: 'lock-now', label: labels.lockNow, onSelect: () => onLockNow(folder) }]
+              : []),
+          ]
     return [
       { id: 'rename', label: labels.rename, onSelect: () => onRename(folder) },
+      ...lockItems.map((item, index) => ({ ...item, separatorBefore: index === 0 })),
       ...FOLDER_COLORS.map((color, index) => ({
         id: `color-${color.key}`,
         label: labels.colors[color.key] ?? color.key,
@@ -161,25 +191,28 @@ export function FolderRail({
 
       {folders.map((folder) => {
         const selected = folder.id === selectedId
+        const locked = lockStates[folder.id] === 'locked'
+        const name = locked ? `${folder.name} (${labels.locked})` : folder.name
         return (
           <button
             key={folder.id}
             type="button"
-            title={folder.name}
-            aria-label={folder.name}
+            title={name}
+            aria-label={name}
             aria-current={selected ? 'true' : undefined}
             onClick={() => onSelect(folder.id)}
             onContextMenu={(event) => handleContextMenu(event, folder)}
             onKeyDown={(event) => handleKeyDown(event, folder)}
             {...dropHandlers(folder.id, folder.id)}
             style={{ backgroundColor: getFolderColor(folder).hex }}
-            className={`${tileStyles} ${
+            className={`${tileStyles} relative ${
               selected ? 'ring-2 ring-ink ring-offset-2 ring-offset-surface-raised' : ''
             } ${dropKey === folder.id ? 'scale-110 brightness-110' : ''}`}
           >
             <span aria-hidden="true" className="text-lg font-semibold text-white">
               {getFolderInitial(folder.name)}
             </span>
+            {lockStates[folder.id] ? <LockBadge open={!locked} /> : null}
           </button>
         )
       })}
@@ -205,5 +238,29 @@ export function FolderRail({
         onClose={() => setMenu(null)}
       />
     </nav>
+  )
+}
+
+// A small padlock on the corner of the tile of a folder that has a PIN: closed while its notes are
+// hidden, open once the PIN was given.
+function LockBadge({ open }: { open: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute -end-1 -bottom-1 flex size-5 items-center justify-center rounded-full border border-line bg-surface text-ink"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        className="size-3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="4" y="11" width="16" height="10" rx="2" />
+        <path d={open ? 'M8 11V7a4 4 0 0 1 7.5-2' : 'M8 11V7a4 4 0 0 1 8 0v4'} />
+      </svg>
+    </span>
   )
 }
