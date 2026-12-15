@@ -19,6 +19,17 @@ export const settingsLabels: SettingsLabels = {
     textSizeTitle: 'Text size',
     textSizeDescription: 'Size of the text in the editor.',
     textSizes: { small: 'Small', normal: 'Normal', large: 'Large' },
+    accentTitle: 'Accent color',
+    accentDescription: 'The color of the buttons and of what is selected.',
+    accents: {
+      red: 'Red',
+      orange: 'Orange',
+      green: 'Green',
+      teal: 'Teal',
+      blue: 'Blue',
+      violet: 'Violet',
+      pink: 'Pink',
+    },
   },
   shortcuts: {
     title: 'Keyboard shortcuts',

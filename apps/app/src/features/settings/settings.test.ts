@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SETTINGS, parseStoredSettings, resolveSettings, withSetting } from './settings'
+import {
+  ACCENT_CHOICES,
+  DEFAULT_SETTINGS,
+  parseStoredSettings,
+  resolveSettings,
+  withSetting,
+} from './settings'
 
 describe('parseStoredSettings', () => {
   it('reads a saved setting', () => {
@@ -18,6 +24,7 @@ describe('parseStoredSettings', () => {
       'shortcuts that are not text',
       JSON.stringify({ shortcuts: { value: { bold: 7 }, updatedAt: 1 } }),
     ],
+    ['an unknown accent', JSON.stringify({ accent: { value: 'yellow', updatedAt: 1 } })],
     ['an unknown text size', JSON.stringify({ textSize: { value: 'huge', updatedAt: 1 } })],
     ['a theme that is not an object', JSON.stringify({ theme: 'dark' })],
   ])('ignores %s', (_name, text) => {
@@ -40,6 +47,7 @@ describe('resolveSettings', () => {
     expect(resolveSettings({})).toEqual(DEFAULT_SETTINGS)
     expect(DEFAULT_SETTINGS.theme).toBe('system')
     expect(DEFAULT_SETTINGS.textSize).toBe('normal')
+    expect(DEFAULT_SETTINGS.accent).toBe('red')
   })
 
   it('uses the saved value over the default', () => {
@@ -53,5 +61,17 @@ describe('withSetting', () => {
     const after = withSetting(before, 'theme', 'dark', 42)
     expect(after).toEqual({ theme: { value: 'dark', updatedAt: 42 } })
     expect(before).toEqual({})
+  })
+})
+
+describe('ACCENT_CHOICES', () => {
+  it('has red as the default and never has yellow, which is for conflicts', () => {
+    expect(ACCENT_CHOICES).toContain(DEFAULT_SETTINGS.accent)
+    expect(ACCENT_CHOICES).not.toContain('yellow' as never)
+  })
+
+  it('reads a saved accent', () => {
+    const text = JSON.stringify({ accent: { value: 'violet', updatedAt: 2 } })
+    expect(parseStoredSettings(text)).toEqual({ accent: { value: 'violet', updatedAt: 2 } })
   })
 })

@@ -159,6 +159,17 @@ const labels: NotesScreenLabels = {
       textSizeTitle: 'Tamaño del texto',
       textSizeDescription: 'Tamaño de las letras al escribir tus notas.',
       textSizes: { small: 'Pequeño', normal: 'Normal', large: 'Grande' },
+      accentTitle: 'Color de acento',
+      accentDescription: 'El color de los botones y de lo que está seleccionado.',
+      accents: {
+        red: 'Rojo',
+        orange: 'Naranja',
+        green: 'Verde',
+        teal: 'Turquesa',
+        blue: 'Azul',
+        violet: 'Violeta',
+        pink: 'Rosa',
+      },
     },
     shortcuts: {
       title: 'Atajos de teclado',

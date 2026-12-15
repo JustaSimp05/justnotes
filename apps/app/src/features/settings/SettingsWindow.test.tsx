@@ -45,6 +45,7 @@ afterEach(() => {
   delete window.matchMedia
   document.documentElement.removeAttribute('data-theme')
   document.documentElement.removeAttribute('data-text-size')
+  document.documentElement.removeAttribute('data-accent')
 })
 
 describe('SettingsWindow', () => {
@@ -133,6 +134,36 @@ describe('SettingsWindow', () => {
     setDevice('phone')
     renderWindow()
     expect(screen.queryByRole('button', { name: 'Keyboard shortcuts' })).not.toBeInTheDocument()
+  })
+
+  it('uses the red accent by default', () => {
+    renderWindow()
+    expect(screen.getByRole('radio', { name: 'Red' })).toBeChecked()
+    expect(document.documentElement).not.toHaveAttribute('data-accent')
+  })
+
+  it('offers every accent but yellow', () => {
+    renderWindow()
+    const names = screen
+      .getAllByRole('radio')
+      .map((radio) => radio.closest('label')?.textContent)
+      .filter((name) =>
+        ['Red', 'Orange', 'Green', 'Teal', 'Blue', 'Violet', 'Pink'].includes(name ?? ''),
+      )
+    expect(names).toHaveLength(7)
+    expect(screen.queryByRole('radio', { name: /yellow/i })).not.toBeInTheDocument()
+  })
+
+  it('applies and saves the accent that is chosen', async () => {
+    const store = renderWindow()
+    await userEvent.click(screen.getByRole('radio', { name: 'Blue' }))
+
+    expect(document.documentElement).toHaveAttribute('data-accent', 'blue')
+    expect(store.getSnapshot().accent?.value).toBe('blue')
+    expect(store.getSnapshot().theme).toBeUndefined()
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Red' }))
+    expect(document.documentElement).not.toHaveAttribute('data-accent')
   })
 
   describe('changing a shortcut', () => {

@@ -8,9 +8,15 @@ export type ThemeChoice = 'system' | 'light' | 'dark'
 
 export type TextSize = 'small' | 'normal' | 'large'
 
+// The colors the user can pick for the accent. Yellow is not here on purpose: it is reserved for
+// notes in conflict. The colors themselves are in index.css.
+export const ACCENT_CHOICES = ['red', 'orange', 'green', 'teal', 'blue', 'violet', 'pink'] as const
+export type AccentChoice = (typeof ACCENT_CHOICES)[number]
+
 export type SettingsValues = {
   theme: ThemeChoice
   textSize: TextSize
+  accent: AccentChoice
   // The shortcuts the user changed, by action. An action that is not here has its default.
   shortcuts: ShortcutOverrides
 }
@@ -20,6 +26,7 @@ export type SettingKey = keyof SettingsValues
 export const DEFAULT_SETTINGS: SettingsValues = {
   theme: 'system',
   textSize: 'normal',
+  accent: 'red',
   shortcuts: {},
 }
 
@@ -32,6 +39,7 @@ const ACCEPTED_VALUES: { [K in SettingKey]: (value: unknown) => value is Setting
     value === 'system' || value === 'light' || value === 'dark',
   textSize: (value): value is TextSize =>
     value === 'small' || value === 'normal' || value === 'large',
+  accent: (value): value is AccentChoice => ACCENT_CHOICES.some((accent) => accent === value),
   shortcuts: (value): value is ShortcutOverrides =>
     isRecord(value) && Object.values(value).every((shortcut) => typeof shortcut === 'string'),
 }
@@ -66,6 +74,8 @@ export function parseStoredSettings(text: string | null): StoredSettings {
   if (theme) stored.theme = theme
   const textSize = readSetting('textSize', raw)
   if (textSize) stored.textSize = textSize
+  const accent = readSetting('accent', raw)
+  if (accent) stored.accent = accent
   const shortcuts = readSetting('shortcuts', raw)
   if (shortcuts) stored.shortcuts = shortcuts
   return stored
@@ -76,6 +86,7 @@ export function resolveSettings(stored: StoredSettings): SettingsValues {
   return {
     theme: stored.theme?.value ?? DEFAULT_SETTINGS.theme,
     textSize: stored.textSize?.value ?? DEFAULT_SETTINGS.textSize,
+    accent: stored.accent?.value ?? DEFAULT_SETTINGS.accent,
     shortcuts: stored.shortcuts?.value ?? DEFAULT_SETTINGS.shortcuts,
   }
 }

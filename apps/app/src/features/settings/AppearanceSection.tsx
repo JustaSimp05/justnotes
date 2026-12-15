@@ -1,5 +1,6 @@
 import { useSetting } from './useSettings'
-import type { TextSize, ThemeChoice } from './settings'
+import { ACCENT_CHOICES } from './settings'
+import type { AccentChoice, TextSize, ThemeChoice } from './settings'
 
 export type AppearanceLabels = {
   themeTitle: string
@@ -8,6 +9,9 @@ export type AppearanceLabels = {
   textSizeTitle: string
   textSizeDescription: string
   textSizes: Record<TextSize, string>
+  accentTitle: string
+  accentDescription: string
+  accents: Record<AccentChoice, string>
 }
 
 const THEME_ORDER: ThemeChoice[] = ['system', 'light', 'dark']
@@ -44,6 +48,7 @@ function ThemePreview({ theme }: { theme: ThemeChoice }) {
 export function AppearanceSection({ labels }: { labels: AppearanceLabels }) {
   const [theme, setTheme] = useSetting('theme')
   const [textSize, setTextSize] = useSetting('textSize')
+  const [accent, setAccent] = useSetting('accent')
 
   return (
     <div className="flex flex-col gap-8">
@@ -103,6 +108,37 @@ export function AppearanceSection({ labels }: { labels: AppearanceLabels }) {
                 Aa
               </span>
               <span className="text-sm font-medium">{labels.textSizes[choice]}</span>
+            </label>
+          ))}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <div>
+          <h3 className="text-base font-semibold">{labels.accentTitle}</h3>
+          <p className="text-sm text-ink-muted">{labels.accentDescription}</p>
+        </div>
+        <div role="radiogroup" aria-label={labels.accentTitle} className="flex flex-wrap gap-3">
+          {ACCENT_CHOICES.map((choice) => (
+            <label
+              key={choice}
+              className="flex w-20 cursor-pointer flex-col items-center gap-1.5 rounded-xl border border-line bg-surface-raised p-3 transition-colors hover:bg-accent-soft has-checked:border-ink has-checked:ring-2 has-checked:ring-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            >
+              <input
+                type="radio"
+                name="accent"
+                value={choice}
+                checked={accent === choice}
+                onChange={() => setAccent(choice)}
+                className="sr-only"
+              />
+              {/* This circle is painted with the accent of its own choice. */}
+              <span
+                aria-hidden="true"
+                data-accent={choice}
+                className="size-8 rounded-full bg-accent"
+              />
+              <span className="text-xs font-medium">{labels.accents[choice]}</span>
             </label>
           ))}
         </div>
