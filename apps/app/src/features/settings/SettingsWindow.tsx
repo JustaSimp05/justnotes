@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { APP_VERSION } from '../../appVersion'
+import { AboutSection } from './AboutSection'
+import type { AboutLabels } from './AboutSection'
 import { AppearanceSection } from './AppearanceSection'
 import type { AppearanceLabels } from './AppearanceSection'
 import { ShortcutsSection } from './ShortcutsSection'
@@ -6,8 +9,8 @@ import type { ShortcutsLabels } from './ShortcutsSection'
 import { useIsDesktop } from './useIsDesktop'
 
 // The sections of the window, in the order of the list.
-export type SettingsSectionId = 'appearance' | 'shortcuts'
-const SECTIONS: SettingsSectionId[] = ['appearance', 'shortcuts']
+export type SettingsSectionId = 'appearance' | 'shortcuts' | 'about'
+const SECTIONS: SettingsSectionId[] = ['appearance', 'shortcuts', 'about']
 
 // The shortcuts are for a keyboard, so that section is only for computers.
 const DESKTOP_ONLY: SettingsSectionId[] = ['shortcuts']
@@ -23,6 +26,7 @@ export type SettingsLabels = {
   sections: Record<SettingsSectionId, string>
   appearance: AppearanceLabels
   shortcuts: ShortcutsLabels
+  about: AboutLabels
 }
 
 export type SettingsWindowProps = {
@@ -37,6 +41,8 @@ function SectionContent({ id, labels }: { id: SettingsSectionId; labels: Setting
       return <AppearanceSection labels={labels.appearance} />
     case 'shortcuts':
       return <ShortcutsSection labels={labels.shortcuts} />
+    case 'about':
+      return <AboutSection labels={labels.about} version={APP_VERSION} />
   }
 }
 

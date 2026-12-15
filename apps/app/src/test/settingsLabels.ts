@@ -7,7 +7,7 @@ export const settingsLabels: SettingsLabels = {
   title: 'Settings',
   close: 'Close',
   back: 'Back to settings',
-  sections: { appearance: 'Appearance', shortcuts: 'Keyboard shortcuts' },
+  sections: { appearance: 'Appearance', shortcuts: 'Keyboard shortcuts', about: 'About' },
   appearance: {
     themeTitle: 'Theme',
     themeDescription: 'Pick the colors of the app.',
@@ -30,6 +30,15 @@ export const settingsLabels: SettingsLabels = {
       violet: 'Violet',
       pink: 'Pink',
     },
+  },
+  about: {
+    name: 'JustNotes',
+    version: 'Version',
+    description: 'Simple notes that work offline.',
+    offlineTitle: 'Offline',
+    offline: 'Everything works without internet.',
+    syncTitle: 'Sync',
+    sync: 'No accounts yet: notes stay on this device.',
   },
   shortcuts: {
     title: 'Keyboard shortcuts',

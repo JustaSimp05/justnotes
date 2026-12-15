@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { APP_VERSION } from '../../appVersion'
 import { settingsLabels } from '../../test/settingsLabels'
 import { createSettingsStore } from './settingsStore'
 import { SettingsWindow } from './SettingsWindow'
@@ -164,6 +165,13 @@ describe('SettingsWindow', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: 'Red' }))
     expect(document.documentElement).not.toHaveAttribute('data-accent')
+  })
+
+  it('shows the about section on a phone too, with the version of the app', async () => {
+    setDevice('phone')
+    renderWindow()
+    await userEvent.click(screen.getByRole('button', { name: 'About' }))
+    expect(screen.getByText(APP_VERSION)).toBeInTheDocument()
   })
 
   describe('changing a shortcut', () => {

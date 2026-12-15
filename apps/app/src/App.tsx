@@ -147,7 +147,7 @@ const labels: NotesScreenLabels = {
     title: 'Ajustes',
     close: 'Cerrar',
     back: 'Volver a los ajustes',
-    sections: { appearance: 'Apariencia', shortcuts: 'Atajos de teclado' },
+    sections: { appearance: 'Apariencia', shortcuts: 'Atajos de teclado', about: 'Acerca de' },
     appearance: {
       themeTitle: 'Tema',
       themeDescription: 'Elige los colores de la aplicación.',
@@ -170,6 +170,15 @@ const labels: NotesScreenLabels = {
         violet: 'Violeta',
         pink: 'Rosa',
       },
+    },
+    about: {
+      name: 'JustNotes',
+      version: 'Versión',
+      description: 'Notas sencillas que funcionan sin conexión, en el ordenador y en el celular.',
+      offlineTitle: 'Sin conexión',
+      offline: 'Puedes abrir, escribir, buscar y organizar tus notas sin internet.',
+      syncTitle: 'Sincronización',
+      sync: 'Todavía no hay cuentas: tus notas se guardan solo en este dispositivo.',
     },
     shortcuts: {
       title: 'Atajos de teclado',
