@@ -86,3 +86,110 @@
     -moz-osx-font-smoothing: grayscale;
   }
 }
+
+/*
+ * Rich text editor content. Tailwind removes the default look of headings and
+ * lists, so it is defined here with the design tokens.
+ */
+@layer components {
+  .rich-text h1 {
+    @apply mt-4 mb-1 text-2xl font-semibold;
+  }
+
+  .rich-text h2 {
+    @apply mt-4 mb-1 text-xl font-semibold;
+  }
+
+  .rich-text h3 {
+    @apply mt-3 mb-1 text-lg font-semibold;
+  }
+
+  .rich-text > :first-child {
+    @apply mt-0;
+  }
+
+  .rich-text ul {
+    @apply list-disc pl-6;
+  }
+
+  .rich-text ol {
+    @apply list-decimal pl-6;
+  }
+
+  .rich-text ul[data-type='taskList'] {
+    @apply list-none pl-0;
+  }
+
+  .rich-text ul[data-type='taskList'] ul[data-type='taskList'] {
+    @apply pl-6;
+  }
+
+  .rich-text ul[data-type='taskList'] > li {
+    @apply flex items-start gap-2;
+  }
+
+  .rich-text ul[data-type='taskList'] > li > label {
+    @apply mt-1 flex select-none;
+  }
+
+  .rich-text ul[data-type='taskList'] > li > div {
+    @apply min-w-0 flex-1;
+  }
+
+  .rich-text ul[data-type='taskList'] > li[data-checked='true'] > div {
+    @apply text-ink-muted line-through;
+  }
+
+  .rich-text input[type='checkbox'] {
+    @apply size-4 cursor-pointer;
+    accent-color: var(--accent);
+  }
+
+  .rich-text blockquote {
+    @apply my-2 border-l-4 border-accent pl-4 text-ink-muted italic;
+  }
+
+  .rich-text code {
+    @apply rounded bg-accent-soft px-1 py-0.5 font-mono text-[0.9em];
+  }
+
+  .rich-text pre {
+    @apply my-2 overflow-x-auto rounded-lg border border-line bg-surface p-3 font-mono text-sm;
+  }
+
+  .rich-text pre code {
+    @apply bg-transparent p-0 text-[1em];
+  }
+
+  .rich-text hr {
+    @apply my-4 border-t border-line;
+  }
+
+  .rich-text .tiptap-mathematics-render {
+    @apply rounded px-0.5;
+  }
+
+  .rich-text .tiptap-mathematics-render--editable {
+    @apply cursor-pointer transition-colors hover:bg-accent-soft;
+  }
+
+  .rich-text .inline-math-error {
+    @apply font-mono text-accent;
+  }
+
+  .rich-text .ProseMirror-selectednode.tiptap-mathematics-render {
+    @apply bg-accent-soft;
+  }
+
+  .rich-text [data-type='block-math'] {
+    @apply my-2 overflow-x-auto py-2 text-center;
+  }
+
+  .rich-text [data-type='block-math'] .katex-display {
+    @apply m-0;
+  }
+
+  .rich-text .block-math-error {
+    @apply font-mono text-accent;
+  }
+}

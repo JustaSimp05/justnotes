@@ -3,6 +3,8 @@ import type { ComponentProps } from 'react'
 import { AppLayout } from '../../components/AppLayout'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
+import type { EditorToolbarLabels } from '../editor/EditorToolbar'
+import type { MathLabels } from '../editor/RichTextEditor'
 import { createFolderNamed, renameFolderNamed } from '../folders/folderActions'
 import type { FolderContents } from '../folders/folderActions'
 import { changeFolderColor } from '../folders/folderColorActions'
@@ -42,6 +44,8 @@ export type NotesScreenLabels = {
   noNoteSelected: string
   title: string
   content: string
+  editorToolbar: EditorToolbarLabels
+  editorMath: MathLabels
   deleteNote: string
   deleteTitle: string
   deleteMessage: string
@@ -173,6 +177,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           onDelete={() => setDeletingNoteId(selectedNote.id)}
           titleLabel={labels.title}
           contentLabel={labels.content}
+          toolbarLabels={labels.editorToolbar}
+          mathLabels={labels.editorMath}
           deleteLabel={labels.deleteNote}
         />
       ) : (
