@@ -134,4 +134,106 @@ describe('SettingsWindow', () => {
     renderWindow()
     expect(screen.queryByRole('button', { name: 'Keyboard shortcuts' })).not.toBeInTheDocument()
   })
+
+  describe('changing a shortcut', () => {
+    async function openShortcuts() {
+      setDevice('computer')
+      const store = renderWindow()
+      await userEvent.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }))
+      return store
+    }
+
+    it('waits for the new keys and saves them', async () => {
+      const store = await openShortcuts()
+      await userEvent.click(screen.getByRole('button', { name: 'Change bold' }))
+      expect(screen.getByRole('button', { name: /Press the new keys/ })).toHaveFocus()
+
+      await userEvent.keyboard('{Control>}{Alt>}j{/Alt}{/Control}')
+
+      expect(store.getSnapshot().shortcuts?.value).toEqual({ bold: 'Ctrl+Alt+J' })
+      const row = screen.getByText('bold').closest('li')
+      expect(row).toHaveTextContent('CtrlAltJ')
+    })
+
+    it('cancels with Escape without closing the window', async () => {
+      const store = await openShortcuts()
+      await userEvent.click(screen.getByRole('button', { name: 'Change bold' }))
+      await userEvent.keyboard('{Escape}')
+
+      expect(store.getSnapshot().shortcuts).toBeUndefined()
+      expect(screen.getByRole('button', { name: 'Change bold' })).toBeInTheDocument()
+    })
+
+    it('warns when another action already has the keys, and saves nothing', async () => {
+      const store = await openShortcuts()
+      await userEvent.click(screen.getByRole('button', { name: 'Change bold' }))
+      await userEvent.keyboard('{Control>}i{/Control}')
+
+      expect(screen.getByRole('alert')).toHaveTextContent('Already used by italic.')
+      expect(store.getSnapshot().shortcuts).toBeUndefined()
+    })
+
+    it('warns about a reserved combination', async () => {
+      await openShortcuts()
+      await userEvent.click(screen.getByRole('button', { name: 'Change bold' }))
+      await userEvent.keyboard('{Control>}c{/Control}')
+      expect(screen.getByRole('alert')).toHaveTextContent('That combination is reserved.')
+    })
+
+    it('asks for Ctrl or Alt when the key is alone', async () => {
+      await openShortcuts()
+      await userEvent.click(screen.getByRole('button', { name: 'Change bold' }))
+      await userEvent.keyboard('j')
+      expect(screen.getByRole('alert')).toHaveTextContent('Use Ctrl or Alt with another key.')
+    })
+
+    it('waits while only modifiers are pressed', async () => {
+      const store = await openShortcuts()
+      await userEvent.click(screen.getByRole('button', { name: 'Change bold' }))
+      await userEvent.keyboard('{Control>}')
+      expect(screen.getByRole('button', { name: /Press the new keys/ })).toBeInTheDocument()
+      await userEvent.keyboard('{/Control}')
+      expect(store.getSnapshot().shortcuts).toBeUndefined()
+    })
+
+    it('restores one shortcut, and all of them', async () => {
+      const store = await openShortcuts()
+      await userEvent.click(screen.getByRole('button', { name: 'Change bold' }))
+      await userEvent.keyboard('{Control>}{Alt>}j{/Alt}{/Control}')
+      await userEvent.click(screen.getByRole('button', { name: 'Change italic' }))
+      await userEvent.keyboard('{Control>}{Alt>}m{/Alt}{/Control}')
+      expect(store.getSnapshot().shortcuts?.value).toEqual({
+        bold: 'Ctrl+Alt+J',
+        italic: 'Ctrl+Alt+M',
+      })
+
+      await userEvent.click(screen.getByRole('button', { name: 'Restore bold' }))
+      expect(store.getSnapshot().shortcuts?.value).toEqual({ italic: 'Ctrl+Alt+M' })
+
+      await userEvent.click(screen.getByRole('button', { name: 'Restore all' }))
+      expect(store.getSnapshot().shortcuts?.value).toEqual({})
+      expect(screen.queryByRole('button', { name: 'Restore all' })).not.toBeInTheDocument()
+    })
+
+    it('can take the keys that another action gave up', async () => {
+      const store = await openShortcuts()
+      await userEvent.click(screen.getByRole('button', { name: 'Change italic' }))
+      await userEvent.keyboard('{Control>}{Alt>}m{/Alt}{/Control}')
+      await userEvent.click(screen.getByRole('button', { name: 'Change bold' }))
+      await userEvent.keyboard('{Control>}i{/Control}')
+      expect(store.getSnapshot().shortcuts?.value).toEqual({
+        italic: 'Ctrl+Alt+M',
+        bold: 'Ctrl+I',
+      })
+    })
+
+    it('does not keep a shortcut that is the default again', async () => {
+      const store = await openShortcuts()
+      await userEvent.click(screen.getByRole('button', { name: 'Change bold' }))
+      await userEvent.keyboard('{Control>}{Alt>}j{/Alt}{/Control}')
+      await userEvent.click(screen.getByRole('button', { name: 'Change bold' }))
+      await userEvent.keyboard('{Control>}b{/Control}')
+      expect(store.getSnapshot().shortcuts?.value).toEqual({})
+    })
+  })
 })

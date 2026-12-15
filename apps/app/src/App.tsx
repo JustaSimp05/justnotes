@@ -162,8 +162,18 @@ const labels: NotesScreenLabels = {
     },
     shortcuts: {
       title: 'Atajos de teclado',
-      description: 'Combinaciones de teclas para dar formato a tus notas sin usar el ratón.',
+      description:
+        'Combinaciones de teclas para dar formato a tus notas. Puedes cambiar cada una por la que prefieras.',
       names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      change: 'Cambiar',
+      recording: 'Pulsa las teclas nuevas…',
+      restore: 'Restaurar',
+      restoreAll: 'Restaurar todos',
+      errors: {
+        needsModifier: 'Usa Ctrl o Alt junto con otra tecla, para no escribir en la nota.',
+        reserved: 'Esa combinación sirve para copiar, pegar o deshacer y no se puede usar.',
+        conflict: (otherName) => `Esa combinación ya la usa «${otherName}».`,
+      },
     },
   },
   noteList: {

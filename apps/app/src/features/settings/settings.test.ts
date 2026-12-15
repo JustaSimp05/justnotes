@@ -14,6 +14,10 @@ describe('parseStoredSettings', () => {
     ['a number', '7'],
     ['an unknown theme', JSON.stringify({ theme: { value: 'pink', updatedAt: 1 } })],
     ['a theme without a time', JSON.stringify({ theme: { value: 'dark' } })],
+    [
+      'shortcuts that are not text',
+      JSON.stringify({ shortcuts: { value: { bold: 7 }, updatedAt: 1 } }),
+    ],
     ['an unknown text size', JSON.stringify({ textSize: { value: 'huge', updatedAt: 1 } })],
     ['a theme that is not an object', JSON.stringify({ theme: 'dark' })],
   ])('ignores %s', (_name, text) => {

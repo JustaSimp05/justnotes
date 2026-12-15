@@ -2,6 +2,8 @@
 // the time of its last change. The time is what lets the newest change win when the settings
 // are shared between the devices of one account.
 
+import type { ShortcutOverrides } from '../editor/shortcuts'
+
 export type ThemeChoice = 'system' | 'light' | 'dark'
 
 export type TextSize = 'small' | 'normal' | 'large'
@@ -9,6 +11,8 @@ export type TextSize = 'small' | 'normal' | 'large'
 export type SettingsValues = {
   theme: ThemeChoice
   textSize: TextSize
+  // The shortcuts the user changed, by action. An action that is not here has its default.
+  shortcuts: ShortcutOverrides
 }
 
 export type SettingKey = keyof SettingsValues
@@ -16,6 +20,7 @@ export type SettingKey = keyof SettingsValues
 export const DEFAULT_SETTINGS: SettingsValues = {
   theme: 'system',
   textSize: 'normal',
+  shortcuts: {},
 }
 
 // What is kept on the device: only the settings the user changed.
@@ -27,6 +32,8 @@ const ACCEPTED_VALUES: { [K in SettingKey]: (value: unknown) => value is Setting
     value === 'system' || value === 'light' || value === 'dark',
   textSize: (value): value is TextSize =>
     value === 'small' || value === 'normal' || value === 'large',
+  shortcuts: (value): value is ShortcutOverrides =>
+    isRecord(value) && Object.values(value).every((shortcut) => typeof shortcut === 'string'),
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -59,6 +66,8 @@ export function parseStoredSettings(text: string | null): StoredSettings {
   if (theme) stored.theme = theme
   const textSize = readSetting('textSize', raw)
   if (textSize) stored.textSize = textSize
+  const shortcuts = readSetting('shortcuts', raw)
+  if (shortcuts) stored.shortcuts = shortcuts
   return stored
 }
 
@@ -67,6 +76,7 @@ export function resolveSettings(stored: StoredSettings): SettingsValues {
   return {
     theme: stored.theme?.value ?? DEFAULT_SETTINGS.theme,
     textSize: stored.textSize?.value ?? DEFAULT_SETTINGS.textSize,
+    shortcuts: stored.shortcuts?.value ?? DEFAULT_SETTINGS.shortcuts,
   }
 }
 

@@ -24,5 +24,14 @@ export const settingsLabels: SettingsLabels = {
     title: 'Keyboard shortcuts',
     description: 'Key combinations for the formatting.',
     names: { ...toolbarLabels.actions, link: 'Link' },
+    change: 'Change',
+    recording: 'Press the new keys…',
+    restore: 'Restore',
+    restoreAll: 'Restore all',
+    errors: {
+      needsModifier: 'Use Ctrl or Alt with another key.',
+      reserved: 'That combination is reserved.',
+      conflict: (otherName) => `Already used by ${otherName}.`,
+    },
   },
 }

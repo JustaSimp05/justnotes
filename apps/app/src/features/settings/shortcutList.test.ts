@@ -23,11 +23,21 @@ describe('listShortcuts', () => {
   })
 
   it('includes the link shortcut', () => {
-    expect(listShortcuts()).toContainEqual({ id: 'link', keys: ['Ctrl', 'K'] })
+    expect(listShortcuts()).toContainEqual({ id: 'link', keys: ['Ctrl', 'K'], changed: false })
   })
 
   it('has no two actions on the same keys', () => {
     const keys = listShortcuts().map((entry) => entry.keys.join('+'))
     expect(new Set(keys).size).toBe(keys.length)
+  })
+
+  it('shows the shortcut the user chose and marks it as changed', () => {
+    const entries = listShortcuts({ bold: 'Ctrl+Alt+J' })
+    expect(entries.find((entry) => entry.id === 'bold')).toEqual({
+      id: 'bold',
+      keys: ['Ctrl', 'Alt', 'J'],
+      changed: true,
+    })
+    expect(entries.find((entry) => entry.id === 'italic')?.changed).toBe(false)
   })
 })
