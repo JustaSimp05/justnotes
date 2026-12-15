@@ -149,6 +149,10 @@
     @apply my-2 border-l-4 border-accent pl-4 text-ink-muted italic;
   }
 
+  .rich-text a {
+    @apply text-accent underline underline-offset-2;
+  }
+
   .rich-text code {
     @apply rounded bg-accent-soft px-1 py-0.5 font-mono text-[0.9em];
   }
