@@ -4,14 +4,18 @@
 
 export type ThemeChoice = 'system' | 'light' | 'dark'
 
+export type TextSize = 'small' | 'normal' | 'large'
+
 export type SettingsValues = {
   theme: ThemeChoice
+  textSize: TextSize
 }
 
 export type SettingKey = keyof SettingsValues
 
 export const DEFAULT_SETTINGS: SettingsValues = {
   theme: 'system',
+  textSize: 'normal',
 }
 
 // What is kept on the device: only the settings the user changed.
@@ -21,6 +25,8 @@ export type StoredSettings = { [K in SettingKey]?: StoredSetting<K> }
 const ACCEPTED_VALUES: { [K in SettingKey]: (value: unknown) => value is SettingsValues[K] } = {
   theme: (value): value is ThemeChoice =>
     value === 'system' || value === 'light' || value === 'dark',
+  textSize: (value): value is TextSize =>
+    value === 'small' || value === 'normal' || value === 'large',
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -51,12 +57,17 @@ export function parseStoredSettings(text: string | null): StoredSettings {
   const stored: StoredSettings = {}
   const theme = readSetting('theme', raw)
   if (theme) stored.theme = theme
+  const textSize = readSetting('textSize', raw)
+  if (textSize) stored.textSize = textSize
   return stored
 }
 
 // The value of every setting: the saved one, or the default.
 export function resolveSettings(stored: StoredSettings): SettingsValues {
-  return { theme: stored.theme?.value ?? DEFAULT_SETTINGS.theme }
+  return {
+    theme: stored.theme?.value ?? DEFAULT_SETTINGS.theme,
+    textSize: stored.textSize?.value ?? DEFAULT_SETTINGS.textSize,
+  }
 }
 
 export function withSetting<K extends SettingKey>(

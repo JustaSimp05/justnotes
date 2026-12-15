@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyTheme } from './theme'
+import { applyTextSize, applyTheme } from './theme'
 
 describe('applyTheme', () => {
   it('sets the attribute for light and dark', () => {
@@ -15,5 +15,22 @@ describe('applyTheme', () => {
     applyTheme('dark', root)
     applyTheme('system', root)
     expect(root).not.toHaveAttribute('data-theme')
+  })
+})
+
+describe('applyTextSize', () => {
+  it('sets the attribute for small and large', () => {
+    const root = document.createElement('div')
+    applyTextSize('large', root)
+    expect(root).toHaveAttribute('data-text-size', 'large')
+    applyTextSize('small', root)
+    expect(root).toHaveAttribute('data-text-size', 'small')
+  })
+
+  it('removes the attribute for the normal size', () => {
+    const root = document.createElement('div')
+    applyTextSize('large', root)
+    applyTextSize('normal', root)
+    expect(root).not.toHaveAttribute('data-text-size')
   })
 })

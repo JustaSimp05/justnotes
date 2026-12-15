@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>app</title>
     <script>
-      // Applies the saved light or dark theme before the first paint, so there is no flash.
+      // Applies the saved theme and text size before the first paint, so there is no flash.
       // The key and the shape are the ones of features/settings (settingsStore.ts).
       try {
         var saved = JSON.parse(localStorage.getItem('justnotes.settings') || '{}')
@@ -14,8 +14,12 @@
         if (theme === 'light' || theme === 'dark') {
           document.documentElement.setAttribute('data-theme', theme)
         }
+        var size = saved.textSize && saved.textSize.value
+        if (size === 'small' || size === 'large') {
+          document.documentElement.setAttribute('data-text-size', size)
+        }
       } catch (error) {
-        // Without a saved theme the colors follow the device.
+        // Without saved settings the defaults are used.
       }
     </script>
   </head>

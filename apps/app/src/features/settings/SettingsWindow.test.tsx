@@ -5,7 +5,7 @@ import { settingsLabels } from '../../test/settingsLabels'
 import { createSettingsStore } from './settingsStore'
 import { SettingsWindow } from './SettingsWindow'
 import { SettingsProvider } from './SettingsProvider'
-import { useApplyTheme } from './useSettings'
+import { useApplyAppearance } from './useSettings'
 
 function memoryStore() {
   const data = new Map<string, string>()
@@ -16,7 +16,7 @@ function memoryStore() {
 }
 
 function Harness({ onClose = () => {} }: { onClose?: () => void }) {
-  useApplyTheme()
+  useApplyAppearance()
   return <SettingsWindow open onClose={onClose} labels={settingsLabels} />
 }
 
@@ -30,7 +30,10 @@ function renderWindow(onClose?: () => void) {
   return store
 }
 
-afterEach(() => document.documentElement.removeAttribute('data-theme'))
+afterEach(() => {
+  document.documentElement.removeAttribute('data-theme')
+  document.documentElement.removeAttribute('data-text-size')
+})
 
 describe('SettingsWindow', () => {
   it('does not show anything while it is closed', () => {
@@ -64,6 +67,25 @@ describe('SettingsWindow', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: /Like the device/ }))
     expect(document.documentElement).not.toHaveAttribute('data-theme')
+  })
+
+  it('uses the normal text size by default', () => {
+    renderWindow()
+    expect(screen.getByRole('radio', { name: 'Normal' })).toBeChecked()
+    expect(document.documentElement).not.toHaveAttribute('data-text-size')
+  })
+
+  it('applies and saves the text size that is chosen', async () => {
+    const store = renderWindow()
+    await userEvent.click(screen.getByRole('radio', { name: 'Large' }))
+
+    expect(document.documentElement).toHaveAttribute('data-text-size', 'large')
+    expect(store.getSnapshot().textSize?.value).toBe('large')
+    // The theme is not touched by it.
+    expect(store.getSnapshot().theme).toBeUndefined()
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Normal' }))
+    expect(document.documentElement).not.toHaveAttribute('data-text-size')
   })
 
   it('closes with the close button', async () => {

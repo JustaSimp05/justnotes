@@ -15,5 +15,8 @@ export const settingsLabels: SettingsLabels = {
       light: { name: 'Light', description: 'Always light.' },
       dark: { name: 'Dark', description: 'Always dark.' },
     },
+    textSizeTitle: 'Text size',
+    textSizeDescription: 'Size of the text in the editor.',
+    textSizes: { small: 'Small', normal: 'Normal', large: 'Large' },
   },
 }

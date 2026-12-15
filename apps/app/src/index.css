@@ -84,6 +84,19 @@
   }
 }
 
+/* Size of the text of the editor: the choice of the settings. */
+:root {
+  --editor-font-size: 1rem;
+}
+
+[data-text-size='small'] {
+  --editor-font-size: 0.875rem;
+}
+
+[data-text-size='large'] {
+  --editor-font-size: 1.25rem;
+}
+
 /*
  * Safe areas: the space taken by the status bar, the navigation bar and
  * the notch on phones. Capacitor injects --safe-area-inset-* on Android;
@@ -133,16 +146,24 @@
  * lists, so it is defined here with the design tokens.
  */
 @layer components {
+  /*
+   * The size of the text comes from the settings (data-text-size on the page).
+   * The headings use em, so they grow and shrink with it.
+   */
+  .rich-text {
+    font-size: var(--editor-font-size);
+  }
+
   .rich-text h1 {
-    @apply mt-4 mb-1 text-2xl font-semibold;
+    @apply mt-4 mb-1 text-[1.5em] font-semibold;
   }
 
   .rich-text h2 {
-    @apply mt-4 mb-1 text-xl font-semibold;
+    @apply mt-4 mb-1 text-[1.25em] font-semibold;
   }
 
   .rich-text h3 {
-    @apply mt-3 mb-1 text-lg font-semibold;
+    @apply mt-3 mb-1 text-[1.125em] font-semibold;
   }
 
   .rich-text > :first-child {

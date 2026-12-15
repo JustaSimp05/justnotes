@@ -77,7 +77,7 @@ export function RichTextEditor({
         role: 'textbox',
         'aria-multiline': 'true',
         'aria-labelledby': labelId,
-        class: 'rich-text flex-1 p-3 text-base text-ink outline-none',
+        class: 'rich-text flex-1 p-3 text-ink outline-none',
       },
     },
     onUpdate: ({ editor: updated }) => onChange(serializeContent(updated.getJSON())),

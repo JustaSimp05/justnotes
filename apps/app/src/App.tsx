@@ -1,4 +1,4 @@
-import { useApplyTheme } from './features/settings/useSettings'
+import { useApplyAppearance } from './features/settings/useSettings'
 import { NotesScreen } from './features/notes/NotesScreen'
 import type { NotesScreenLabels } from './features/notes/NotesScreen'
 
@@ -154,6 +154,9 @@ const labels: NotesScreenLabels = {
         light: { name: 'Claro', description: 'Fondo claro siempre.' },
         dark: { name: 'Oscuro', description: 'Fondo oscuro siempre.' },
       },
+      textSizeTitle: 'Tamaño del texto',
+      textSizeDescription: 'Tamaño de las letras al escribir tus notas.',
+      textSizes: { small: 'Pequeño', normal: 'Normal', large: 'Grande' },
     },
   },
   noteList: {
@@ -180,6 +183,6 @@ const labels: NotesScreenLabels = {
 }
 
 export default function App() {
-  useApplyTheme()
+  useApplyAppearance()
   return <NotesScreen labels={labels} />
 }
