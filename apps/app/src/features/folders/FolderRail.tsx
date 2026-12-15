@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { DragEvent, KeyboardEvent, MouseEvent } from 'react'
+import type { DragEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { ContextMenu } from '../../components/ui/ContextMenu'
 import type { MenuItem } from '../../components/ui/ContextMenu'
 import { FOLDER_COLORS, getFolderColor, getFolderInitial } from './folderStyle'
@@ -28,6 +28,8 @@ export type FolderRailProps = {
   onChangeColor: (folder: Folder, color: string) => void
   // folderId is null when a note is dropped on "all notes" (it leaves its folder).
   onDropNote: (folderId: string | null, noteId: string) => void
+  // Shown at the bottom of the rail, below the folders (the settings button).
+  footer?: ReactNode
   labels: FolderRailLabels
 }
 
@@ -51,6 +53,7 @@ export function FolderRail({
   onDelete,
   onChangeColor,
   onDropNote,
+  footer,
   labels,
 }: FolderRailProps) {
   const [menu, setMenu] = useState<MenuState | null>(null)
@@ -190,6 +193,8 @@ export function FolderRail({
       >
         +
       </button>
+
+      {footer ? <div className="mt-auto flex flex-col items-center pt-2">{footer}</div> : null}
 
       <ContextMenu
         open={menu !== null}

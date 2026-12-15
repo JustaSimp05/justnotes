@@ -3,7 +3,8 @@ import { Markdown } from '@tiptap/markdown'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import 'katex/dist/katex.min.css'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { useSetting } from '../settings/useSettings'
 import { parseContent, serializeContent } from './content'
 import { EditorToolbar } from './EditorToolbar'
 import { BlockMathWithDollars } from './blockMathExtension'
@@ -19,6 +20,8 @@ import type { MathKind } from './mathActions'
 import { MathPaste } from './mathPasteExtension'
 import type { MathEditDialogLabels } from './MathEditDialog'
 import type { MathMenuLabels } from './MathMenu'
+import { handleShortcutKey, resolveShortcuts } from './shortcuts'
+import type { Editor } from '@tiptap/react'
 
 // Everything the math button and the formula dialog write on the screen.
 export type MathLabels = MathEditDialogLabels & { menu: MathMenuLabels }
@@ -51,6 +54,16 @@ export function RichTextEditor({
   const [mathEdit, setMathEdit] = useState<MathEdit | null>(null)
   const [linkEdit, setLinkEdit] = useState<LinkEdit | null>(null)
 
+  // The shortcuts the user changed in the settings. The key handler of the editor is made once,
+  // so it reads the current ones from a ref.
+  const [shortcutOverrides] = useSetting('shortcuts')
+  const shortcuts = resolveShortcuts(shortcutOverrides)
+  const shortcutsRef = useRef(shortcuts)
+  const editorRef = useRef<Editor | null>(null)
+  useEffect(() => {
+    shortcutsRef.current = shortcuts
+  })
+
   const editor = useEditor({
     extensions: [
       // A click on a link does not leave the app: opening links is not part of the editor yet.
@@ -73,15 +86,27 @@ export function RichTextEditor({
     ],
     content: initialDocument,
     editorProps: {
+      // Runs before the shortcuts of the editor: the user may have changed them in the settings.
+      handleKeyDown: (_view, event) => {
+        const current = editorRef.current
+        if (!current) return false
+        return handleShortcutKey(current, event, shortcutsRef.current, (target) =>
+          setLinkEdit(readLink(target)),
+        )
+      },
       attributes: {
         role: 'textbox',
         'aria-multiline': 'true',
         'aria-labelledby': labelId,
-        class: 'rich-text flex-1 p-3 text-base text-ink outline-none',
+        class: 'rich-text flex-1 p-3 text-ink outline-none',
       },
     },
     onUpdate: ({ editor: updated }) => onChange(serializeContent(updated.getJSON())),
   })
+
+  useEffect(() => {
+    editorRef.current = editor
+  }, [editor])
 
   function closeMathDialog() {
     setMathEdit(null)
@@ -102,6 +127,7 @@ export function RichTextEditor({
         <EditorToolbar
           editor={editor}
           labels={toolbarLabels}
+          shortcuts={shortcuts}
           link={{ onOpen: () => setLinkEdit(readLink(editor)) }}
           math={{
             labels: mathLabels.menu,

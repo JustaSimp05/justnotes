@@ -11,6 +11,9 @@ import {
 import type { LinkLabels } from './LinkDialog'
 import { insertMath } from './mathActions'
 import type { MathKind } from './mathActions'
+import { LINK_SHORTCUT } from './linkShortcutExtension'
+import { DEFAULT_SHORTCUTS } from './shortcuts'
+import type { ShortcutId, ShortcutMap } from './shortcuts'
 import { MathMenu } from './MathMenu'
 import type { MathMenuLabels } from './MathMenu'
 
@@ -41,7 +44,12 @@ export type EditorToolbarProps = {
   link?: EditorToolbarLink
   // The math button. Without it the toolbar has no math.
   math?: EditorToolbarMath
+  // The shortcut of each action, shown in its tooltip. Without it the defaults are shown.
+  shortcuts?: ShortcutMap
 }
+
+// The buttons whose icon points to one side. In a right-to-left language the icon is mirrored.
+const MIRRORED_IN_RTL: EditorActionId[] = ['undo', 'redo', 'indent', 'outdent']
 
 type IconProps = { children: ReactNode }
 
@@ -193,9 +201,8 @@ type ButtonState = { active: boolean; enabled: boolean }
 const BUTTON_CLASS =
   'inline-flex size-9 items-center justify-center rounded-md text-ink transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-accent-soft aria-pressed:text-accent aria-expanded:bg-accent-soft aria-expanded:text-accent'
 
-const LINK_SHORTCUT = 'Ctrl+K'
-
-export function EditorToolbar({ editor, labels, link, math }: EditorToolbarProps) {
+export function EditorToolbar({ editor, labels, link, math, shortcuts }: EditorToolbarProps) {
+  const shortcutOf = (id: ShortcutId) => (shortcuts ?? DEFAULT_SHORTCUTS)[id]
   const linkActive = useEditorState({
     editor,
     selector: ({ editor: current }) => current?.isActive('link') ?? false,
@@ -250,12 +257,14 @@ export function EditorToolbar({ editor, labels, link, math }: EditorToolbarProps
               type="button"
               aria-label={name}
               aria-pressed={isToggle ? (state?.active ?? false) : undefined}
-              title={action.shortcut ? `${name} (${action.shortcut})` : name}
+              title={shortcutOf(action.id) ? `${name} (${shortcutOf(action.id)})` : name}
               disabled={!(state?.enabled ?? true)}
               // Keep the cursor in the text: the click must not move the focus to the button.
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => runEditorAction(editor, action)}
-              className={BUTTON_CLASS}
+              className={`${BUTTON_CLASS} ${
+                MIRRORED_IN_RTL.includes(action.id) ? 'rtl:[&>svg]:-scale-x-100' : ''
+              }`}
             >
               {BUTTON_CONTENT[action.id]}
             </button>
@@ -270,7 +279,7 @@ export function EditorToolbar({ editor, labels, link, math }: EditorToolbarProps
               type="button"
               aria-label={labels.link.button}
               aria-pressed={linkActive}
-              title={`${labels.link.button} (${LINK_SHORTCUT})`}
+              title={`${labels.link.button} (${shortcutOf('link') ?? LINK_SHORTCUT})`}
               onMouseDown={(event) => event.preventDefault()}
               onClick={link.onOpen}
               className={BUTTON_CLASS}

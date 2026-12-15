@@ -68,6 +68,30 @@ function rowOf(title: string) {
 }
 
 describe('NoteSidebarList', () => {
+  it('shows only the title of each note by default', () => {
+    const note = createNote({ title: 'Ideas', content: 'Buy milk' }, 3000, 'ideas')
+    renderList({ notes: [note] })
+    expect(screen.getByRole('button', { name: 'Ideas' })).toBeInTheDocument()
+    expect(screen.queryByText('Buy milk')).not.toBeInTheDocument()
+  })
+
+  it('shows the date and the start of the text under the title when asked', () => {
+    const created = Date.UTC(2020, 5, 15, 12)
+    const note = createNote({ title: 'Ideas', content: 'Buy milk\nand eggs' }, created, 'ideas')
+    renderList({ notes: [note], preview: { dateField: 'updatedAt', language: 'en' } })
+    const button = screen.getByRole('button', { name: /Ideas/ })
+    expect(button).toHaveTextContent('Buy milk and eggs')
+    // The date is from long ago, so it shows the year.
+    expect(button).toHaveTextContent('2020')
+  })
+
+  it('shows the creation date when the list is sorted by it', () => {
+    const note = createNote({ title: 'Ideas' }, Date.UTC(2020, 5, 15, 12), 'ideas')
+    const edited = { ...note, updatedAt: Date.UTC(2023, 5, 15, 12) }
+    renderList({ notes: [edited], preview: { dateField: 'createdAt', language: 'en' } })
+    expect(screen.getByRole('button', { name: /Ideas/ })).toHaveTextContent('2020')
+  })
+
   it('shows the notes, with a label for the ones without a title', () => {
     renderList()
     expect(screen.getByRole('button', { name: 'Ideas' })).toBeInTheDocument()

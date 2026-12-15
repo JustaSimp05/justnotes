@@ -17,6 +17,11 @@ import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
 import { NoteEditor } from './NoteEditor'
 import { NoteSidebarList } from './NoteSidebarList'
+import { sortNotes } from './noteOrder'
+import { useLanguage, useSetting } from '../settings/useSettings'
+import { SettingsButton } from '../settings/SettingsButton'
+import { SettingsWindow } from '../settings/SettingsWindow'
+import type { SettingsLabels } from '../settings/SettingsWindow'
 import { addNote, deleteNote, editNote, moveNoteToFolder } from './operations'
 import { useNotes } from './useNotes'
 
@@ -55,6 +60,7 @@ export type NotesScreenLabels = {
   // and the note it is dropped on has no title.
   newFolderName: string
   rail: FolderRailLabels
+  settings: SettingsLabels
   noteList: Omit<NoteListLabels, 'empty'>
   folderDialogs: FolderDialogLabels
 }
@@ -68,11 +74,15 @@ type FolderDialog =
 
 export function NotesScreen({ labels }: NotesScreenProps) {
   const notes = useNotes()
+  const language = useLanguage()
+  const [noteSort] = useSetting('noteSort')
+  const [noteListView] = useSetting('noteListView')
   const folders = useFolders()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [folderDialog, setFolderDialog] = useState<FolderDialog | null>(null)
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   // The sidebar only shows the top-level folders, like the servers of Discord.
   const railFolders = (folders ?? []).filter((folder) => folder.parentId === null)
@@ -83,9 +93,13 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     : null
   const activeFolder = railFolders.find((folder) => folder.id === activeFolderId) ?? null
 
-  const visibleNotes = notes?.filter(
-    (note) => activeFolderId === null || note.folderId === activeFolderId,
-  )
+  const visibleNotes = notes
+    ? sortNotes(
+        notes.filter((note) => activeFolderId === null || note.folderId === activeFolderId),
+        noteSort,
+        language,
+      )
+    : undefined
   const selectedNote = notes?.find((note) => note.id === selectedId)
 
   const creatingFolder = folderDialog?.kind === 'create'
@@ -127,7 +141,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
       menuLabel={labels.menu}
       sidebar={({ closeSidebar }) => (
         <div className="flex min-h-full">
-          <div className="w-16 shrink-0 border-r border-line">
+          <div className="flex w-16 shrink-0 border-e border-line">
             <FolderRail
               folders={railFolders}
               selectedId={activeFolderId}
@@ -137,6 +151,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               onDelete={(folder) => setFolderDialog({ kind: 'delete', folder })}
               onChangeColor={(folder, colorKey) => changeFolderColor(folder.id, colorKey)}
               onDropNote={(folderId, noteId) => moveNoteToFolder(noteId, folderId)}
+              footer={
+                <SettingsButton
+                  label={labels.settings.open}
+                  onClick={() => setSettingsOpen(true)}
+                />
+              }
               labels={labels.rail}
             />
           </div>
@@ -152,6 +172,11 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 notes={visibleNotes}
                 folders={railFolders}
                 selectedId={selectedId}
+                preview={
+                  noteListView === 'preview'
+                    ? { dateField: noteSort === 'created' ? 'createdAt' : 'updatedAt', language }
+                    : undefined
+                }
                 labels={{
                   ...labels.noteList,
                   empty: activeFolderId === null ? labels.emptyList : labels.emptyFolder,
@@ -242,6 +267,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           onClose={closeFolderDialog}
         />
       ) : null}
+
+      <SettingsWindow
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        labels={labels.settings}
+      />
     </AppLayout>
   )
 }
