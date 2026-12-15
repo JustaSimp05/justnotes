@@ -4,7 +4,9 @@ import { Modal } from '../../components/ui/Modal'
 import { TextField } from '../../components/ui/TextField'
 
 export type MathEditDialogLabels = {
+  // Title when a formula is edited, and when a new one is written.
   title: string
+  insertTitle: string
   field: string
   hint: string
   save: string
@@ -16,7 +18,8 @@ export type MathEditDialogProps = {
   latex: string
   labels: MathEditDialogLabels
   onSave: (latex: string) => void
-  onDelete: () => void
+  // Without it (a new formula) there is nothing to delete, so the button is not shown.
+  onDelete?: () => void
   onClose: () => void
 }
 
@@ -33,12 +36,14 @@ export function MathEditDialog({ latex, labels, onSave, onDelete, onClose }: Mat
     <Modal
       open
       onClose={onClose}
-      title={labels.title}
+      title={onDelete ? labels.title : labels.insertTitle}
       footer={
         <>
-          <Button variant="ghost" onClick={onDelete}>
-            {labels.delete}
-          </Button>
+          {onDelete ? (
+            <Button variant="ghost" onClick={onDelete}>
+              {labels.delete}
+            </Button>
+          ) : null}
           <Button variant="secondary" onClick={onClose}>
             {labels.cancel}
           </Button>

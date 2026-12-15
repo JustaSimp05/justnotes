@@ -23,7 +23,9 @@ describe('EditorToolbar', () => {
   it('has a button for every editor action', () => {
     renderEditor()
     const toolbar = screen.getByRole('toolbar', { name: 'Formatting' })
-    expect(toolbar.querySelectorAll('button')).toHaveLength(EDITOR_ACTIONS.length)
+    // One button per action, plus the single math button.
+    expect(toolbar.querySelectorAll('button')).toHaveLength(EDITOR_ACTIONS.length + 1)
+    expect(screen.getByRole('button', { name: 'Math' })).toBeInTheDocument()
     for (const action of EDITOR_ACTIONS) {
       expect(screen.getByRole('button', { name: action.id })).toBeInTheDocument()
     }

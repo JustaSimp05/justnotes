@@ -9,8 +9,14 @@ import { BlockMathWithDollars } from './blockMathExtension'
 import { InlineMathWithDollars } from './inlineMathExtension'
 import type { EditorToolbarLabels } from './EditorToolbar'
 import { MathEditDialog } from './MathEditDialog'
+import { insertMath } from './mathActions'
+import type { MathKind } from './mathActions'
 import { MathPaste } from './mathPasteExtension'
 import type { MathEditDialogLabels } from './MathEditDialog'
+import type { MathMenuLabels } from './MathMenu'
+
+// Everything the math button and the formula dialog write on the screen.
+export type MathLabels = MathEditDialogLabels & { menu: MathMenuLabels }
 
 export type RichTextEditorProps = {
   // Stored note content: editor JSON, or plain text from older notes.
@@ -19,11 +25,12 @@ export type RichTextEditorProps = {
   onChange: (content: string) => void
   label: string
   toolbarLabels: EditorToolbarLabels
-  mathLabels: MathEditDialogLabels
+  mathLabels: MathLabels
 }
 
-// The formula that is being edited in the dialog, and where it is in the document.
-type MathEdit = { kind: 'inline' | 'block'; pos: number; latex: string }
+// The formula in the dialog. With a position it is a formula of the document that is being
+// edited. Without it, it is a new formula that will be inserted at the cursor.
+type MathEdit = { kind: MathKind; pos: number | null; latex: string }
 
 // The editor keeps its own document while the user types.
 // Use key={note.id} so a different note starts with a fresh editor.
@@ -77,7 +84,14 @@ export function RichTextEditor({
         {label}
       </span>
       <div className="flex min-h-48 flex-1 flex-col overflow-y-auto rounded-lg border border-line bg-surface-raised focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
-        <EditorToolbar editor={editor} labels={toolbarLabels} />
+        <EditorToolbar
+          editor={editor}
+          labels={toolbarLabels}
+          math={{
+            labels: mathLabels.menu,
+            onWrite: (kind, latex) => setMathEdit({ kind, pos: null, latex }),
+          }}
+        />
         <EditorContent editor={editor} className="flex flex-1 flex-col" />
       </div>
       {mathEdit ? (
@@ -85,19 +99,30 @@ export function RichTextEditor({
           latex={mathEdit.latex}
           labels={mathLabels}
           onSave={(latex) => {
-            const chain = editor.chain()
-            if (mathEdit.kind === 'block') chain.updateBlockMath({ latex, pos: mathEdit.pos })
-            else chain.updateInlineMath({ latex, pos: mathEdit.pos })
-            chain.run()
+            const { kind, pos } = mathEdit
+            if (pos === null) {
+              insertMath(editor, kind, latex)
+            } else {
+              const chain = editor.chain()
+              if (kind === 'block') chain.updateBlockMath({ latex, pos })
+              else chain.updateInlineMath({ latex, pos })
+              chain.run()
+            }
             closeMathDialog()
           }}
-          onDelete={() => {
-            const chain = editor.chain()
-            if (mathEdit.kind === 'block') chain.deleteBlockMath({ pos: mathEdit.pos })
-            else chain.deleteInlineMath({ pos: mathEdit.pos })
-            chain.run()
-            closeMathDialog()
-          }}
+          onDelete={
+            mathEdit.pos === null
+              ? undefined
+              : () => {
+                  const { kind, pos } = mathEdit
+                  const chain = editor.chain()
+                  if (pos === null) return
+                  if (kind === 'block') chain.deleteBlockMath({ pos })
+                  else chain.deleteInlineMath({ pos })
+                  chain.run()
+                  closeMathDialog()
+                }
+          }
           onClose={closeMathDialog}
         />
       ) : null}

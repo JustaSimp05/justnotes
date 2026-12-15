@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import type { EditorToolbarLabels } from '../editor/EditorToolbar'
-import type { MathEditDialogLabels } from '../editor/MathEditDialog'
+import type { MathLabels } from '../editor/RichTextEditor'
 import { RichTextEditor } from '../editor/RichTextEditor'
 import type { Note, NoteInput } from './types'
 
@@ -13,7 +13,7 @@ export type NoteEditorProps = {
   titleLabel: string
   contentLabel: string
   toolbarLabels: EditorToolbarLabels
-  mathLabels: MathEditDialogLabels
+  mathLabels: MathLabels
   deleteLabel: string
 }
 
