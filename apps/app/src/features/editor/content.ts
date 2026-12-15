@@ -45,6 +45,9 @@ export function serializeContent(document: JSONContent): string {
 
 function collectText(node: JSONContent): string {
   if (node.type === 'text') return node.text ?? ''
+  // Formulas are kept as LaTeX between dollar signs, so they are not lost in previews or search.
+  if (node.type === 'inlineMath') return '$' + String(node.attrs?.latex ?? '') + '$'
+  if (node.type === 'blockMath') return '$$' + String(node.attrs?.latex ?? '') + '$$'
   return (node.content ?? []).map(collectText).join('')
 }
 

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { toolbarLabels } from '../../test/toolbarLabels'
+import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
 import { contentToPlainText, parseContent } from '../editor/content'
 import { createNote } from './note'
 import { NoteEditor } from './NoteEditor'
@@ -10,6 +10,7 @@ const labels = {
   titleLabel: 'Title',
   contentLabel: 'Content',
   toolbarLabels,
+  mathLabels,
   deleteLabel: 'Delete',
 }
 

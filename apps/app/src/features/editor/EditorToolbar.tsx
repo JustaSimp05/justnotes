@@ -1,5 +1,6 @@
 import { useEditorState } from '@tiptap/react'
 import type { Editor } from '@tiptap/react'
+import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   canRunEditorAction,
@@ -7,6 +8,10 @@ import {
   runEditorAction,
   type EditorActionId,
 } from './editorActions'
+import { insertMath } from './mathActions'
+import type { MathKind } from './mathActions'
+import { MathMenu } from './MathMenu'
+import type { MathMenuLabels } from './MathMenu'
 
 export type EditorToolbarLabels = {
   // Accessible name of the whole toolbar.
@@ -15,9 +20,17 @@ export type EditorToolbarLabels = {
   actions: Record<EditorActionId, string>
 }
 
+export type EditorToolbarMath = {
+  labels: MathMenuLabels
+  // The user chose to write a formula (empty, or from a template): the editor opens its dialog.
+  onWrite: (kind: MathKind, latex: string) => void
+}
+
 export type EditorToolbarProps = {
   editor: Editor
   labels: EditorToolbarLabels
+  // The math button. Without it the toolbar has no math.
+  math?: EditorToolbarMath
 }
 
 type IconProps = { children: ReactNode }
@@ -167,7 +180,18 @@ const GROUP_STARTS: EditorActionId[] = ['heading1', 'bold', 'bulletList', 'block
 
 type ButtonState = { active: boolean; enabled: boolean }
 
-export function EditorToolbar({ editor, labels }: EditorToolbarProps) {
+const BUTTON_CLASS =
+  'inline-flex size-9 items-center justify-center rounded-md text-ink transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-accent-soft aria-pressed:text-accent aria-expanded:bg-accent-soft aria-expanded:text-accent'
+
+export function EditorToolbar({ editor, labels, math }: EditorToolbarProps) {
+  const mathButton = useRef<HTMLButtonElement>(null)
+  const [mathMenuAt, setMathMenuAt] = useState<{ x: number; y: number } | null>(null)
+
+  function openMathMenu() {
+    const rect = mathButton.current?.getBoundingClientRect()
+    if (rect) setMathMenuAt({ x: rect.left, y: rect.bottom + 4 })
+  }
+
   const states = useEditorState({
     editor,
     selector: ({ editor: current }) => {
@@ -211,13 +235,43 @@ export function EditorToolbar({ editor, labels }: EditorToolbarProps) {
               // Keep the cursor in the text: the click must not move the focus to the button.
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => runEditorAction(editor, action)}
-              className="inline-flex size-9 items-center justify-center rounded-md text-ink transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-accent-soft aria-pressed:text-accent"
+              className={BUTTON_CLASS}
             >
               {BUTTON_CONTENT[action.id]}
             </button>
           </div>
         )
       })}
+      {math ? (
+        <div className="flex shrink-0 items-center gap-0.5">
+          <span role="separator" aria-orientation="vertical" className="mx-1 h-5 w-px bg-line" />
+          <button
+            ref={mathButton}
+            type="button"
+            aria-label={math.labels.button}
+            aria-haspopup="menu"
+            aria-expanded={mathMenuAt !== null}
+            title={math.labels.button}
+            onMouseDown={(event) => event.preventDefault()}
+            // The open menu closes when the pointer goes down outside it. Not on this button:
+            // its click closes the menu, so it does not open again right away.
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={() => (mathMenuAt ? setMathMenuAt(null) : openMathMenu())}
+            className={BUTTON_CLASS}
+          >
+            <Glyph>∑</Glyph>
+          </button>
+          <MathMenu
+            open={mathMenuAt !== null}
+            x={mathMenuAt?.x ?? 0}
+            y={mathMenuAt?.y ?? 0}
+            labels={math.labels}
+            onWrite={math.onWrite}
+            onInsert={(kind, latex) => insertMath(editor, kind, latex)}
+            onClose={() => setMathMenuAt(null)}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

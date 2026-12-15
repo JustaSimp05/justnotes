@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { toolbarLabels } from '../../test/toolbarLabels'
+import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
 import { EDITOR_ACTIONS } from './editorActions'
 import { RichTextEditor } from './RichTextEditor'
 
@@ -13,6 +13,7 @@ function renderEditor(content = '') {
       onChange={onChange}
       label="Content"
       toolbarLabels={toolbarLabels}
+      mathLabels={mathLabels}
     />,
   )
   return { onChange, editorElement: screen.getByLabelText('Content') }
@@ -22,7 +23,9 @@ describe('EditorToolbar', () => {
   it('has a button for every editor action', () => {
     renderEditor()
     const toolbar = screen.getByRole('toolbar', { name: 'Formatting' })
-    expect(toolbar.querySelectorAll('button')).toHaveLength(EDITOR_ACTIONS.length)
+    // One button per action, plus the single math button.
+    expect(toolbar.querySelectorAll('button')).toHaveLength(EDITOR_ACTIONS.length + 1)
+    expect(screen.getByRole('button', { name: 'Math' })).toBeInTheDocument()
     for (const action of EDITOR_ACTIONS) {
       expect(screen.getByRole('button', { name: action.id })).toBeInTheDocument()
     }

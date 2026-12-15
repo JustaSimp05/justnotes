@@ -164,4 +164,32 @@
   .rich-text hr {
     @apply my-4 border-t border-line;
   }
+
+  .rich-text .tiptap-mathematics-render {
+    @apply rounded px-0.5;
+  }
+
+  .rich-text .tiptap-mathematics-render--editable {
+    @apply cursor-pointer transition-colors hover:bg-accent-soft;
+  }
+
+  .rich-text .inline-math-error {
+    @apply font-mono text-accent;
+  }
+
+  .rich-text .ProseMirror-selectednode.tiptap-mathematics-render {
+    @apply bg-accent-soft;
+  }
+
+  .rich-text [data-type='block-math'] {
+    @apply my-2 overflow-x-auto py-2 text-center;
+  }
+
+  .rich-text [data-type='block-math'] .katex-display {
+    @apply m-0;
+  }
+
+  .rich-text .block-math-error {
+    @apply font-mono text-accent;
+  }
 }
