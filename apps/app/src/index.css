@@ -144,4 +144,24 @@
     @apply size-4 cursor-pointer;
     accent-color: var(--accent);
   }
+
+  .rich-text blockquote {
+    @apply my-2 border-l-4 border-accent pl-4 text-ink-muted italic;
+  }
+
+  .rich-text code {
+    @apply rounded bg-accent-soft px-1 py-0.5 font-mono text-[0.9em];
+  }
+
+  .rich-text pre {
+    @apply my-2 overflow-x-auto rounded-lg border border-line bg-surface p-3 font-mono text-sm;
+  }
+
+  .rich-text pre code {
+    @apply bg-transparent p-0 text-[1em];
+  }
+
+  .rich-text hr {
+    @apply my-4 border-t border-line;
+  }
 }

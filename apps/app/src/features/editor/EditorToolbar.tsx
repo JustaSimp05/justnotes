@@ -1,0 +1,223 @@
+import { useEditorState } from '@tiptap/react'
+import type { Editor } from '@tiptap/react'
+import type { ReactNode } from 'react'
+import {
+  canRunEditorAction,
+  EDITOR_ACTIONS,
+  runEditorAction,
+  type EditorActionId,
+} from './editorActions'
+
+export type EditorToolbarLabels = {
+  // Accessible name of the whole toolbar.
+  label: string
+  // Name of each button, also shown as its tooltip.
+  actions: Record<EditorActionId, string>
+}
+
+export type EditorToolbarProps = {
+  editor: Editor
+  labels: EditorToolbarLabels
+}
+
+type IconProps = { children: ReactNode }
+
+function Icon({ children }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  )
+}
+
+const listLines = (
+  <>
+    <line x1="9" x2="21" y1="6" y2="6" />
+    <line x1="9" x2="21" y1="12" y2="12" />
+    <line x1="9" x2="21" y1="18" y2="18" />
+  </>
+)
+
+const indentLines = (
+  <>
+    <line x1="21" x2="11" y1="6" y2="6" />
+    <line x1="21" x2="11" y1="12" y2="12" />
+    <line x1="21" x2="11" y1="18" y2="18" />
+  </>
+)
+
+function Glyph({ children }: IconProps) {
+  return (
+    <span aria-hidden="true" className="text-sm leading-none font-semibold">
+      {children}
+    </span>
+  )
+}
+
+const BUTTON_CONTENT: Record<EditorActionId, ReactNode> = {
+  undo: (
+    <Icon>
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </Icon>
+  ),
+  redo: (
+    <Icon>
+      <path d="m15 14 5-5-5-5" />
+      <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+    </Icon>
+  ),
+  heading1: <Glyph>H1</Glyph>,
+  heading2: <Glyph>H2</Glyph>,
+  heading3: <Glyph>H3</Glyph>,
+  bold: (
+    <Icon>
+      <path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" />
+    </Icon>
+  ),
+  italic: (
+    <Icon>
+      <line x1="19" x2="10" y1="4" y2="4" />
+      <line x1="14" x2="5" y1="20" y2="20" />
+      <line x1="15" x2="9" y1="4" y2="20" />
+    </Icon>
+  ),
+  underline: (
+    <Icon>
+      <path d="M6 4v6a6 6 0 0 0 12 0V4" />
+      <line x1="4" x2="20" y1="20" y2="20" />
+    </Icon>
+  ),
+  strike: (
+    <Icon>
+      <path d="M16 4H9a3 3 0 0 0-2.83 4" />
+      <path d="M14 12a4 4 0 0 1 0 8H6" />
+      <line x1="4" x2="20" y1="12" y2="12" />
+    </Icon>
+  ),
+  code: (
+    <Icon>
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+    </Icon>
+  ),
+  bulletList: (
+    <Icon>
+      {listLines}
+      <line x1="3" x2="3.01" y1="6" y2="6" />
+      <line x1="3" x2="3.01" y1="12" y2="12" />
+      <line x1="3" x2="3.01" y1="18" y2="18" />
+    </Icon>
+  ),
+  orderedList: (
+    <Icon>
+      {listLines}
+      <path d="M3.5 4.5 5 4v4" />
+      <path d="M3.5 14h3" />
+      <path d="M3.5 17.5h3l-3 3h3" />
+    </Icon>
+  ),
+  taskList: (
+    <Icon>
+      <rect x="3" y="4" width="6" height="6" rx="1" />
+      <path d="m3 16 2 2 4-4" />
+      <line x1="13" x2="21" y1="7" y2="7" />
+      <line x1="13" x2="21" y1="17" y2="17" />
+    </Icon>
+  ),
+  outdent: (
+    <Icon>
+      <polyline points="7 8 3 12 7 16" />
+      {indentLines}
+    </Icon>
+  ),
+  indent: (
+    <Icon>
+      <polyline points="3 8 7 12 3 16" />
+      {indentLines}
+    </Icon>
+  ),
+  blockquote: <Glyph>“ ”</Glyph>,
+  codeBlock: (
+    <Icon>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="m10 9-3 3 3 3" />
+      <path d="m14 15 3-3-3-3" />
+    </Icon>
+  ),
+  horizontalRule: (
+    <Icon>
+      <line x1="3" x2="21" y1="12" y2="12" />
+    </Icon>
+  ),
+}
+
+// A thin line is drawn before the first button of each of these groups.
+const GROUP_STARTS: EditorActionId[] = ['heading1', 'bold', 'bulletList', 'blockquote']
+
+type ButtonState = { active: boolean; enabled: boolean }
+
+export function EditorToolbar({ editor, labels }: EditorToolbarProps) {
+  const states = useEditorState({
+    editor,
+    selector: ({ editor: current }) => {
+      const result: Partial<Record<EditorActionId, ButtonState>> = {}
+      if (!current) return result
+      for (const action of EDITOR_ACTIONS) {
+        result[action.id] = {
+          active: action.isActive?.(current) ?? false,
+          enabled: canRunEditorAction(current, action),
+        }
+      }
+      return result
+    },
+  })
+
+  return (
+    <div
+      role="toolbar"
+      aria-label={labels.label}
+      className="sticky top-0 z-10 flex shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line bg-surface-raised p-1.5"
+    >
+      {EDITOR_ACTIONS.map((action) => {
+        const name = labels.actions[action.id]
+        const state = states[action.id]
+        const isToggle = action.isActive !== undefined
+        return (
+          <div key={action.id} className="flex shrink-0 items-center gap-0.5">
+            {GROUP_STARTS.includes(action.id) && (
+              <span
+                role="separator"
+                aria-orientation="vertical"
+                className="mx-1 h-5 w-px bg-line"
+              />
+            )}
+            <button
+              type="button"
+              aria-label={name}
+              aria-pressed={isToggle ? (state?.active ?? false) : undefined}
+              title={action.shortcut ? `${name} (${action.shortcut})` : name}
+              disabled={!(state?.enabled ?? true)}
+              // Keep the cursor in the text: the click must not move the focus to the button.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => runEditorAction(editor, action)}
+              className="inline-flex size-9 items-center justify-center rounded-md text-ink transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-accent-soft aria-pressed:text-accent"
+            >
+              {BUTTON_CONTENT[action.id]}
+            </button>
+          </div>
+        )
+      })}
+    </div>
+  )
+}

@@ -1,12 +1,20 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { toolbarLabels } from '../../test/toolbarLabels'
 import { serializeContent } from './content'
 import { RichTextEditor } from './RichTextEditor'
 
 function renderEditor(content: string) {
   const onChange = vi.fn()
-  render(<RichTextEditor content={content} onChange={onChange} label="Content" />)
+  render(
+    <RichTextEditor
+      content={content}
+      onChange={onChange}
+      label="Content"
+      toolbarLabels={toolbarLabels}
+    />,
+  )
   return { onChange }
 }
 

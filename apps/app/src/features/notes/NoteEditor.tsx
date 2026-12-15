@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
+import type { EditorToolbarLabels } from '../editor/EditorToolbar'
 import { RichTextEditor } from '../editor/RichTextEditor'
 import type { Note, NoteInput } from './types'
 
@@ -10,6 +11,7 @@ export type NoteEditorProps = {
   onDelete: () => void
   titleLabel: string
   contentLabel: string
+  toolbarLabels: EditorToolbarLabels
   deleteLabel: string
 }
 
@@ -21,6 +23,7 @@ export function NoteEditor({
   onDelete,
   titleLabel,
   contentLabel,
+  toolbarLabels,
   deleteLabel,
 }: NoteEditorProps) {
   const [title, setTitle] = useState(note.title)
@@ -43,7 +46,12 @@ export function NoteEditor({
         value={title}
         onChange={(event) => handleTitleChange(event.target.value)}
       />
-      <RichTextEditor content={note.content} onChange={handleContentChange} label={contentLabel} />
+      <RichTextEditor
+        content={note.content}
+        onChange={handleContentChange}
+        label={contentLabel}
+        toolbarLabels={toolbarLabels}
+      />
       <div className="flex justify-end">
         <Button variant="secondary" onClick={onDelete}>
           {deleteLabel}

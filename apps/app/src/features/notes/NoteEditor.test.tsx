@@ -1,11 +1,17 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { toolbarLabels } from '../../test/toolbarLabels'
 import { contentToPlainText, parseContent } from '../editor/content'
 import { createNote } from './note'
 import { NoteEditor } from './NoteEditor'
 
-const labels = { titleLabel: 'Title', contentLabel: 'Content', deleteLabel: 'Delete' }
+const labels = {
+  titleLabel: 'Title',
+  contentLabel: 'Content',
+  toolbarLabels,
+  deleteLabel: 'Delete',
+}
 
 function renderEditor(content = 'Buy milk') {
   const onChange = vi.fn()
