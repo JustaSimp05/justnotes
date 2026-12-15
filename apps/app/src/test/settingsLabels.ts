@@ -1,3 +1,4 @@
+import { toolbarLabels } from './toolbarLabels'
 import type { SettingsLabels } from '../features/settings/SettingsWindow'
 
 // Labels for tests.
@@ -6,7 +7,7 @@ export const settingsLabels: SettingsLabels = {
   title: 'Settings',
   close: 'Close',
   back: 'Back to settings',
-  sections: { appearance: 'Appearance' },
+  sections: { appearance: 'Appearance', shortcuts: 'Keyboard shortcuts' },
   appearance: {
     themeTitle: 'Theme',
     themeDescription: 'Pick the colors of the app.',
@@ -18,5 +19,10 @@ export const settingsLabels: SettingsLabels = {
     textSizeTitle: 'Text size',
     textSizeDescription: 'Size of the text in the editor.',
     textSizes: { small: 'Small', normal: 'Normal', large: 'Large' },
+  },
+  shortcuts: {
+    title: 'Keyboard shortcuts',
+    description: 'Key combinations for the formatting.',
+    names: { ...toolbarLabels.actions, link: 'Link' },
   },
 }

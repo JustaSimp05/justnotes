@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { AppearanceSection } from './AppearanceSection'
 import type { AppearanceLabels } from './AppearanceSection'
+import { ShortcutsSection } from './ShortcutsSection'
+import type { ShortcutsLabels } from './ShortcutsSection'
+import { useIsDesktop } from './useIsDesktop'
 
 // The sections of the window, in the order of the list.
-export type SettingsSectionId = 'appearance'
-const SECTIONS: SettingsSectionId[] = ['appearance']
+export type SettingsSectionId = 'appearance' | 'shortcuts'
+const SECTIONS: SettingsSectionId[] = ['appearance', 'shortcuts']
+
+// The shortcuts are for a keyboard, so that section is only for computers.
+const DESKTOP_ONLY: SettingsSectionId[] = ['shortcuts']
 
 export type SettingsLabels = {
   // Tooltip of the button that opens the window.
@@ -16,6 +22,7 @@ export type SettingsLabels = {
   back: string
   sections: Record<SettingsSectionId, string>
   appearance: AppearanceLabels
+  shortcuts: ShortcutsLabels
 }
 
 export type SettingsWindowProps = {
@@ -28,6 +35,8 @@ function SectionContent({ id, labels }: { id: SettingsSectionId; labels: Setting
   switch (id) {
     case 'appearance':
       return <AppearanceSection labels={labels.appearance} />
+    case 'shortcuts':
+      return <ShortcutsSection labels={labels.shortcuts} />
   }
 }
 
@@ -36,7 +45,9 @@ function SectionContent({ id, labels }: { id: SettingsSectionId; labels: Setting
 function SettingsContent({ onClose, labels }: { onClose: () => void; labels: SettingsLabels }) {
   // null is the list of sections. Where there is room, the first section is shown anyway.
   const [section, setSection] = useState<SettingsSectionId | null>(null)
-  const shown = section ?? SECTIONS[0]
+  const isDesktop = useIsDesktop()
+  const sections = SECTIONS.filter((id) => isDesktop || !DESKTOP_ONLY.includes(id))
+  const shown = section !== null && sections.includes(section) ? section : sections[0]
 
   return (
     <div className="flex h-full w-full pt-[var(--sat)] pr-[var(--sar)] pb-[var(--sab)] pl-[var(--sal)]">
@@ -58,7 +69,7 @@ function SettingsContent({ onClose, labels }: { onClose: () => void; labels: Set
             ✕
           </button>
         </div>
-        {SECTIONS.map((id) => (
+        {sections.map((id) => (
           <button
             key={id}
             type="button"

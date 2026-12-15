@@ -11,6 +11,7 @@ import {
 import type { LinkLabels } from './LinkDialog'
 import { insertMath } from './mathActions'
 import type { MathKind } from './mathActions'
+import { LINK_SHORTCUT } from './linkShortcutExtension'
 import { MathMenu } from './MathMenu'
 import type { MathMenuLabels } from './MathMenu'
 
@@ -192,8 +193,6 @@ type ButtonState = { active: boolean; enabled: boolean }
 
 const BUTTON_CLASS =
   'inline-flex size-9 items-center justify-center rounded-md text-ink transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-accent-soft aria-pressed:text-accent aria-expanded:bg-accent-soft aria-expanded:text-accent'
-
-const LINK_SHORTCUT = 'Ctrl+K'
 
 export function EditorToolbar({ editor, labels, link, math }: EditorToolbarProps) {
   const linkActive = useEditorState({

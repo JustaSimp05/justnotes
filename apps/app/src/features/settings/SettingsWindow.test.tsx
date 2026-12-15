@@ -30,7 +30,19 @@ function renderWindow(onClose?: () => void) {
   return store
 }
 
+// jsdom has no matchMedia: this fakes a computer (a mouse) or a phone (a finger).
+function setDevice(kind: 'computer' | 'phone') {
+  window.matchMedia = ((query: string) => ({
+    matches: kind === 'computer',
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia
+}
+
 afterEach(() => {
+  // @ts-expect-error jsdom does not define it: back to the original state.
+  delete window.matchMedia
   document.documentElement.removeAttribute('data-theme')
   document.documentElement.removeAttribute('data-text-size')
 })
@@ -103,5 +115,23 @@ describe('SettingsWindow', () => {
     expect(onClose).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('dialog'))
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the keyboard shortcuts section on a computer', async () => {
+    setDevice('computer')
+    renderWindow()
+    await userEvent.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }))
+    expect(
+      screen.getByRole('heading', { name: 'Keyboard shortcuts', level: 3 }),
+    ).toBeInTheDocument()
+    const bold = screen.getByText('bold').closest('li')
+    expect(bold).toHaveTextContent('CtrlB')
+    expect(screen.getByText('Link').closest('li')).toHaveTextContent('CtrlK')
+  })
+
+  it('does not show the keyboard shortcuts section on a phone', () => {
+    setDevice('phone')
+    renderWindow()
+    expect(screen.queryByRole('button', { name: 'Keyboard shortcuts' })).not.toBeInTheDocument()
   })
 })
