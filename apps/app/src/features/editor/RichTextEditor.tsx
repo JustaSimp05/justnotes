@@ -97,6 +97,7 @@ export function RichTextEditor({
       {mathEdit ? (
         <MathEditDialog
           latex={mathEdit.latex}
+          kind={mathEdit.kind}
           labels={mathLabels}
           onSave={(latex) => {
             const { kind, pos } = mathEdit

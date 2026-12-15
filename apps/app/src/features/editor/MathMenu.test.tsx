@@ -135,3 +135,61 @@ describe('math button', () => {
     }
   })
 })
+
+describe('formula preview', () => {
+  async function openInlineDialog() {
+    const user = userEvent.setup()
+    const { editorElement } = renderEditor()
+    await openMenu(user)
+    await user.click(screen.getByRole('menuitem', { name: 'Inline formula' }))
+    const field = await screen.findByLabelText('Formula (LaTeX)')
+    const preview = () => screen.getByRole('group', { name: 'Preview' })
+    return { user, editorElement, field, preview }
+  }
+
+  it('says what to do while the field is empty', async () => {
+    const { preview } = await openInlineDialog()
+    expect(preview()).toHaveTextContent('Type the formula to see it here')
+  })
+
+  it('draws the formula while it is typed', async () => {
+    const { user, field, preview } = await openInlineDialog()
+    await user.type(field, 'x^2')
+    expect(preview().querySelector('.katex')).not.toBeNull()
+    expect(preview()).not.toHaveTextContent('not valid')
+  })
+
+  it('warns when the formula is not valid, and the user can still fix it', async () => {
+    const { user, field, preview } = await openInlineDialog()
+    // In user-event a literal { is written {{.
+    await user.type(field, '\\frac{{1')
+    expect(preview()).toHaveTextContent('The formula is not valid yet')
+    expect(preview().querySelector('.katex')).toBeNull()
+    await user.type(field, '}{{2}')
+    expect(preview().querySelector('.katex')).not.toBeNull()
+  })
+
+  it('also shows the formula when an existing one is edited', async () => {
+    const user = userEvent.setup()
+    render(
+      <RichTextEditor
+        content={JSON.stringify({
+          type: 'doc',
+          content: [
+            {
+              type: 'paragraph',
+              content: [{ type: 'inlineMath', attrs: { latex: 'y^3' } }],
+            },
+          ],
+        })}
+        onChange={vi.fn()}
+        label="Content"
+        toolbarLabels={toolbarLabels}
+        mathLabels={mathLabels}
+      />,
+    )
+    await user.click(screen.getByLabelText('Content').querySelector('[data-type="inline-math"]')!)
+    await screen.findByLabelText('Formula (LaTeX)')
+    expect(screen.getByRole('group', { name: 'Preview' }).querySelector('.katex')).not.toBeNull()
+  })
+})
