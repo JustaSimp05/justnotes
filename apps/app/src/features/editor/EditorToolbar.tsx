@@ -8,6 +8,7 @@ import {
   runEditorAction,
   type EditorActionId,
 } from './editorActions'
+import type { LinkLabels } from './LinkDialog'
 import { insertMath } from './mathActions'
 import type { MathKind } from './mathActions'
 import { MathMenu } from './MathMenu'
@@ -18,6 +19,13 @@ export type EditorToolbarLabels = {
   label: string
   // Name of each button, also shown as its tooltip.
   actions: Record<EditorActionId, string>
+  // The link button and its dialog.
+  link: LinkLabels
+}
+
+export type EditorToolbarLink = {
+  // The user pressed the link button: the editor opens its dialog.
+  onOpen: () => void
 }
 
 export type EditorToolbarMath = {
@@ -29,6 +37,8 @@ export type EditorToolbarMath = {
 export type EditorToolbarProps = {
   editor: Editor
   labels: EditorToolbarLabels
+  // The link button. Without it the toolbar has no link button.
+  link?: EditorToolbarLink
   // The math button. Without it the toolbar has no math.
   math?: EditorToolbarMath
 }
@@ -183,7 +193,13 @@ type ButtonState = { active: boolean; enabled: boolean }
 const BUTTON_CLASS =
   'inline-flex size-9 items-center justify-center rounded-md text-ink transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-accent-soft aria-pressed:text-accent aria-expanded:bg-accent-soft aria-expanded:text-accent'
 
-export function EditorToolbar({ editor, labels, math }: EditorToolbarProps) {
+const LINK_SHORTCUT = 'Ctrl+K'
+
+export function EditorToolbar({ editor, labels, link, math }: EditorToolbarProps) {
+  const linkActive = useEditorState({
+    editor,
+    selector: ({ editor: current }) => current?.isActive('link') ?? false,
+  })
   const mathButton = useRef<HTMLButtonElement>(null)
   const [mathMenuAt, setMathMenuAt] = useState<{
     x: number
@@ -246,38 +262,58 @@ export function EditorToolbar({ editor, labels, math }: EditorToolbarProps) {
           </div>
         )
       })}
-      {math ? (
+      {link || math ? (
         <div className="flex shrink-0 items-center gap-0.5">
           <span role="separator" aria-orientation="vertical" className="mx-1 h-5 w-px bg-line" />
-          <button
-            ref={mathButton}
-            type="button"
-            aria-label={math.labels.button}
-            aria-haspopup="menu"
-            aria-expanded={mathMenuAt !== null}
-            title={math.labels.button}
-            onMouseDown={(event) => event.preventDefault()}
-            // The open menu closes when the pointer goes down outside it. Not on this button:
-            // its click closes the menu, so it does not open again right away.
-            onPointerDown={(event) => event.stopPropagation()}
-            // A click with no pointer (detail 0) comes from the keyboard.
-            onClick={(event) =>
-              mathMenuAt ? setMathMenuAt(null) : openMathMenu(event.detail === 0)
-            }
-            className={BUTTON_CLASS}
-          >
-            <Glyph>∑</Glyph>
-          </button>
-          <MathMenu
-            open={mathMenuAt !== null}
-            x={mathMenuAt?.x ?? 0}
-            y={mathMenuAt?.y ?? 0}
-            labels={math.labels}
-            onWrite={math.onWrite}
-            onInsert={(kind, latex) => insertMath(editor, kind, latex)}
-            keepFocus={!(mathMenuAt?.byKeyboard ?? false)}
-            onClose={() => setMathMenuAt(null)}
-          />
+          {link ? (
+            <button
+              type="button"
+              aria-label={labels.link.button}
+              aria-pressed={linkActive}
+              title={`${labels.link.button} (${LINK_SHORTCUT})`}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={link.onOpen}
+              className={BUTTON_CLASS}
+            >
+              <Icon>
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </Icon>
+            </button>
+          ) : null}
+          {math ? (
+            <>
+              <button
+                ref={mathButton}
+                type="button"
+                aria-label={math.labels.button}
+                aria-haspopup="menu"
+                aria-expanded={mathMenuAt !== null}
+                title={math.labels.button}
+                onMouseDown={(event) => event.preventDefault()}
+                // The open menu closes when the pointer goes down outside it. Not on this button:
+                // its click closes the menu, so it does not open again right away.
+                onPointerDown={(event) => event.stopPropagation()}
+                // A click with no pointer (detail 0) comes from the keyboard.
+                onClick={(event) =>
+                  mathMenuAt ? setMathMenuAt(null) : openMathMenu(event.detail === 0)
+                }
+                className={BUTTON_CLASS}
+              >
+                <Glyph>∑</Glyph>
+              </button>
+              <MathMenu
+                open={mathMenuAt !== null}
+                x={mathMenuAt?.x ?? 0}
+                y={mathMenuAt?.y ?? 0}
+                labels={math.labels}
+                onWrite={math.onWrite}
+                onInsert={(kind, latex) => insertMath(editor, kind, latex)}
+                keepFocus={!(mathMenuAt?.byKeyboard ?? false)}
+                onClose={() => setMathMenuAt(null)}
+              />
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>

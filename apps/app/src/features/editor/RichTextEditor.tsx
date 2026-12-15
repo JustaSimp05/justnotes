@@ -8,6 +8,10 @@ import { parseContent, serializeContent } from './content'
 import { EditorToolbar } from './EditorToolbar'
 import { BlockMathWithDollars } from './blockMathExtension'
 import { InlineMathWithDollars } from './inlineMathExtension'
+import { LinkDialog } from './LinkDialog'
+import { applyLink, readLink, removeLink } from './linkActions'
+import type { LinkEdit } from './linkActions'
+import { LinkShortcut } from './linkShortcutExtension'
 import type { EditorToolbarLabels } from './EditorToolbar'
 import { MathEditDialog } from './MathEditDialog'
 import { insertMath } from './mathActions'
@@ -45,10 +49,11 @@ export function RichTextEditor({
   const labelId = useId()
   const [initialDocument] = useState(() => parseContent(content))
   const [mathEdit, setMathEdit] = useState<MathEdit | null>(null)
+  const [linkEdit, setLinkEdit] = useState<LinkEdit | null>(null)
 
   const editor = useEditor({
     extensions: [
-      // A click on a link does not leave the app: opening links will come with the link button.
+      // A click on a link does not leave the app: opening links is not part of the editor yet.
       StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false } }),
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -59,6 +64,7 @@ export function RichTextEditor({
       // Reads markdown when it is pasted. A line break in the text is a line break in the note.
       Markdown.configure({ markedOptions: { breaks: true } }),
       MathPaste,
+      LinkShortcut.configure({ onOpen: (current) => setLinkEdit(readLink(current)) }),
       BlockMathWithDollars.configure({
         katexOptions: { displayMode: true },
         onClick: (node, pos) =>
@@ -82,6 +88,11 @@ export function RichTextEditor({
     editor.commands.focus()
   }
 
+  function closeLinkDialog() {
+    setLinkEdit(null)
+    editor.commands.focus()
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1.5">
       <span id={labelId} className="text-sm font-medium text-ink">
@@ -91,6 +102,7 @@ export function RichTextEditor({
         <EditorToolbar
           editor={editor}
           labels={toolbarLabels}
+          link={{ onOpen: () => setLinkEdit(readLink(editor)) }}
           math={{
             labels: mathLabels.menu,
             onWrite: (kind, latex) => setMathEdit({ kind, pos: null, latex }),
@@ -98,6 +110,26 @@ export function RichTextEditor({
         />
         <EditorContent editor={editor} className="flex flex-1 flex-col" />
       </div>
+      {linkEdit ? (
+        <LinkDialog
+          href={linkEdit.href}
+          askText={!linkEdit.editing && !linkEdit.hasSelection}
+          labels={toolbarLabels.link}
+          onSave={(href, text) => {
+            applyLink(editor, linkEdit, href, text)
+            closeLinkDialog()
+          }}
+          onRemove={
+            linkEdit.editing
+              ? () => {
+                  removeLink(editor)
+                  closeLinkDialog()
+                }
+              : undefined
+          }
+          onClose={closeLinkDialog}
+        />
+      ) : null}
       {mathEdit ? (
         <MathEditDialog
           latex={mathEdit.latex}
