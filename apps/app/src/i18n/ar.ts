@@ -170,6 +170,7 @@ export const ar: NotesScreenLabels = {
     back: 'العودة إلى الإعدادات',
     sections: {
       appearance: 'المظهر',
+      notes: 'الملاحظات',
       language: 'اللغة',
       shortcuts: 'اختصارات لوحة المفاتيح',
       about: 'حول التطبيق',
@@ -202,6 +203,24 @@ export const ar: NotesScreenLabels = {
       editorWidthTitle: 'عرض النص',
       editorWidthDescription: 'عرض العمود الذي تكتب فيه.',
       editorWidths: { narrow: 'ضيق', medium: 'متوسط', wide: 'عريض' },
+    },
+    notes: {
+      sortTitle: 'ترتيب الملاحظات',
+      sortDescription: 'طريقة ترتيب القائمة.',
+      sorts: {
+        edited: { name: 'آخر تعديل', description: 'الأحدث تعديلًا أولًا.' },
+        created: { name: 'تاريخ الإنشاء', description: 'الأحدث إنشاءً أولًا.' },
+        title: {
+          name: 'العنوان (أ–ي)',
+          description: 'بالترتيب الأبجدي، والملاحظات بلا عنوان في النهاية.',
+        },
+      },
+      viewTitle: 'شكل القائمة',
+      viewDescription: 'ما تعرضه كل ملاحظة في القائمة.',
+      views: {
+        title: { name: 'العنوان فقط', description: 'سطر واحد لكل ملاحظة.' },
+        preview: { name: 'العنوان والتاريخ ومعاينة', description: 'يعرض وقت الكتابة وبداية النص.' },
+      },
     },
     language: {
       title: 'اللغة',

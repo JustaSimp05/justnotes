@@ -29,6 +29,8 @@ describe('parseStoredSettings', () => {
     ['an unknown text size', JSON.stringify({ textSize: { value: 'huge', updatedAt: 1 } })],
     ['an unknown editor font', JSON.stringify({ editorFont: { value: 'comic', updatedAt: 1 } })],
     ['an unknown editor width', JSON.stringify({ editorWidth: { value: 'huge', updatedAt: 1 } })],
+    ['an unknown note order', JSON.stringify({ noteSort: { value: 'random', updatedAt: 1 } })],
+    ['an unknown list layout', JSON.stringify({ noteListView: { value: 'grid', updatedAt: 1 } })],
     ['a theme that is not an object', JSON.stringify({ theme: 'dark' })],
   ])('ignores %s', (_name, text) => {
     expect(parseStoredSettings(text)).toEqual({})
@@ -50,6 +52,17 @@ describe('parseStoredSettings', () => {
     })
   })
 
+  it('reads the order and the layout of the list of notes', () => {
+    const text = JSON.stringify({
+      noteSort: { value: 'title', updatedAt: 5 },
+      noteListView: { value: 'preview', updatedAt: 6 },
+    })
+    expect(parseStoredSettings(text)).toEqual({
+      noteSort: { value: 'title', updatedAt: 5 },
+      noteListView: { value: 'preview', updatedAt: 6 },
+    })
+  })
+
   it('ignores settings it does not know', () => {
     const text = JSON.stringify({ colour: { value: 'x', updatedAt: 1 } })
     expect(parseStoredSettings(text)).toEqual({})
@@ -66,6 +79,9 @@ describe('resolveSettings', () => {
     // The editor looks as it always did until the user changes it.
     expect(DEFAULT_SETTINGS.editorFont).toBe('sans')
     expect(DEFAULT_SETTINGS.editorWidth).toBe('wide')
+    // The list is as it always was: the last edited first, with only the title.
+    expect(DEFAULT_SETTINGS.noteSort).toBe('edited')
+    expect(DEFAULT_SETTINGS.noteListView).toBe('title')
   })
 
   it('uses the saved value over the default', () => {

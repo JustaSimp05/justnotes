@@ -141,6 +141,7 @@ export const ur: NotesScreenLabels = {
     back: 'ترتیبات پر واپس جائیں',
     sections: {
       appearance: 'ظاہری شکل',
+      notes: 'نوٹس',
       language: 'زبان',
       shortcuts: 'کی بورڈ شارٹ کٹس',
       about: 'ایپ کے بارے میں',
@@ -176,6 +177,27 @@ export const ur: NotesScreenLabels = {
       editorWidthTitle: 'متن کی چوڑائی',
       editorWidthDescription: 'جس کالم میں آپ لکھتے ہیں اس کی چوڑائی۔',
       editorWidths: { narrow: 'تنگ', medium: 'درمیانی', wide: 'چوڑی' },
+    },
+    notes: {
+      sortTitle: 'نوٹس کی ترتیب',
+      sortDescription: 'فہرست کس ترتیب میں دکھائی جاتی ہے۔',
+      sorts: {
+        edited: { name: 'آخری ترمیم', description: 'حال میں تبدیل ہونے والے پہلے۔' },
+        created: { name: 'بنانے کی تاریخ', description: 'سب سے نئے پہلے۔' },
+        title: {
+          name: 'عنوان (ا–ی)',
+          description: 'حروفِ تہجی کی ترتیب میں، بغیر عنوان والے آخر میں۔',
+        },
+      },
+      viewTitle: 'فہرست کی شکل',
+      viewDescription: 'فہرست میں ہر نوٹ کیا دکھاتا ہے۔',
+      views: {
+        title: { name: 'صرف عنوان', description: 'ہر نوٹ کے لیے ایک سطر۔' },
+        preview: {
+          name: 'عنوان، تاریخ اور جھلک',
+          description: 'لکھنے کا وقت اور متن کی ابتدا دکھاتا ہے۔',
+        },
+      },
     },
     language: {
       title: 'زبان',

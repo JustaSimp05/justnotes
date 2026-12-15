@@ -4,7 +4,10 @@ import { ContextMenu } from '../../components/ui/ContextMenu'
 import type { MenuItem } from '../../components/ui/ContextMenu'
 import { getDraggedNoteId, isNoteDrag, setDraggedNote } from '../folders/noteDrag'
 import type { Folder } from '../folders/types'
+import type { LanguageCode } from '../../i18n/languages'
+import { formatNoteDate, notePreview } from './noteOrder'
 import type { Note } from './types'
+import { useNow } from './useNow'
 
 export type NoteSidebarListLabels = {
   untitled: string
@@ -17,12 +20,21 @@ export type NoteSidebarListLabels = {
   deleteNote: string
 }
 
+// Shows, under the title of each note, its date and the start of its text.
+export type NoteListPreview = {
+  // The date to show: the one the list is sorted by, or the last edit.
+  dateField: 'updatedAt' | 'createdAt'
+  language: LanguageCode
+}
+
 export type NoteSidebarListProps = {
   notes: Note[]
   // The folders a note can be moved to.
   folders: Folder[]
   selectedId: string | null
   labels: NoteSidebarListLabels
+  // Without it, each note shows only its title.
+  preview?: NoteListPreview
   onSelect: (noteId: string) => void
   onMoveToFolder: (noteId: string, folderId: string | null) => void
   onDeleteNote: (noteId: string) => void
@@ -37,11 +49,13 @@ export function NoteSidebarList({
   folders,
   selectedId,
   labels,
+  preview,
   onSelect,
   onMoveToFolder,
   onDeleteNote,
   onDropNoteOnNote,
 }: NoteSidebarListProps) {
+  const now = useNow()
   const [menu, setMenu] = useState<OpenMenu | null>(null)
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dropTargetId, setDropTargetId] = useState<string | null>(null)
@@ -157,9 +171,23 @@ export function NoteSidebarList({
                 type="button"
                 aria-current={selected ? 'true' : undefined}
                 onClick={() => onSelect(note.id)}
-                className="min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-start text-sm text-ink outline-none focus-visible:outline-2 focus-visible:outline-accent"
+                className="min-w-0 flex-1 rounded-lg px-3 py-2 text-start text-sm text-ink outline-none focus-visible:outline-2 focus-visible:outline-accent"
               >
-                {title}
+                {preview ? (
+                  <>
+                    <span className="block truncate font-medium">{title}</span>
+                    <span className="flex gap-2 text-xs text-ink-muted">
+                      <span className="shrink-0">
+                        {formatNoteDate(note[preview.dateField], now, preview.language)}
+                      </span>
+                      <span dir="auto" className="truncate">
+                        {notePreview(note.content)}
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  <span className="block truncate">{title}</span>
+                )}
               </button>
               <button
                 type="button"

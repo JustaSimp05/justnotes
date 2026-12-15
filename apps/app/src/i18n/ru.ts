@@ -160,6 +160,7 @@ export const ru: NotesScreenLabels = {
     back: 'Назад к настройкам',
     sections: {
       appearance: 'Внешний вид',
+      notes: 'Заметки',
       language: 'Язык',
       shortcuts: 'Сочетания клавиш',
       about: 'О приложении',
@@ -195,6 +196,27 @@ export const ru: NotesScreenLabels = {
       editorWidthTitle: 'Ширина текста',
       editorWidthDescription: 'Ширина колонки, в которой вы пишете.',
       editorWidths: { narrow: 'Узкая', medium: 'Средняя', wide: 'Широкая' },
+    },
+    notes: {
+      sortTitle: 'Порядок заметок',
+      sortDescription: 'Как отсортирован список.',
+      sorts: {
+        edited: { name: 'Последнее изменение', description: 'Недавно изменённые идут первыми.' },
+        created: { name: 'Дата создания', description: 'Самые новые идут первыми.' },
+        title: {
+          name: 'Название (А–Я)',
+          description: 'По алфавиту, заметки без названия в конце.',
+        },
+      },
+      viewTitle: 'Вид списка',
+      viewDescription: 'Что показывает каждая заметка в списке.',
+      views: {
+        title: { name: 'Только название', description: 'Одна строка на заметку.' },
+        preview: {
+          name: 'Название, дата и начало',
+          description: 'Показывает, когда заметка написана, и начало текста.',
+        },
+      },
     },
     language: {
       title: 'Язык',

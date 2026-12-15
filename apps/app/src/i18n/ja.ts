@@ -141,6 +141,7 @@ export const ja: NotesScreenLabels = {
     back: '設定に戻る',
     sections: {
       appearance: '外観',
+      notes: 'ノート',
       language: '言語',
       shortcuts: 'キーボードショートカット',
       about: 'このアプリについて',
@@ -173,6 +174,27 @@ export const ja: NotesScreenLabels = {
       editorWidthTitle: 'テキストの幅',
       editorWidthDescription: '書き込む欄の幅。',
       editorWidths: { narrow: '狭い', medium: '中間', wide: '広い' },
+    },
+    notes: {
+      sortTitle: 'ノートの順序',
+      sortDescription: '一覧の並べ方。',
+      sorts: {
+        edited: { name: '最終編集', description: '最近編集したものが先頭。' },
+        created: { name: '作成日', description: '新しいものが先頭。' },
+        title: {
+          name: 'タイトル（A–Z）',
+          description: 'アルファベット順。タイトルのないノートは最後。',
+        },
+      },
+      viewTitle: '一覧の表示',
+      viewDescription: '一覧の各ノートに表示する内容。',
+      views: {
+        title: { name: 'タイトルのみ', description: '1ノートにつき1行。' },
+        preview: {
+          name: 'タイトル、日付、プレビュー',
+          description: '書いた日時と本文の冒頭を表示します。',
+        },
+      },
     },
     language: {
       title: '言語',

@@ -4,6 +4,8 @@ import { AboutSection } from './AboutSection'
 import type { AboutLabels } from './AboutSection'
 import { AppearanceSection } from './AppearanceSection'
 import { LanguageSection } from './LanguageSection'
+import { NotesSection } from './NotesSection'
+import type { NotesSettingsLabels } from './NotesSection'
 import type { LanguageLabels } from './LanguageSection'
 import type { AppearanceLabels } from './AppearanceSection'
 import { ShortcutsSection } from './ShortcutsSection'
@@ -11,8 +13,8 @@ import type { ShortcutsLabels } from './ShortcutsSection'
 import { useIsDesktop } from './useIsDesktop'
 
 // The sections of the window, in the order of the list.
-export type SettingsSectionId = 'appearance' | 'language' | 'shortcuts' | 'about'
-const SECTIONS: SettingsSectionId[] = ['appearance', 'language', 'shortcuts', 'about']
+export type SettingsSectionId = 'appearance' | 'notes' | 'language' | 'shortcuts' | 'about'
+const SECTIONS: SettingsSectionId[] = ['appearance', 'notes', 'language', 'shortcuts', 'about']
 
 // The shortcuts are for a keyboard, so that section is only for computers.
 const DESKTOP_ONLY: SettingsSectionId[] = ['shortcuts']
@@ -27,6 +29,7 @@ export type SettingsLabels = {
   back: string
   sections: Record<SettingsSectionId, string>
   appearance: AppearanceLabels
+  notes: NotesSettingsLabels
   language: LanguageLabels
   shortcuts: ShortcutsLabels
   about: AboutLabels
@@ -42,6 +45,8 @@ function SectionContent({ id, labels }: { id: SettingsSectionId; labels: Setting
   switch (id) {
     case 'appearance':
       return <AppearanceSection labels={labels.appearance} />
+    case 'notes':
+      return <NotesSection labels={labels.notes} />
     case 'language':
       return <LanguageSection labels={labels.language} />
     case 'shortcuts':

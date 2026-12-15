@@ -147,6 +147,7 @@ export const es: NotesScreenLabels = {
     back: 'Volver a los ajustes',
     sections: {
       appearance: 'Apariencia',
+      notes: 'Notas',
       language: 'Idioma',
       shortcuts: 'Atajos de teclado',
       about: 'Acerca de',
@@ -179,6 +180,27 @@ export const es: NotesScreenLabels = {
       editorWidthTitle: 'Ancho del texto',
       editorWidthDescription: 'Qué tan ancha es la columna donde escribes.',
       editorWidths: { narrow: 'Estrecho', medium: 'Medio', wide: 'Ancho' },
+    },
+    notes: {
+      sortTitle: 'Orden de las notas',
+      sortDescription: 'Cómo se ordena la lista.',
+      sorts: {
+        edited: { name: 'Última edición', description: 'Las que editaste hace poco, primero.' },
+        created: { name: 'Fecha de creación', description: 'Las más nuevas, primero.' },
+        title: {
+          name: 'Título (A–Z)',
+          description: 'En orden alfabético; las que no tienen título, al final.',
+        },
+      },
+      viewTitle: 'Aspecto de la lista',
+      viewDescription: 'Qué muestra cada nota de la lista.',
+      views: {
+        title: { name: 'Solo el título', description: 'Una línea por nota.' },
+        preview: {
+          name: 'Título, fecha y avance',
+          description: 'Muestra cuándo se escribió y el comienzo del texto.',
+        },
+      },
     },
     language: {
       title: 'Idioma',

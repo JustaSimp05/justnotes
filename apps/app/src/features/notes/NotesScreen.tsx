@@ -17,6 +17,8 @@ import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
 import { NoteEditor } from './NoteEditor'
 import { NoteSidebarList } from './NoteSidebarList'
+import { sortNotes } from './noteOrder'
+import { useLanguage, useSetting } from '../settings/useSettings'
 import { SettingsButton } from '../settings/SettingsButton'
 import { SettingsWindow } from '../settings/SettingsWindow'
 import type { SettingsLabels } from '../settings/SettingsWindow'
@@ -72,6 +74,9 @@ type FolderDialog =
 
 export function NotesScreen({ labels }: NotesScreenProps) {
   const notes = useNotes()
+  const language = useLanguage()
+  const [noteSort] = useSetting('noteSort')
+  const [noteListView] = useSetting('noteListView')
   const folders = useFolders()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
@@ -88,9 +93,13 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     : null
   const activeFolder = railFolders.find((folder) => folder.id === activeFolderId) ?? null
 
-  const visibleNotes = notes?.filter(
-    (note) => activeFolderId === null || note.folderId === activeFolderId,
-  )
+  const visibleNotes = notes
+    ? sortNotes(
+        notes.filter((note) => activeFolderId === null || note.folderId === activeFolderId),
+        noteSort,
+        language,
+      )
+    : undefined
   const selectedNote = notes?.find((note) => note.id === selectedId)
 
   const creatingFolder = folderDialog?.kind === 'create'
@@ -163,6 +172,11 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 notes={visibleNotes}
                 folders={railFolders}
                 selectedId={selectedId}
+                preview={
+                  noteListView === 'preview'
+                    ? { dateField: noteSort === 'created' ? 'createdAt' : 'updatedAt', language }
+                    : undefined
+                }
                 labels={{
                   ...labels.noteList,
                   empty: activeFolderId === null ? labels.emptyList : labels.emptyFolder,

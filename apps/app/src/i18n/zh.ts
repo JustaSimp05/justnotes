@@ -138,7 +138,13 @@ export const zh: NotesScreenLabels = {
     title: '设置',
     close: '关闭',
     back: '返回设置',
-    sections: { appearance: '外观', language: '语言', shortcuts: '键盘快捷键', about: '关于' },
+    sections: {
+      appearance: '外观',
+      notes: '笔记',
+      language: '语言',
+      shortcuts: '键盘快捷键',
+      about: '关于',
+    },
     appearance: {
       themeTitle: '主题',
       themeDescription: '选择应用的颜色。',
@@ -167,6 +173,21 @@ export const zh: NotesScreenLabels = {
       editorWidthTitle: '文本宽度',
       editorWidthDescription: '书写区域的宽度。',
       editorWidths: { narrow: '窄', medium: '中', wide: '宽' },
+    },
+    notes: {
+      sortTitle: '笔记顺序',
+      sortDescription: '列表的排序方式。',
+      sorts: {
+        edited: { name: '最近编辑', description: '最近编辑的排在最前。' },
+        created: { name: '创建时间', description: '最新创建的排在最前。' },
+        title: { name: '标题（A–Z）', description: '按字母顺序，没有标题的排在最后。' },
+      },
+      viewTitle: '列表外观',
+      viewDescription: '列表中每条笔记显示的内容。',
+      views: {
+        title: { name: '仅标题', description: '每条笔记一行。' },
+        preview: { name: '标题、日期和预览', description: '显示写作时间和正文开头。' },
+      },
     },
     language: {
       title: '语言',

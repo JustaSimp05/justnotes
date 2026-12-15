@@ -148,6 +148,7 @@ export const fr: NotesScreenLabels = {
     back: 'Retour aux paramètres',
     sections: {
       appearance: 'Apparence',
+      notes: 'Notes',
       language: 'Langue',
       shortcuts: 'Raccourcis clavier',
       about: 'À propos',
@@ -180,6 +181,30 @@ export const fr: NotesScreenLabels = {
       editorWidthTitle: 'Largeur du texte',
       editorWidthDescription: 'Largeur de la colonne où vous écrivez.',
       editorWidths: { narrow: 'Étroite', medium: 'Moyenne', wide: 'Large' },
+    },
+    notes: {
+      sortTitle: 'Ordre des notes',
+      sortDescription: 'La façon dont la liste est triée.',
+      sorts: {
+        edited: {
+          name: 'Dernière modification',
+          description: 'Les plus récemment modifiées en premier.',
+        },
+        created: { name: 'Date de création', description: 'Les plus récentes en premier.' },
+        title: {
+          name: 'Titre (A–Z)',
+          description: 'Par ordre alphabétique, celles sans titre à la fin.',
+        },
+      },
+      viewTitle: 'Aspect de la liste',
+      viewDescription: 'Ce que chaque note de la liste affiche.',
+      views: {
+        title: { name: 'Titre seul', description: 'Une ligne par note.' },
+        preview: {
+          name: 'Titre, date et aperçu',
+          description: 'Indique quand elle a été écrite et le début du texte.',
+        },
+      },
     },
     language: {
       title: 'Langue',

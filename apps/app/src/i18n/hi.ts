@@ -141,6 +141,7 @@ export const hi: NotesScreenLabels = {
     back: 'सेटिंग पर वापस जाएँ',
     sections: {
       appearance: 'दिखावट',
+      notes: 'नोट',
       language: 'भाषा',
       shortcuts: 'कीबोर्ड शॉर्टकट',
       about: 'इसके बारे में',
@@ -173,6 +174,24 @@ export const hi: NotesScreenLabels = {
       editorWidthTitle: 'टेक्स्ट की चौड़ाई',
       editorWidthDescription: 'जिस कॉलम में आप लिखते हैं उसकी चौड़ाई।',
       editorWidths: { narrow: 'संकरी', medium: 'मध्यम', wide: 'चौड़ी' },
+    },
+    notes: {
+      sortTitle: 'नोट का क्रम',
+      sortDescription: 'सूची किस क्रम में दिखती है।',
+      sorts: {
+        edited: { name: 'आखिरी बदलाव', description: 'हाल में बदले गए नोट पहले।' },
+        created: { name: 'बनाने की तारीख', description: 'सबसे नए नोट पहले।' },
+        title: { name: 'शीर्षक (अ–ह)', description: 'वर्णक्रम में; बिना शीर्षक वाले नोट अंत में।' },
+      },
+      viewTitle: 'सूची का रूप',
+      viewDescription: 'सूची में हर नोट क्या दिखाता है।',
+      views: {
+        title: { name: 'सिर्फ़ शीर्षक', description: 'हर नोट के लिए एक पंक्ति।' },
+        preview: {
+          name: 'शीर्षक, तारीख और झलक',
+          description: 'कब लिखा गया और टेक्स्ट की शुरुआत दिखाता है।',
+        },
+      },
     },
     language: {
       title: 'भाषा',

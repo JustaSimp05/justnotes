@@ -205,6 +205,24 @@ describe('SettingsWindow', () => {
     expect(screen.getByText(APP_VERSION)).toBeInTheDocument()
   })
 
+  it('changes the order of the list of notes and what each note shows', async () => {
+    const store = renderWindow()
+    await userEvent.click(screen.getByRole('button', { name: 'Notes' }))
+
+    expect(screen.getByRole('radio', { name: /Last edited/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Title only/ })).toBeChecked()
+
+    await userEvent.click(screen.getByRole('radio', { name: /Title \(A–Z\)/ }))
+    expect(store.getSnapshot().noteSort?.value).toBe('title')
+    await userEvent.click(screen.getByRole('radio', { name: /Date created/ }))
+    expect(store.getSnapshot().noteSort?.value).toBe('created')
+
+    await userEvent.click(screen.getByRole('radio', { name: /Title, date and preview/ }))
+    expect(store.getSnapshot().noteListView?.value).toBe('preview')
+    // The order is not touched by the layout.
+    expect(store.getSnapshot().noteSort?.value).toBe('created')
+  })
+
   it('changes the language of the app, with every language written in itself', async () => {
     const store = renderWindow()
     await userEvent.click(screen.getByRole('button', { name: 'Language' }))

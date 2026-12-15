@@ -146,6 +146,7 @@ export const en: NotesScreenLabels = {
     back: 'Back to settings',
     sections: {
       appearance: 'Appearance',
+      notes: 'Notes',
       language: 'Language',
       shortcuts: 'Keyboard shortcuts',
       about: 'About',
@@ -181,6 +182,30 @@ export const en: NotesScreenLabels = {
       editorWidthTitle: 'Text width',
       editorWidthDescription: 'How wide the column where you write is.',
       editorWidths: { narrow: 'Narrow', medium: 'Medium', wide: 'Wide' },
+    },
+    notes: {
+      sortTitle: 'Note order',
+      sortDescription: 'How the list is sorted.',
+      sorts: {
+        edited: {
+          name: 'Last edited',
+          description: 'The ones you edited most recently come first.',
+        },
+        created: { name: 'Date created', description: 'The newest come first.' },
+        title: {
+          name: 'Title (A–Z)',
+          description: 'In alphabetical order; notes without a title go last.',
+        },
+      },
+      viewTitle: 'List layout',
+      viewDescription: 'What each note in the list shows.',
+      views: {
+        title: { name: 'Title only', description: 'One line per note.' },
+        preview: {
+          name: 'Title, date and preview',
+          description: 'Shows when it was written and the start of its text.',
+        },
+      },
     },
     language: {
       title: 'Language',

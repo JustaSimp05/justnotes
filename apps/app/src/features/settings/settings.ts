@@ -16,6 +16,12 @@ export type EditorFont = 'sans' | 'serif' | 'mono'
 // How wide the column of the editor is. Wide is all the room there is, as it always was.
 export type EditorWidth = 'narrow' | 'medium' | 'wide'
 
+// The order of the list of notes.
+export type NoteSort = 'edited' | 'created' | 'title'
+
+// What each note of the list shows: its title alone, or also its date and the start of its text.
+export type NoteListView = 'title' | 'preview'
+
 // The colors the user can pick for the accent. Yellow is not here on purpose: it is reserved for
 // notes in conflict. The colors themselves are in index.css.
 export const ACCENT_CHOICES = ['red', 'orange', 'green', 'teal', 'blue', 'violet', 'pink'] as const
@@ -27,6 +33,8 @@ export type SettingsValues = {
   accent: AccentChoice
   editorFont: EditorFont
   editorWidth: EditorWidth
+  noteSort: NoteSort
+  noteListView: NoteListView
   // The language of the app. Spanish until the user chooses another or "system".
   language: LanguageChoice
   // The shortcuts the user changed, by action. An action that is not here has its default.
@@ -41,6 +49,8 @@ export const DEFAULT_SETTINGS: SettingsValues = {
   accent: 'red',
   editorFont: 'sans',
   editorWidth: 'wide',
+  noteSort: 'edited',
+  noteListView: 'title',
   language: 'es',
   shortcuts: {},
 }
@@ -59,6 +69,9 @@ const ACCEPTED_VALUES: { [K in SettingKey]: (value: unknown) => value is Setting
     value === 'sans' || value === 'serif' || value === 'mono',
   editorWidth: (value): value is EditorWidth =>
     value === 'narrow' || value === 'medium' || value === 'wide',
+  noteSort: (value): value is NoteSort =>
+    value === 'edited' || value === 'created' || value === 'title',
+  noteListView: (value): value is NoteListView => value === 'title' || value === 'preview',
   language: isLanguageChoice,
   shortcuts: (value): value is ShortcutOverrides =>
     isRecord(value) && Object.values(value).every((shortcut) => typeof shortcut === 'string'),
@@ -100,6 +113,10 @@ export function parseStoredSettings(text: string | null): StoredSettings {
   if (editorFont) stored.editorFont = editorFont
   const editorWidth = readSetting('editorWidth', raw)
   if (editorWidth) stored.editorWidth = editorWidth
+  const noteSort = readSetting('noteSort', raw)
+  if (noteSort) stored.noteSort = noteSort
+  const noteListView = readSetting('noteListView', raw)
+  if (noteListView) stored.noteListView = noteListView
   const language = readSetting('language', raw)
   if (language) stored.language = language
   const shortcuts = readSetting('shortcuts', raw)
@@ -115,6 +132,8 @@ export function resolveSettings(stored: StoredSettings): SettingsValues {
     accent: stored.accent?.value ?? DEFAULT_SETTINGS.accent,
     editorFont: stored.editorFont?.value ?? DEFAULT_SETTINGS.editorFont,
     editorWidth: stored.editorWidth?.value ?? DEFAULT_SETTINGS.editorWidth,
+    noteSort: stored.noteSort?.value ?? DEFAULT_SETTINGS.noteSort,
+    noteListView: stored.noteListView?.value ?? DEFAULT_SETTINGS.noteListView,
     language: stored.language?.value ?? DEFAULT_SETTINGS.language,
     shortcuts: stored.shortcuts?.value ?? DEFAULT_SETTINGS.shortcuts,
   }

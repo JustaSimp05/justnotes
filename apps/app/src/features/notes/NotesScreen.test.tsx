@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { settingsLabels } from '../../test/settingsLabels'
+import { SettingsProvider } from '../settings/SettingsProvider'
+import { createSettingsStore } from '../settings/settingsStore'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
 import { addFolder } from '../folders/operations'
 import { getFolder } from '../folders/storage'
@@ -77,6 +79,43 @@ beforeEach(async () => {
 })
 
 describe('NotesScreen', () => {
+  describe('with the settings of the list of notes', () => {
+    function renderWith(values: { noteSort?: 'title' | 'created'; preview?: boolean }) {
+      const data = new Map<string, string>()
+      const store = createSettingsStore({
+        getItem: (key) => data.get(key) ?? null,
+        setItem: (key, value) => void data.set(key, value),
+      })
+      if (values.noteSort) store.set('noteSort', values.noteSort)
+      if (values.preview) store.set('noteListView', 'preview')
+      render(
+        <SettingsProvider store={store}>
+          <NotesScreen labels={labels} />
+        </SettingsProvider>,
+      )
+    }
+
+    const titlesInList = () =>
+      screen
+        .getAllByRole('listitem')
+        .map((item) => within(item).getAllByRole('button')[0].textContent ?? '')
+
+    it('sorts the list by title when the user chose it', async () => {
+      await addNote({ title: 'Banana' })
+      await addNote({ title: 'Apple' })
+      await addNote({ title: 'Cherry' })
+      renderWith({ noteSort: 'title' })
+      await screen.findByRole('button', { name: 'Apple' })
+      expect(titlesInList()).toEqual(['Apple', 'Banana', 'Cherry'])
+    })
+
+    it('shows the start of the text of each note when the user chose it', async () => {
+      await addNote({ title: 'Ideas', content: 'Buy milk' })
+      renderWith({ preview: true })
+      expect(await screen.findByRole('button', { name: /Ideas/ })).toHaveTextContent('Buy milk')
+    })
+  })
+
   it('shows the empty messages when there are no notes', async () => {
     render(<NotesScreen labels={labels} />)
     expect(await screen.findByText('No notes yet')).toBeInTheDocument()
