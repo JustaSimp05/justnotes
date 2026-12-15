@@ -84,6 +84,8 @@ export function LinkDialog({ href, askText, labels, onSave, onRemove, onClose }:
             setInvalid(false)
           }}
           type="url"
+          // An address is written from left to right in every language.
+          dir="ltr"
           inputMode="url"
           autoFocus
           spellCheck={false}

@@ -1,0 +1,250 @@
+import type { NotesScreenLabels } from '../features/notes/NotesScreen'
+
+// Arabic (Modern Standard). It is written from right to left.
+const plural = new Intl.PluralRules('ar')
+
+// Arabic has six plural forms, and the number is left out for one and two ("ملاحظتان" is "two notes").
+function countNotes(count: number): string {
+  switch (plural.select(count)) {
+    case 'one':
+      return 'ملاحظة واحدة'
+    case 'two':
+      return 'ملاحظتان'
+    case 'few':
+      return `${count} ملاحظات`
+    default:
+      return `${count} ملاحظة`
+  }
+}
+
+function countSubfolders(count: number): string {
+  switch (plural.select(count)) {
+    case 'one':
+      return 'مجلد فرعي واحد'
+    case 'two':
+      return 'مجلدان فرعيان'
+    case 'few':
+      return `${count} مجلدات فرعية`
+    default:
+      return `${count} مجلدًا فرعيًا`
+  }
+}
+
+// Tells the user what happens to the content of a folder that is about to be deleted.
+const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] = (
+  folder,
+  contents,
+) => {
+  if (contents.notes === 0 && contents.subfolders === 0) {
+    return `المجلد «${folder.name}» فارغ وسيُحذف.`
+  }
+  const parts: string[] = []
+  if (contents.notes > 0) parts.push(countNotes(contents.notes))
+  if (contents.subfolders > 0) parts.push(countSubfolders(contents.subfolders))
+  const destination =
+    folder.parentId === null ? 'سينتقل إلى المستوى الرئيسي' : 'سينتقل إلى المجلد الأعلى'
+  return `سيُحذف المجلد «${folder.name}». محتواه (${parts.join(' و')}) لن يضيع: ${destination}.`
+}
+
+const editorToolbar: NotesScreenLabels['editorToolbar'] = {
+  label: 'تنسيق النص',
+  actions: {
+    undo: 'تراجع',
+    redo: 'إعادة',
+    heading1: 'عنوان 1',
+    heading2: 'عنوان 2',
+    heading3: 'عنوان 3',
+    bold: 'غامق',
+    italic: 'مائل',
+    underline: 'تسطير',
+    strike: 'يتوسطه خط',
+    code: 'رمز برمجي',
+    bulletList: 'قائمة نقطية',
+    orderedList: 'قائمة مرقّمة',
+    taskList: 'قائمة مهام',
+    outdent: 'تقليل المسافة البادئة',
+    indent: 'زيادة المسافة البادئة',
+    blockquote: 'اقتباس',
+    codeBlock: 'كتلة رمز برمجي',
+    horizontalRule: 'خط فاصل',
+  },
+  link: {
+    button: 'رابط',
+    insertTitle: 'إدراج رابط',
+    editTitle: 'تعديل الرابط',
+    url: 'عنوان الرابط',
+    urlHint: 'مثال: https://example.com',
+    urlError: 'أدخل عنوانًا صحيحًا، مثل https://example.com',
+    text: 'نص الرابط',
+    textHint: 'إذا تركته فارغًا يظهر العنوان',
+    save: 'حفظ',
+    remove: 'إزالة الرابط',
+    cancel: 'إلغاء',
+  },
+}
+
+export const ar: NotesScreenLabels = {
+  menu: 'فتح القائمة',
+  newNote: 'ملاحظة جديدة',
+  emptyList: 'لا توجد ملاحظات بعد',
+  emptyFolder: 'هذا المجلد فارغ',
+  noNoteSelected: 'اختر ملاحظة أو أنشئ واحدة جديدة.',
+  title: 'العنوان',
+  content: 'المحتوى',
+  editorMath: {
+    title: 'تعديل المعادلة',
+    insertTitle: 'إدراج معادلة',
+    field: 'المعادلة (LaTeX)',
+    hint: 'مثال: x^2 + y^2 = z^2',
+    preview: 'معاينة',
+    previewEmpty: 'اكتب المعادلة لتراها هنا',
+    previewError: 'المعادلة غير صالحة بعد',
+    save: 'حفظ',
+    delete: 'حذف المعادلة',
+    cancel: 'إلغاء',
+    menu: {
+      button: 'الرياضيات',
+      menu: 'خيارات الرياضيات',
+      inline: 'معادلة داخل السطر',
+      block: 'معادلة في كتلة',
+      groups: { templates: 'قوالب', greek: 'أحرف يونانية', operators: 'عوامل' },
+      items: {
+        fraction: 'كسر',
+        squareRoot: 'جذر تربيعي',
+        power: 'أس',
+        subscript: 'رمز سفلي',
+        sum: 'مجموع',
+        integral: 'تكامل',
+        limit: 'نهاية',
+        pi: 'باي',
+        alpha: 'ألفا',
+        beta: 'بيتا',
+        gamma: 'غاما',
+        delta: 'دلتا',
+        theta: 'ثيتا',
+        lambda: 'لامدا',
+        mu: 'ميو',
+        sigma: 'سيغما',
+        omega: 'أوميغا',
+        lessOrEqual: 'أصغر من أو يساوي',
+        greaterOrEqual: 'أكبر من أو يساوي',
+        notEqual: 'لا يساوي',
+        approximately: 'يساوي تقريبًا',
+        plusMinus: 'زائد أو ناقص',
+        times: 'ضرب',
+        divide: 'قسمة',
+        infinity: 'ما لا نهاية',
+        arrow: 'سهم',
+      },
+    },
+  },
+  editorToolbar,
+  deleteNote: 'حذف الملاحظة',
+  deleteTitle: 'حذف هذه الملاحظة؟',
+  deleteMessage: 'ستختفي الملاحظة من قائمتك.',
+  confirmDelete: 'حذف',
+  cancel: 'إلغاء',
+  newFolderName: 'مجلد جديد',
+  rail: {
+    label: 'المجلدات',
+    allNotes: 'كل الملاحظات',
+    newFolder: 'مجلد جديد',
+    folderOptions: 'خيارات المجلد',
+    rename: 'إعادة تسمية',
+    delete: 'حذف المجلد',
+    colors: {
+      red: 'أحمر',
+      orange: 'برتقالي',
+      green: 'أخضر',
+      teal: 'فيروزي',
+      blue: 'أزرق',
+      violet: 'بنفسجي',
+      pink: 'وردي',
+      gray: 'رمادي',
+    },
+  },
+  settings: {
+    open: 'الإعدادات',
+    title: 'الإعدادات',
+    close: 'إغلاق',
+    back: 'العودة إلى الإعدادات',
+    sections: {
+      appearance: 'المظهر',
+      language: 'اللغة',
+      shortcuts: 'اختصارات لوحة المفاتيح',
+      about: 'حول التطبيق',
+    },
+    appearance: {
+      themeTitle: 'السمة',
+      themeDescription: 'اختر ألوان التطبيق.',
+      themes: {
+        system: { name: 'مثل الجهاز', description: 'يتبدّل تلقائيًا بين الفاتح والداكن.' },
+        light: { name: 'فاتح', description: 'خلفية فاتحة دائمًا.' },
+        dark: { name: 'داكن', description: 'خلفية داكنة دائمًا.' },
+      },
+      textSizeTitle: 'حجم النص',
+      textSizeDescription: 'حجم الحروف عند كتابة ملاحظاتك.',
+      textSizes: { small: 'صغير', normal: 'عادي', large: 'كبير' },
+      accentTitle: 'لون التمييز',
+      accentDescription: 'لون الأزرار وما هو محدد.',
+      accents: {
+        red: 'أحمر',
+        orange: 'برتقالي',
+        green: 'أخضر',
+        teal: 'فيروزي',
+        blue: 'أزرق',
+        violet: 'بنفسجي',
+        pink: 'وردي',
+      },
+    },
+    language: {
+      title: 'اللغة',
+      description: 'لغة التطبيق بالكامل.',
+      system: 'مثل الجهاز',
+    },
+    about: {
+      name: 'JustNotes',
+      version: 'الإصدار',
+      description: 'ملاحظات بسيطة تعمل دون اتصال بالإنترنت، على الكمبيوتر وعلى الهاتف.',
+      offlineTitle: 'دون اتصال',
+      offline: 'يمكنك فتح ملاحظاتك وكتابتها والبحث فيها وتنظيمها دون إنترنت.',
+      syncTitle: 'المزامنة',
+      sync: 'لا توجد حسابات بعد: تُحفظ ملاحظاتك على هذا الجهاز فقط.',
+    },
+    shortcuts: {
+      title: 'اختصارات لوحة المفاتيح',
+      description: 'تركيبات مفاتيح لتنسيق ملاحظاتك. يمكنك تغيير كل واحد منها إلى ما تفضّله.',
+      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      change: 'تغيير',
+      recording: 'اضغط المفاتيح الجديدة…',
+      restore: 'استعادة',
+      restoreAll: 'استعادة الكل',
+      errors: {
+        needsModifier: 'استخدم Ctrl أو Alt مع مفتاح آخر حتى لا يُكتب شيء في الملاحظة.',
+        reserved: 'هذا التركيب مخصص للنسخ أو اللصق أو التراجع ولا يمكن استخدامه.',
+        conflict: (otherName) => `هذا التركيب مستخدم بالفعل لـ «${otherName}».`,
+      },
+    },
+  },
+  noteList: {
+    untitled: 'بلا عنوان',
+    options: 'خيارات الملاحظة',
+    moreOptions: 'المزيد من خيارات الملاحظة',
+    moveToFolder: 'نقل إلى مجلد',
+    noFolder: 'بلا مجلد',
+    unnamedFolder: 'مجلد بلا اسم',
+    deleteNote: 'حذف الملاحظة',
+  },
+  folderDialogs: {
+    nameField: 'الاسم',
+    emptyName: 'اكتب اسمًا للمجلد.',
+    notFound: 'هذا المجلد لم يعد موجودًا.',
+    createTitle: 'إنشاء مجلد',
+    create: 'إنشاء',
+    renameTitle: 'إعادة تسمية المجلد',
+    save: 'حفظ',
+    deleteTitle: 'حذف هذا المجلد؟',
+    deleteConfirm: 'حذف',
+    deleteMessage: folderDeleteMessage,
+  },
+}

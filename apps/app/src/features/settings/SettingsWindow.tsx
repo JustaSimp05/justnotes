@@ -66,7 +66,7 @@ function SettingsContent({ onClose, labels }: { onClose: () => void; labels: Set
         aria-label={labels.title}
         className={`${
           section === null ? 'flex' : 'hidden'
-        } w-full shrink-0 flex-col gap-1 overflow-y-auto border-r border-line bg-surface-raised p-4 md:flex md:w-64`}
+        } w-full shrink-0 flex-col gap-1 overflow-y-auto border-e border-line bg-surface-raised p-4 md:flex md:w-64`}
       >
         <div className="flex items-center justify-between pb-2">
           <h2 className="px-2 text-lg font-semibold">{labels.title}</h2>
@@ -86,7 +86,7 @@ function SettingsContent({ onClose, labels }: { onClose: () => void; labels: Set
             type="button"
             aria-current={shown === id ? 'page' : undefined}
             onClick={() => setSection(id)}
-            className={`rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent md:aria-[current=page]:bg-accent-soft md:aria-[current=page]:text-accent hover:bg-accent-soft`}
+            className={`rounded-lg px-3 py-2 text-start text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent md:aria-[current=page]:bg-accent-soft md:aria-[current=page]:text-accent hover:bg-accent-soft`}
           >
             {labels.sections[id]}
           </button>

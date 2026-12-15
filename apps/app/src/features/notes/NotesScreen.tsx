@@ -132,7 +132,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
       menuLabel={labels.menu}
       sidebar={({ closeSidebar }) => (
         <div className="flex min-h-full">
-          <div className="flex w-16 shrink-0 border-r border-line">
+          <div className="flex w-16 shrink-0 border-e border-line">
             <FolderRail
               folders={railFolders}
               selectedId={activeFolderId}

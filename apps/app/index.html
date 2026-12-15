@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>app</title>
     <script>
-      // Applies the saved theme, text size and accent before the first paint, so there is no flash.
+      // Applies the saved theme, text size, accent and direction before the first paint, so there is no flash.
       // The key and the shape are the ones of features/settings (settingsStore.ts).
       try {
         var saved = JSON.parse(localStorage.getItem('justnotes.settings') || '{}')
@@ -17,6 +17,14 @@
         var size = saved.textSize && saved.textSize.value
         if (size === 'small' || size === 'large') {
           document.documentElement.setAttribute('data-text-size', size)
+        }
+        // A right-to-left language flips the whole layout, so its direction is set before the first
+        // paint too. The other languages need nothing here: they read from left to right.
+        var language = saved.language && saved.language.value
+        if (language === 'system') language = (navigator.language || '').toLowerCase().split('-')[0]
+        if (language === 'ar' || language === 'ur') {
+          document.documentElement.setAttribute('lang', language)
+          document.documentElement.setAttribute('dir', 'rtl')
         }
         var accent = saved.accent && saved.accent.value
         if (['orange', 'green', 'teal', 'blue', 'violet', 'pink'].indexOf(accent) !== -1) {

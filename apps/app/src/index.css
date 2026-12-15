@@ -264,6 +264,15 @@
   }
 }
 
+/* 1 in a left-to-right language, -1 in a right-to-left one. For things that slide in from a side. */
+:root {
+  --flip: 1;
+}
+
+:root[dir='rtl'] {
+  --flip: -1;
+}
+
 /* Size of the text of the editor: the choice of the settings. */
 :root {
   --editor-font-size: 1rem;
@@ -303,6 +312,13 @@
   --font-sans:
     'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Hiragino Sans', 'Yu Gothic UI',
     'Meiryo UI', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+}
+
+:root:lang(ar),
+:root:lang(ur) {
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Tahoma,
+    'Noto Sans Arabic', 'Noto Naskh Arabic', sans-serif;
 }
 
 :root:lang(hi) {
@@ -373,19 +389,19 @@
   }
 
   .rich-text ul {
-    @apply list-disc pl-6;
+    @apply list-disc ps-6;
   }
 
   .rich-text ol {
-    @apply list-decimal pl-6;
+    @apply list-decimal ps-6;
   }
 
   .rich-text ul[data-type='taskList'] {
-    @apply list-none pl-0;
+    @apply list-none ps-0;
   }
 
   .rich-text ul[data-type='taskList'] ul[data-type='taskList'] {
-    @apply pl-6;
+    @apply ps-6;
   }
 
   .rich-text ul[data-type='taskList'] > li {
@@ -410,7 +426,7 @@
   }
 
   .rich-text blockquote {
-    @apply my-2 border-l-4 border-accent pl-4 text-ink-muted italic;
+    @apply my-2 border-s-4 border-accent ps-4 text-ink-muted italic;
   }
 
   .rich-text a {
@@ -427,6 +443,23 @@
 
   .rich-text pre code {
     @apply bg-transparent p-0 text-[1em];
+  }
+
+  /*
+   * Each paragraph and heading takes the direction of its own text, so a note in Arabic is written
+   * from right to left even when the app is in another language, and the other way around.
+   * Lists and quotes keep the direction of the app, so their markers and margins stay in place.
+   */
+  .rich-text :is(p, h1, h2, h3) {
+    unicode-bidi: plaintext;
+    text-align: start;
+  }
+
+  /* Formulas are always written from left to right. */
+  .rich-text .tiptap-mathematics-render,
+  .rich-text [data-type='block-math'] {
+    direction: ltr;
+    unicode-bidi: isolate;
   }
 
   .rich-text hr {

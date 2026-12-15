@@ -128,7 +128,8 @@ export function ShortcutsSection({ labels }: { labels: ShortcutsLabels }) {
                     </button>
                   ) : (
                     <>
-                      <span className="flex items-center gap-1">
+                      {/* The keys are read from left to right in every language. */}
+                      <span dir="ltr" className="flex items-center gap-1">
                         {shortcut.keys.map((key) => (
                           <kbd
                             key={key}

@@ -60,7 +60,8 @@ describe('LABELS', () => {
       const message = LABELS[code].folderDialogs.deleteMessage
       expect(message(folder, { notes: 0, subfolders: 0 })).toContain('Trip')
       expect(message(folder, { notes: 2, subfolders: 1 })).toContain('Trip')
-      expect(message(folder, { notes: 1, subfolders: 0 })).toContain('1')
+      // Arabic says one note with a word, not a digit: its own test below covers that.
+      if (code !== 'ar') expect(message(folder, { notes: 1, subfolders: 0 })).toContain('1')
     },
   )
 
@@ -89,10 +90,27 @@ describe('LABELS', () => {
   })
 
   it('translates each language: none is a copy of English', () => {
-    for (const code of ['fr', 'pt', 'ru', 'zh', 'hi', 'ja'] as const) {
+    for (const code of ['fr', 'pt', 'ru', 'zh', 'hi', 'ja', 'ar', 'ur'] as const) {
       expect(LABELS[code].newNote, code).not.toBe(LABELS.en.newNote)
       expect(LABELS[code].settings.title, code).not.toBe(LABELS.en.settings.title)
     }
+  })
+
+  it('uses the six plural forms of Arabic for the notes of a folder', () => {
+    const folder = {
+      id: 'f',
+      name: 'X',
+      parentId: null,
+      createdAt: 0,
+      updatedAt: 0,
+      deletedAt: null,
+    }
+    const message = (notes: number) =>
+      LABELS.ar.folderDialogs.deleteMessage(folder, { notes, subfolders: 0 })
+    expect(message(1)).toContain('ملاحظة واحدة')
+    expect(message(2)).toContain('ملاحظتان')
+    expect(message(3)).toContain('3 ملاحظات')
+    expect(message(11)).toContain('11 ملاحظة')
   })
 
   it('counts notes and subfolders in Chinese, Hindi and Japanese', () => {

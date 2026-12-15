@@ -48,6 +48,9 @@ export type EditorToolbarProps = {
   shortcuts?: ShortcutMap
 }
 
+// The buttons whose icon points to one side. In a right-to-left language the icon is mirrored.
+const MIRRORED_IN_RTL: EditorActionId[] = ['undo', 'redo', 'indent', 'outdent']
+
 type IconProps = { children: ReactNode }
 
 function Icon({ children }: IconProps) {
@@ -259,7 +262,9 @@ export function EditorToolbar({ editor, labels, link, math, shortcuts }: EditorT
               // Keep the cursor in the text: the click must not move the focus to the button.
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => runEditorAction(editor, action)}
-              className={BUTTON_CLASS}
+              className={`${BUTTON_CLASS} ${
+                MIRRORED_IN_RTL.includes(action.id) ? 'rtl:[&>svg]:-scale-x-100' : ''
+              }`}
             >
               {BUTTON_CONTENT[action.id]}
             </button>

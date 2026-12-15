@@ -15,7 +15,10 @@ export function AboutSection({ labels, version }: { labels: AboutLabels; version
       <div className="flex flex-col gap-1">
         <p className="text-2xl font-semibold">{labels.name}</p>
         <p className="text-sm text-ink-muted">
-          {labels.version} <span className="font-medium text-ink">{version}</span>
+          {labels.version}{' '}
+          <span dir="ltr" className="inline-block font-medium text-ink">
+            {version}
+          </span>
         </p>
         <p className="pt-2 text-sm">{labels.description}</p>
       </div>

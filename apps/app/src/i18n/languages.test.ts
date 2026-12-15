@@ -35,6 +35,11 @@ describe('languageDirection', () => {
     expect(languageDirection('es')).toBe('ltr')
     expect(languageDirection('en')).toBe('ltr')
   })
+
+  it('writes Arabic and Urdu from right to left', () => {
+    expect(languageDirection('ar')).toBe('rtl')
+    expect(languageDirection('ur')).toBe('rtl')
+  })
 })
 
 describe('resolveLanguage', () => {
@@ -50,6 +55,11 @@ describe('resolveLanguage', () => {
     expect(resolveLanguage('system', ['fr-CA'])).toBe('fr')
     expect(resolveLanguage('system', ['pt-BR'])).toBe('pt')
     expect(resolveLanguage('system', ['ru-RU'])).toBe('ru')
+  })
+
+  it('finds Arabic and Urdu', () => {
+    expect(resolveLanguage('system', ['ar-EG'])).toBe('ar')
+    expect(resolveLanguage('system', ['ur-PK'])).toBe('ur')
   })
 
   it('finds Chinese, Hindi and Japanese', () => {

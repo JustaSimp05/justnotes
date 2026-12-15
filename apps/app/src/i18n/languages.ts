@@ -14,6 +14,8 @@ export const LANGUAGES = [
   { code: 'zh', name: '简体中文', direction: 'ltr', htmlLang: 'zh-Hans' },
   { code: 'hi', name: 'हिन्दी', direction: 'ltr' },
   { code: 'ja', name: '日本語', direction: 'ltr' },
+  { code: 'ar', name: 'العربية', direction: 'rtl' },
+  { code: 'ur', name: 'اردو', direction: 'rtl' },
 ] as const satisfies readonly {
   code: string
   name: string

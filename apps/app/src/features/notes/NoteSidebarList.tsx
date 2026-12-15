@@ -157,7 +157,7 @@ export function NoteSidebarList({
                 type="button"
                 aria-current={selected ? 'true' : undefined}
                 onClick={() => onSelect(note.id)}
-                className="min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-left text-sm text-ink outline-none focus-visible:outline-2 focus-visible:outline-accent"
+                className="min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-start text-sm text-ink outline-none focus-visible:outline-2 focus-visible:outline-accent"
               >
                 {title}
               </button>
@@ -166,7 +166,7 @@ export function NoteSidebarList({
                 aria-label={labels.moreOptions}
                 aria-haspopup="menu"
                 onClick={(event) => openFromButton(note, event)}
-                className="mr-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-muted outline-none hover:bg-line focus-visible:outline-2 focus-visible:outline-accent"
+                className="me-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-muted outline-none hover:bg-line focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <span aria-hidden="true">⋯</span>
               </button>
