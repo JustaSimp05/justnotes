@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import {
+  FALLBACK_LANGUAGE,
+  LANGUAGES,
+  isLanguageChoice,
+  languageDirection,
+  resolveLanguage,
+} from './languages'
+
+describe('LANGUAGES', () => {
+  it('has each language once, with its name written in that language', () => {
+    const codes = LANGUAGES.map((language) => language.code)
+    expect(new Set(codes).size).toBe(codes.length)
+    expect(LANGUAGES.find((language) => language.code === 'es')?.name).toBe('Español')
+    expect(LANGUAGES.every((language) => language.name.length > 0)).toBe(true)
+  })
+
+  it('has the fallback language', () => {
+    expect(LANGUAGES.map((language) => language.code)).toContain(FALLBACK_LANGUAGE)
+  })
+})
+
+describe('isLanguageChoice', () => {
+  it('accepts "system" and the languages of the app, and nothing else', () => {
+    expect(isLanguageChoice('system')).toBe(true)
+    expect(isLanguageChoice('en')).toBe(true)
+    expect(isLanguageChoice('xx')).toBe(false)
+    expect(isLanguageChoice(3)).toBe(false)
+  })
+})
+
+describe('languageDirection', () => {
+  it('writes Spanish and English from left to right', () => {
+    expect(languageDirection('es')).toBe('ltr')
+    expect(languageDirection('en')).toBe('ltr')
+  })
+})
+
+describe('resolveLanguage', () => {
+  it('uses the language that was chosen', () => {
+    expect(resolveLanguage('es', ['en-US'])).toBe('es')
+  })
+
+  it('follows the first language of the device that the app has', () => {
+    expect(resolveLanguage('system', ['xx', 'es-MX', 'en'])).toBe('es')
+  })
+
+  it('counts a regional tag as its main language, in any case', () => {
+    expect(resolveLanguage('system', ['EN-gb'])).toBe('en')
+  })
+
+  it('falls back when the device has none of the languages', () => {
+    expect(resolveLanguage('system', ['xx', 'yy-ZZ'])).toBe(FALLBACK_LANGUAGE)
+    expect(resolveLanguage('system', [])).toBe(FALLBACK_LANGUAGE)
+  })
+})

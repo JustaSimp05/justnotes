@@ -174,6 +174,20 @@ describe('SettingsWindow', () => {
     expect(screen.getByText(APP_VERSION)).toBeInTheDocument()
   })
 
+  it('changes the language of the app, with every language written in itself', async () => {
+    const store = renderWindow()
+    await userEvent.click(screen.getByRole('button', { name: 'Language' }))
+
+    expect(screen.getByRole('radio', { name: 'Like the device' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Español' })).toBeChecked()
+
+    await userEvent.click(screen.getByRole('radio', { name: 'English' }))
+    expect(store.getSnapshot().language?.value).toBe('en')
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Like the device' }))
+    expect(store.getSnapshot().language?.value).toBe('system')
+  })
+
   describe('changing a shortcut', () => {
     async function openShortcuts() {
       setDevice('computer')

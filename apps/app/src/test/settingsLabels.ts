@@ -7,7 +7,12 @@ export const settingsLabels: SettingsLabels = {
   title: 'Settings',
   close: 'Close',
   back: 'Back to settings',
-  sections: { appearance: 'Appearance', shortcuts: 'Keyboard shortcuts', about: 'About' },
+  sections: {
+    appearance: 'Appearance',
+    language: 'Language',
+    shortcuts: 'Keyboard shortcuts',
+    about: 'About',
+  },
   appearance: {
     themeTitle: 'Theme',
     themeDescription: 'Pick the colors of the app.',
@@ -30,6 +35,11 @@ export const settingsLabels: SettingsLabels = {
       violet: 'Violet',
       pink: 'Pink',
     },
+  },
+  language: {
+    title: 'Language',
+    description: 'The language of the app.',
+    system: 'Like the device',
   },
   about: {
     name: 'JustNotes',

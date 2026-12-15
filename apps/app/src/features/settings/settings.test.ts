@@ -24,6 +24,7 @@ describe('parseStoredSettings', () => {
       'shortcuts that are not text',
       JSON.stringify({ shortcuts: { value: { bold: 7 }, updatedAt: 1 } }),
     ],
+    ['an unknown language', JSON.stringify({ language: { value: 'xx', updatedAt: 1 } })],
     ['an unknown accent', JSON.stringify({ accent: { value: 'yellow', updatedAt: 1 } })],
     ['an unknown text size', JSON.stringify({ textSize: { value: 'huge', updatedAt: 1 } })],
     ['a theme that is not an object', JSON.stringify({ theme: 'dark' })],
@@ -48,6 +49,7 @@ describe('resolveSettings', () => {
     expect(DEFAULT_SETTINGS.theme).toBe('system')
     expect(DEFAULT_SETTINGS.textSize).toBe('normal')
     expect(DEFAULT_SETTINGS.accent).toBe('red')
+    expect(DEFAULT_SETTINGS.language).toBe('es')
   })
 
   it('uses the saved value over the default', () => {
@@ -73,5 +75,14 @@ describe('ACCENT_CHOICES', () => {
   it('reads a saved accent', () => {
     const text = JSON.stringify({ accent: { value: 'violet', updatedAt: 2 } })
     expect(parseStoredSettings(text)).toEqual({ accent: { value: 'violet', updatedAt: 2 } })
+  })
+})
+
+describe('language setting', () => {
+  it('reads a saved language, or "system"', () => {
+    const language = JSON.stringify({ language: { value: 'en', updatedAt: 3 } })
+    expect(parseStoredSettings(language)).toEqual({ language: { value: 'en', updatedAt: 3 } })
+    const system = JSON.stringify({ language: { value: 'system', updatedAt: 4 } })
+    expect(parseStoredSettings(system)).toEqual({ language: { value: 'system', updatedAt: 4 } })
   })
 })

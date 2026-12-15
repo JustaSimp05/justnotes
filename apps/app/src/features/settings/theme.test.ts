@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyAccent, applyTextSize, applyTheme } from './theme'
+import { applyAccent, applyLanguage, applyTextSize, applyTheme } from './theme'
 
 describe('applyTheme', () => {
   it('sets the attribute for light and dark', () => {
@@ -47,5 +47,14 @@ describe('applyAccent', () => {
     applyAccent('blue', root)
     applyAccent('red', root)
     expect(root).not.toHaveAttribute('data-accent')
+  })
+})
+
+describe('applyLanguage', () => {
+  it('sets the language and the direction of the page', () => {
+    const root = document.createElement('div')
+    applyLanguage('en', root)
+    expect(root.lang).toBe('en')
+    expect(root.dir).toBe('ltr')
   })
 })

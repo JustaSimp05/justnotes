@@ -1,3 +1,5 @@
+import { languageDirection } from '../../i18n/languages'
+import type { LanguageCode } from '../../i18n/languages'
 import type { AccentChoice, TextSize, ThemeChoice } from './settings'
 
 // "system" has no attribute: the colors follow the light or dark mode of the device.
@@ -19,4 +21,13 @@ export function applyTextSize(size: TextSize, root: HTMLElement = document.docum
 export function applyAccent(accent: AccentChoice, root: HTMLElement = document.documentElement) {
   if (accent === 'red') root.removeAttribute('data-accent')
   else root.setAttribute('data-accent', accent)
+}
+
+// Tells the browser the language of the page and the direction of its text.
+export function applyLanguage(
+  language: LanguageCode,
+  root: HTMLElement = document.documentElement,
+) {
+  root.lang = language
+  root.dir = languageDirection(language)
 }

@@ -2,6 +2,8 @@
 // the time of its last change. The time is what lets the newest change win when the settings
 // are shared between the devices of one account.
 
+import { isLanguageChoice } from '../../i18n/languages'
+import type { LanguageChoice } from '../../i18n/languages'
 import type { ShortcutOverrides } from '../editor/shortcuts'
 
 export type ThemeChoice = 'system' | 'light' | 'dark'
@@ -17,6 +19,8 @@ export type SettingsValues = {
   theme: ThemeChoice
   textSize: TextSize
   accent: AccentChoice
+  // The language of the app. Spanish until the user chooses another or "system".
+  language: LanguageChoice
   // The shortcuts the user changed, by action. An action that is not here has its default.
   shortcuts: ShortcutOverrides
 }
@@ -27,6 +31,7 @@ export const DEFAULT_SETTINGS: SettingsValues = {
   theme: 'system',
   textSize: 'normal',
   accent: 'red',
+  language: 'es',
   shortcuts: {},
 }
 
@@ -40,6 +45,7 @@ const ACCEPTED_VALUES: { [K in SettingKey]: (value: unknown) => value is Setting
   textSize: (value): value is TextSize =>
     value === 'small' || value === 'normal' || value === 'large',
   accent: (value): value is AccentChoice => ACCENT_CHOICES.some((accent) => accent === value),
+  language: isLanguageChoice,
   shortcuts: (value): value is ShortcutOverrides =>
     isRecord(value) && Object.values(value).every((shortcut) => typeof shortcut === 'string'),
 }
@@ -76,6 +82,8 @@ export function parseStoredSettings(text: string | null): StoredSettings {
   if (textSize) stored.textSize = textSize
   const accent = readSetting('accent', raw)
   if (accent) stored.accent = accent
+  const language = readSetting('language', raw)
+  if (language) stored.language = language
   const shortcuts = readSetting('shortcuts', raw)
   if (shortcuts) stored.shortcuts = shortcuts
   return stored
@@ -87,6 +95,7 @@ export function resolveSettings(stored: StoredSettings): SettingsValues {
     theme: stored.theme?.value ?? DEFAULT_SETTINGS.theme,
     textSize: stored.textSize?.value ?? DEFAULT_SETTINGS.textSize,
     accent: stored.accent?.value ?? DEFAULT_SETTINGS.accent,
+    language: stored.language?.value ?? DEFAULT_SETTINGS.language,
     shortcuts: stored.shortcuts?.value ?? DEFAULT_SETTINGS.shortcuts,
   }
 }

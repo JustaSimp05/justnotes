@@ -2,7 +2,9 @@ import { useContext, useEffect, useSyncExternalStore } from 'react'
 import { resolveSettings } from './settings'
 import type { SettingKey, SettingsValues } from './settings'
 import { getDefaultStore, SettingsContext } from './settingsContext'
-import { applyAccent, applyTextSize, applyTheme } from './theme'
+import { resolveLanguage } from '../../i18n/languages'
+import type { LanguageCode } from '../../i18n/languages'
+import { applyAccent, applyLanguage, applyTextSize, applyTheme } from './theme'
 
 export function useSetting<K extends SettingKey>(
   key: K,
@@ -12,12 +14,19 @@ export function useSetting<K extends SettingKey>(
   return [resolveSettings(stored)[key], (value) => store.set(key, value)]
 }
 
-// Keeps the page painted with the theme, the text size and the accent of the settings.
+// The language the app is in: the one chosen in the settings, or the one of the device.
+export function useLanguage(): LanguageCode {
+  const [choice] = useSetting('language')
+  return resolveLanguage(choice, navigator.languages)
+}
+
+// Keeps the page painted with the theme, the text size, the accent and the language of the settings.
 // Call it once, at the top of the app.
 export function useApplyAppearance() {
   const [theme] = useSetting('theme')
   const [textSize] = useSetting('textSize')
   const [accent] = useSetting('accent')
+  const language = useLanguage()
   useEffect(() => {
     applyTheme(theme)
   }, [theme])
@@ -27,4 +36,7 @@ export function useApplyAppearance() {
   useEffect(() => {
     applyAccent(accent)
   }, [accent])
+  useEffect(() => {
+    applyLanguage(language)
+  }, [language])
 }
