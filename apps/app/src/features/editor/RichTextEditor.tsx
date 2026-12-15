@@ -1,4 +1,5 @@
 import { TaskItem, TaskList } from '@tiptap/extension-list'
+import { Markdown } from '@tiptap/markdown'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import 'katex/dist/katex.min.css'
@@ -47,13 +48,16 @@ export function RichTextEditor({
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      // A click on a link does not leave the app: opening links will come with the link button.
+      StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false } }),
       TaskList,
       TaskItem.configure({ nested: true }),
       InlineMathWithDollars.configure({
         onClick: (node, pos) =>
           setMathEdit({ kind: 'inline', pos, latex: String(node.attrs.latex ?? '') }),
       }),
+      // Reads markdown when it is pasted. A line break in the text is a line break in the note.
+      Markdown.configure({ markedOptions: { breaks: true } }),
       MathPaste,
       BlockMathWithDollars.configure({
         katexOptions: { displayMode: true },
