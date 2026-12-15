@@ -26,11 +26,23 @@ export type MathMenuProps = {
   onWrite: (kind: MathKind, latex: string) => void
   // The user chose a symbol: insert it right away.
   onInsert: (kind: MathKind, latex: string) => void
+  // True when a finger or the mouse opened the menu: the text keeps the focus (and the phone
+  // keyboard stays open). False when the keyboard opened it.
+  keepFocus: boolean
   onClose: () => void
 }
 
 // The one menu with everything math: formulas, templates and symbols.
-export function MathMenu({ open, x, y, labels, onWrite, onInsert, onClose }: MathMenuProps) {
+export function MathMenu({
+  open,
+  x,
+  y,
+  labels,
+  onWrite,
+  onInsert,
+  keepFocus,
+  onClose,
+}: MathMenuProps) {
   const items = useMemo<MenuItem[]>(
     () => [
       { id: 'inline', label: labels.inline, onSelect: () => onWrite('inline', '') },
@@ -53,5 +65,15 @@ export function MathMenu({ open, x, y, labels, onWrite, onInsert, onClose }: Mat
     [labels, onWrite, onInsert],
   )
 
-  return <ContextMenu open={open} x={x} y={y} items={items} label={labels.menu} onClose={onClose} />
+  return (
+    <ContextMenu
+      open={open}
+      x={x}
+      y={y}
+      items={items}
+      label={labels.menu}
+      keepFocus={keepFocus}
+      onClose={onClose}
+    />
+  )
 }
