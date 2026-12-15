@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clearLock, LOCK_STORAGE_KEY, readLock, writeLock } from './lockStorage'
 import type { LockConfig, LockStorage } from './lockStorage'
+import { NO_ATTEMPTS } from './lockout'
 
 function memoryStorage(initial?: string): LockStorage & { data: Map<string, string> } {
   const data = new Map<string, string>()
@@ -13,7 +14,8 @@ function memoryStorage(initial?: string): LockStorage & { data: Map<string, stri
   }
 }
 
-const config: LockConfig = { pin: { salt: 'c2FsdA==', hash: 'aGFzaA==', iterations: 1000 } }
+const pin = { salt: 'c2FsdA==', hash: 'aGFzaA==', iterations: 1000 }
+const config: LockConfig = { pin, attempts: NO_ATTEMPTS }
 
 describe('lock storage', () => {
   it('has no lock when nothing was saved', () => {
@@ -24,6 +26,13 @@ describe('lock storage', () => {
     const storage = memoryStorage()
     writeLock(storage, config)
     expect(readLock(storage)).toEqual(config)
+  })
+
+  it('keeps the failures and the wait, so closing the app does not clear them', () => {
+    const storage = memoryStorage()
+    const waiting = { pin, attempts: { failures: 6, lockedUntil: 123_456 } }
+    writeLock(storage, waiting)
+    expect(readLock(storage)).toEqual(waiting)
   })
 
   it('is kept apart from the settings that travel with the account', () => {
@@ -75,6 +84,23 @@ describe('lock storage', () => {
 
   it('drops the fields it does not know', () => {
     const storage = memoryStorage(JSON.stringify({ ...config, extra: 1 }))
+    expect(readLock(storage)).toEqual(config)
+  })
+
+  it('reads a PIN saved before the attempts existed as having none', () => {
+    const storage = memoryStorage(JSON.stringify({ pin }))
+    expect(readLock(storage)).toEqual(config)
+  })
+
+  it.each([
+    ['not an object', 'x'],
+    ['failures that are negative', { failures: -1, lockedUntil: 0 }],
+    ['failures that are not whole', { failures: 1.5, lockedUntil: 0 }],
+    ['a wait that is not a number', { failures: 1, lockedUntil: 'soon' }],
+    ['a wait that is negative', { failures: 1, lockedUntil: -5 }],
+    ['no wait', { failures: 3 }],
+  ])('counts attempts that are %s as no attempts, never as a lock out', (_name, attempts) => {
+    const storage = memoryStorage(JSON.stringify({ pin, attempts }))
     expect(readLock(storage)).toEqual(config)
   })
 })

@@ -1,10 +1,17 @@
+import { NO_ATTEMPTS } from './lockout'
+import type { Attempts } from './lockout'
 import type { PinRecord } from './pin'
 
 // What the lock keeps on the device. It has its own key and it is not part of the settings: the
 // settings are meant to travel with the account to every device, and a PIN belongs to one device.
 export const LOCK_STORAGE_KEY = 'justnotes.lock'
 
-export type LockConfig = { pin: PinRecord }
+export type LockConfig = {
+  pin: PinRecord
+  // The wrong PINs in a row and the wait they caused. Kept here, so closing the app does not
+  // clear a wait.
+  attempts: Attempts
+}
 
 export type LockStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
@@ -23,6 +30,23 @@ function isPinRecord(value: unknown): value is PinRecord {
   )
 }
 
+// A broken or missing record of attempts is no attempts: it never makes the app harder to open.
+function readAttempts(value: unknown): Attempts {
+  if (!isRecord(value)) return NO_ATTEMPTS
+  const { failures, lockedUntil } = value
+  if (
+    typeof failures !== 'number' ||
+    !Number.isInteger(failures) ||
+    failures < 0 ||
+    typeof lockedUntil !== 'number' ||
+    !Number.isFinite(lockedUntil) ||
+    lockedUntil < 0
+  ) {
+    return NO_ATTEMPTS
+  }
+  return { failures, lockedUntil }
+}
+
 // What was saved, or null when there is no PIN. Anything broken counts as no PIN, never an error:
 // a lock that cannot be read must not stop the user from opening their notes.
 export function readLock(storage: LockStorage): LockConfig | null {
@@ -35,7 +59,10 @@ export function readLock(storage: LockStorage): LockConfig | null {
     return null
   }
   if (!isRecord(raw) || !isPinRecord(raw.pin)) return null
-  return { pin: { salt: raw.pin.salt, hash: raw.pin.hash, iterations: raw.pin.iterations } }
+  return {
+    pin: { salt: raw.pin.salt, hash: raw.pin.hash, iterations: raw.pin.iterations },
+    attempts: readAttempts(raw.attempts),
+  }
 }
 
 export function writeLock(storage: LockStorage, config: LockConfig): void {

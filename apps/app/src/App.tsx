@@ -1,8 +1,14 @@
 import { LABELS } from './i18n'
+import { AppLockGate } from './features/lock/LockScreen'
 import { NotesScreen } from './features/notes/NotesScreen'
 import { useApplyAppearance, useLanguage } from './features/settings/useSettings'
 
 export default function App() {
   useApplyAppearance()
-  return <NotesScreen labels={LABELS[useLanguage()]} />
+  const labels = LABELS[useLanguage()]
+  return (
+    <AppLockGate labels={labels.lock}>
+      <NotesScreen labels={labels} />
+    </AppLockGate>
+  )
 }

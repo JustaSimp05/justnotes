@@ -19,6 +19,7 @@ import { NoteEditor } from './NoteEditor'
 import { NoteSidebarList } from './NoteSidebarList'
 import { sortNotes } from './noteOrder'
 import { useLanguage, useSetting } from '../settings/useSettings'
+import type { LockScreenLabels } from '../lock/LockScreen'
 import { SettingsButton } from '../settings/SettingsButton'
 import { SettingsWindow } from '../settings/SettingsWindow'
 import type { SettingsLabels } from '../settings/SettingsWindow'
@@ -60,6 +61,8 @@ export type NotesScreenLabels = {
   // and the note it is dropped on has no title.
   newFolderName: string
   rail: FolderRailLabels
+  // The screen that asks for the PIN, in front of the app.
+  lock: LockScreenLabels
   settings: SettingsLabels
   noteList: Omit<NoteListLabels, 'empty'>
   folderDialogs: FolderDialogLabels

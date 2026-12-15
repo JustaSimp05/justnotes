@@ -20,6 +20,11 @@ export type PinRecord = {
   iterations: number
 }
 
+// Keeps only the digits of what was typed, so a PIN is never written with anything else.
+export function digitsOnly(text: string): string {
+  return text.replace(/\D/g, '').slice(0, PIN_MAX_LENGTH)
+}
+
 // A PIN is only digits, between 4 and 8 of them.
 export function isValidPin(pin: string): boolean {
   return new RegExp(`^\\d{${PIN_MIN_LENGTH},${PIN_MAX_LENGTH}}$`).test(pin)
