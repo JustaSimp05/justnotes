@@ -1,10 +1,14 @@
 import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import 'katex/dist/katex.min.css'
 import { useId, useState } from 'react'
 import { parseContent, serializeContent } from './content'
 import { EditorToolbar } from './EditorToolbar'
+import { InlineMathWithDollars } from './inlineMathExtension'
 import type { EditorToolbarLabels } from './EditorToolbar'
+import { MathEditDialog } from './MathEditDialog'
+import type { MathEditDialogLabels } from './MathEditDialog'
 
 export type RichTextEditorProps = {
   // Stored note content: editor JSON, or plain text from older notes.
@@ -13,19 +17,33 @@ export type RichTextEditorProps = {
   onChange: (content: string) => void
   label: string
   toolbarLabels: EditorToolbarLabels
+  mathLabels: MathEditDialogLabels
 }
+
+// The formula that is being edited in the dialog, and where it is in the document.
+type MathEdit = { pos: number; latex: string }
 
 // The editor keeps its own document while the user types.
 // Use key={note.id} so a different note starts with a fresh editor.
-export function RichTextEditor({ content, onChange, label, toolbarLabels }: RichTextEditorProps) {
+export function RichTextEditor({
+  content,
+  onChange,
+  label,
+  toolbarLabels,
+  mathLabels,
+}: RichTextEditorProps) {
   const labelId = useId()
   const [initialDocument] = useState(() => parseContent(content))
+  const [mathEdit, setMathEdit] = useState<MathEdit | null>(null)
 
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
       TaskList,
       TaskItem.configure({ nested: true }),
+      InlineMathWithDollars.configure({
+        onClick: (node, pos) => setMathEdit({ pos, latex: String(node.attrs.latex ?? '') }),
+      }),
     ],
     content: initialDocument,
     editorProps: {
@@ -39,6 +57,11 @@ export function RichTextEditor({ content, onChange, label, toolbarLabels }: Rich
     onUpdate: ({ editor: updated }) => onChange(serializeContent(updated.getJSON())),
   })
 
+  function closeMathDialog() {
+    setMathEdit(null)
+    editor.commands.focus()
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1.5">
       <span id={labelId} className="text-sm font-medium text-ink">
@@ -48,6 +71,21 @@ export function RichTextEditor({ content, onChange, label, toolbarLabels }: Rich
         <EditorToolbar editor={editor} labels={toolbarLabels} />
         <EditorContent editor={editor} className="flex flex-1 flex-col" />
       </div>
+      {mathEdit ? (
+        <MathEditDialog
+          latex={mathEdit.latex}
+          labels={mathLabels}
+          onSave={(latex) => {
+            editor.chain().updateInlineMath({ latex, pos: mathEdit.pos }).run()
+            closeMathDialog()
+          }}
+          onDelete={() => {
+            editor.chain().deleteInlineMath({ pos: mathEdit.pos }).run()
+            closeMathDialog()
+          }}
+          onClose={closeMathDialog}
+        />
+      ) : null}
     </div>
   )
 }

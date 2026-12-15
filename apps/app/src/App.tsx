@@ -32,6 +32,14 @@ const labels: NotesScreenLabels = {
   noNoteSelected: 'Elige una nota o crea una nueva.',
   title: 'Título',
   content: 'Contenido',
+  editorMath: {
+    title: 'Editar fórmula',
+    field: 'Fórmula (LaTeX)',
+    hint: 'Por ejemplo: x^2 + y^2 = z^2',
+    save: 'Guardar',
+    delete: 'Borrar fórmula',
+    cancel: 'Cancelar',
+  },
   editorToolbar: {
     label: 'Formato del texto',
     actions: {

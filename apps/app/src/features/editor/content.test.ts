@@ -83,6 +83,23 @@ describe('contentToPlainText', () => {
     expect(contentToPlainText(stored)).toBe('Title\nSome bold')
   })
 
+  it('keeps formulas as LaTeX between dollar signs', () => {
+    const stored = serializeContent({
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Area ' },
+            { type: 'inlineMath', attrs: { latex: 'x^2' } },
+          ],
+        },
+        { type: 'blockMath', attrs: { latex: 'a+b' } },
+      ],
+    })
+    expect(contentToPlainText(stored)).toBe('Area $x^2$\n$$a+b$$')
+  })
+
   it('returns an empty string for an empty note', () => {
     expect(contentToPlainText('')).toBe('')
   })

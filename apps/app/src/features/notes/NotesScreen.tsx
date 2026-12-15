@@ -4,6 +4,7 @@ import { AppLayout } from '../../components/AppLayout'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import type { EditorToolbarLabels } from '../editor/EditorToolbar'
+import type { MathEditDialogLabels } from '../editor/MathEditDialog'
 import { createFolderNamed, renameFolderNamed } from '../folders/folderActions'
 import type { FolderContents } from '../folders/folderActions'
 import { changeFolderColor } from '../folders/folderColorActions'
@@ -44,6 +45,7 @@ export type NotesScreenLabels = {
   title: string
   content: string
   editorToolbar: EditorToolbarLabels
+  editorMath: MathEditDialogLabels
   deleteNote: string
   deleteTitle: string
   deleteMessage: string
@@ -176,6 +178,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           titleLabel={labels.title}
           contentLabel={labels.content}
           toolbarLabels={labels.editorToolbar}
+          mathLabels={labels.editorMath}
           deleteLabel={labels.deleteNote}
         />
       ) : (

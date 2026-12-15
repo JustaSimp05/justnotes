@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { toolbarLabels } from '../../test/toolbarLabels'
+import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
 import { EDITOR_ACTIONS } from './editorActions'
 import { RichTextEditor } from './RichTextEditor'
 
@@ -13,6 +13,7 @@ function renderEditor(content = '') {
       onChange={onChange}
       label="Content"
       toolbarLabels={toolbarLabels}
+      mathLabels={mathLabels}
     />,
   )
   return { onChange, editorElement: screen.getByLabelText('Content') }

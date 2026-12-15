@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import type { EditorToolbarLabels } from '../editor/EditorToolbar'
+import type { MathEditDialogLabels } from '../editor/MathEditDialog'
 import { RichTextEditor } from '../editor/RichTextEditor'
 import type { Note, NoteInput } from './types'
 
@@ -12,6 +13,7 @@ export type NoteEditorProps = {
   titleLabel: string
   contentLabel: string
   toolbarLabels: EditorToolbarLabels
+  mathLabels: MathEditDialogLabels
   deleteLabel: string
 }
 
@@ -24,6 +26,7 @@ export function NoteEditor({
   titleLabel,
   contentLabel,
   toolbarLabels,
+  mathLabels,
   deleteLabel,
 }: NoteEditorProps) {
   const [title, setTitle] = useState(note.title)
@@ -51,6 +54,7 @@ export function NoteEditor({
         onChange={handleContentChange}
         label={contentLabel}
         toolbarLabels={toolbarLabels}
+        mathLabels={mathLabels}
       />
       <div className="flex justify-end">
         <Button variant="secondary" onClick={onDelete}>
