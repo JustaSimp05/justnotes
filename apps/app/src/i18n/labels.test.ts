@@ -67,4 +67,31 @@ describe('LABELS', () => {
   it('translates something: English is not a copy of Spanish', () => {
     expect(LABELS.en.newNote).not.toBe(LABELS.es.newNote)
   })
+
+  it('writes the number of notes of a folder with the plural of each language', () => {
+    const folder = {
+      id: 'f',
+      name: 'X',
+      parentId: null,
+      createdAt: 0,
+      updatedAt: 0,
+      deletedAt: null,
+    }
+    const russian = LABELS.ru.folderDialogs.deleteMessage
+    expect(russian(folder, { notes: 1, subfolders: 0 })).toContain('1 заметка')
+    expect(russian(folder, { notes: 3, subfolders: 0 })).toContain('3 заметки')
+    expect(russian(folder, { notes: 5, subfolders: 0 })).toContain('5 заметок')
+    expect(russian(folder, { notes: 0, subfolders: 5 })).toContain('5 вложенных папок')
+    const french = LABELS.fr.folderDialogs.deleteMessage
+    expect(french(folder, { notes: 2, subfolders: 1 })).toContain('2 notes et 1 sous-dossier')
+    const portuguese = LABELS.pt.folderDialogs.deleteMessage
+    expect(portuguese(folder, { notes: 1, subfolders: 2 })).toContain('1 nota e 2 subpastas')
+  })
+
+  it('translates each language: none is a copy of English', () => {
+    for (const code of ['fr', 'pt', 'ru'] as const) {
+      expect(LABELS[code].newNote, code).not.toBe(LABELS.en.newNote)
+      expect(LABELS[code].settings.title, code).not.toBe(LABELS.en.settings.title)
+    }
+  })
 })

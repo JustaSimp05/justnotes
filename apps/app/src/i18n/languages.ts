@@ -6,6 +6,9 @@ export type TextDirection = 'ltr' | 'rtl'
 export const LANGUAGES = [
   { code: 'es', name: 'Español', direction: 'ltr' },
   { code: 'en', name: 'English', direction: 'ltr' },
+  { code: 'fr', name: 'Français', direction: 'ltr' },
+  { code: 'pt', name: 'Português', direction: 'ltr' },
+  { code: 'ru', name: 'Русский', direction: 'ltr' },
 ] as const satisfies readonly { code: string; name: string; direction: TextDirection }[]
 
 export type LanguageCode = (typeof LANGUAGES)[number]['code']

@@ -45,6 +45,12 @@ describe('resolveLanguage', () => {
     expect(resolveLanguage('system', ['xx', 'es-MX', 'en'])).toBe('es')
   })
 
+  it('finds the languages that the app added', () => {
+    expect(resolveLanguage('system', ['fr-CA'])).toBe('fr')
+    expect(resolveLanguage('system', ['pt-BR'])).toBe('pt')
+    expect(resolveLanguage('system', ['ru-RU'])).toBe('ru')
+  })
+
   it('counts a regional tag as its main language, in any case', () => {
     expect(resolveLanguage('system', ['EN-gb'])).toBe('en')
   })
