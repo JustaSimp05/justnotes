@@ -1,3 +1,4 @@
+import { useApplyTheme } from './features/settings/useSettings'
 import { NotesScreen } from './features/notes/NotesScreen'
 import type { NotesScreenLabels } from './features/notes/NotesScreen'
 
@@ -139,6 +140,22 @@ const labels: NotesScreenLabels = {
       gray: 'Gris',
     },
   },
+  settings: {
+    open: 'Ajustes',
+    title: 'Ajustes',
+    close: 'Cerrar',
+    back: 'Volver a los ajustes',
+    sections: { appearance: 'Apariencia' },
+    appearance: {
+      themeTitle: 'Tema',
+      themeDescription: 'Elige los colores de la aplicación.',
+      themes: {
+        system: { name: 'Como el dispositivo', description: 'Cambia solo entre claro y oscuro.' },
+        light: { name: 'Claro', description: 'Fondo claro siempre.' },
+        dark: { name: 'Oscuro', description: 'Fondo oscuro siempre.' },
+      },
+    },
+  },
   noteList: {
     untitled: 'Sin título',
     options: 'Opciones de la nota',
@@ -163,5 +180,6 @@ const labels: NotesScreenLabels = {
 }
 
 export default function App() {
+  useApplyTheme()
   return <NotesScreen labels={labels} />
 }

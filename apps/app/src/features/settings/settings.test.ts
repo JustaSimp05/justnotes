@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_SETTINGS, parseStoredSettings, resolveSettings, withSetting } from './settings'
+
+describe('parseStoredSettings', () => {
+  it('reads a saved setting', () => {
+    const text = JSON.stringify({ theme: { value: 'dark', updatedAt: 5 } })
+    expect(parseStoredSettings(text)).toEqual({ theme: { value: 'dark', updatedAt: 5 } })
+  })
+
+  it.each([
+    ['nothing saved', null],
+    ['text that is not JSON', '{oops'],
+    ['a list', '[]'],
+    ['a number', '7'],
+    ['an unknown theme', JSON.stringify({ theme: { value: 'pink', updatedAt: 1 } })],
+    ['a theme without a time', JSON.stringify({ theme: { value: 'dark' } })],
+    ['a theme that is not an object', JSON.stringify({ theme: 'dark' })],
+  ])('ignores %s', (_name, text) => {
+    expect(parseStoredSettings(text)).toEqual({})
+  })
+
+  it('ignores settings it does not know', () => {
+    const text = JSON.stringify({ colour: { value: 'x', updatedAt: 1 } })
+    expect(parseStoredSettings(text)).toEqual({})
+  })
+})
+
+describe('resolveSettings', () => {
+  it('uses the defaults when nothing was changed', () => {
+    expect(resolveSettings({})).toEqual(DEFAULT_SETTINGS)
+    expect(DEFAULT_SETTINGS.theme).toBe('system')
+  })
+
+  it('uses the saved value over the default', () => {
+    expect(resolveSettings({ theme: { value: 'light', updatedAt: 1 } }).theme).toBe('light')
+  })
+})
+
+describe('withSetting', () => {
+  it('stores the value with the time of the change and keeps the original untouched', () => {
+    const before = {}
+    const after = withSetting(before, 'theme', 'dark', 42)
+    expect(after).toEqual({ theme: { value: 'dark', updatedAt: 42 } })
+    expect(before).toEqual({})
+  })
+})

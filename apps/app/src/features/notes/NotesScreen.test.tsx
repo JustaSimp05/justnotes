@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { settingsLabels } from '../../test/settingsLabels'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
 import { addFolder } from '../folders/operations'
 import { getFolder } from '../folders/storage'
@@ -27,6 +28,7 @@ const labels: NotesScreenLabels = {
   confirmDelete: 'Delete',
   cancel: 'Cancel',
   newFolderName: 'Grouped notes',
+  settings: settingsLabels,
   rail: {
     label: 'Folders',
     allNotes: 'All notes',
@@ -287,5 +289,14 @@ describe('NotesScreen', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Delete this note?' })
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
     expect(await screen.findByText('No notes yet')).toBeInTheDocument()
+  })
+
+  it('opens the settings from the button at the bottom of the rail', async () => {
+    const user = userEvent.setup()
+    render(<NotesScreen labels={labels} />)
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(await screen.findByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
+    await user.click(screen.getAllByRole('button', { name: 'Close' })[0])
+    expect(screen.queryByRole('radiogroup', { name: 'Theme' })).not.toBeInTheDocument()
   })
 })

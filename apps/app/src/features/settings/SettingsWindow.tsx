@@ -1,0 +1,134 @@
+import { useEffect, useRef, useState } from 'react'
+import { AppearanceSection } from './AppearanceSection'
+import type { AppearanceLabels } from './AppearanceSection'
+
+// The sections of the window, in the order of the list.
+export type SettingsSectionId = 'appearance'
+const SECTIONS: SettingsSectionId[] = ['appearance']
+
+export type SettingsLabels = {
+  // Tooltip of the button that opens the window.
+  open: string
+  // Name of the window.
+  title: string
+  close: string
+  // Button that goes from a section back to the list (on the phone).
+  back: string
+  sections: Record<SettingsSectionId, string>
+  appearance: AppearanceLabels
+}
+
+export type SettingsWindowProps = {
+  open: boolean
+  onClose: () => void
+  labels: SettingsLabels
+}
+
+function SectionContent({ id, labels }: { id: SettingsSectionId; labels: SettingsLabels }) {
+  switch (id) {
+    case 'appearance':
+      return <AppearanceSection labels={labels.appearance} />
+  }
+}
+
+// The part inside the window. It only exists while the window is open, so each time the window
+// opens it starts again at the list of sections.
+function SettingsContent({ onClose, labels }: { onClose: () => void; labels: SettingsLabels }) {
+  // null is the list of sections. Where there is room, the first section is shown anyway.
+  const [section, setSection] = useState<SettingsSectionId | null>(null)
+  const shown = section ?? SECTIONS[0]
+
+  return (
+    <div className="flex h-full w-full pt-[var(--sat)] pr-[var(--sar)] pb-[var(--sab)] pl-[var(--sal)]">
+      <nav
+        aria-label={labels.title}
+        className={`${
+          section === null ? 'flex' : 'hidden'
+        } w-full shrink-0 flex-col gap-1 overflow-y-auto border-r border-line bg-surface-raised p-4 md:flex md:w-64`}
+      >
+        <div className="flex items-center justify-between pb-2">
+          <h2 className="px-2 text-lg font-semibold">{labels.title}</h2>
+          {/* On a phone the list is a page of its own, so it needs its own way out. */}
+          <button
+            type="button"
+            aria-label={labels.close}
+            onClick={onClose}
+            className="inline-flex size-9 items-center justify-center rounded-full border border-line text-lg hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent md:hidden"
+          >
+            ✕
+          </button>
+        </div>
+        {SECTIONS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-current={shown === id ? 'page' : undefined}
+            onClick={() => setSection(id)}
+            className={`rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent md:aria-[current=page]:bg-accent-soft md:aria-[current=page]:text-accent hover:bg-accent-soft`}
+          >
+            {labels.sections[id]}
+          </button>
+        ))}
+      </nav>
+
+      <div className={`${section === null ? 'hidden' : 'flex'} min-w-0 flex-1 flex-col md:flex`}>
+        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4">
+          <button
+            type="button"
+            aria-label={labels.back}
+            onClick={() => setSection(null)}
+            className="inline-flex size-9 items-center justify-center rounded-md text-xl hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent md:hidden"
+          >
+            ‹
+          </button>
+          <h2 className="flex-1 truncate text-base font-semibold">{labels.sections[shown]}</h2>
+          <button
+            type="button"
+            aria-label={labels.close}
+            title={`${labels.close} (Esc)`}
+            onClick={onClose}
+            className="inline-flex size-9 items-center justify-center rounded-full border border-line text-lg hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            ✕
+          </button>
+        </header>
+        <div className="flex-1 overflow-y-auto p-4 md:p-8">
+          <div className="mx-auto max-w-2xl">
+            <SectionContent id={shown} labels={labels} />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// A window over the whole app, like the settings of Discord: the list of sections on the left,
+// the chosen section on the right. On a phone it is two pages: the list, then the section.
+export function SettingsWindow({ open, onClose, labels }: SettingsWindowProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
+  }, [open])
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label={labels.title}
+      // A click on the dark area around the window (not on its content) closes it.
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+      // The browser closes the dialog on its own (for example with Escape).
+      onClose={() => {
+        if (open) onClose()
+      }}
+      className="fixed inset-0 m-0 hidden h-dvh max-h-none w-dvw max-w-none overflow-hidden border-0 bg-surface p-0 text-ink backdrop:bg-black/60 open:flex md:m-auto md:h-[min(46rem,calc(100dvh-4rem))] md:w-[min(60rem,calc(100dvw-4rem))] md:rounded-2xl md:border md:border-line md:shadow-2xl"
+    >
+      {open ? <SettingsContent onClose={onClose} labels={labels} /> : null}
+    </dialog>
+  )
+}
