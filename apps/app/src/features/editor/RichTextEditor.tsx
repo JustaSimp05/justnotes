@@ -9,6 +9,7 @@ import { BlockMathWithDollars } from './blockMathExtension'
 import { InlineMathWithDollars } from './inlineMathExtension'
 import type { EditorToolbarLabels } from './EditorToolbar'
 import { MathEditDialog } from './MathEditDialog'
+import { MathPaste } from './mathPasteExtension'
 import type { MathEditDialogLabels } from './MathEditDialog'
 
 export type RichTextEditorProps = {
@@ -46,6 +47,7 @@ export function RichTextEditor({
         onClick: (node, pos) =>
           setMathEdit({ kind: 'inline', pos, latex: String(node.attrs.latex ?? '') }),
       }),
+      MathPaste,
       BlockMathWithDollars.configure({
         katexOptions: { displayMode: true },
         onClick: (node, pos) =>

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
@@ -193,5 +193,126 @@ describe('block math', () => {
     await user.click(blockOf(editorElement)!)
     await user.click(await screen.findByRole('button', { name: 'Delete formula' }))
     expect(blockOf(editorElement)).toBeNull()
+  })
+})
+
+describe('pasting formulas', () => {
+  function pasteIn(editorElement: HTMLElement, data: { text?: string; html?: string }) {
+    fireEvent.paste(editorElement, {
+      clipboardData: {
+        getData: (type: string) => {
+          if (type === 'text/html') return data.html ?? ''
+          if (type === 'text/plain') return data.text ?? ''
+          return ''
+        },
+        types: [data.html ? 'text/html' : 'text/plain'],
+        files: [],
+        items: [],
+      },
+    })
+  }
+
+  it('turns the text of an AI chat into block formulas', async () => {
+    const user = userEvent.setup()
+    const { editorElement } = renderEditor('')
+    await user.click(editorElement)
+    await user.paste('Solve:\n\\[ x=\\frac{18,000}{300} \\]\n\\[ \\boxed{x=60} \\]')
+    const blocks = [...editorElement.querySelectorAll('[data-type="block-math"]')]
+    expect(blocks.map((block) => block.getAttribute('data-latex'))).toEqual([
+      'x=\\frac{18,000}{300}',
+      '\\boxed{x=60}',
+    ])
+    expect(editorElement).toHaveTextContent('Solve:')
+  })
+
+  it('turns pasted text with inline formulas into inline formulas', async () => {
+    const user = userEvent.setup()
+    const { editorElement } = renderEditor('')
+    await user.click(editorElement)
+    await user.paste('If $a=1$ and \\(b=2\\) then done')
+    const formulas = [...editorElement.querySelectorAll('[data-type="inline-math"]')]
+    expect(formulas.map((node) => node.getAttribute('data-latex'))).toEqual(['a=1', 'b=2'])
+    expect(editorElement.querySelectorAll('p')).toHaveLength(1)
+  })
+
+  it('pastes text without formulas in the usual way', async () => {
+    const user = userEvent.setup()
+    const { editorElement } = renderEditor('')
+    await user.click(editorElement)
+    await user.paste('line one\nline two costs $5 and $10')
+    expect(editorElement.querySelectorAll('[data-latex]')).toHaveLength(0)
+    expect(editorElement).toHaveTextContent('line one')
+    expect(editorElement).toHaveTextContent('line two costs $5 and $10')
+  })
+
+  it('turns the HTML of an AI chat answer, with formulas written as text, into formulas', async () => {
+    const user = userEvent.setup()
+    const { editorElement } = renderEditor('')
+    await user.click(editorElement)
+    const formulas = [
+      '\\frac{18,000}{300}',
+      '\\frac{18,000\\div100}{300\\div100}',
+      '=\\frac{180}{3}',
+      '180\\div3=60',
+      '60\\times300=18,000',
+      '18,000=18,000\\ ✓',
+      '\\boxed{60}',
+    ]
+    const line = (latex: string) => '<p>\\[ ' + latex + ' \\]</p>'
+    const html =
+      '<h3>División: 18,000 ÷ 300</h3>' +
+      '<p><strong>1. Escribir la división:</strong></p>' +
+      line(formulas[0]) +
+      '<p><strong>2. Eliminar los ceros comunes:</strong></p>' +
+      '<p>Dividimos ambos números entre 100:</p>' +
+      line(formulas[1]) +
+      line(formulas[2]) +
+      '<p><strong>3. Realizar la división:</strong></p>' +
+      line(formulas[3]) +
+      '<p><strong>4. Comprobación:</strong></p>' +
+      line(formulas[4]) +
+      line(formulas[5]) +
+      '<p><strong>Respuesta final:</strong></p>' +
+      line(formulas[6])
+    pasteIn(editorElement, { html, text: 'plain version' })
+    const pasted = [...editorElement.querySelectorAll('[data-type="block-math"]')].map((block) =>
+      block.getAttribute('data-latex'),
+    )
+    expect(pasted).toEqual(formulas)
+    expect(editorElement).not.toHaveTextContent('\\[')
+    expect(screen.getByRole('heading', { name: 'División: 18,000 ÷ 300' })).toBeInTheDocument()
+    // No empty paragraphs are left around the formulas.
+    const emptyParagraphs = [...editorElement.querySelectorAll('p')].filter(
+      (p) => (p.textContent ?? '').trim() === '' && !p.closest('[data-type]'),
+    )
+    expect(emptyParagraphs.length).toBeLessThanOrEqual(1)
+  })
+
+  it('turns a copied page with KaTeX formulas into formulas', async () => {
+    const user = userEvent.setup()
+    const { editorElement } = renderEditor('')
+    await user.click(editorElement)
+    const katex = (latex: string) =>
+      '<span class="katex"><span class="katex-mathml"><math><semantics><mrow></mrow><annotation encoding="application/x-tex">' +
+      latex +
+      '</annotation></semantics></math></span><span class="katex-html">x=18,000300</span></span>'
+    pasteIn(editorElement, {
+      html:
+        '<p>Then ' +
+        katex('x^2') +
+        ' holds:</p><p><span class="katex-display">' +
+        katex('x=\\frac{a}{b}') +
+        '</span></p>',
+      text: 'garbled text',
+    })
+    expect(editorElement.querySelector('[data-type="inline-math"]')).toHaveAttribute(
+      'data-latex',
+      'x^2',
+    )
+    expect(editorElement.querySelector('[data-type="block-math"]')).toHaveAttribute(
+      'data-latex',
+      'x=\\frac{a}{b}',
+    )
+    expect(editorElement).not.toHaveTextContent('x=18,000300')
   })
 })
