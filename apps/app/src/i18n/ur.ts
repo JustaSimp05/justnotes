@@ -45,6 +45,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     button: 'تصویر شامل کریں',
     notImage: 'یہ فائل تصویر نہیں ہے',
     failed: 'تصویر شامل نہیں کی جا سکی',
+    size: 'تصویر کا سائز',
+    resizeHandle: 'تصویر کا سائز تبدیل کریں',
   },
   link: {
     button: 'لنک',

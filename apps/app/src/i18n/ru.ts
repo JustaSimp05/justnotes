@@ -64,6 +64,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     button: 'Вставить изображение',
     notImage: 'Этот файл не является изображением',
     failed: 'Не удалось добавить изображение',
+    size: 'Размер изображения',
+    resizeHandle: 'Изменить размер изображения',
   },
   link: {
     button: 'Ссылка',

@@ -15,6 +15,8 @@ export const toolbarLabels: EditorToolbarLabels = {
     button: 'Insert image',
     notImage: 'That file is not an image',
     failed: 'The image could not be added',
+    size: 'Image size',
+    resizeHandle: 'Resize image',
   },
   link: {
     button: 'Link',

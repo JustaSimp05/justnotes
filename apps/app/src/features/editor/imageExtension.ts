@@ -1,5 +1,7 @@
+import { NodeSelection } from '@tiptap/pm/state'
 import { Node, ReactNodeViewRenderer, mergeAttributes } from '@tiptap/react'
 import { ImageView } from './ImageView'
+import { clampWidth, percentOf, stepWidth } from './imageResize'
 
 export type ImageLabels = {
   // Description of a picture for screen readers.
@@ -10,6 +12,9 @@ export type ImageLabels = {
   button: string
   notImage: string
   failed: string
+  // The group of size buttons of a selected picture, and its handle to drag.
+  size: string
+  resizeHandle: string
 }
 
 // A picture in its own block. The note only keeps the id of the picture: the file is in the
@@ -21,7 +26,17 @@ export const NoteImageNode = Node.create<{ labels: ImageLabels }>({
   draggable: true,
 
   addOptions() {
-    return { labels: { alt: '', missing: '', button: '', notImage: '', failed: '' } }
+    return {
+      labels: {
+        alt: '',
+        missing: '',
+        button: '',
+        notImage: '',
+        failed: '',
+        size: '',
+        resizeHandle: '',
+      },
+    }
   },
 
   addAttributes() {
@@ -32,6 +47,16 @@ export const NoteImageNode = Node.create<{ labels: ImageLabels }>({
         renderHTML: (attributes) =>
           attributes.imageId ? { 'data-image-id': String(attributes.imageId) } : {},
       },
+      // How wide it is shown, as a percentage of the note. Without it, the size of the file.
+      width: {
+        default: null,
+        parseHTML: (element) => {
+          const width = Number(element.getAttribute('data-width'))
+          return Number.isFinite(width) && width > 0 ? clampWidth(width) : null
+        },
+        renderHTML: (attributes) =>
+          typeof attributes.width === 'number' ? { 'data-width': String(attributes.width) } : {},
+      },
     }
   },
 
@@ -41,6 +66,26 @@ export const NoteImageNode = Node.create<{ labels: ImageLabels }>({
 
   renderHTML({ HTMLAttributes }) {
     return ['img', mergeAttributes(HTMLAttributes)]
+  },
+
+  // With a picture selected, + and - make it bigger and smaller.
+  addKeyboardShortcuts() {
+    const resize = (direction: 1 | -1) => () => {
+      const { selection } = this.editor.state
+      if (!(selection instanceof NodeSelection) || selection.node.type.name !== this.name) {
+        return false
+      }
+      const wrapper = this.editor.view.nodeDOM(selection.from)
+      const box = wrapper instanceof HTMLElement ? wrapper.querySelector('[data-image-box]') : null
+      const current = percentOf(
+        box?.getBoundingClientRect().width ?? 0,
+        wrapper instanceof HTMLElement ? wrapper.getBoundingClientRect().width : 0,
+      )
+      return this.editor.commands.updateAttributes(this.name, {
+        width: stepWidth(current, direction),
+      })
+    }
+    return { '+': resize(1), '=': resize(1), '-': resize(-1) }
   },
 
   addNodeView() {

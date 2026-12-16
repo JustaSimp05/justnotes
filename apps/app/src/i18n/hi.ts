@@ -45,6 +45,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     button: 'चित्र डालें',
     notImage: 'यह फ़ाइल चित्र नहीं है',
     failed: 'चित्र जोड़ा नहीं जा सका',
+    size: 'चित्र का आकार',
+    resizeHandle: 'चित्र का आकार बदलें',
   },
   link: {
     button: 'लिंक',

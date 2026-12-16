@@ -74,6 +74,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     button: 'إدراج صورة',
     notImage: 'هذا الملف ليس صورة',
     failed: 'تعذّرت إضافة الصورة',
+    size: 'حجم الصورة',
+    resizeHandle: 'تغيير حجم الصورة',
   },
   link: {
     button: 'رابط',
