@@ -68,6 +68,10 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     codeBlock: 'كتلة رمز برمجي',
     horizontalRule: 'خط فاصل',
   },
+  image: {
+    alt: 'صورة',
+    missing: 'الصورة غير متاحة',
+  },
   link: {
     button: 'رابط',
     insertTitle: 'إدراج رابط',

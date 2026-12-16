@@ -8,6 +8,7 @@ import { useSetting } from '../settings/useSettings'
 import { parseContent, serializeContent } from './content'
 import { EditorToolbar } from './EditorToolbar'
 import { BlockMathWithDollars } from './blockMathExtension'
+import { NoteImageNode } from './imageExtension'
 import { InlineMathWithDollars } from './inlineMathExtension'
 import { LinkDialog } from './LinkDialog'
 import { applyLink, readLink, removeLink } from './linkActions'
@@ -82,6 +83,7 @@ export function RichTextEditor({
       MathPaste,
       // Keeps "5 * 3 * 2" as typed instead of making " 3 " italic.
       PlainEmphasis,
+      NoteImageNode.configure({ labels: toolbarLabels.image }),
       LinkShortcut.configure({ onOpen: (current) => setLinkEdit(readLink(current)) }),
       BlockMathWithDollars.configure({
         katexOptions: { displayMode: true },

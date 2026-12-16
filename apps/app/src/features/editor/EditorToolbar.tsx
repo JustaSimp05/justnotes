@@ -8,6 +8,7 @@ import {
   runEditorAction,
   type EditorActionId,
 } from './editorActions'
+import type { ImageLabels } from './imageExtension'
 import type { LinkLabels } from './LinkDialog'
 import { insertMath } from './mathActions'
 import type { MathKind } from './mathActions'
@@ -24,6 +25,8 @@ export type EditorToolbarLabels = {
   actions: Record<EditorActionId, string>
   // The link button and its dialog.
   link: LinkLabels
+  // How the pictures of the note are described.
+  image: ImageLabels
 }
 
 export type EditorToolbarLink = {

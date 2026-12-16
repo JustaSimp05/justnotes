@@ -39,6 +39,10 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     codeBlock: 'コードブロック',
     horizontalRule: '区切り線',
   },
+  image: {
+    alt: '画像',
+    missing: '画像を表示できません',
+  },
   link: {
     button: 'リンク',
     insertTitle: 'リンクを挿入',

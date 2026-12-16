@@ -58,6 +58,10 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     codeBlock: 'Блок кода',
     horizontalRule: 'Разделительная линия',
   },
+  image: {
+    alt: 'Изображение',
+    missing: 'Изображение недоступно',
+  },
   link: {
     button: 'Ссылка',
     insertTitle: 'Вставить ссылку',

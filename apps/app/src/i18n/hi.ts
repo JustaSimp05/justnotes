@@ -39,6 +39,10 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     codeBlock: 'कोड ब्लॉक',
     horizontalRule: 'विभाजक रेखा',
   },
+  image: {
+    alt: 'चित्र',
+    missing: 'चित्र उपलब्ध नहीं है',
+  },
   link: {
     button: 'लिंक',
     insertTitle: 'लिंक जोड़ें',

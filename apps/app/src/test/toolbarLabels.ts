@@ -9,6 +9,7 @@ export const toolbarLabels: EditorToolbarLabels = {
   actions: Object.fromEntries(
     EDITOR_ACTIONS.map((action) => [action.id, action.id]),
   ) as EditorToolbarLabels['actions'],
+  image: { alt: 'Picture', missing: 'Picture not available' },
   link: {
     button: 'Link',
     insertTitle: 'Insert link',

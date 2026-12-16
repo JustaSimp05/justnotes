@@ -38,6 +38,10 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     codeBlock: '代码块',
     horizontalRule: '分隔线',
   },
+  image: {
+    alt: '图片',
+    missing: '图片不可用',
+  },
   link: {
     button: '链接',
     insertTitle: '插入链接',
