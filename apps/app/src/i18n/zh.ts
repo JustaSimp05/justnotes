@@ -41,6 +41,9 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
   image: {
     alt: '图片',
     missing: '图片不可用',
+    button: '插入图片',
+    notImage: '该文件不是图片',
+    failed: '无法添加图片',
   },
   link: {
     button: '链接',

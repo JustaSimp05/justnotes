@@ -39,3 +39,44 @@ describe('insertImage', () => {
     editor.destroy()
   })
 })
+
+describe('insertImage keeps the cursor after the picture', () => {
+  it('leaves an empty paragraph to write in when the picture is the last block', () => {
+    const editor = makeEditor('<p>Hello</p>')
+    editor.commands.focus('end')
+    insertImage(editor, 'abc')
+    const blocks = editor.getJSON().content ?? []
+    expect(blocks.map((block) => block.type)).toEqual(['paragraph', 'image', 'paragraph'])
+    editor.destroy()
+  })
+
+  it('puts a second picture after the first one, not over it', () => {
+    const editor = makeEditor('<p>Hello</p>')
+    editor.commands.focus('end')
+    insertImage(editor, 'one')
+    insertImage(editor, 'two')
+    const images = (editor.getJSON().content ?? []).filter((block) => block.type === 'image')
+    expect(images.map((block) => block.attrs?.imageId)).toEqual(['one', 'two'])
+    editor.destroy()
+  })
+
+  it('types after the picture', () => {
+    const editor = makeEditor('<p>Hello</p>')
+    editor.commands.focus('end')
+    insertImage(editor, 'abc')
+    editor.commands.insertContent('after')
+    const blocks = editor.getJSON().content ?? []
+    expect(blocks.at(-1)).toMatchObject({ type: 'paragraph' })
+    expect(JSON.stringify(blocks.at(-1))).toContain('after')
+    editor.destroy()
+  })
+
+  it('does not add a paragraph when one already follows', () => {
+    const editor = makeEditor('<p>Start</p><p>End</p>')
+    editor.commands.setTextSelection(6)
+    insertImage(editor, 'abc')
+    const blocks = editor.getJSON().content ?? []
+    expect(blocks.map((block) => block.type)).toEqual(['paragraph', 'image', 'paragraph'])
+    editor.destroy()
+  })
+})

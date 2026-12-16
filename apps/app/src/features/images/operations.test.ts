@@ -1,7 +1,13 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../notes/db'
-import { addImage, deleteImage, deleteNoteImages, undeleteImage } from './operations'
+import {
+  addImage,
+  addImageFromFile,
+  deleteImage,
+  deleteNoteImages,
+  undeleteImage,
+} from './operations'
 import { getImage, listNoteImages } from './storage'
 
 const blob = new Blob(['picture'], { type: 'image/png' })
@@ -72,5 +78,32 @@ describe('deleteNoteImages', () => {
     const deleted = await deleteNoteImages('n1', 9000)
     expect(deleted.map((image) => image.id)).toEqual([alive.id])
     expect((await getImage(early.id))?.deletedAt).toBe(1000)
+  })
+})
+
+describe('addImageFromFile', () => {
+  const decoder = async () => ({
+    width: 30,
+    height: 20,
+    scale: async () => new Blob(['s']),
+    close: () => {},
+  })
+
+  it('stores the file as a picture of the note with its size', async () => {
+    const file = new Blob(['p'], { type: 'image/png' })
+    const image = await addImageFromFile('n1', file, decoder)
+    expect(await getImage(image.id)).toMatchObject({
+      noteId: 'n1',
+      mimeType: 'image/png',
+      width: 30,
+      height: 20,
+    })
+  })
+
+  it('stores nothing for a file that is not a picture', async () => {
+    await expect(
+      addImageFromFile('n1', new Blob(['t'], { type: 'text/plain' }), decoder),
+    ).rejects.toMatchObject({ code: 'not-image' })
+    expect(await db.images.count()).toBe(0)
   })
 })

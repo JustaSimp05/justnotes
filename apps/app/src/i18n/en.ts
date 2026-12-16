@@ -47,6 +47,9 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
   image: {
     alt: 'Image',
     missing: 'Image not available',
+    button: 'Insert image',
+    notImage: 'That file is not an image',
+    failed: 'The image could not be added',
   },
   link: {
     button: 'Link',

@@ -34,6 +34,11 @@ export type EditorToolbarLink = {
   onOpen: () => void
 }
 
+export type EditorToolbarImage = {
+  // The user chose pictures in the file picker of the image button.
+  onFiles: (files: File[]) => void
+}
+
 export type EditorToolbarMath = {
   labels: MathMenuLabels
   // The user chose to write a formula (empty, or from a template): the editor opens its dialog.
@@ -45,6 +50,8 @@ export type EditorToolbarProps = {
   labels: EditorToolbarLabels
   // The link button. Without it the toolbar has no link button.
   link?: EditorToolbarLink
+  // The image button. Without it the toolbar has no image button.
+  image?: EditorToolbarImage
   // The math button. Without it the toolbar has no math.
   math?: EditorToolbarMath
   // The shortcut of each action, shown in its tooltip. Without it the defaults are shown.
@@ -204,13 +211,21 @@ type ButtonState = { active: boolean; enabled: boolean }
 const BUTTON_CLASS =
   'inline-flex size-9 items-center justify-center rounded-md text-ink transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-accent-soft aria-pressed:text-accent aria-expanded:bg-accent-soft aria-expanded:text-accent'
 
-export function EditorToolbar({ editor, labels, link, math, shortcuts }: EditorToolbarProps) {
+export function EditorToolbar({
+  editor,
+  labels,
+  link,
+  image,
+  math,
+  shortcuts,
+}: EditorToolbarProps) {
   const shortcutOf = (id: ShortcutId) => (shortcuts ?? DEFAULT_SHORTCUTS)[id]
   const linkActive = useEditorState({
     editor,
     selector: ({ editor: current }) => current?.isActive('link') ?? false,
   })
   const mathButton = useRef<HTMLButtonElement>(null)
+  const imageInput = useRef<HTMLInputElement>(null)
   const [mathMenuAt, setMathMenuAt] = useState<{
     x: number
     y: number
@@ -274,7 +289,7 @@ export function EditorToolbar({ editor, labels, link, math, shortcuts }: EditorT
           </div>
         )
       })}
-      {link || math ? (
+      {link || image || math ? (
         <div className="flex shrink-0 items-center gap-0.5">
           <span role="separator" aria-orientation="vertical" className="mx-1 h-5 w-px bg-line" />
           {link ? (
@@ -292,6 +307,39 @@ export function EditorToolbar({ editor, labels, link, math, shortcuts }: EditorT
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
               </Icon>
             </button>
+          ) : null}
+          {image ? (
+            <>
+              <button
+                type="button"
+                aria-label={labels.image.button}
+                title={labels.image.button}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => imageInput.current?.click()}
+                className={BUTTON_CLASS}
+              >
+                <Icon>
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" />
+                </Icon>
+              </button>
+              {/* The picker opens from the button. On a phone "image/*" offers the gallery and the camera. */}
+              <input
+                ref={imageInput}
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                tabIndex={-1}
+                onChange={(event) => {
+                  const files = Array.from(event.target.files ?? [])
+                  // Reset it, so choosing the same file again still counts as a change.
+                  event.target.value = ''
+                  if (files.length > 0) image.onFiles(files)
+                }}
+              />
+            </>
           ) : null}
           {math ? (
             <>

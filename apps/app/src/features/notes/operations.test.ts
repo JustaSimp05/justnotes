@@ -1,5 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { addImage } from '../images/operations'
+import { getImage } from '../images/storage'
 import { db } from './db'
 import { createNote, markNoteDeleted } from './note'
 import { addNote, deleteNote, editNote } from './operations'
@@ -7,6 +9,7 @@ import { getNote, listNotes, saveNote } from './storage'
 
 beforeEach(async () => {
   await db.notes.clear()
+  await db.images.clear()
 })
 
 describe('addNote', () => {
@@ -67,5 +70,21 @@ describe('deleteNote', () => {
 
   it('returns undefined for a note that does not exist', async () => {
     expect(await deleteNote('missing')).toBeUndefined()
+  })
+
+  it('sends the pictures of the note to the trash with it, and no other', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    await saveNote(createNote({}, 1000, 'b'))
+    const mine = await addImage({ noteId: 'a', blob: new Blob(['x']), width: 1, height: 1 })
+    const other = await addImage({ noteId: 'b', blob: new Blob(['y']), width: 1, height: 1 })
+    await deleteNote('a', 3000)
+    expect((await getImage(mine.id))?.deletedAt).toBe(3000)
+    expect((await getImage(other.id))?.deletedAt).toBeNull()
+  })
+
+  it('leaves the pictures alone for a note that does not exist', async () => {
+    const image = await addImage({ noteId: 'ghost', blob: new Blob(['x']), width: 1, height: 1 })
+    await deleteNote('ghost')
+    expect((await getImage(image.id))?.deletedAt).toBeNull()
   })
 })

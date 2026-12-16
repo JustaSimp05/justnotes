@@ -1,5 +1,8 @@
 import { db } from '../notes/db'
+import { browserDecoder } from './browserDecoder'
 import { createNoteImage, markImageDeleted, restoreImage } from './image'
+import { prepareImage } from './prepare'
+import type { ImageDecoder } from './prepare'
 import { getImage, listAllNoteImages, saveImage } from './storage'
 import type { NoteImage, NoteImageInput } from './types'
 
@@ -7,6 +10,17 @@ export async function addImage(input: NoteImageInput): Promise<NoteImage> {
   const image = createNoteImage(input)
   await saveImage(image)
   return image
+}
+
+// Stores a file of the user as a picture of the note, scaled down if it is big. Throws an
+// ImageError when the file is not a picture or cannot be read.
+export async function addImageFromFile(
+  noteId: string,
+  file: Blob,
+  decode: ImageDecoder = browserDecoder,
+): Promise<NoteImage> {
+  const prepared = await prepareImage(file, decode)
+  return addImage({ noteId, ...prepared })
 }
 
 export async function deleteImage(

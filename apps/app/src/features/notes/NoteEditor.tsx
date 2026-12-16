@@ -55,6 +55,7 @@ export function NoteEditor({
         label={contentLabel}
         toolbarLabels={toolbarLabels}
         mathLabels={mathLabels}
+        noteId={note.id}
       />
       <div className="flex justify-end">
         <Button variant="secondary" onClick={onDelete}>
