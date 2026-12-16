@@ -18,6 +18,7 @@ import { MathEditDialog } from './MathEditDialog'
 import { insertMath } from './mathActions'
 import type { MathKind } from './mathActions'
 import { MathPaste } from './mathPasteExtension'
+import { PlainEmphasis } from './plainEmphasis'
 import type { MathEditDialogLabels } from './MathEditDialog'
 import type { MathMenuLabels } from './MathMenu'
 import { handleShortcutKey, resolveShortcuts } from './shortcuts'
@@ -77,6 +78,8 @@ export function RichTextEditor({
       // Reads markdown when it is pasted. A line break in the text is a line break in the note.
       Markdown.configure({ markedOptions: { breaks: true } }),
       MathPaste,
+      // Keeps "5 * 3 * 2" as typed instead of making " 3 " italic.
+      PlainEmphasis,
       LinkShortcut.configure({ onOpen: (current) => setLinkEdit(readLink(current)) }),
       BlockMathWithDollars.configure({
         katexOptions: { displayMode: true },
