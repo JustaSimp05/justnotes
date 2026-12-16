@@ -100,6 +100,18 @@ describe('contentToPlainText', () => {
     expect(contentToPlainText(stored)).toBe('Area $x^2$\n$$a+b$$')
   })
 
+  it('keeps the caption of a picture and nothing for a picture without one', () => {
+    const stored = serializeContent({
+      type: 'doc',
+      content: [
+        { type: 'image', attrs: { imageId: 'a', caption: 'The beach' } },
+        { type: 'image', attrs: { imageId: 'b', caption: '' } },
+        { type: 'image', attrs: { imageId: 'c' } },
+      ],
+    })
+    expect(contentToPlainText(stored)).toBe('The beach\n\n')
+  })
+
   it('returns an empty string for an empty note', () => {
     expect(contentToPlainText('')).toBe('')
   })

@@ -4,10 +4,15 @@ import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import 'katex/dist/katex.min.css'
 import { useEffect, useId, useRef, useState } from 'react'
+import { ImageError } from '../images/prepare'
+import { addImageFromFile } from '../images/operations'
 import { useSetting } from '../settings/useSettings'
 import { parseContent, serializeContent } from './content'
 import { EditorToolbar } from './EditorToolbar'
 import { BlockMathWithDollars } from './blockMathExtension'
+import { insertImage } from './imageActions'
+import { NoteImageNode } from './imageExtension'
+import { ImagePaste } from './imagePasteExtension'
 import { InlineMathWithDollars } from './inlineMathExtension'
 import { LinkDialog } from './LinkDialog'
 import { applyLink, readLink, removeLink } from './linkActions'
@@ -36,6 +41,9 @@ export type RichTextEditorProps = {
   label: string
   toolbarLabels: EditorToolbarLabels
   mathLabels: MathLabels
+  // The note being edited. The pictures added here belong to it. Without it there is no image
+  // button.
+  noteId?: string
 }
 
 // The formula in the dialog. With a position it is a formula of the document that is being
@@ -50,11 +58,14 @@ export function RichTextEditor({
   label,
   toolbarLabels,
   mathLabels,
+  noteId,
 }: RichTextEditorProps) {
   const labelId = useId()
   const [initialDocument] = useState(() => parseContent(content))
   const [mathEdit, setMathEdit] = useState<MathEdit | null>(null)
   const [linkEdit, setLinkEdit] = useState<LinkEdit | null>(null)
+  // What went wrong when a picture could not be added. It goes away with the next try.
+  const [imageError, setImageError] = useState<string | null>(null)
 
   // The shortcuts the user changed in the settings. The key handler of the editor is made once,
   // so it reads the current ones from a ref.
@@ -62,6 +73,9 @@ export function RichTextEditor({
   const shortcuts = resolveShortcuts(shortcutOverrides)
   const shortcutsRef = useRef(shortcuts)
   const editorRef = useRef<Editor | null>(null)
+  // The pictures pasted or dropped are added by a function that needs the editor, which is made
+  // after the extensions. The extension reads it from here.
+  const [pictureTarget] = useState<{ add: (files: File[]) => void }>(() => ({ add: () => {} }))
   useEffect(() => {
     shortcutsRef.current = shortcuts
   })
@@ -82,6 +96,11 @@ export function RichTextEditor({
       MathPaste,
       // Keeps "5 * 3 * 2" as typed instead of making " 3 " italic.
       PlainEmphasis,
+      NoteImageNode.configure({ labels: toolbarLabels.image }),
+      // Without a note there is nowhere to keep the pictures, so they are left to the browser.
+      ...(noteId === undefined
+        ? []
+        : [ImagePaste.configure({ onFiles: (files) => pictureTarget.add(files) })]),
       LinkShortcut.configure({ onOpen: (current) => setLinkEdit(readLink(current)) }),
       BlockMathWithDollars.configure({
         katexOptions: { displayMode: true },
@@ -127,6 +146,25 @@ export function RichTextEditor({
     editorRef.current = editor
   }, [editor])
 
+  async function addImageFiles(files: File[]) {
+    if (noteId === undefined) return
+    setImageError(null)
+    for (const file of files) {
+      try {
+        const image = await addImageFromFile(noteId, file)
+        if (!editor.isDestroyed) insertImage(editor, image.id)
+      } catch (error) {
+        const notImage = error instanceof ImageError && error.code === 'not-image'
+        setImageError(notImage ? toolbarLabels.image.notImage : toolbarLabels.image.failed)
+      }
+    }
+  }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- the extension reads the latest function
+    pictureTarget.add = (files) => void addImageFiles(files)
+  })
+
   function closeMathDialog() {
     setMathEdit(null)
     editor.commands.focus()
@@ -148,11 +186,20 @@ export function RichTextEditor({
           labels={toolbarLabels}
           shortcuts={shortcuts}
           link={{ onOpen: () => setLinkEdit(readLink(editor)) }}
+          image={
+            noteId === undefined ? undefined : { onFiles: (files) => void addImageFiles(files) }
+          }
           math={{
             labels: mathLabels.menu,
             onWrite: (kind, latex) => setMathEdit({ kind, pos: null, latex }),
           }}
         />
+        {imageError ? (
+          // An error is never yellow: that colour is for sync conflicts only.
+          <p role="alert" className="px-3 pt-2 text-sm text-accent">
+            {imageError}
+          </p>
+        ) : null}
         <EditorContent editor={editor} className="flex flex-1 flex-col" />
       </div>
       {linkEdit ? (

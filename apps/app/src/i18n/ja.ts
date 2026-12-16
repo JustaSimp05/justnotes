@@ -39,6 +39,17 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     codeBlock: 'コードブロック',
     horizontalRule: '区切り線',
   },
+  image: {
+    alt: '画像',
+    missing: '画像を表示できません',
+    button: '画像を挿入',
+    notImage: 'このファイルは画像ではありません',
+    failed: '画像を追加できませんでした',
+    size: '画像のサイズ',
+    resizeHandle: '画像のサイズを変更',
+    caption: 'キャプション',
+    captionPlaceholder: 'キャプションを入力…',
+  },
   link: {
     button: 'リンク',
     insertTitle: 'リンクを挿入',

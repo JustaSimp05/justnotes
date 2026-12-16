@@ -45,6 +45,17 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     codeBlock: 'Bloque de código',
     horizontalRule: 'Línea separadora',
   },
+  image: {
+    alt: 'Imagen',
+    missing: 'Imagen no disponible',
+    button: 'Insertar imagen',
+    notImage: 'Ese archivo no es una imagen',
+    failed: 'No se pudo añadir la imagen',
+    size: 'Tamaño de la imagen',
+    resizeHandle: 'Cambiar el tamaño de la imagen',
+    caption: 'Pie de foto',
+    captionPlaceholder: 'Escribe un pie de foto…',
+  },
   link: {
     button: 'Enlace',
     insertTitle: 'Insertar enlace',
