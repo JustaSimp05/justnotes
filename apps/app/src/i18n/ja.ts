@@ -319,6 +319,9 @@ export const ja: NotesScreenLabels = {
       signedInAs: (email) => `${email} でサインイン中`,
       signedInNotice: 'ノートは引き続きこの端末にのみ保存されています。同期は今後対応予定です。',
       signOut: 'サインアウト',
+      deviceName: 'この端末の名前',
+      deviceNameHint: 'ノートが端末間で競合したときに表示されます。',
+      deviceNameSave: '名前を保存',
       modes: {
         signIn: 'サインイン',
         signUp: 'アカウントを作成',

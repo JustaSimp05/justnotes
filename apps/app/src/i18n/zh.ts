@@ -307,6 +307,9 @@ export const zh: NotesScreenLabels = {
       signedInAs: (email) => `已登录：${email}`,
       signedInNotice: '你的笔记仍然只保存在这台设备上。同步功能将在以后推出。',
       signOut: '退出登录',
+      deviceName: '此设备的名称',
+      deviceNameHint: '当笔记在设备之间发生冲突时会显示。',
+      deviceNameSave: '保存名称',
       modes: {
         signIn: '登录',
         signUp: '创建账户',

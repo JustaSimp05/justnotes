@@ -328,6 +328,9 @@ export const pt: NotesScreenLabels = {
       signedInNotice:
         'Suas notas continuam guardadas apenas neste dispositivo. A sincronização virá mais tarde.',
       signOut: 'Sair',
+      deviceName: 'Nome deste dispositivo',
+      deviceNameHint: 'Aparece se uma nota entrar em conflito entre dispositivos.',
+      deviceNameSave: 'Salvar nome',
       modes: {
         signIn: 'Entrar',
         signUp: 'Criar conta',

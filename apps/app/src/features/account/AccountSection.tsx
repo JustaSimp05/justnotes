@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
+import { cleanDeviceName, MAX_DEVICE_NAME_LENGTH, setDeviceName } from '../sync/device'
+import { useDeviceName } from '../sync/useDeviceName'
 import { useAccount } from './useAccount'
 import { MAX_CODE_LENGTH } from './validate'
 import type { AccountError } from './types'
@@ -15,6 +17,10 @@ export type AccountLabels = {
   // What the account does for now.
   signedInNotice: string
   signOut: string
+  // The name of this device, shown when a note has a conflict between devices.
+  deviceName: string
+  deviceNameHint: string
+  deviceNameSave: string
   modes: {
     signIn: string
     signUp: string
@@ -58,6 +64,42 @@ const FIELD_OF: Record<AccountError, Field> = {
   unknown: 'form',
 }
 
+function DeviceNameForm({ labels }: { labels: AccountLabels }) {
+  const saved = useDeviceName()
+  // What the user is typing. It is null until they type, so the field shows the saved name.
+  const [draft, setDraft] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const value = draft ?? saved ?? ''
+  const changed = draft !== null && cleanDeviceName(draft) !== saved
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (busy || !changed) return
+    setBusy(true)
+    await setDeviceName(draft ?? '')
+    setBusy(false)
+    setDraft(null)
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <TextField
+        label={labels.deviceName}
+        hint={labels.deviceNameHint}
+        autoComplete="off"
+        maxLength={MAX_DEVICE_NAME_LENGTH}
+        value={value}
+        onChange={(event) => setDraft(event.target.value)}
+      />
+      <div>
+        <Button type="submit" variant="secondary" disabled={busy || !changed}>
+          {labels.deviceNameSave}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
 function SignedIn({ labels }: { labels: AccountLabels }) {
   const { snapshot, store } = useAccount()
   const [busy, setBusy] = useState(false)
@@ -66,6 +108,7 @@ function SignedIn({ labels }: { labels: AccountLabels }) {
     <div className="flex flex-col gap-3">
       <p className="text-sm font-medium break-all">{labels.signedInAs(snapshot.email ?? '')}</p>
       <p className="text-sm text-ink-muted">{labels.signedInNotice}</p>
+      <DeviceNameForm labels={labels} />
       <div>
         <Button
           variant="secondary"

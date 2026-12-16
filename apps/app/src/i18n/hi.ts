@@ -316,6 +316,9 @@ export const hi: NotesScreenLabels = {
       signedInAs: (email) => `${email} के रूप में साइन इन हैं`,
       signedInNotice: 'आपके नोट्स अभी भी सिर्फ़ इसी डिवाइस पर सहेजे गए हैं। सिंक बाद में आएगा।',
       signOut: 'साइन आउट करें',
+      deviceName: 'इस डिवाइस का नाम',
+      deviceNameHint: 'अगर किसी नोट का डिवाइसों के बीच टकराव हो तो यह दिखाया जाता है।',
+      deviceNameSave: 'नाम सहेजें',
       modes: {
         signIn: 'साइन इन',
         signUp: 'खाता बनाएँ',

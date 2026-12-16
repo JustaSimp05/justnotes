@@ -332,6 +332,9 @@ export const fr: NotesScreenLabels = {
       signedInNotice:
         'Vos notes restent enregistrées uniquement sur cet appareil. La synchronisation arrivera plus tard.',
       signOut: 'Se déconnecter',
+      deviceName: 'Nom de cet appareil',
+      deviceNameHint: 'Affiché si une note est en conflit entre appareils.',
+      deviceNameSave: 'Enregistrer le nom',
       modes: {
         signIn: 'Se connecter',
         signUp: 'Créer un compte',

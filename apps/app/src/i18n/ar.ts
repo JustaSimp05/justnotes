@@ -342,6 +342,9 @@ export const ar: NotesScreenLabels = {
       signedInAs: (email) => `تم تسجيل الدخول باسم ${email}`,
       signedInNotice: 'ما زالت ملاحظاتك محفوظة على هذا الجهاز فقط. ستأتي المزامنة لاحقًا.',
       signOut: 'تسجيل الخروج',
+      deviceName: 'اسم هذا الجهاز',
+      deviceNameHint: 'يظهر إذا حدث تعارض في ملاحظة بين الأجهزة.',
+      deviceNameSave: 'حفظ الاسم',
       modes: {
         signIn: 'تسجيل الدخول',
         signUp: 'إنشاء حساب',

@@ -322,6 +322,9 @@ export const ur: NotesScreenLabels = {
       signedInAs: (email) => `${email} کے طور پر سائن اِن ہیں`,
       signedInNotice: 'آپ کے نوٹس اب بھی صرف اسی آلے پر محفوظ ہیں۔ سنک بعد میں آئے گا۔',
       signOut: 'سائن آؤٹ کریں',
+      deviceName: 'اس آلے کا نام',
+      deviceNameHint: 'اگر کسی نوٹ میں آلات کے درمیان ٹکراؤ ہو تو یہ دکھایا جاتا ہے۔',
+      deviceNameSave: 'نام محفوظ کریں',
       modes: {
         signIn: 'سائن اِن',
         signUp: 'اکاؤنٹ بنائیں',

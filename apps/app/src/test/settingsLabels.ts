@@ -126,6 +126,9 @@ export const settingsLabels: SettingsLabels = {
     signedInAs: (email) => `Signed in as ${email}`,
     signedInNotice: 'Your notes are still stored only on this device. Syncing will come later.',
     signOut: 'Sign out',
+    deviceName: 'Name of this device',
+    deviceNameHint: 'Shown if a note has a conflict between devices.',
+    deviceNameSave: 'Save name',
     modes: {
       signIn: 'Sign in',
       signUp: 'Create account',
