@@ -12,6 +12,7 @@ import { EditorToolbar } from './EditorToolbar'
 import { BlockMathWithDollars } from './blockMathExtension'
 import { insertImage } from './imageActions'
 import { NoteImageNode } from './imageExtension'
+import { ImagePaste } from './imagePasteExtension'
 import { InlineMathWithDollars } from './inlineMathExtension'
 import { LinkDialog } from './LinkDialog'
 import { applyLink, readLink, removeLink } from './linkActions'
@@ -72,6 +73,9 @@ export function RichTextEditor({
   const shortcuts = resolveShortcuts(shortcutOverrides)
   const shortcutsRef = useRef(shortcuts)
   const editorRef = useRef<Editor | null>(null)
+  // The pictures pasted or dropped are added by a function that needs the editor, which is made
+  // after the extensions. The extension reads it from here.
+  const [pictureTarget] = useState<{ add: (files: File[]) => void }>(() => ({ add: () => {} }))
   useEffect(() => {
     shortcutsRef.current = shortcuts
   })
@@ -93,6 +97,10 @@ export function RichTextEditor({
       // Keeps "5 * 3 * 2" as typed instead of making " 3 " italic.
       PlainEmphasis,
       NoteImageNode.configure({ labels: toolbarLabels.image }),
+      // Without a note there is nowhere to keep the pictures, so they are left to the browser.
+      ...(noteId === undefined
+        ? []
+        : [ImagePaste.configure({ onFiles: (files) => pictureTarget.add(files) })]),
       LinkShortcut.configure({ onOpen: (current) => setLinkEdit(readLink(current)) }),
       BlockMathWithDollars.configure({
         katexOptions: { displayMode: true },
@@ -151,6 +159,11 @@ export function RichTextEditor({
       }
     }
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- the extension reads the latest function
+    pictureTarget.add = (files) => void addImageFiles(files)
+  })
 
   function closeMathDialog() {
     setMathEdit(null)
