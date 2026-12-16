@@ -92,3 +92,37 @@ describe('database version 5', () => {
     await upgraded.delete()
   })
 })
+
+describe('database version 6', () => {
+  it('adds the table of server revisions and keeps what was there', async () => {
+    const legacy = new Dexie('legacy-before-revisions')
+    legacy.version(5).stores({
+      notes: 'id, updatedAt',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+    })
+    await legacy.table('notes').put({
+      id: 'a',
+      title: 'Kept',
+      content: 'Text',
+      folderId: null,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    })
+    await legacy.table('pending').put({ kind: 'note', id: 'a', version: 2, queuedAt: 5 })
+    await legacy.table('syncState').put({ key: 'deviceId', value: 'device-1' })
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-revisions')
+    expect((await upgraded.notes.get('a'))?.title).toBe('Kept')
+    expect(await upgraded.pending.get(['note', 'a'])).toMatchObject({ version: 2 })
+    expect((await upgraded.syncState.get('deviceId'))?.value).toBe('device-1')
+    expect(await upgraded.serverRevisions.count()).toBe(0)
+    await upgraded.serverRevisions.put({ kind: 'note', id: 'a', revision: 3 })
+    expect(await upgraded.serverRevisions.get(['note', 'a'])).toMatchObject({ revision: 3 })
+    await upgraded.delete()
+  })
+})

@@ -9,12 +9,32 @@ export async function recordChange(
   now: number = Date.now(),
 ): Promise<void> {
   const before = await db.pending.get([kind, id])
-  await db.pending.put({ kind, id, version: (before?.version ?? 0) + 1, queuedAt: now })
+  await db.pending.put({
+    kind,
+    id,
+    version: (before?.version ?? 0) + 1,
+    queuedAt: now,
+    // A thing that is held because of a conflict stays held when it changes again.
+    ...(before?.held ? { held: true } : {}),
+  })
+}
+
+function byAge(a: PendingChange, b: PendingChange): number {
+  return a.queuedAt - b.queuedAt || a.version - b.version
 }
 
 export async function listPending(): Promise<PendingChange[]> {
-  const all = await db.pending.toArray()
-  return all.sort((a, b) => a.queuedAt - b.queuedAt || a.version - b.version)
+  return (await db.pending.toArray()).sort(byAge)
+}
+
+// What can be sent now: everything that is not held by a conflict.
+export async function listReady(): Promise<PendingChange[]> {
+  return (await listPending()).filter((change) => !change.held)
+}
+
+// Keeps a change from being sent because the server has another version. It stays on the list.
+export async function holdChange(kind: ChangeKind, id: string): Promise<void> {
+  await db.pending.update([kind, id], { held: true })
 }
 
 // Forgets the changes that were sent. A thing that changed again after it was read keeps its

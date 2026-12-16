@@ -1,8 +1,8 @@
 import { createContext } from 'react'
 import { createAccountStore } from './accountStore'
 import type { AccountStore } from './accountStore'
-import { createAccountApi } from './client'
-import { readAccountConfig } from './config'
+import { getSupabaseClient } from './client'
+import { createSupabaseApi } from './supabaseApi'
 
 let defaultStore: AccountStore | undefined
 
@@ -10,9 +10,9 @@ let defaultStore: AccountStore | undefined
 // accounts (no address and key in the environment), the app works without accounts.
 export function getDefaultAccountStore(): AccountStore {
   if (defaultStore === undefined) {
-    const config = readAccountConfig(import.meta.env)
+    const client = getSupabaseClient()
     defaultStore = createAccountStore(
-      config ? createAccountApi(config, window.localStorage) : null,
+      client ? createSupabaseApi(client.auth) : null,
       window.localStorage,
     )
   }
