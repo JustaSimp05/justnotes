@@ -2,8 +2,10 @@
 // offline.
 
 export const MIN_PASSWORD_LENGTH = 8
-// A code of the email: six digits.
-export const CODE_LENGTH = 6
+// The code of the email is only digits. Supabase lets each project choose its length, from 6 to
+// 10 (the default is 8 today), so any of those is accepted and the server tells if it is right.
+export const MIN_CODE_LENGTH = 6
+export const MAX_CODE_LENGTH = 10
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
@@ -23,5 +25,5 @@ export function normalizeCode(code: string): string {
 }
 
 export function isValidCode(code: string): boolean {
-  return new RegExp(`^\\d{${CODE_LENGTH}}$`).test(normalizeCode(code))
+  return new RegExp(`^\\d{${MIN_CODE_LENGTH},${MAX_CODE_LENGTH}}$`).test(normalizeCode(code))
 }

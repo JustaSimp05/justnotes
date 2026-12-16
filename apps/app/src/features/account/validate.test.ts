@@ -38,15 +38,17 @@ describe('password', () => {
 })
 
 describe('code', () => {
-  it('is six digits, also when pasted with spaces', () => {
+  it('is 6 to 10 digits, also when pasted with spaces', () => {
     expect(isValidCode('123456')).toBe(true)
+    expect(isValidCode('08192807')).toBe(true)
+    expect(isValidCode('1234567890')).toBe(true)
     expect(isValidCode(' 123 456 ')).toBe(true)
     expect(normalizeCode(' 123 456 ')).toBe('123456')
   })
 
   it('refuses anything else', () => {
     expect(isValidCode('12345')).toBe(false)
-    expect(isValidCode('1234567')).toBe(false)
+    expect(isValidCode('12345678901')).toBe(false)
     expect(isValidCode('12345a')).toBe(false)
     expect(isValidCode('')).toBe(false)
   })
