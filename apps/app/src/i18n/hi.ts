@@ -47,6 +47,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     failed: 'चित्र जोड़ा नहीं जा सका',
     size: 'चित्र का आकार',
     resizeHandle: 'चित्र का आकार बदलें',
+    caption: 'कैप्शन',
+    captionPlaceholder: 'कैप्शन लिखें…',
   },
   link: {
     button: 'लिंक',

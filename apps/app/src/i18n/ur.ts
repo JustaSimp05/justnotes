@@ -47,6 +47,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     failed: 'تصویر شامل نہیں کی جا سکی',
     size: 'تصویر کا سائز',
     resizeHandle: 'تصویر کا سائز تبدیل کریں',
+    caption: 'کیپشن',
+    captionPlaceholder: 'کیپشن لکھیں…',
   },
   link: {
     button: 'لنک',

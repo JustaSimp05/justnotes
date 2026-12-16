@@ -48,6 +48,8 @@ function collectText(node: JSONContent): string {
   // Formulas are kept as LaTeX between dollar signs, so they are not lost in previews or search.
   if (node.type === 'inlineMath') return '$' + String(node.attrs?.latex ?? '') + '$'
   if (node.type === 'blockMath') return '$$' + String(node.attrs?.latex ?? '') + '$$'
+  // A picture has no text, but its caption does.
+  if (node.type === 'image') return String(node.attrs?.caption ?? '')
   return (node.content ?? []).map(collectText).join('')
 }
 

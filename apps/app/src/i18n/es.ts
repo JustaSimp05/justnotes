@@ -53,6 +53,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     failed: 'No se pudo añadir la imagen',
     size: 'Tamaño de la imagen',
     resizeHandle: 'Cambiar el tamaño de la imagen',
+    caption: 'Pie de foto',
+    captionPlaceholder: 'Escribe un pie de foto…',
   },
   link: {
     button: 'Enlace',

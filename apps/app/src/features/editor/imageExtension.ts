@@ -15,6 +15,9 @@ export type ImageLabels = {
   // The group of size buttons of a selected picture, and its handle to drag.
   size: string
   resizeHandle: string
+  // The caption button of a selected picture, and the empty field of the caption.
+  caption: string
+  captionPlaceholder: string
 }
 
 // A picture in its own block. The note only keeps the id of the picture: the file is in the
@@ -35,6 +38,8 @@ export const NoteImageNode = Node.create<{ labels: ImageLabels }>({
         failed: '',
         size: '',
         resizeHandle: '',
+        caption: '',
+        captionPlaceholder: '',
       },
     }
   },
@@ -46,6 +51,15 @@ export const NoteImageNode = Node.create<{ labels: ImageLabels }>({
         parseHTML: (element) => element.getAttribute('data-image-id'),
         renderHTML: (attributes) =>
           attributes.imageId ? { 'data-image-id': String(attributes.imageId) } : {},
+      },
+      // A line of plain text under the picture. Empty when it has none.
+      caption: {
+        default: '',
+        parseHTML: (element) => element.getAttribute('data-caption') ?? '',
+        renderHTML: (attributes) =>
+          typeof attributes.caption === 'string' && attributes.caption !== ''
+            ? { 'data-caption': attributes.caption }
+            : {},
       },
       // How wide it is shown, as a percentage of the note. Without it, the size of the file.
       width: {

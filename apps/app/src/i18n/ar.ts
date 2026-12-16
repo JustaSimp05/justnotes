@@ -76,6 +76,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     failed: 'تعذّرت إضافة الصورة',
     size: 'حجم الصورة',
     resizeHandle: 'تغيير حجم الصورة',
+    caption: 'تعليق توضيحي',
+    captionPlaceholder: 'اكتب تعليقًا توضيحيًا…',
   },
   link: {
     button: 'رابط',

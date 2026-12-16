@@ -66,6 +66,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     failed: 'Не удалось добавить изображение',
     size: 'Размер изображения',
     resizeHandle: 'Изменить размер изображения',
+    caption: 'Подпись',
+    captionPlaceholder: 'Введите подпись…',
   },
   link: {
     button: 'Ссылка',

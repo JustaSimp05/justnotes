@@ -17,7 +17,7 @@ describe('insertImage', () => {
     expect(blocks.map((block) => block.type)).toContain('image')
     expect(blocks.find((block) => block.type === 'image')).toEqual({
       type: 'image',
-      attrs: { imageId: 'abc', width: null },
+      attrs: { imageId: 'abc', caption: '', width: null },
     })
     expect(blocks[0]).toMatchObject({ type: 'paragraph' })
     editor.destroy()
@@ -36,7 +36,7 @@ describe('insertImage', () => {
     const editor = makeEditor('<p>Hi</p><img data-image-id="xyz">')
     expect(editor.getJSON().content?.at(-1)).toEqual({
       type: 'image',
-      attrs: { imageId: 'xyz', width: null },
+      attrs: { imageId: 'xyz', caption: '', width: null },
     })
     expect(editor.getHTML()).toContain('data-image-id="xyz"')
     editor.destroy()

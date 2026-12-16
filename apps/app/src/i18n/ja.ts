@@ -47,6 +47,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     failed: '画像を追加できませんでした',
     size: '画像のサイズ',
     resizeHandle: '画像のサイズを変更',
+    caption: 'キャプション',
+    captionPlaceholder: 'キャプションを入力…',
   },
   link: {
     button: 'リンク',

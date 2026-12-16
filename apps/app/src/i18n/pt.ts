@@ -52,6 +52,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     failed: 'Não foi possível adicionar a imagem',
     size: 'Tamanho da imagem',
     resizeHandle: 'Redimensionar a imagem',
+    caption: 'Legenda',
+    captionPlaceholder: 'Escreva uma legenda…',
   },
   link: {
     button: 'Link',
