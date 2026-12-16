@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0-alpha.2] - 2026-12-16
+
+### Added
+
+- Settings window: appearance (light, dark or follow the system, accent color), interface size, reduced motion, editor font and width, note order and list layout, and keyboard shortcuts that can be rebound on desktop.
+- Ten languages with right-to-left support (Spanish, English, French, Portuguese, Russian, Chinese, Hindi, Japanese, Arabic and Urdu). The translations still need a review by native speakers.
+- Link button in the editor (Ctrl+K) with a dialog to add, edit and remove links.
+- Links open with a click or a tap, with Ctrl+click, or with the "Open link" button of the link dialog. They open in the system browser on desktop, in the phone browser on Android and in a new tab on the web. Only web, email and phone addresses are opened.
+- Pasted Markdown is converted to rich text.
+- PIN lock for the whole app and for each folder. The PIN is kept on the device, wrong tries make the app wait longer, and locked folders hide their notes everywhere. A "Lock now" menu item locks the app at once.
+- Unlock with the fingerprint on Android, with the PIN always available as a fallback.
+
+### Fixed
+
+- The math menu no longer takes the focus away from the editor.
+- Text such as `5 * 3 * 2` or `2 ** 3 ** 2` keeps its asterisks when typed or pasted instead of turning part of it into italic or bold.
+- Buttons in dialogs keep their text on one line and the footer wraps on narrow screens.
+
 ## [0.4.0-alpha.1] - 2026-12-15
 
 ### Added
