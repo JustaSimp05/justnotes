@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0-alpha.1] - 2026-12-16
+
+### Added
+
+- Images in notes, stored on the device and working offline.
+- "Insert image" button in the editor toolbar, with a file picker (gallery and camera on a phone). Several images can be chosen at once.
+- Paste images with Ctrl+V, or with Paste on a phone, and drop image files on a note. When the clipboard also has text, the text is pasted, so copying from a spreadsheet works as before.
+- Big pictures are scaled down to 2000 px on the long side and compressed when they are added. PNG images stay PNG, GIFs keep their animation and small pictures are kept as they are.
+- Resize an image with the handle at its corner (mouse or finger) or with the 25%, 50%, 75% and 100% buttons. With the keyboard, use the arrows on the handle, or `+` and `-` with the image selected.
+- Optional caption under each image, with a button to add it. Captions are part of the text of the note.
+- Deleting a note sends its images to the trash with it.
+
+### Changed
+
+- The database moves to version 4 to hold the images. Existing notes and folders are kept.
+
+### Notes
+
+- Pasting with a long press on a phone depends on the keyboard or the app handing the image over as a file. It has not been tested on a phone yet.
+
 ## [0.4.0-alpha.2] - 2026-12-16
 
 ### Added
