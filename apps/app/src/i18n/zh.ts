@@ -38,6 +38,17 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     codeBlock: '代码块',
     horizontalRule: '分隔线',
   },
+  image: {
+    alt: '图片',
+    missing: '图片不可用',
+    button: '插入图片',
+    notImage: '该文件不是图片',
+    failed: '无法添加图片',
+    size: '图片大小',
+    resizeHandle: '调整图片大小',
+    caption: '图片说明',
+    captionPlaceholder: '输入图片说明…',
+  },
   link: {
     button: '链接',
     insertTitle: '插入链接',

@@ -39,6 +39,17 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     codeBlock: 'کوڈ بلاک',
     horizontalRule: 'الگ کرنے والی لکیر',
   },
+  image: {
+    alt: 'تصویر',
+    missing: 'تصویر دستیاب نہیں ہے',
+    button: 'تصویر شامل کریں',
+    notImage: 'یہ فائل تصویر نہیں ہے',
+    failed: 'تصویر شامل نہیں کی جا سکی',
+    size: 'تصویر کا سائز',
+    resizeHandle: 'تصویر کا سائز تبدیل کریں',
+    caption: 'کیپشن',
+    captionPlaceholder: 'کیپشن لکھیں…',
+  },
   link: {
     button: 'لنک',
     insertTitle: 'لنک شامل کریں',
