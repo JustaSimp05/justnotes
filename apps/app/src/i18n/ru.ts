@@ -65,6 +65,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     url: 'Адрес ссылки',
     urlHint: 'Например: https://example.com',
     urlError: 'Введите правильный адрес, например https://example.com',
+    open: 'Открыть ссылку',
     text: 'Текст ссылки',
     textHint: 'Если оставить пустым, будет показан адрес',
     save: 'Сохранить',

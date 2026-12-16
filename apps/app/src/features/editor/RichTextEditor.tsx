@@ -13,6 +13,7 @@ import { LinkDialog } from './LinkDialog'
 import { applyLink, readLink, removeLink } from './linkActions'
 import type { LinkEdit } from './linkActions'
 import { LinkShortcut } from './linkShortcutExtension'
+import { openLink } from './openLink'
 import type { EditorToolbarLabels } from './EditorToolbar'
 import { MathEditDialog } from './MathEditDialog'
 import { insertMath } from './mathActions'
@@ -67,7 +68,8 @@ export function RichTextEditor({
 
   const editor = useEditor({
     extensions: [
-      // A click on a link does not leave the app: opening links is not part of the editor yet.
+      // A click or a tap on a link opens it (see handleDOMEvents below). It is edited by putting
+      // the cursor in it with the keyboard or by selecting it, and then using the link button.
       StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false } }),
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -89,6 +91,20 @@ export function RichTextEditor({
     ],
     content: initialDocument,
     editorProps: {
+      handleDOMEvents: {
+        // A click or a tap opens the link, like in any app. Not while text is selected, so
+        // selecting a word that is a link does not open it.
+        click: (view, event) => {
+          if (event.button !== 0 || event.shiftKey || event.altKey) return false
+          if (!view.state.selection.empty) return false
+          const target = event.target instanceof Element ? event.target : null
+          const href = target?.closest('a[href]')?.getAttribute('href')
+          if (!href) return false
+          event.preventDefault()
+          openLink(href)
+          return true
+        },
+      },
       // Runs before the shortcuts of the editor: the user may have changed them in the settings.
       handleKeyDown: (_view, event) => {
         const current = editorRef.current
@@ -148,6 +164,7 @@ export function RichTextEditor({
             applyLink(editor, linkEdit, href, text)
             closeLinkDialog()
           }}
+          onOpen={linkEdit.editing && linkEdit.href ? () => openLink(linkEdit.href) : undefined}
           onRemove={
             linkEdit.editing
               ? () => {

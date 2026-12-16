@@ -46,6 +46,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     url: 'リンクのアドレス',
     urlHint: '例: https://example.com',
     urlError: '有効なアドレスを入力してください（例: https://example.com）',
+    open: 'リンクを開く',
     text: 'リンクのテキスト',
     textHint: '空のままにするとアドレスが表示されます',
     save: '保存',
