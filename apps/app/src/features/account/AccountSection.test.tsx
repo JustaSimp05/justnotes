@@ -1,0 +1,218 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { settingsLabels } from '../../test/settingsLabels'
+import { AccountProvider } from './AccountProvider'
+import { AccountSection } from './AccountSection'
+import { createAccountStore } from './accountStore'
+import { ACCOUNT_STORAGE_KEY } from './storedAccount'
+import type { AccountApi } from './types'
+
+const labels = settingsLabels.account
+
+function setup(overrides: Partial<AccountApi> = {}, savedEmail: string | null = null) {
+  let emit: (email: string | null) => void = () => {}
+  const api: AccountApi = {
+    onChange: (listener) => {
+      emit = listener
+      return () => {}
+    },
+    signUp: vi.fn().mockResolvedValue({ ok: true, needsCode: true }),
+    confirmSignUp: vi.fn(async () => {
+      emit('ana@example.com')
+      return { ok: true } as const
+    }),
+    resendCode: vi.fn().mockResolvedValue({ ok: true }),
+    signIn: vi.fn(async () => {
+      emit('ana@example.com')
+      return { ok: true } as const
+    }),
+    signOut: vi.fn().mockResolvedValue({ ok: true }),
+    requestPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
+    resetPassword: vi.fn(async () => {
+      emit('ana@example.com')
+      return { ok: true } as const
+    }),
+    ...overrides,
+  }
+  const saved = savedEmail === null ? null : JSON.stringify({ user: { email: savedEmail } })
+  const store = createAccountStore(api, {
+    getItem: (key) => (key === ACCOUNT_STORAGE_KEY ? saved : null),
+  })
+  const user = userEvent.setup()
+  render(
+    <AccountProvider store={store}>
+      <AccountSection labels={labels} />
+    </AccountProvider>,
+  )
+  return { api, user }
+}
+
+describe('AccountSection signed out', () => {
+  it('starts with the form to sign in and says the app needs no account', () => {
+    setup()
+    expect(screen.getByRole('heading', { name: labels.modes.signIn })).toBeInTheDocument()
+    expect(screen.getByLabelText(labels.email)).toBeInTheDocument()
+    expect(screen.getByLabelText(labels.password)).toBeInTheDocument()
+    expect(screen.getByText(labels.offlineNotice)).toBeInTheDocument()
+  })
+
+  it('signs in and then shows the email and the way out', async () => {
+    const { api, user } = setup()
+    await user.type(screen.getByLabelText(labels.email), 'Ana@Example.com')
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: labels.signIn }))
+    expect(api.signIn).toHaveBeenCalledWith('Ana@Example.com', 'secret-pass')
+    expect(await screen.findByText(labels.signedInAs('ana@example.com'))).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: labels.signOut })).toBeInTheDocument()
+  })
+
+  it('says it next to the field when the password is wrong', async () => {
+    const { user } = setup({
+      signIn: vi.fn().mockResolvedValue({ ok: false, reason: 'invalid-credentials' }),
+    })
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.password), 'wrong')
+    await user.click(screen.getByRole('button', { name: labels.signIn }))
+    expect(await screen.findByText(labels.errors['invalid-credentials'])).toBeInTheDocument()
+    expect(screen.getByLabelText(labels.password)).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('checks the email on the device before sending anything', async () => {
+    const { api, user } = setup()
+    await user.type(screen.getByLabelText(labels.email), 'nope')
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: labels.signIn }))
+    expect(await screen.findByText(labels.errors['invalid-email'])).toBeInTheDocument()
+    expect(api.signIn).not.toHaveBeenCalled()
+  })
+
+  it('says there is no connection, in the form, without breaking', async () => {
+    const { user } = setup({ signIn: vi.fn().mockResolvedValue({ ok: false, reason: 'offline' }) })
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: labels.signIn }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(labels.errors.offline)
+  })
+
+  it('creates an account with the code of the email', async () => {
+    const { api, user } = setup()
+    await user.click(screen.getByRole('button', { name: labels.goToSignUp }))
+    expect(screen.getByRole('heading', { name: labels.modes.signUp })).toBeInTheDocument()
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: labels.signUp }))
+    expect(api.signUp).toHaveBeenCalledWith('ana@example.com', 'secret-pass')
+
+    expect(await screen.findByRole('heading', { name: labels.modes.confirm })).toBeInTheDocument()
+    expect(screen.getByText(labels.codeHint('ana@example.com'))).toBeInTheDocument()
+    await user.type(screen.getByLabelText(labels.code), '123456')
+    await user.click(screen.getByRole('button', { name: labels.confirm }))
+    expect(api.confirmSignUp).toHaveBeenCalledWith('ana@example.com', '123456')
+    expect(await screen.findByText(labels.signedInAs('ana@example.com'))).toBeInTheDocument()
+  })
+
+  it('does not ask for a code when the user is already in after signing up', async () => {
+    const { user } = setup({ signUp: vi.fn().mockResolvedValue({ ok: true, needsCode: false }) })
+    await user.click(screen.getByRole('button', { name: labels.goToSignUp }))
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: labels.signUp }))
+    await waitFor(() => expect(screen.queryByLabelText(labels.code)).not.toBeInTheDocument())
+  })
+
+  it('says when the email already has an account', async () => {
+    const { user } = setup({
+      signUp: vi.fn().mockResolvedValue({ ok: false, reason: 'user-exists' }),
+    })
+    await user.click(screen.getByRole('button', { name: labels.goToSignUp }))
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: labels.signUp }))
+    expect(await screen.findByText(labels.errors['user-exists'])).toBeInTheDocument()
+  })
+
+  it('sends a new code and says so', async () => {
+    const { api, user } = setup()
+    await user.click(screen.getByRole('button', { name: labels.goToSignUp }))
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: labels.signUp }))
+    await user.click(await screen.findByRole('button', { name: labels.resend }))
+    expect(api.resendCode).toHaveBeenCalledWith('ana@example.com')
+    expect(await screen.findByRole('status')).toHaveTextContent(labels.resent)
+  })
+
+  it('says a wrong code next to its field', async () => {
+    const { user } = setup({
+      confirmSignUp: vi.fn().mockResolvedValue({ ok: false, reason: 'invalid-code' }),
+    })
+    await user.click(screen.getByRole('button', { name: labels.goToSignUp }))
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: labels.signUp }))
+    await user.type(await screen.findByLabelText(labels.code), '000000')
+    await user.click(screen.getByRole('button', { name: labels.confirm }))
+    expect(await screen.findByText(labels.errors['invalid-code'])).toBeInTheDocument()
+  })
+
+  it('goes to the code step when the account was never confirmed', async () => {
+    const { api, user } = setup({
+      signIn: vi.fn().mockResolvedValue({ ok: false, reason: 'email-not-confirmed' }),
+    })
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: labels.signIn }))
+    expect(await screen.findByRole('heading', { name: labels.modes.confirm })).toBeInTheDocument()
+    expect(api.resendCode).toHaveBeenCalledWith('ana@example.com')
+  })
+
+  it('changes a forgotten password with a code', async () => {
+    const { api, user } = setup()
+    await user.click(screen.getByRole('button', { name: labels.forgot }))
+    expect(screen.getByRole('heading', { name: labels.modes.forgot })).toBeInTheDocument()
+    expect(screen.queryByLabelText(labels.password)).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.click(screen.getByRole('button', { name: labels.sendCode }))
+    expect(api.requestPasswordReset).toHaveBeenCalledWith('ana@example.com')
+
+    expect(await screen.findByRole('heading', { name: labels.modes.reset })).toBeInTheDocument()
+    await user.type(screen.getByLabelText(labels.code), '123456')
+    await user.type(screen.getByLabelText(labels.newPassword), 'brand-new-pass')
+    await user.click(screen.getByRole('button', { name: labels.changePassword }))
+    expect(api.resetPassword).toHaveBeenCalledWith('ana@example.com', '123456', 'brand-new-pass')
+    expect(await screen.findByText(labels.signedInAs('ana@example.com'))).toBeInTheDocument()
+  })
+
+  it('goes back to signing in and keeps the email that was typed', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: labels.forgot }))
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.click(screen.getByRole('button', { name: labels.back }))
+    expect(screen.getByRole('heading', { name: labels.modes.signIn })).toBeInTheDocument()
+    expect(screen.getByLabelText(labels.email)).toHaveValue('ana@example.com')
+  })
+
+  it('does not keep a password when moving between forms', async () => {
+    const { user } = setup()
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await user.click(screen.getByRole('button', { name: labels.goToSignUp }))
+    expect(screen.getByLabelText(labels.password)).toHaveValue('')
+  })
+})
+
+describe('AccountSection signed in', () => {
+  it('knows the user from the device, with no sign in', () => {
+    const { api } = setup({}, 'ana@example.com')
+    expect(screen.getByText(labels.signedInAs('ana@example.com'))).toBeInTheDocument()
+    expect(screen.getByText(labels.signedInNotice)).toBeInTheDocument()
+    expect(api.signIn).not.toHaveBeenCalled()
+  })
+
+  it('signs out and shows the form again', async () => {
+    const { api, user } = setup({}, 'ana@example.com')
+    await user.click(screen.getByRole('button', { name: labels.signOut }))
+    expect(api.signOut).toHaveBeenCalled()
+    expect(await screen.findByRole('heading', { name: labels.modes.signIn })).toBeInTheDocument()
+  })
+})

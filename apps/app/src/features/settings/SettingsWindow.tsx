@@ -5,6 +5,9 @@ import { AccessibilitySection } from './AccessibilitySection'
 import type { AccessibilityLabels } from './AccessibilitySection'
 import type { AboutLabels } from './AboutSection'
 import { AppearanceSection } from './AppearanceSection'
+import { AccountSection } from '../account/AccountSection'
+import type { AccountLabels } from '../account/AccountSection'
+import { useAccount } from '../account/useAccount'
 import { SecuritySection } from '../lock/SecuritySection'
 import type { SecurityLabels } from '../lock/SecuritySection'
 import { LanguageSection } from './LanguageSection'
@@ -18,11 +21,19 @@ import { useIsDesktop } from './useIsDesktop'
 
 // The sections of the window, in the order of the list.
 export type SettingsSectionId =
-  'appearance' | 'notes' | 'accessibility' | 'security' | 'language' | 'shortcuts' | 'about'
+  | 'appearance'
+  | 'notes'
+  | 'accessibility'
+  | 'account'
+  | 'security'
+  | 'language'
+  | 'shortcuts'
+  | 'about'
 const SECTIONS: SettingsSectionId[] = [
   'appearance',
   'notes',
   'accessibility',
+  'account',
   'security',
   'language',
   'shortcuts',
@@ -44,6 +55,7 @@ export type SettingsLabels = {
   appearance: AppearanceLabels
   notes: NotesSettingsLabels
   accessibility: AccessibilityLabels
+  account: AccountLabels
   security: SecurityLabels
   language: LanguageLabels
   shortcuts: ShortcutsLabels
@@ -64,6 +76,8 @@ function SectionContent({ id, labels }: { id: SettingsSectionId; labels: Setting
       return <NotesSection labels={labels.notes} />
     case 'accessibility':
       return <AccessibilitySection labels={labels.accessibility} />
+    case 'account':
+      return <AccountSection labels={labels.account} />
     case 'security':
       return <SecuritySection labels={labels.security} />
     case 'language':
@@ -81,7 +95,11 @@ function SettingsContent({ onClose, labels }: { onClose: () => void; labels: Set
   // null is the list of sections. Where there is room, the first section is shown anyway.
   const [section, setSection] = useState<SettingsSectionId | null>(null)
   const isDesktop = useIsDesktop()
-  const sections = SECTIONS.filter((id) => isDesktop || !DESKTOP_ONLY.includes(id))
+  // Without a service of accounts in this build there is nothing to show about accounts.
+  const hasAccounts = useAccount().snapshot.status !== 'unavailable'
+  const sections = SECTIONS.filter(
+    (id) => (isDesktop || !DESKTOP_ONLY.includes(id)) && (hasAccounts || id !== 'account'),
+  )
   const shown = section !== null && sections.includes(section) ? section : sections[0]
 
   return (

@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
 
 // jsdom does not implement the modal methods of <dialog> in every version,
@@ -34,6 +34,10 @@ if (typeof Element !== 'undefined' && typeof Element.prototype.getClientRects !=
 if (typeof document.elementFromPoint !== 'function') {
   document.elementFromPoint = () => null
 }
+
+// The tests never talk to a real service of accounts, whatever the .env of this computer says.
+vi.stubEnv('VITE_SUPABASE_URL', '')
+vi.stubEnv('VITE_SUPABASE_ANON_KEY', '')
 
 afterEach(() => {
   cleanup()
