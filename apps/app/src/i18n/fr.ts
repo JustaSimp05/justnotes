@@ -153,6 +153,11 @@ export const fr: NotesScreenLabels = {
     unlock: 'Déverrouiller',
     wrong: 'Code PIN incorrect.',
     waiting: (seconds) => `Trop d’essais. Attendez ${seconds} s.`,
+    biometric: {
+      use: 'Utiliser l’empreinte',
+      reason: 'Déverrouiller JustNotes',
+      cancel: 'Utiliser le code PIN',
+    },
   },
   folderLock: {
     unlockTitle: (name) => `${name} est verrouillé`,
@@ -179,6 +184,11 @@ export const fr: NotesScreenLabels = {
     },
     notice:
       'Le code PIN masque les notes de ce dossier tant que vous ne le saisissez pas, mais il ne les chiffre pas. Pour l’instant, il est impossible de le récupérer en cas d’oubli, et il ne vaut que sur cet appareil.',
+    biometric: {
+      use: 'Utiliser l’empreinte',
+      reason: 'Ouvrir ce dossier',
+      cancel: 'Utiliser le code PIN',
+    },
   },
   settings: {
     open: 'Paramètres',
@@ -291,6 +301,13 @@ export const fr: NotesScreenLabels = {
       },
       notice:
         'Le code PIN masque vos notes à l’ouverture de l’application, mais ne les chiffre pas. Pour l’instant, il est impossible de le récupérer en cas d’oubli.',
+      biometric: {
+        setting: 'Déverrouiller avec l’empreinte',
+        hint: 'Propose d’abord l’empreinte. Le code PIN reste toujours disponible si elle ne fonctionne pas.',
+        failed: 'L’empreinte n’a pas été reconnue, elle n’a donc pas été activée.',
+        reason: 'Confirmez votre empreinte pour l’activer',
+        cancel: 'Annuler',
+      },
     },
     language: {
       title: 'Langue',

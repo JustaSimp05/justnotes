@@ -9,6 +9,7 @@ export const folderLockLabels: FolderLockLabels = {
   cancel: 'Cancel',
   wrong: 'Wrong PIN.',
   waiting: (seconds) => `Too many tries. Wait ${seconds} s.`,
+  biometric: { use: 'Use fingerprint', reason: 'Open this folder', cancel: 'Use PIN' },
   setTitle: (name) => `Set a PIN for ${name}`,
   changeTitle: (name) => `Change the PIN of ${name}`,
   removeTitle: (name) => `Remove the PIN of ${name}`,

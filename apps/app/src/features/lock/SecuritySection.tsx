@@ -4,6 +4,8 @@ import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { digitsOnly, isValidPin, PIN_MAX_LENGTH } from './pin'
 import type { CheckResult } from './lockStore'
+import { useBiometrics } from './useBiometrics'
+import { useFolderLocks } from './useFolderLocks'
 import { useLock } from './useLock'
 
 export type SecurityLabels = {
@@ -30,6 +32,16 @@ export type SecurityLabels = {
   }
   // What the PIN does not do. It is shown with the section so nobody thinks it is more than it is.
   notice: string
+  biometric: {
+    // The switch that makes the fingerprint a way to open what has a PIN.
+    setting: string
+    hint: string
+    // Said when the fingerprint did not match while turning it on.
+    failed: string
+    // The text of the system dialog when it is turned on.
+    reason: string
+    cancel: string
+  }
 }
 
 type Mode = 'set' | 'change' | 'remove'
@@ -140,8 +152,50 @@ function PinForm({
   )
 }
 
+function BiometricSwitch({ labels }: { labels: SecurityLabels['biometric'] }) {
+  const { snapshot, store } = useBiometrics()
+  const [failed, setFailed] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  async function handleChange(checked: boolean) {
+    if (busy) return
+    setBusy(true)
+    setFailed(false)
+    const done = await store.setEnabled(checked, { reason: labels.reason, cancel: labels.cancel })
+    setBusy(false)
+    if (!done) setFailed(true)
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <label className="flex items-center gap-3 text-sm font-medium">
+        <input
+          type="checkbox"
+          role="switch"
+          className="size-5 accent-[var(--color-accent)]"
+          checked={snapshot.enabled}
+          disabled={busy}
+          onChange={(event) => void handleChange(event.target.checked)}
+        />
+        {labels.setting}
+      </label>
+      <p className="text-xs text-ink-muted">{labels.hint}</p>
+      {failed ? (
+        <p role="alert" className="text-xs text-accent">
+          {labels.failed}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 export function SecuritySection({ labels }: { labels: SecurityLabels }) {
   const { snapshot } = useLock()
+  const folders = useFolderLocks()
+  const biometrics = useBiometrics()
+  // The fingerprint is a shortcut to a PIN, so it is only offered when there is a PIN to skip.
+  const somethingHasPin = snapshot.config !== null || Object.keys(folders.snapshot.locks).length > 0
+  const showBiometric = biometrics.snapshot.available && somethingHasPin
   const [mode, setMode] = useState<Mode | null>(null)
   const hasPin = snapshot.config !== null
 
@@ -171,6 +225,7 @@ export function SecuritySection({ labels }: { labels: SecurityLabels }) {
         ) : (
           <PinForm key={mode} mode={mode} labels={labels} onDone={() => setMode(null)} />
         )}
+        {showBiometric ? <BiometricSwitch labels={labels.biometric} /> : null}
         <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs text-ink-muted">
           {labels.notice}
         </p>

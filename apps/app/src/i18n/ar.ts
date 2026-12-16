@@ -175,6 +175,11 @@ export const ar: NotesScreenLabels = {
     unlock: 'فتح القفل',
     wrong: 'رمز PIN غير صحيح.',
     waiting: (seconds) => `محاولات كثيرة. انتظر ${seconds} ث.`,
+    biometric: {
+      use: 'استخدم البصمة',
+      reason: 'فتح قفل JustNotes',
+      cancel: 'استخدم رمز PIN',
+    },
   },
   folderLock: {
     unlockTitle: (name) => `${name} مقفل`,
@@ -201,6 +206,11 @@ export const ar: NotesScreenLabels = {
     },
     notice:
       'يخفي رمز PIN ملاحظات هذا المجلد حتى تكتبه، لكنه لا يشفّرها. لا توجد حاليًا طريقة لاستعادته إذا نسيته، وهو يعمل على هذا الجهاز فقط.',
+    biometric: {
+      use: 'استخدم البصمة',
+      reason: 'فتح هذا المجلد',
+      cancel: 'استخدم رمز PIN',
+    },
   },
   settings: {
     open: 'الإعدادات',
@@ -303,6 +313,13 @@ export const ar: NotesScreenLabels = {
       },
       notice:
         'يخفي رمز PIN ملاحظاتك عند فتح التطبيق لكنه لا يشفّرها. حاليًا لا توجد طريقة لاستعادته إذا نسيته.',
+      biometric: {
+        setting: 'الفتح بالبصمة',
+        hint: 'تُعرض البصمة أولًا. ويظل رمز PIN متاحًا دائمًا إذا لم تعمل.',
+        failed: 'لم تتطابق البصمة، لذا لم يتم تفعيلها.',
+        reason: 'أكّد بصمتك لتفعيلها',
+        cancel: 'إلغاء',
+      },
     },
     language: {
       title: 'اللغة',

@@ -109,6 +109,13 @@ export const settingsLabels: SettingsLabels = {
     },
     notice:
       'The PIN hides your notes when the app opens, but it does not encrypt them. For now there is no way to recover it if you forget it.',
+    biometric: {
+      setting: 'Unlock with fingerprint',
+      hint: 'Offers the fingerprint first.',
+      failed: 'The fingerprint did not match.',
+      reason: 'Confirm your fingerprint',
+      cancel: 'Cancel',
+    },
   },
   language: {
     title: 'Language',

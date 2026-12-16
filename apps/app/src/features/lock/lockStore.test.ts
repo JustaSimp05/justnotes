@@ -179,6 +179,30 @@ describe('the lock of the app', () => {
     })
   })
 
+  describe('opening with the fingerprint', () => {
+    it('opens the app without a PIN, and without counting as a try', async () => {
+      const { store } = await withPin()
+      store.openWithDevice()
+      expect(store.getSnapshot().unlocked).toBe(true)
+      expect(store.getSnapshot().config?.attempts.failures).toBe(0)
+    })
+
+    it('is not stopped by a wait, which is only for guessing a PIN', async () => {
+      const { store } = await withPin()
+      await failTimes(store, 5)
+      store.openWithDevice()
+      expect(store.getSnapshot().unlocked).toBe(true)
+    })
+
+    it('does nothing when the app has no PIN', async () => {
+      const { open } = setup()
+      const store = open()
+      const before = store.getSnapshot()
+      store.openWithDevice()
+      expect(store.getSnapshot()).toBe(before)
+    })
+  })
+
   describe('changing the PIN', () => {
     it('needs the current PIN', async () => {
       const { store } = await withPin()

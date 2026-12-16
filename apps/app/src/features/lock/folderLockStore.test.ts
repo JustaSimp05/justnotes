@@ -145,6 +145,34 @@ describe('the PIN of a folder', () => {
     })
   })
 
+  describe('opening with the fingerprint', () => {
+    it('opens only that folder, without counting as a try', async () => {
+      const { open } = setup()
+      const first = open()
+      await first.setPin('work', '1111')
+      await first.setPin('ideas', '2222')
+      const store = open()
+      store.openWithDevice('work')
+      expect(store.getSnapshot().unlocked.has('work')).toBe(true)
+      expect(store.getSnapshot().unlocked.has('ideas')).toBe(false)
+      expect(store.getSnapshot().locks.work.attempts.failures).toBe(0)
+    })
+
+    it('is not stopped by a wait, which is only for guessing a PIN', async () => {
+      const { store } = await withPin()
+      await failTimes(store, 'work', 5)
+      store.openWithDevice('work')
+      expect(store.getSnapshot().unlocked.has('work')).toBe(true)
+    })
+
+    it('does nothing for a folder that has no PIN', async () => {
+      const { store } = await withPin()
+      const before = store.getSnapshot()
+      store.openWithDevice('other')
+      expect(store.getSnapshot()).toBe(before)
+    })
+  })
+
   describe('changing the PIN', () => {
     it('needs the current PIN', async () => {
       const { store } = await withPin()

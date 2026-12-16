@@ -25,6 +25,10 @@ export type LockStore = {
   now: () => number
   // Gives the PIN to open the app. A right one opens it for as long as the app stays open.
   unlock: (pin: string) => Promise<CheckResult>
+  // Opens the app for someone the device has already recognised (the fingerprint). It is not a
+  // try with a PIN, so it does not count as one and the waits do not stop it: the system limits
+  // the fingerprint on its own.
+  openWithDevice: () => void
   // Puts a PIN on the app. The user is in, so the app stays open.
   setPin: (pin: string) => Promise<void>
   // Changes the PIN. It needs the current one.
@@ -106,6 +110,9 @@ export function createLockStore(
       const result = await check(pin)
       if (result.ok) update({ ...snapshot, unlocked: true })
       return result
+    },
+    openWithDevice() {
+      if (snapshot.config !== null && !snapshot.unlocked) update({ ...snapshot, unlocked: true })
     },
     setPin,
     async changePin(current, next) {

@@ -21,6 +21,9 @@ export type FolderLockStore = {
   now: () => number
   // Gives the PIN of a folder. A right one opens it for as long as the app stays open.
   unlock: (folderId: string, pin: string) => Promise<CheckResult>
+  // Opens a folder for someone the device has already recognised (the fingerprint). Like in the
+  // app, it is not a try with a PIN: it does not count and the waits do not stop it.
+  openWithDevice: (folderId: string) => void
   // Puts a PIN on a folder. The user is in, so the folder stays open.
   setPin: (folderId: string, pin: string) => Promise<void>
   // Changes the PIN of a folder. It needs the current one.
@@ -121,6 +124,9 @@ export function createFolderLockStore(
       const result = await check(folderId, pin)
       if (result.ok) open(folderId)
       return result
+    },
+    openWithDevice(folderId) {
+      if (snapshot.locks[folderId] !== undefined) open(folderId)
     },
     setPin,
     async changePin(folderId, current, next) {

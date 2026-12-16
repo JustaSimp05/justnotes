@@ -145,6 +145,11 @@ export const zh: NotesScreenLabels = {
     unlock: '解锁',
     wrong: 'PIN 码错误。',
     waiting: (seconds) => `尝试次数过多，请等待 ${seconds} 秒。`,
+    biometric: {
+      use: '使用指纹',
+      reason: '解锁 JustNotes',
+      cancel: '使用 PIN 码',
+    },
   },
   folderLock: {
     unlockTitle: (name) => `“${name}”已锁定`,
@@ -171,6 +176,11 @@ export const zh: NotesScreenLabels = {
     },
     notice:
       'PIN 码会在你输入之前隐藏此文件夹中的笔记，但不会加密它们。目前如果忘记 PIN 码，无法找回，并且它只在这台设备上有效。',
+    biometric: {
+      use: '使用指纹',
+      reason: '打开此文件夹',
+      cancel: '使用 PIN 码',
+    },
   },
   settings: {
     open: '设置',
@@ -269,6 +279,13 @@ export const zh: NotesScreenLabels = {
         waiting: (seconds) => `尝试次数过多，请等待 ${seconds} 秒。`,
       },
       notice: 'PIN 码会在打开应用时隐藏你的笔记，但不会加密它们。目前如果忘记 PIN 码，无法找回。',
+      biometric: {
+        setting: '使用指纹解锁',
+        hint: '优先提供指纹解锁。如果指纹不起作用，随时可以使用 PIN 码。',
+        failed: '指纹不匹配，因此未启用。',
+        reason: '确认你的指纹以启用',
+        cancel: '取消',
+      },
     },
     language: {
       title: '语言',

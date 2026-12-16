@@ -151,6 +151,11 @@ export const pt: NotesScreenLabels = {
     unlock: 'Desbloquear',
     wrong: 'PIN incorreto.',
     waiting: (seconds) => `Tentativas demais. Aguarde ${seconds} s.`,
+    biometric: {
+      use: 'Usar impressão digital',
+      reason: 'Desbloquear o JustNotes',
+      cancel: 'Usar PIN',
+    },
   },
   folderLock: {
     unlockTitle: (name) => `${name} está bloqueada`,
@@ -177,6 +182,11 @@ export const pt: NotesScreenLabels = {
     },
     notice:
       'O PIN oculta as notas desta pasta até você digitá-lo, mas não as criptografa. Por enquanto não há como recuperá-lo se você o esquecer, e ele só vale neste dispositivo.',
+    biometric: {
+      use: 'Usar impressão digital',
+      reason: 'Abrir esta pasta',
+      cancel: 'Usar PIN',
+    },
   },
   settings: {
     open: 'Configurações',
@@ -288,6 +298,13 @@ export const pt: NotesScreenLabels = {
       },
       notice:
         'O PIN esconde suas notas ao abrir o aplicativo, mas não as criptografa. Por enquanto não há como recuperá-lo se você esquecer.',
+      biometric: {
+        setting: 'Desbloquear com impressão digital',
+        hint: 'Oferece primeiro a impressão digital. O PIN está sempre disponível se ela não funcionar.',
+        failed: 'A impressão digital não coincidiu, então não foi ativada.',
+        reason: 'Confirme sua impressão digital para ativar',
+        cancel: 'Cancelar',
+      },
     },
     language: {
       title: 'Idioma',

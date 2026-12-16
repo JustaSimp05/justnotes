@@ -152,6 +152,11 @@ export const es: NotesScreenLabels = {
     unlock: 'Desbloquear',
     wrong: 'PIN incorrecto.',
     waiting: (seconds) => `Demasiados intentos. Espera ${seconds} s.`,
+    biometric: {
+      use: 'Usar huella',
+      reason: 'Desbloquear JustNotes',
+      cancel: 'Usar PIN',
+    },
   },
   folderLock: {
     unlockTitle: (name) => `${name} está bloqueada`,
@@ -178,6 +183,11 @@ export const es: NotesScreenLabels = {
     },
     notice:
       'El PIN oculta las notas de esta carpeta hasta que lo escribes, pero no las cifra. Por ahora no hay forma de recuperarlo si lo olvidas, y solo vale en este dispositivo.',
+    biometric: {
+      use: 'Usar huella',
+      reason: 'Abrir esta carpeta',
+      cancel: 'Usar PIN',
+    },
   },
   settings: {
     open: 'Ajustes',
@@ -287,6 +297,13 @@ export const es: NotesScreenLabels = {
       },
       notice:
         'El PIN oculta tus notas al abrir la aplicación, pero no las cifra. Por ahora no hay forma de recuperarlo si lo olvidas.',
+      biometric: {
+        setting: 'Desbloquear con huella',
+        hint: 'Ofrece primero la huella. El PIN siempre está ahí si no funciona.',
+        failed: 'La huella no coincidió, así que no se activó.',
+        reason: 'Confirma tu huella para activarla',
+        cancel: 'Cancelar',
+      },
     },
     language: {
       title: 'Idioma',

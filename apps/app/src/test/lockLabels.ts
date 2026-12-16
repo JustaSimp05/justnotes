@@ -8,4 +8,5 @@ export const lockLabels: LockScreenLabels = {
   unlock: 'Unlock',
   wrong: 'Wrong PIN.',
   waiting: (seconds) => `Too many tries. Wait ${seconds} s.`,
+  biometric: { use: 'Use fingerprint', reason: 'Unlock JustNotes', cancel: 'Use PIN' },
 }

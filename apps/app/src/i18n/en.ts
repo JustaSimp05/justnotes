@@ -151,6 +151,11 @@ export const en: NotesScreenLabels = {
     unlock: 'Unlock',
     wrong: 'Wrong PIN.',
     waiting: (seconds) => `Too many tries. Wait ${seconds} s.`,
+    biometric: {
+      use: 'Use fingerprint',
+      reason: 'Unlock JustNotes',
+      cancel: 'Use PIN',
+    },
   },
   folderLock: {
     unlockTitle: (name) => `${name} is locked`,
@@ -177,6 +182,11 @@ export const en: NotesScreenLabels = {
     },
     notice:
       'The PIN hides the notes of this folder until you type it, but it does not encrypt them. For now there is no way to recover it if you forget it, and it only works on this device.',
+    biometric: {
+      use: 'Use fingerprint',
+      reason: 'Open this folder',
+      cancel: 'Use PIN',
+    },
   },
   settings: {
     open: 'Settings',
@@ -291,6 +301,13 @@ export const en: NotesScreenLabels = {
       },
       notice:
         'The PIN hides your notes when the app opens, but it does not encrypt them. For now there is no way to recover it if you forget it.',
+      biometric: {
+        setting: 'Unlock with fingerprint',
+        hint: 'Offers the fingerprint first. The PIN is always there if it does not work.',
+        failed: 'The fingerprint did not match, so it was not turned on.',
+        reason: 'Confirm your fingerprint to turn it on',
+        cancel: 'Cancel',
+      },
     },
     language: {
       title: 'Language',

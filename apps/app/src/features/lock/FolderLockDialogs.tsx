@@ -5,6 +5,9 @@ import { Modal } from '../../components/ui/Modal'
 import { TextField } from '../../components/ui/TextField'
 import type { CheckResult } from './lockStore'
 import { digitsOnly, isValidPin, PIN_MAX_LENGTH } from './pin'
+import { useBiometrics } from './useBiometrics'
+import { useBiometricUnlock } from './useBiometricUnlock'
+import type { BiometricPromptLabels } from './useBiometricUnlock'
 import { useFolderLocks } from './useFolderLocks'
 import { useRemainingWait } from './useRemainingWait'
 
@@ -17,6 +20,7 @@ export type FolderLockLabels = {
   cancel: string
   wrong: string
   waiting: (seconds: number) => string
+  biometric: BiometricPromptLabels
   setTitle: (name: string) => string
   changeTitle: (name: string) => string
   removeTitle: (name: string) => string
@@ -63,6 +67,16 @@ export function FolderUnlockDialog({
   const [pin, setPin] = useState('')
   const [wrong, setWrong] = useState(false)
   const [busy, setBusy] = useState(false)
+  const biometrics = useBiometrics()
+  const fingerprint = useBiometricUnlock(
+    biometrics.store,
+    biometrics.snapshot,
+    labels.biometric,
+    () => {
+      store.openWithDevice(folderId)
+      onUnlocked()
+    },
+  )
   const { wait, refresh } = useRemainingWait(snapshot.locks[folderId]?.attempts, store.now)
   const waiting = wait > 0
 
@@ -103,6 +117,11 @@ export function FolderUnlockDialog({
             setWrong(false)
           }}
         />
+        {fingerprint.offered ? (
+          <Button variant="secondary" onClick={fingerprint.ask}>
+            {labels.biometric.use}
+          </Button>
+        ) : null}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
             {labels.cancel}

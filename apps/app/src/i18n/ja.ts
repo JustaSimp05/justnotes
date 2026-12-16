@@ -146,6 +146,11 @@ export const ja: NotesScreenLabels = {
     unlock: 'ロック解除',
     wrong: 'PIN が違います。',
     waiting: (seconds) => `試行回数が多すぎます。${seconds}秒お待ちください。`,
+    biometric: {
+      use: '指紋を使う',
+      reason: 'JustNotes のロックを解除',
+      cancel: 'PIN を使う',
+    },
   },
   folderLock: {
     unlockTitle: (name) => `「${name}」はロックされています`,
@@ -172,6 +177,11 @@ export const ja: NotesScreenLabels = {
     },
     notice:
       'PIN は、入力するまでこのフォルダーのノートを隠しますが、暗号化はしません。現時点では、忘れた場合に復元する方法はなく、この端末でのみ有効です。',
+    biometric: {
+      use: '指紋を使う',
+      reason: 'このフォルダーを開く',
+      cancel: 'PIN を使う',
+    },
   },
   settings: {
     open: '設定',
@@ -280,6 +290,13 @@ export const ja: NotesScreenLabels = {
       },
       notice:
         'PIN はアプリを開くときにノートを隠しますが、暗号化はしません。今のところ、忘れた場合に取り戻す方法はありません。',
+      biometric: {
+        setting: '指紋でロック解除',
+        hint: '最初に指紋を求めます。使えないときは、いつでも PIN を使えます。',
+        failed: '指紋が一致しなかったため、オンにしませんでした。',
+        reason: '指紋を確認してオンにします',
+        cancel: 'キャンセル',
+      },
     },
     language: {
       title: '言語',
