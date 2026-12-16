@@ -64,3 +64,31 @@ describe('database version 4', () => {
     await upgraded.delete()
   })
 })
+
+describe('database version 5', () => {
+  it('adds the tables of the sync and keeps what was there', async () => {
+    const legacy = new Dexie('legacy-before-sync')
+    legacy
+      .version(4)
+      .stores({ notes: 'id, updatedAt', folders: 'id, updatedAt', images: 'id, noteId' })
+    await legacy.table('notes').put({
+      id: 'a',
+      title: 'Kept',
+      content: 'Text',
+      folderId: null,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    })
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-sync')
+    expect((await upgraded.notes.get('a'))?.title).toBe('Kept')
+    // Nothing is waiting: the first sync looks at everything on its own.
+    expect(await upgraded.pending.count()).toBe(0)
+    expect(await upgraded.syncState.count()).toBe(0)
+    await upgraded.pending.put({ kind: 'note', id: 'a', version: 1, queuedAt: 1 })
+    expect(await upgraded.pending.get(['note', 'a'])).toMatchObject({ version: 1 })
+    await upgraded.delete()
+  })
+})

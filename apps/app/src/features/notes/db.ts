@@ -1,12 +1,15 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Folder } from '../folders/types'
 import type { NoteImage } from '../images/types'
+import type { ChangeKind, PendingChange, SyncStateEntry } from '../sync/types'
 import type { Note } from './types'
 
 export class JustNotesDatabase extends Dexie {
   notes!: EntityTable<Note, 'id'>
   folders!: EntityTable<Folder, 'id'>
   images!: EntityTable<NoteImage, 'id'>
+  pending!: Table<PendingChange, [ChangeKind, string]>
+  syncState!: EntityTable<SyncStateEntry, 'key'>
 
   constructor(name = 'justnotes') {
     super(name)
@@ -31,6 +34,11 @@ export class JustNotesDatabase extends Dexie {
     // Pictures of the notes. `deletedAt` is not indexed, like in the other tables.
     this.version(4).stores({
       images: 'id, noteId',
+    })
+    // What is waiting to be sent to the account, and facts about the sync of this device.
+    this.version(5).stores({
+      pending: '[kind+id]',
+      syncState: 'key',
     })
   }
 }
