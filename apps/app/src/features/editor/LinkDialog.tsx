@@ -13,6 +13,8 @@ export type LinkLabels = {
   url: string
   urlHint: string
   urlError: string
+  // Opens the link that is being edited.
+  open: string
   text: string
   textHint: string
   save: string
@@ -28,11 +30,21 @@ export type LinkDialogProps = {
   onSave: (href: string, text: string) => void
   // Without it (a new link) there is nothing to remove, so the button is not shown.
   onRemove?: () => void
+  // Opens the saved address of the link that is being edited. Only there when there is one.
+  onOpen?: () => void
   onClose: () => void
 }
 
 // Render it only while it is needed, so the fields always start with the right values.
-export function LinkDialog({ href, askText, labels, onSave, onRemove, onClose }: LinkDialogProps) {
+export function LinkDialog({
+  href,
+  askText,
+  labels,
+  onSave,
+  onRemove,
+  onOpen,
+  onClose,
+}: LinkDialogProps) {
   const [url, setUrl] = useState(href)
   const [text, setText] = useState('')
   const [invalid, setInvalid] = useState(false)
@@ -53,6 +65,11 @@ export function LinkDialog({ href, askText, labels, onSave, onRemove, onClose }:
       title={onRemove ? labels.editTitle : labels.insertTitle}
       footer={
         <>
+          {onOpen ? (
+            <Button variant="ghost" onClick={onOpen}>
+              {labels.open}
+            </Button>
+          ) : null}
           {onRemove ? (
             <Button variant="ghost" onClick={onRemove}>
               {labels.remove}

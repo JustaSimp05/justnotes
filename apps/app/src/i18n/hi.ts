@@ -46,6 +46,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     url: 'लिंक का पता',
     urlHint: 'उदाहरण: https://example.com',
     urlError: 'कृपया सही पता लिखें, जैसे https://example.com',
+    open: 'लिंक खोलें',
     text: 'लिंक का टेक्स्ट',
     textHint: 'खाली छोड़ने पर पता दिखाया जाएगा',
     save: 'सहेजें',

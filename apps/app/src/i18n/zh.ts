@@ -45,6 +45,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     url: '链接地址',
     urlHint: '例如：https://example.com',
     urlError: '请输入有效的地址，例如 https://example.com',
+    open: '打开链接',
     text: '链接文字',
     textHint: '留空则显示地址',
     save: '保存',

@@ -45,7 +45,7 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
             {title}
           </h2>
           <div>{children}</div>
-          {footer ? <div className="flex justify-end gap-2">{footer}</div> : null}
+          {footer ? <div className="flex flex-wrap justify-end gap-2">{footer}</div> : null}
         </div>
       ) : null}
     </dialog>

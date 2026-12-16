@@ -16,6 +16,7 @@ export const toolbarLabels: EditorToolbarLabels = {
     url: 'Link address',
     urlHint: 'For example: https://example.com',
     urlError: 'Type a valid address, for example https://example.com',
+    open: 'Open link',
     text: 'Link text',
     textHint: 'If you leave it empty, the address is shown',
     save: 'Save',

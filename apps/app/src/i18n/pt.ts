@@ -51,6 +51,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     url: 'Endereço do link',
     urlHint: 'Por exemplo: https://exemplo.com',
     urlError: 'Digite um endereço válido, por exemplo https://exemplo.com',
+    open: 'Abrir link',
     text: 'Texto do link',
     textHint: 'Se você deixar vazio, o endereço será mostrado',
     save: 'Salvar',

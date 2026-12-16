@@ -46,6 +46,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     url: 'لنک کا پتہ',
     urlHint: 'مثال: https://example.com',
     urlError: 'براہِ کرم درست پتہ لکھیں، جیسے https://example.com',
+    open: 'لنک کھولیں',
     text: 'لنک کا متن',
     textHint: 'خالی چھوڑنے پر پتہ دکھایا جائے گا',
     save: 'محفوظ کریں',
