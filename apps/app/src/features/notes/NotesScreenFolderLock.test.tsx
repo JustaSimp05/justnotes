@@ -1,0 +1,272 @@
+import 'fake-indexeddb/auto'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { folderLockLabels } from '../../test/folderLockLabels'
+import { lockLabels } from '../../test/lockLabels'
+import { settingsLabels } from '../../test/settingsLabels'
+import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
+import { addFolder } from '../folders/operations'
+import { getFolder } from '../folders/storage'
+import { NOTE_DRAG_TYPE } from '../folders/noteDrag'
+import { createFolderLockStore } from '../lock/folderLockStore'
+import { FolderLockProvider } from '../lock/FolderLockProvider'
+import type { LockStorage } from '../lock/lockStorage'
+import { db } from './db'
+import { NotesScreen } from './NotesScreen'
+import type { NotesScreenLabels } from './NotesScreen'
+import { addNote } from './operations'
+import { getNote } from './storage'
+
+const labels: NotesScreenLabels = {
+  menu: 'Menu',
+  newNote: 'New note',
+  emptyList: 'No notes yet',
+  emptyFolder: 'This folder is empty',
+  noNoteSelected: 'Pick a note',
+  title: 'Title',
+  content: 'Content',
+  editorToolbar: toolbarLabels,
+  editorMath: mathLabels,
+  deleteNote: 'Delete note',
+  deleteTitle: 'Delete this note?',
+  deleteMessage: 'The note will leave your list.',
+  confirmDelete: 'Delete',
+  cancel: 'Cancel',
+  newFolderName: 'Grouped notes',
+  lock: lockLabels,
+  folderLock: folderLockLabels,
+  settings: settingsLabels,
+  rail: {
+    label: 'Folders',
+    allNotes: 'All notes',
+    newFolder: 'New folder',
+    folderOptions: 'Folder options',
+    rename: 'Rename',
+    delete: 'Delete folder',
+    setPin: 'Set PIN',
+    changePin: 'Change PIN',
+    removePin: 'Remove PIN',
+    lockNow: 'Lock now',
+    locked: 'Locked',
+    colors: { red: 'Red' },
+  },
+  noteList: {
+    untitled: 'Untitled',
+    options: 'Note options',
+    moreOptions: 'More options',
+    moveToFolder: 'Move to folder',
+    noFolder: 'No folder',
+    unnamedFolder: 'Unnamed folder',
+    deleteNote: 'Remove note',
+  },
+  folderDialogs: {
+    nameField: 'Name',
+    emptyName: 'Write a name',
+    notFound: 'Folder not found',
+    createTitle: 'Create folder',
+    create: 'Create',
+    renameTitle: 'Rename folder',
+    save: 'Save',
+    deleteTitle: 'Delete folder?',
+    deleteConfirm: 'Delete',
+    deleteMessage: (folder, contents) =>
+      `${folder.name} has ${contents.notes} notes and ${contents.subfolders} folders.`,
+  },
+}
+
+function memoryStorage(): LockStorage {
+  const data = new Map<string, string>()
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => void data.set(key, value),
+    removeItem: (key) => void data.delete(key),
+  }
+}
+
+// The app just opened, with a folder called Secret that has a PIN (4821) and a note inside, a
+// folder without a PIN and a note outside every folder.
+async function openApp() {
+  const storage = memoryStorage()
+  const options = { iterations: 1000 }
+  const secret = await addFolder({ name: 'Secret' })
+  const open = await addFolder({ name: 'Open' })
+  await createFolderLockStore(storage, options).setPin(secret.id, '4821')
+  const store = createFolderLockStore(storage, options)
+  await addNote({ title: 'Diary', folderId: secret.id })
+  await addNote({ title: 'Shopping', folderId: open.id })
+  await addNote({ title: 'Loose' })
+  render(
+    <FolderLockProvider store={store}>
+      <NotesScreen labels={labels} />
+    </FolderLockProvider>,
+  )
+  await screen.findByRole('button', { name: 'Loose' })
+  return { secret, open, store }
+}
+
+async function typePin(pin: string) {
+  const dialog = await screen.findByRole('dialog')
+  await userEvent.type(within(dialog).getByLabelText('PIN'), `${pin}{Enter}`)
+}
+
+beforeEach(async () => {
+  await db.notes.clear()
+  await db.table('folders').clear()
+})
+
+describe('NotesScreen with a folder that has a PIN', () => {
+  it('shows the folder as locked and none of its notes in "All notes"', async () => {
+    await openApp()
+    expect(await screen.findByRole('button', { name: 'Secret (Locked)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Shopping' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Loose' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Diary' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Diary')).not.toBeInTheDocument()
+  })
+
+  it('does not touch the folders that have no PIN', async () => {
+    await openApp()
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(await screen.findByRole('button', { name: 'Shopping' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('asks for the PIN when the folder is chosen, and still shows nothing of it', async () => {
+    await openApp()
+    await userEvent.click(screen.getByRole('button', { name: 'Secret (Locked)' }))
+    expect(await screen.findByRole('dialog', { name: 'Secret is locked' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Diary' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the notes hidden with a wrong PIN', async () => {
+    await openApp()
+    await userEvent.click(screen.getByRole('button', { name: 'Secret (Locked)' }))
+    await typePin('9999')
+    expect(await screen.findByText('Wrong PIN.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Diary' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Secret (Locked)' })).toBeInTheDocument()
+  })
+
+  it('opens the folder with the right PIN and shows its notes, also in "All notes"', async () => {
+    await openApp()
+    await userEvent.click(screen.getByRole('button', { name: 'Secret (Locked)' }))
+    await typePin('4821')
+    expect(await screen.findByRole('button', { name: 'Diary' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    // Only this folder is shown now.
+    expect(screen.queryByRole('button', { name: 'Shopping' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Secret' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'All notes' }))
+    expect(await screen.findByRole('button', { name: 'Diary' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Shopping' })).toBeInTheDocument()
+  })
+
+  it('locks it again with "Lock now", and closes the note that was open', async () => {
+    await openApp()
+    await userEvent.click(screen.getByRole('button', { name: 'Secret (Locked)' }))
+    await typePin('4821')
+    await userEvent.click(await screen.findByRole('button', { name: 'Diary' }))
+    expect(await screen.findByLabelText('Title')).toHaveValue('Diary')
+
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Secret' }), {
+      clientX: 100,
+      clientY: 50,
+    })
+    const menu = await screen.findByRole('menu', { name: 'Folder options' })
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Lock now' }))
+
+    expect(await screen.findByRole('button', { name: 'Secret (Locked)' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Diary' })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Title')).not.toBeInTheDocument()
+    expect(screen.getByText('Pick a note')).toBeInTheDocument()
+  })
+
+  it('does not let a note be dropped into a locked folder', async () => {
+    await openApp()
+    const loose = screen.getByRole('button', { name: 'Loose' })
+    const looseNote = (await db.notes.toArray()).find((note) => note.title === 'Loose')
+    const transfer = {
+      types: [NOTE_DRAG_TYPE],
+      getData: (type: string) => (type === NOTE_DRAG_TYPE ? (looseNote?.id ?? '') : ''),
+      dropEffect: 'none',
+    }
+    expect(loose).toBeInTheDocument()
+    fireEvent.drop(screen.getByRole('button', { name: 'Secret (Locked)' }), {
+      dataTransfer: transfer,
+    })
+    expect((await getNote(looseNote?.id ?? ''))?.folderId).toBeNull()
+  })
+
+  describe('deleting the folder', () => {
+    async function chooseDelete(name: string) {
+      fireEvent.contextMenu(screen.getByRole('button', { name }), { clientX: 100, clientY: 50 })
+      const menu = await screen.findByRole('menu', { name: 'Folder options' })
+      await userEvent.click(within(menu).getByRole('menuitem', { name: 'Delete folder' }))
+    }
+
+    it('asks for the PIN first, because deleting would put its notes in view', async () => {
+      const { secret } = await openApp()
+      await chooseDelete('Secret (Locked)')
+      expect(await screen.findByRole('dialog', { name: 'Secret is locked' })).toBeInTheDocument()
+      expect(screen.queryByRole('dialog', { name: 'Delete folder?' })).not.toBeInTheDocument()
+      expect(await getFolder(secret.id)).toBeDefined()
+    })
+
+    it('does not offer to delete with a wrong PIN', async () => {
+      await openApp()
+      await chooseDelete('Secret (Locked)')
+      await typePin('9999')
+      expect(await screen.findByText('Wrong PIN.')).toBeInTheDocument()
+      expect(screen.queryByRole('dialog', { name: 'Delete folder?' })).not.toBeInTheDocument()
+    })
+
+    it('deletes it after the PIN and the confirmation, and forgets the PIN', async () => {
+      const { secret, store } = await openApp()
+      await chooseDelete('Secret (Locked)')
+      await typePin('4821')
+      const confirm = await screen.findByRole('dialog', { name: 'Delete folder?' })
+      await userEvent.click(within(confirm).getByRole('button', { name: 'Delete' }))
+      await waitFor(async () => expect((await getFolder(secret.id))?.deletedAt).not.toBeNull())
+      expect(store.getSnapshot().locks[secret.id]).toBeUndefined()
+      // Its notes went up to "All notes".
+      expect(await screen.findByRole('button', { name: 'Diary' })).toBeInTheDocument()
+    })
+
+    it('does not ask for the PIN of a folder that has none', async () => {
+      await openApp()
+      await chooseDelete('Open')
+      expect(await screen.findByRole('dialog', { name: 'Delete folder?' })).toBeInTheDocument()
+    })
+  })
+
+  describe('putting a PIN on a folder from the menu', () => {
+    it('keeps the folder open for the user, and hides it after "Lock now"', async () => {
+      await openApp()
+      fireEvent.contextMenu(screen.getByRole('button', { name: 'Open' }), {
+        clientX: 100,
+        clientY: 50,
+      })
+      let menu = await screen.findByRole('menu', { name: 'Folder options' })
+      await userEvent.click(within(menu).getByRole('menuitem', { name: 'Set PIN' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Set a PIN for Open' })
+      await userEvent.type(within(dialog).getByLabelText('New PIN'), '1357')
+      await userEvent.type(within(dialog).getByLabelText('Repeat the PIN'), '1357')
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      // The user just chose the PIN, so the folder is open.
+      expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Shopping' })).toBeInTheDocument()
+
+      fireEvent.contextMenu(screen.getByRole('button', { name: 'Open' }), {
+        clientX: 100,
+        clientY: 50,
+      })
+      menu = await screen.findByRole('menu', { name: 'Folder options' })
+      await userEvent.click(within(menu).getByRole('menuitem', { name: 'Lock now' }))
+      expect(await screen.findByRole('button', { name: 'Open (Locked)' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Shopping' })).not.toBeInTheDocument()
+    })
+  })
+})

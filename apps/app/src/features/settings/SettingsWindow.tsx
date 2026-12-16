@@ -5,6 +5,8 @@ import { AccessibilitySection } from './AccessibilitySection'
 import type { AccessibilityLabels } from './AccessibilitySection'
 import type { AboutLabels } from './AboutSection'
 import { AppearanceSection } from './AppearanceSection'
+import { SecuritySection } from '../lock/SecuritySection'
+import type { SecurityLabels } from '../lock/SecuritySection'
 import { LanguageSection } from './LanguageSection'
 import { NotesSection } from './NotesSection'
 import type { NotesSettingsLabels } from './NotesSection'
@@ -16,11 +18,12 @@ import { useIsDesktop } from './useIsDesktop'
 
 // The sections of the window, in the order of the list.
 export type SettingsSectionId =
-  'appearance' | 'notes' | 'accessibility' | 'language' | 'shortcuts' | 'about'
+  'appearance' | 'notes' | 'accessibility' | 'security' | 'language' | 'shortcuts' | 'about'
 const SECTIONS: SettingsSectionId[] = [
   'appearance',
   'notes',
   'accessibility',
+  'security',
   'language',
   'shortcuts',
   'about',
@@ -41,6 +44,7 @@ export type SettingsLabels = {
   appearance: AppearanceLabels
   notes: NotesSettingsLabels
   accessibility: AccessibilityLabels
+  security: SecurityLabels
   language: LanguageLabels
   shortcuts: ShortcutsLabels
   about: AboutLabels
@@ -60,6 +64,8 @@ function SectionContent({ id, labels }: { id: SettingsSectionId; labels: Setting
       return <NotesSection labels={labels.notes} />
     case 'accessibility':
       return <AccessibilitySection labels={labels.accessibility} />
+    case 'security':
+      return <SecuritySection labels={labels.security} />
     case 'language':
       return <LanguageSection labels={labels.language} />
     case 'shortcuts':

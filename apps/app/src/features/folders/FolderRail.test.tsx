@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { FolderRail } from './FolderRail'
-import type { FolderRailLabels } from './FolderRail'
+import type { FolderRailLabels, FolderRailProps } from './FolderRail'
 import { NOTE_DRAG_TYPE } from './noteDrag'
 import type { Folder } from './types'
 
@@ -13,6 +13,11 @@ const labels: FolderRailLabels = {
   folderOptions: 'Folder options',
   rename: 'Rename',
   delete: 'Delete',
+  setPin: 'Set PIN',
+  changePin: 'Change PIN',
+  removePin: 'Remove PIN',
+  lockNow: 'Lock now',
+  locked: 'Locked',
   colors: {
     red: 'Red',
     orange: 'Orange',
@@ -32,7 +37,10 @@ function makeFolder(id: string, name: string, color: string): Folder {
 const work = makeFolder('work', 'Work', 'red')
 const ideas = makeFolder('ideas', 'Ideas', 'green')
 
-function renderRail(selectedId: string | null = null) {
+function renderRail(
+  selectedId: string | null = null,
+  lockStates: FolderRailProps['lockStates'] = {},
+) {
   const handlers = {
     onSelect: vi.fn(),
     onCreate: vi.fn(),
@@ -40,9 +48,19 @@ function renderRail(selectedId: string | null = null) {
     onDelete: vi.fn(),
     onChangeColor: vi.fn(),
     onDropNote: vi.fn(),
+    onSetPin: vi.fn(),
+    onChangePin: vi.fn(),
+    onRemovePin: vi.fn(),
+    onLockNow: vi.fn(),
   }
   render(
-    <FolderRail folders={[work, ideas]} selectedId={selectedId} labels={labels} {...handlers} />,
+    <FolderRail
+      folders={[work, ideas]}
+      selectedId={selectedId}
+      lockStates={lockStates}
+      labels={labels}
+      {...handlers}
+    />,
   )
   return handlers
 }
