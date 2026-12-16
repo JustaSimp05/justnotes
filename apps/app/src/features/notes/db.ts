@@ -1,10 +1,12 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { Folder } from '../folders/types'
+import type { NoteImage } from '../images/types'
 import type { Note } from './types'
 
 export class JustNotesDatabase extends Dexie {
   notes!: EntityTable<Note, 'id'>
   folders!: EntityTable<Folder, 'id'>
+  images!: EntityTable<NoteImage, 'id'>
 
   constructor(name = 'justnotes') {
     super(name)
@@ -26,6 +28,10 @@ export class JustNotesDatabase extends Dexie {
             if (note.folderId === undefined) note.folderId = null
           }),
       )
+    // Pictures of the notes. `deletedAt` is not indexed, like in the other tables.
+    this.version(4).stores({
+      images: 'id, noteId',
+    })
   }
 }
 
