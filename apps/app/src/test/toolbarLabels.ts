@@ -9,6 +9,20 @@ export const toolbarLabels: EditorToolbarLabels = {
   actions: Object.fromEntries(
     EDITOR_ACTIONS.map((action) => [action.id, action.id]),
   ) as EditorToolbarLabels['actions'],
+  link: {
+    button: 'Link',
+    insertTitle: 'Insert link',
+    editTitle: 'Edit link',
+    url: 'Link address',
+    urlHint: 'For example: https://example.com',
+    urlError: 'Type a valid address, for example https://example.com',
+    open: 'Open link',
+    text: 'Link text',
+    textHint: 'If you leave it empty, the address is shown',
+    save: 'Save',
+    remove: 'Remove link',
+    cancel: 'Cancel',
+  },
 }
 
 export const mathLabels: MathLabels = {

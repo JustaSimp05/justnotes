@@ -41,14 +41,17 @@ type OpenSubmenu = { id: string; viaKeyboard: boolean } | null
 function Submenu({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
 
-  // Open to the left, or upwards, when there is no room on the right or below.
+  // Opens on the side where the text starts. When there is no room on that side, it opens on the
+  // other one, or upwards when there is no room below.
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
     const rect = element.getBoundingClientRect()
-    if (rect.right > window.innerWidth - EDGE) {
-      element.style.left = 'auto'
-      element.style.right = '100%'
+    if (rect.right > window.innerWidth - EDGE || rect.left < EDGE) {
+      element.style.insetInlineStart = 'auto'
+      element.style.insetInlineEnd = '100%'
+      element.style.marginInlineStart = '0'
+      element.style.marginInlineEnd = '0.25rem'
     }
     if (rect.bottom > window.innerHeight - EDGE) {
       element.style.top = `${window.innerHeight - EDGE - rect.bottom}px`
@@ -56,7 +59,7 @@ function Submenu({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <div ref={ref} className={`absolute top-0 left-full z-10 ml-1 min-w-44 ${panelStyles}`}>
+    <div ref={ref} className={`absolute start-full top-0 z-10 ms-1 min-w-44 ${panelStyles}`}>
       {children}
     </div>
   )
@@ -174,7 +177,7 @@ function MenuList({ items, label, autoFocus, onChoose, onBack }: MenuListProps) 
                     previous && previous.id !== item.id ? null : previous,
                   )
                 }
-                className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm outline-none transition-colors hover:bg-accent-soft focus:bg-accent-soft disabled:opacity-50 disabled:hover:bg-transparent ${
+                className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm outline-none transition-colors hover:bg-accent-soft focus:bg-accent-soft disabled:opacity-50 disabled:hover:bg-transparent ${
                   item.danger ? 'text-accent' : 'text-ink'
                 } ${isOpen ? 'bg-accent-soft' : ''}`}
               >
@@ -185,7 +188,7 @@ function MenuList({ items, label, autoFocus, onChoose, onBack }: MenuListProps) 
                 ) : null}
                 <span className="flex-1 truncate">{item.label}</span>
                 {hasSubmenu ? (
-                  <span aria-hidden="true" className="text-ink-muted">
+                  <span aria-hidden="true" className="inline-block text-ink-muted rtl:rotate-180">
                     ›
                   </span>
                 ) : null}

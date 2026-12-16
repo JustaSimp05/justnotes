@@ -1,19 +1,29 @@
 import { TaskItem, TaskList } from '@tiptap/extension-list'
+import { Markdown } from '@tiptap/markdown'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import 'katex/dist/katex.min.css'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { useSetting } from '../settings/useSettings'
 import { parseContent, serializeContent } from './content'
 import { EditorToolbar } from './EditorToolbar'
 import { BlockMathWithDollars } from './blockMathExtension'
 import { InlineMathWithDollars } from './inlineMathExtension'
+import { LinkDialog } from './LinkDialog'
+import { applyLink, readLink, removeLink } from './linkActions'
+import type { LinkEdit } from './linkActions'
+import { LinkShortcut } from './linkShortcutExtension'
+import { openLink } from './openLink'
 import type { EditorToolbarLabels } from './EditorToolbar'
 import { MathEditDialog } from './MathEditDialog'
 import { insertMath } from './mathActions'
 import type { MathKind } from './mathActions'
 import { MathPaste } from './mathPasteExtension'
+import { PlainEmphasis } from './plainEmphasis'
 import type { MathEditDialogLabels } from './MathEditDialog'
 import type { MathMenuLabels } from './MathMenu'
+import { handleShortcutKey, resolveShortcuts } from './shortcuts'
+import type { Editor } from '@tiptap/react'
 
 // Everything the math button and the formula dialog write on the screen.
 export type MathLabels = MathEditDialogLabels & { menu: MathMenuLabels }
@@ -44,17 +54,35 @@ export function RichTextEditor({
   const labelId = useId()
   const [initialDocument] = useState(() => parseContent(content))
   const [mathEdit, setMathEdit] = useState<MathEdit | null>(null)
+  const [linkEdit, setLinkEdit] = useState<LinkEdit | null>(null)
+
+  // The shortcuts the user changed in the settings. The key handler of the editor is made once,
+  // so it reads the current ones from a ref.
+  const [shortcutOverrides] = useSetting('shortcuts')
+  const shortcuts = resolveShortcuts(shortcutOverrides)
+  const shortcutsRef = useRef(shortcuts)
+  const editorRef = useRef<Editor | null>(null)
+  useEffect(() => {
+    shortcutsRef.current = shortcuts
+  })
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      // A click or a tap on a link opens it (see handleDOMEvents below). It is edited by putting
+      // the cursor in it with the keyboard or by selecting it, and then using the link button.
+      StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false } }),
       TaskList,
       TaskItem.configure({ nested: true }),
       InlineMathWithDollars.configure({
         onClick: (node, pos) =>
           setMathEdit({ kind: 'inline', pos, latex: String(node.attrs.latex ?? '') }),
       }),
+      // Reads markdown when it is pasted. A line break in the text is a line break in the note.
+      Markdown.configure({ markedOptions: { breaks: true } }),
       MathPaste,
+      // Keeps "5 * 3 * 2" as typed instead of making " 3 " italic.
+      PlainEmphasis,
+      LinkShortcut.configure({ onOpen: (current) => setLinkEdit(readLink(current)) }),
       BlockMathWithDollars.configure({
         katexOptions: { displayMode: true },
         onClick: (node, pos) =>
@@ -63,18 +91,49 @@ export function RichTextEditor({
     ],
     content: initialDocument,
     editorProps: {
+      handleDOMEvents: {
+        // A click or a tap opens the link, like in any app. Not while text is selected, so
+        // selecting a word that is a link does not open it.
+        click: (view, event) => {
+          if (event.button !== 0 || event.shiftKey || event.altKey) return false
+          if (!view.state.selection.empty) return false
+          const target = event.target instanceof Element ? event.target : null
+          const href = target?.closest('a[href]')?.getAttribute('href')
+          if (!href) return false
+          event.preventDefault()
+          openLink(href)
+          return true
+        },
+      },
+      // Runs before the shortcuts of the editor: the user may have changed them in the settings.
+      handleKeyDown: (_view, event) => {
+        const current = editorRef.current
+        if (!current) return false
+        return handleShortcutKey(current, event, shortcutsRef.current, (target) =>
+          setLinkEdit(readLink(target)),
+        )
+      },
       attributes: {
         role: 'textbox',
         'aria-multiline': 'true',
         'aria-labelledby': labelId,
-        class: 'rich-text flex-1 p-3 text-base text-ink outline-none',
+        class: 'rich-text flex-1 p-3 text-ink outline-none',
       },
     },
     onUpdate: ({ editor: updated }) => onChange(serializeContent(updated.getJSON())),
   })
 
+  useEffect(() => {
+    editorRef.current = editor
+  }, [editor])
+
   function closeMathDialog() {
     setMathEdit(null)
+    editor.commands.focus()
+  }
+
+  function closeLinkDialog() {
+    setLinkEdit(null)
     editor.commands.focus()
   }
 
@@ -87,6 +146,8 @@ export function RichTextEditor({
         <EditorToolbar
           editor={editor}
           labels={toolbarLabels}
+          shortcuts={shortcuts}
+          link={{ onOpen: () => setLinkEdit(readLink(editor)) }}
           math={{
             labels: mathLabels.menu,
             onWrite: (kind, latex) => setMathEdit({ kind, pos: null, latex }),
@@ -94,6 +155,27 @@ export function RichTextEditor({
         />
         <EditorContent editor={editor} className="flex flex-1 flex-col" />
       </div>
+      {linkEdit ? (
+        <LinkDialog
+          href={linkEdit.href}
+          askText={!linkEdit.editing && !linkEdit.hasSelection}
+          labels={toolbarLabels.link}
+          onSave={(href, text) => {
+            applyLink(editor, linkEdit, href, text)
+            closeLinkDialog()
+          }}
+          onOpen={linkEdit.editing && linkEdit.href ? () => openLink(linkEdit.href) : undefined}
+          onRemove={
+            linkEdit.editing
+              ? () => {
+                  removeLink(editor)
+                  closeLinkDialog()
+                }
+              : undefined
+          }
+          onClose={closeLinkDialog}
+        />
+      ) : null}
       {mathEdit ? (
         <MathEditDialog
           latex={mathEdit.latex}

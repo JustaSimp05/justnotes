@@ -2,7 +2,7 @@
 
 An offline-first notes app for mobile and desktop, with account sync and math support. JustNotes is the working name.
 
-> **Status: pre-release.** The project is under active development. Versions are always `0.x.y` until the owner decides the app is ready for `1.0.0`.
+> **Status: pre-release.** The project is under active development. Versions are always `0.x.y` until i think its ready for `1.0.0`.
 
 ## Planned features
 

@@ -1,0 +1,375 @@
+import type { NotesScreenLabels } from '../features/notes/NotesScreen'
+
+// Arabic (Modern Standard). It is written from right to left.
+const plural = new Intl.PluralRules('ar')
+
+// Arabic has six plural forms, and the number is left out for one and two ("ملاحظتان" is "two notes").
+function countNotes(count: number): string {
+  switch (plural.select(count)) {
+    case 'one':
+      return 'ملاحظة واحدة'
+    case 'two':
+      return 'ملاحظتان'
+    case 'few':
+      return `${count} ملاحظات`
+    default:
+      return `${count} ملاحظة`
+  }
+}
+
+function countSubfolders(count: number): string {
+  switch (plural.select(count)) {
+    case 'one':
+      return 'مجلد فرعي واحد'
+    case 'two':
+      return 'مجلدان فرعيان'
+    case 'few':
+      return `${count} مجلدات فرعية`
+    default:
+      return `${count} مجلدًا فرعيًا`
+  }
+}
+
+// Tells the user what happens to the content of a folder that is about to be deleted.
+const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] = (
+  folder,
+  contents,
+) => {
+  if (contents.notes === 0 && contents.subfolders === 0) {
+    return `المجلد «${folder.name}» فارغ وسيُحذف.`
+  }
+  const parts: string[] = []
+  if (contents.notes > 0) parts.push(countNotes(contents.notes))
+  if (contents.subfolders > 0) parts.push(countSubfolders(contents.subfolders))
+  const destination =
+    folder.parentId === null ? 'سينتقل إلى المستوى الرئيسي' : 'سينتقل إلى المجلد الأعلى'
+  return `سيُحذف المجلد «${folder.name}». محتواه (${parts.join(' و')}) لن يضيع: ${destination}.`
+}
+
+const editorToolbar: NotesScreenLabels['editorToolbar'] = {
+  label: 'تنسيق النص',
+  actions: {
+    undo: 'تراجع',
+    redo: 'إعادة',
+    heading1: 'عنوان 1',
+    heading2: 'عنوان 2',
+    heading3: 'عنوان 3',
+    bold: 'غامق',
+    italic: 'مائل',
+    underline: 'تسطير',
+    strike: 'يتوسطه خط',
+    code: 'رمز برمجي',
+    bulletList: 'قائمة نقطية',
+    orderedList: 'قائمة مرقّمة',
+    taskList: 'قائمة مهام',
+    outdent: 'تقليل المسافة البادئة',
+    indent: 'زيادة المسافة البادئة',
+    blockquote: 'اقتباس',
+    codeBlock: 'كتلة رمز برمجي',
+    horizontalRule: 'خط فاصل',
+  },
+  link: {
+    button: 'رابط',
+    insertTitle: 'إدراج رابط',
+    editTitle: 'تعديل الرابط',
+    url: 'عنوان الرابط',
+    urlHint: 'مثال: https://example.com',
+    urlError: 'أدخل عنوانًا صحيحًا، مثل https://example.com',
+    open: 'فتح الرابط',
+    text: 'نص الرابط',
+    textHint: 'إذا تركته فارغًا يظهر العنوان',
+    save: 'حفظ',
+    remove: 'إزالة الرابط',
+    cancel: 'إلغاء',
+  },
+}
+
+export const ar: NotesScreenLabels = {
+  menu: 'فتح القائمة',
+  newNote: 'ملاحظة جديدة',
+  emptyList: 'لا توجد ملاحظات بعد',
+  emptyFolder: 'هذا المجلد فارغ',
+  noNoteSelected: 'اختر ملاحظة أو أنشئ واحدة جديدة.',
+  title: 'العنوان',
+  content: 'المحتوى',
+  editorMath: {
+    title: 'تعديل المعادلة',
+    insertTitle: 'إدراج معادلة',
+    field: 'المعادلة (LaTeX)',
+    hint: 'مثال: x^2 + y^2 = z^2',
+    preview: 'معاينة',
+    previewEmpty: 'اكتب المعادلة لتراها هنا',
+    previewError: 'المعادلة غير صالحة بعد',
+    save: 'حفظ',
+    delete: 'حذف المعادلة',
+    cancel: 'إلغاء',
+    menu: {
+      button: 'الرياضيات',
+      menu: 'خيارات الرياضيات',
+      inline: 'معادلة داخل السطر',
+      block: 'معادلة في كتلة',
+      groups: { templates: 'قوالب', greek: 'أحرف يونانية', operators: 'عوامل' },
+      items: {
+        fraction: 'كسر',
+        squareRoot: 'جذر تربيعي',
+        power: 'أس',
+        subscript: 'رمز سفلي',
+        sum: 'مجموع',
+        integral: 'تكامل',
+        limit: 'نهاية',
+        pi: 'باي',
+        alpha: 'ألفا',
+        beta: 'بيتا',
+        gamma: 'غاما',
+        delta: 'دلتا',
+        theta: 'ثيتا',
+        lambda: 'لامدا',
+        mu: 'ميو',
+        sigma: 'سيغما',
+        omega: 'أوميغا',
+        lessOrEqual: 'أصغر من أو يساوي',
+        greaterOrEqual: 'أكبر من أو يساوي',
+        notEqual: 'لا يساوي',
+        approximately: 'يساوي تقريبًا',
+        plusMinus: 'زائد أو ناقص',
+        times: 'ضرب',
+        divide: 'قسمة',
+        infinity: 'ما لا نهاية',
+        arrow: 'سهم',
+      },
+    },
+  },
+  editorToolbar,
+  deleteNote: 'حذف الملاحظة',
+  deleteTitle: 'حذف هذه الملاحظة؟',
+  deleteMessage: 'ستختفي الملاحظة من قائمتك.',
+  confirmDelete: 'حذف',
+  cancel: 'إلغاء',
+  newFolderName: 'مجلد جديد',
+  rail: {
+    label: 'المجلدات',
+    allNotes: 'كل الملاحظات',
+    newFolder: 'مجلد جديد',
+    folderOptions: 'خيارات المجلد',
+    rename: 'إعادة تسمية',
+    delete: 'حذف المجلد',
+    setPin: 'تعيين رمز PIN',
+    changePin: 'تغيير رمز PIN',
+    removePin: 'إزالة رمز PIN',
+    lockNow: 'اقفل الآن',
+    locked: 'مقفل',
+    colors: {
+      red: 'أحمر',
+      orange: 'برتقالي',
+      green: 'أخضر',
+      teal: 'فيروزي',
+      blue: 'أزرق',
+      violet: 'بنفسجي',
+      pink: 'وردي',
+      gray: 'رمادي',
+    },
+  },
+  lock: {
+    title: 'JustNotes مقفل',
+    description: 'اكتب رمز PIN لفتح ملاحظاتك.',
+    pin: 'رمز PIN',
+    unlock: 'فتح القفل',
+    wrong: 'رمز PIN غير صحيح.',
+    waiting: (seconds) => `محاولات كثيرة. انتظر ${seconds} ث.`,
+    biometric: {
+      use: 'استخدم البصمة',
+      reason: 'فتح قفل JustNotes',
+      cancel: 'استخدم رمز PIN',
+    },
+  },
+  folderLock: {
+    unlockTitle: (name) => `${name} مقفل`,
+    unlockDescription: 'اكتب رمز PIN لهذا المجلد للمتابعة.',
+    pin: 'رمز PIN',
+    unlock: 'فتح القفل',
+    cancel: 'إلغاء',
+    wrong: 'رمز PIN غير صحيح.',
+    waiting: (seconds) => `محاولات كثيرة. انتظر ${seconds} ث.`,
+    setTitle: (name) => `تعيين رمز PIN لـ ${name}`,
+    changeTitle: (name) => `تغيير رمز PIN لـ ${name}`,
+    removeTitle: (name) => `إزالة رمز PIN من ${name}`,
+    current: 'رمز PIN الحالي',
+    new: 'رمز PIN الجديد',
+    confirm: 'أعد كتابة رمز PIN',
+    hint: 'من 4 إلى 8 أرقام.',
+    save: 'حفظ',
+    confirmRemove: 'إزالة',
+    errors: {
+      invalid: 'يجب أن يتكون رمز PIN من 4 إلى 8 أرقام.',
+      mismatch: 'رمزا PIN غير متطابقين.',
+      wrong: 'هذا ليس رمز PIN الحالي.',
+      waiting: (seconds) => `محاولات كثيرة. انتظر ${seconds} ث.`,
+    },
+    notice:
+      'يخفي رمز PIN ملاحظات هذا المجلد حتى تكتبه، لكنه لا يشفّرها. لا توجد حاليًا طريقة لاستعادته إذا نسيته، وهو يعمل على هذا الجهاز فقط.',
+    biometric: {
+      use: 'استخدم البصمة',
+      reason: 'فتح هذا المجلد',
+      cancel: 'استخدم رمز PIN',
+    },
+  },
+  settings: {
+    open: 'الإعدادات',
+    title: 'الإعدادات',
+    close: 'إغلاق',
+    back: 'العودة إلى الإعدادات',
+    sections: {
+      appearance: 'المظهر',
+      notes: 'الملاحظات',
+      accessibility: 'إمكانية الوصول',
+      security: 'الأمان',
+      language: 'اللغة',
+      shortcuts: 'اختصارات لوحة المفاتيح',
+      about: 'حول التطبيق',
+    },
+    appearance: {
+      themeTitle: 'السمة',
+      themeDescription: 'اختر ألوان التطبيق.',
+      themes: {
+        system: { name: 'مثل الجهاز', description: 'يتبدّل تلقائيًا بين الفاتح والداكن.' },
+        light: { name: 'فاتح', description: 'خلفية فاتحة دائمًا.' },
+        dark: { name: 'داكن', description: 'خلفية داكنة دائمًا.' },
+      },
+      textSizeTitle: 'حجم النص',
+      textSizeDescription: 'حجم الحروف عند كتابة ملاحظاتك.',
+      textSizes: { small: 'صغير', normal: 'عادي', large: 'كبير' },
+      accentTitle: 'لون التمييز',
+      accentDescription: 'لون الأزرار وما هو محدد.',
+      accents: {
+        red: 'أحمر',
+        orange: 'برتقالي',
+        green: 'أخضر',
+        teal: 'فيروزي',
+        blue: 'أزرق',
+        violet: 'بنفسجي',
+        pink: 'وردي',
+      },
+      editorFontTitle: 'خط المحرر',
+      editorFontDescription: 'نوع الخط لملاحظاتك.',
+      editorFonts: { sans: 'بدون زخارف', serif: 'بزخارف', mono: 'أحادي المسافة' },
+      editorWidthTitle: 'عرض النص',
+      editorWidthDescription: 'عرض العمود الذي تكتب فيه.',
+      editorWidths: { narrow: 'ضيق', medium: 'متوسط', wide: 'عريض' },
+    },
+    notes: {
+      sortTitle: 'ترتيب الملاحظات',
+      sortDescription: 'طريقة ترتيب القائمة.',
+      sorts: {
+        edited: { name: 'آخر تعديل', description: 'الأحدث تعديلًا أولًا.' },
+        created: { name: 'تاريخ الإنشاء', description: 'الأحدث إنشاءً أولًا.' },
+        title: {
+          name: 'العنوان (أ–ي)',
+          description: 'بالترتيب الأبجدي، والملاحظات بلا عنوان في النهاية.',
+        },
+      },
+      viewTitle: 'شكل القائمة',
+      viewDescription: 'ما تعرضه كل ملاحظة في القائمة.',
+      views: {
+        title: { name: 'العنوان فقط', description: 'سطر واحد لكل ملاحظة.' },
+        preview: { name: 'العنوان والتاريخ ومعاينة', description: 'يعرض وقت الكتابة وبداية النص.' },
+      },
+    },
+    accessibility: {
+      sizeTitle: 'حجم الواجهة',
+      sizeDescription: 'يكبّر أو يصغّر الأزرار والقوائم والنصوص في التطبيق كله.',
+      sizes: {
+        compact: { name: 'مضغوط', description: 'محتوى أكثر على الشاشة.' },
+        normal: { name: 'قياسي', description: 'الحجم المعتاد.' },
+        large: { name: 'كبير', description: 'كل شيء أكبر قليلًا.' },
+        xlarge: { name: 'كبير جدًا', description: 'الأكبر، لقراءة مريحة.' },
+      },
+      motionTitle: 'الحركة',
+      motionDescription: 'حركات التطبيق وانتقالاته.',
+      motions: {
+        system: { name: 'مثل الجهاز', description: 'يتبع إعداد تقليل الحركة في النظام.' },
+        reduced: { name: 'مخفّضة', description: 'بلا انتقالات أو حركة.' },
+        full: { name: 'كاملة', description: 'دائمًا مع الحركة.' },
+      },
+    },
+    security: {
+      title: 'القفل برمز PIN',
+      description: 'يطلب رمز PIN في كل مرة يُفتح فيها التطبيق.',
+      statusOff: 'التطبيق غير مقفل.',
+      statusOn: 'يطلب التطبيق رمز PIN عند فتحه.',
+      set: 'تعيين رمز PIN',
+      change: 'تغيير رمز PIN',
+      remove: 'إزالة رمز PIN',
+      current: 'رمز PIN الحالي',
+      new: 'رمز PIN الجديد',
+      confirm: 'أعد كتابة رمز PIN',
+      hint: 'من 4 إلى 8 أرقام.',
+      save: 'حفظ',
+      cancel: 'إلغاء',
+      confirmRemove: 'إزالة',
+      errors: {
+        invalid: 'يجب أن يتكون رمز PIN من 4 إلى 8 أرقام.',
+        mismatch: 'رمزا PIN غير متطابقين.',
+        wrong: 'هذا ليس رمز PIN الحالي.',
+        waiting: (seconds) => `محاولات كثيرة. انتظر ${seconds} ث.`,
+      },
+      notice:
+        'يخفي رمز PIN ملاحظاتك عند فتح التطبيق لكنه لا يشفّرها. حاليًا لا توجد طريقة لاستعادته إذا نسيته.',
+      biometric: {
+        setting: 'الفتح بالبصمة',
+        hint: 'تُعرض البصمة أولًا. ويظل رمز PIN متاحًا دائمًا إذا لم تعمل.',
+        failed: 'لم تتطابق البصمة، لذا لم يتم تفعيلها.',
+        reason: 'أكّد بصمتك لتفعيلها',
+        cancel: 'إلغاء',
+      },
+    },
+    language: {
+      title: 'اللغة',
+      description: 'لغة التطبيق بالكامل.',
+      system: 'مثل الجهاز',
+    },
+    about: {
+      name: 'JustNotes',
+      version: 'الإصدار',
+      description: 'ملاحظات بسيطة تعمل دون اتصال بالإنترنت، على الكمبيوتر وعلى الهاتف.',
+      offlineTitle: 'دون اتصال',
+      offline: 'يمكنك فتح ملاحظاتك وكتابتها والبحث فيها وتنظيمها دون إنترنت.',
+      syncTitle: 'المزامنة',
+      sync: 'لا توجد حسابات بعد: تُحفظ ملاحظاتك على هذا الجهاز فقط.',
+    },
+    shortcuts: {
+      title: 'اختصارات لوحة المفاتيح',
+      description: 'تركيبات مفاتيح لتنسيق ملاحظاتك. يمكنك تغيير كل واحد منها إلى ما تفضّله.',
+      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      change: 'تغيير',
+      recording: 'اضغط المفاتيح الجديدة…',
+      restore: 'استعادة',
+      restoreAll: 'استعادة الكل',
+      errors: {
+        needsModifier: 'استخدم Ctrl أو Alt مع مفتاح آخر حتى لا يُكتب شيء في الملاحظة.',
+        reserved: 'هذا التركيب مخصص للنسخ أو اللصق أو التراجع ولا يمكن استخدامه.',
+        conflict: (otherName) => `هذا التركيب مستخدم بالفعل لـ «${otherName}».`,
+      },
+    },
+  },
+  noteList: {
+    untitled: 'بلا عنوان',
+    options: 'خيارات الملاحظة',
+    moreOptions: 'المزيد من خيارات الملاحظة',
+    moveToFolder: 'نقل إلى مجلد',
+    noFolder: 'بلا مجلد',
+    unnamedFolder: 'مجلد بلا اسم',
+    deleteNote: 'حذف الملاحظة',
+  },
+  folderDialogs: {
+    nameField: 'الاسم',
+    emptyName: 'اكتب اسمًا للمجلد.',
+    notFound: 'هذا المجلد لم يعد موجودًا.',
+    createTitle: 'إنشاء مجلد',
+    create: 'إنشاء',
+    renameTitle: 'إعادة تسمية المجلد',
+    save: 'حفظ',
+    deleteTitle: 'حذف هذا المجلد؟',
+    deleteConfirm: 'حذف',
+    deleteMessage: folderDeleteMessage,
+  },
+}

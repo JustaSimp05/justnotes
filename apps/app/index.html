@@ -5,6 +5,51 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>app</title>
+    <script>
+      // Applies the saved theme, text size, interface size, motion, accent, editor and direction before the first paint, so there is no flash.
+      // The key and the shape are the ones of features/settings (settingsStore.ts).
+      try {
+        var saved = JSON.parse(localStorage.getItem('justnotes.settings') || '{}')
+        var theme = saved.theme && saved.theme.value
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', theme)
+        }
+        var size = saved.textSize && saved.textSize.value
+        if (size === 'small' || size === 'large') {
+          document.documentElement.setAttribute('data-text-size', size)
+        }
+        // A right-to-left language flips the whole layout, so its direction is set before the first
+        // paint too. The other languages need nothing here: they read from left to right.
+        var language = saved.language && saved.language.value
+        if (language === 'system') language = (navigator.language || '').toLowerCase().split('-')[0]
+        if (language === 'ar' || language === 'ur') {
+          document.documentElement.setAttribute('lang', language)
+          document.documentElement.setAttribute('dir', 'rtl')
+        }
+        var font = saved.editorFont && saved.editorFont.value
+        if (font === 'serif' || font === 'mono') {
+          document.documentElement.setAttribute('data-editor-font', font)
+        }
+        var width = saved.editorWidth && saved.editorWidth.value
+        if (width === 'narrow' || width === 'medium') {
+          document.documentElement.setAttribute('data-editor-width', width)
+        }
+        var uiSize = saved.interfaceSize && saved.interfaceSize.value
+        if (uiSize === 'compact' || uiSize === 'large' || uiSize === 'xlarge') {
+          document.documentElement.setAttribute('data-ui-size', uiSize)
+        }
+        var motion = saved.motion && saved.motion.value
+        if (motion === 'reduced' || motion === 'full') {
+          document.documentElement.setAttribute('data-motion', motion)
+        }
+        var accent = saved.accent && saved.accent.value
+        if (['orange', 'green', 'teal', 'blue', 'violet', 'pink'].indexOf(accent) !== -1) {
+          document.documentElement.setAttribute('data-accent', accent)
+        }
+      } catch (error) {
+        // Without saved settings the defaults are used.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

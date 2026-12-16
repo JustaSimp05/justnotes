@@ -99,6 +99,8 @@ export function MathEditDialog({
           hint={labels.hint}
           value={value}
           onChange={(event) => setValue(event.target.value)}
+          // LaTeX is written from left to right in every language.
+          dir="ltr"
           autoFocus
           spellCheck={false}
           autoCapitalize="off"

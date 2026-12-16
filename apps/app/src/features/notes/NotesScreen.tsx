@@ -17,6 +17,17 @@ import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
 import { NoteEditor } from './NoteEditor'
 import { NoteSidebarList } from './NoteSidebarList'
+import { sortNotes } from './noteOrder'
+import { useLanguage, useSetting } from '../settings/useSettings'
+import { FolderPinDialog, FolderUnlockDialog } from '../lock/FolderLockDialogs'
+import type { FolderLockLabels, FolderPinMode } from '../lock/FolderLockDialogs'
+import { folderLockState, hiddenFolderIds } from '../lock/folderLocked'
+import type { FolderLockState } from '../lock/folderLocked'
+import type { LockScreenLabels } from '../lock/LockScreen'
+import { useFolderLocks } from '../lock/useFolderLocks'
+import { SettingsButton } from '../settings/SettingsButton'
+import { SettingsWindow } from '../settings/SettingsWindow'
+import type { SettingsLabels } from '../settings/SettingsWindow'
 import { addNote, deleteNote, editNote, moveNoteToFolder } from './operations'
 import { useNotes } from './useNotes'
 
@@ -55,6 +66,11 @@ export type NotesScreenLabels = {
   // and the note it is dropped on has no title.
   newFolderName: string
   rail: FolderRailLabels
+  // The screen that asks for the PIN, in front of the app.
+  lock: LockScreenLabels
+  // The PIN of a folder: asking for it, and setting, changing and removing it.
+  folderLock: FolderLockLabels
+  settings: SettingsLabels
   noteList: Omit<NoteListLabels, 'empty'>
   folderDialogs: FolderDialogLabels
 }
@@ -64,34 +80,86 @@ export type NotesScreenProps = {
 }
 
 type FolderDialog =
-  { kind: 'create' } | { kind: 'rename'; folder: Folder } | { kind: 'delete'; folder: Folder }
+  | { kind: 'create' }
+  | { kind: 'rename'; folder: Folder }
+  | { kind: 'delete'; folder: Folder }
+  | { kind: 'pin'; folder: Folder; mode: FolderPinMode }
+  // The PIN of a locked folder, asked before doing `then` with it.
+  | { kind: 'unlock'; folder: Folder; then: 'open' | 'delete' }
 
 export function NotesScreen({ labels }: NotesScreenProps) {
   const notes = useNotes()
+  const language = useLanguage()
+  const [noteSort] = useSetting('noteSort')
+  const [noteListView] = useSetting('noteListView')
   const folders = useFolders()
+  const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [folderDialog, setFolderDialog] = useState<FolderDialog | null>(null)
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
 
   // The sidebar only shows the top-level folders, like the servers of Discord.
   const railFolders = (folders ?? []).filter((folder) => folder.parentId === null)
 
-  // If the chosen folder no longer exists, fall back to "all notes".
-  const activeFolderId = railFolders.some((folder) => folder.id === selectedFolderId)
+  // The folders whose notes are hidden until their PIN is given (and what is inside them).
+  const hiddenFolders = hiddenFolderIds(folders ?? [], folderLockSnapshot)
+  const lockStates: Record<string, FolderLockState> = {}
+  for (const folder of railFolders) {
+    const state = folderLockState(folderLockSnapshot, folder.id)
+    if (state !== 'none') lockStates[folder.id] = state
+  }
+  const openFolders = railFolders.filter((folder) => !hiddenFolders.has(folder.id))
+
+  // If the chosen folder no longer exists, or it is locked again, fall back to "all notes".
+  const activeFolderId = openFolders.some((folder) => folder.id === selectedFolderId)
     ? selectedFolderId
     : null
   const activeFolder = railFolders.find((folder) => folder.id === activeFolderId) ?? null
 
-  const visibleNotes = notes?.filter(
-    (note) => activeFolderId === null || note.folderId === activeFolderId,
+  // Notes of a locked folder are not in any list, nor can they be opened.
+  const shownNotes = notes?.filter(
+    (note) => note.folderId === null || !hiddenFolders.has(note.folderId),
   )
-  const selectedNote = notes?.find((note) => note.id === selectedId)
+  const visibleNotes = shownNotes
+    ? sortNotes(
+        shownNotes.filter((note) => activeFolderId === null || note.folderId === activeFolderId),
+        noteSort,
+        language,
+      )
+    : undefined
+  const selectedNote = shownNotes?.find((note) => note.id === selectedId)
 
   const creatingFolder = folderDialog?.kind === 'create'
   const renamingFolder = folderDialog?.kind === 'rename' ? folderDialog.folder : null
   const deletingFolder = folderDialog?.kind === 'delete' ? folderDialog.folder : null
+  const pinDialog = folderDialog?.kind === 'pin' ? folderDialog : null
+  const unlockDialog = folderDialog?.kind === 'unlock' ? folderDialog : null
   const closeFolderDialog = () => setFolderDialog(null)
+  const folderLabel = (folder: Folder) => folder.name || labels.noteList.unnamedFolder
+
+  // A locked folder asks for its PIN before it is opened.
+  function handleSelectFolder(folderId: string | null) {
+    const folder = railFolders.find((candidate) => candidate.id === folderId)
+    if (folder && lockStates[folder.id] === 'locked') {
+      setFolderDialog({ kind: 'unlock', folder, then: 'open' })
+      return
+    }
+    setSelectedFolderId(folderId)
+  }
+
+  // Deleting a locked folder would move its notes out of it, so it asks for the PIN first.
+  function handleDeleteFolder(folder: Folder) {
+    if (lockStates[folder.id] === 'locked')
+      setFolderDialog({ kind: 'unlock', folder, then: 'delete' })
+    else setFolderDialog({ kind: 'delete', folder })
+  }
+
+  function handleDropNoteOnFolder(folderId: string | null, noteId: string) {
+    if (folderId !== null && hiddenFolders.has(folderId)) return
+    void moveNoteToFolder(noteId, folderId)
+  }
 
   async function handleNewNote(closeSidebar: () => void) {
     const note = await addNote({ folderId: activeFolderId })
@@ -113,6 +181,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
 
   async function handleConfirmDeleteFolder(folder: Folder) {
     await deleteFolder(folder.id)
+    folderLocks.forget(folder.id)
     if (folder.id === selectedFolderId) setSelectedFolderId(null)
     setFolderDialog(null)
   }
@@ -127,16 +196,27 @@ export function NotesScreen({ labels }: NotesScreenProps) {
       menuLabel={labels.menu}
       sidebar={({ closeSidebar }) => (
         <div className="flex min-h-full">
-          <div className="w-16 shrink-0 border-r border-line">
+          <div className="flex w-16 shrink-0 border-e border-line">
             <FolderRail
               folders={railFolders}
               selectedId={activeFolderId}
-              onSelect={setSelectedFolderId}
+              onSelect={handleSelectFolder}
               onCreate={() => setFolderDialog({ kind: 'create' })}
               onRename={(folder) => setFolderDialog({ kind: 'rename', folder })}
-              onDelete={(folder) => setFolderDialog({ kind: 'delete', folder })}
+              onDelete={handleDeleteFolder}
               onChangeColor={(folder, colorKey) => changeFolderColor(folder.id, colorKey)}
-              onDropNote={(folderId, noteId) => moveNoteToFolder(noteId, folderId)}
+              lockStates={lockStates}
+              onSetPin={(folder) => setFolderDialog({ kind: 'pin', folder, mode: 'set' })}
+              onChangePin={(folder) => setFolderDialog({ kind: 'pin', folder, mode: 'change' })}
+              onRemovePin={(folder) => setFolderDialog({ kind: 'pin', folder, mode: 'remove' })}
+              onLockNow={(folder) => folderLocks.lockNow(folder.id)}
+              onDropNote={handleDropNoteOnFolder}
+              footer={
+                <SettingsButton
+                  label={labels.settings.open}
+                  onClick={() => setSettingsOpen(true)}
+                />
+              }
               labels={labels.rail}
             />
           </div>
@@ -150,8 +230,13 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             {visibleNotes ? (
               <NoteSidebarList
                 notes={visibleNotes}
-                folders={railFolders}
+                folders={openFolders}
                 selectedId={selectedId}
+                preview={
+                  noteListView === 'preview'
+                    ? { dateField: noteSort === 'created' ? 'createdAt' : 'updatedAt', language }
+                    : undefined
+                }
                 labels={{
                   ...labels.noteList,
                   empty: activeFolderId === null ? labels.emptyList : labels.emptyFolder,
@@ -242,6 +327,39 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           onClose={closeFolderDialog}
         />
       ) : null}
+
+      {pinDialog ? (
+        <FolderPinDialog
+          mode={pinDialog.mode}
+          folderId={pinDialog.folder.id}
+          folderName={folderLabel(pinDialog.folder)}
+          labels={labels.folderLock}
+          onClose={closeFolderDialog}
+        />
+      ) : null}
+
+      {unlockDialog ? (
+        <FolderUnlockDialog
+          folderId={unlockDialog.folder.id}
+          folderName={folderLabel(unlockDialog.folder)}
+          labels={labels.folderLock}
+          onUnlocked={() => {
+            if (unlockDialog.then === 'open') {
+              setSelectedFolderId(unlockDialog.folder.id)
+              closeFolderDialog()
+            } else {
+              setFolderDialog({ kind: 'delete', folder: unlockDialog.folder })
+            }
+          }}
+          onClose={closeFolderDialog}
+        />
+      ) : null}
+
+      <SettingsWindow
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        labels={labels.settings}
+      />
     </AppLayout>
   )
 }
