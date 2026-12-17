@@ -1,11 +1,13 @@
 import { db } from '../notes/db'
 import { recordFolderConflict, recordNoteConflict } from './conflicts'
+import { dropPurgedNote, keepAsNewNote } from './purged'
 import { clearSent, listPending } from './pending'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
 import { toFolderRow, toImageRow, toNoteRow } from './rows'
 import type { DeviceInfo } from './rows'
-import type { PendingChange } from './types'
+import { FILES_TO_REMOVE_KEY, IMAGES_CURSOR_KEY } from './link'
+import type { PendingChange, PurgeEntry } from './types'
 
 export type PushStop =
   // No connection: it will be tried again later.
@@ -72,6 +74,15 @@ async function sendImage(
   const known = await db.serverRevisions.get(['image', change.id])
   if (!known) await remote.uploadImage(image.id, image.blob)
   const saved = await remote.pushImage(toImageRow(image, device))
+  if ('status' in saved) {
+    // The note of the picture was deleted for good. A picture of a note in the trash goes with it;
+    // one of a note that is alive means the note has to be kept as a new one.
+    const note = await db.notes.get(image.noteId)
+    if (note && note.deletedAt === null) await keepAsNewNote(note.id)
+    else await db.images.delete(image.id)
+    await clearSent([change])
+    return false
+  }
   await db.transaction('rw', db.images, db.serverRevisions, db.pending, async () => {
     await db.serverRevisions.put({ kind: 'image', id: change.id, revision: saved.meta.revision })
     const current = await db.pending.get(['image', change.id])
@@ -86,6 +97,37 @@ async function sendImage(
     await clearSent([change])
   })
   return true
+}
+
+// Tells the server that a note was deleted for good. If the server says the note was brought back
+// from the trash on another device meanwhile, the note is brought back here too, with its pictures
+// (they are asked for again, because this device threw them away): the work of the other device
+// is never undone.
+async function sendPurge(remote: RemoteStore, device: DeviceInfo, entry: PurgeEntry) {
+  const result = await remote.purgeNote(entry.id, entry.deletedAt, entry.purgedAt, device)
+  await db.transaction('rw', [db.notes, db.serverRevisions, db.syncState, db.purges], async () => {
+    if (result.status === 'not-deleted' && !(await db.notes.get(entry.id))) {
+      await db.notes.put(result.remote.note)
+      await db.serverRevisions.put({
+        kind: 'note',
+        id: entry.id,
+        revision: result.remote.meta.revision,
+      })
+      for (const imageId of entry.imageIds) await db.serverRevisions.delete(['image', imageId])
+      await db.syncState.put({ key: IMAGES_CURSOR_KEY, value: '0' })
+    }
+    if (result.status === 'purged') {
+      await db.syncState.put({ key: FILES_TO_REMOVE_KEY, value: '1' })
+    }
+    await db.purges.delete(entry.id)
+  })
+}
+
+// Removes the files of the pictures of the notes deleted for good, when the server has some to
+// remove. Until none is left it is tried again on each round.
+async function removeFiles(remote: RemoteStore) {
+  if (!(await db.syncState.get(FILES_TO_REMOVE_KEY))) return
+  if ((await remote.removePurgedFiles()) === 0) await db.syncState.delete(FILES_TO_REMOVE_KEY)
 }
 
 type NoteOrFolderChange = PendingChange & { kind: 'note' | 'folder' }
@@ -105,6 +147,14 @@ async function pushNoteOrFolder(
   if (result === null) {
     // The note or folder is not on this device any more, so there is nothing to send.
     await clearSent([change])
+    return
+  }
+  if (result.status === 'purged') {
+    // The note was deleted for good on another device. A note in the trash is dropped here too; a
+    // note that is alive is kept as a new note, so nothing the user wrote is lost.
+    const note = await db.notes.get(change.id)
+    if (note && note.deletedAt === null) await keepAsNewNote(change.id)
+    else await dropPurgedNote(change.id)
     return
   }
   if (result.status === 'conflict') {
@@ -141,6 +191,11 @@ export async function pushPending(remote: RemoteStore, device: DeviceInfo): Prom
     for (const change of toSend.filter((candidate) => candidate.kind === 'image')) {
       if (await sendImage(remote, device, change)) summary.saved += 1
     }
+    for (const entry of await db.purges.toArray()) {
+      await sendPurge(remote, device, entry)
+      summary.saved += 1
+    }
+    await removeFiles(remote)
   } catch (error) {
     // Nothing is lost: what was not sent is still on the list and goes next time.
     summary.stopped = stopFor(error)

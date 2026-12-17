@@ -5,6 +5,7 @@ import type {
   ChangeKind,
   ConflictRecord,
   PendingChange,
+  PurgeEntry,
   ServerRevision,
   SyncStateEntry,
 } from '../sync/types'
@@ -18,6 +19,7 @@ export class JustNotesDatabase extends Dexie {
   syncState!: EntityTable<SyncStateEntry, 'key'>
   serverRevisions!: Table<ServerRevision, [ChangeKind, string]>
   conflicts!: Table<ConflictRecord, [ChangeKind, string]>
+  purges!: EntityTable<PurgeEntry, 'id'>
 
   constructor(name = 'justnotes') {
     super(name)
@@ -55,6 +57,10 @@ export class JustNotesDatabase extends Dexie {
     // The version of the server of each note or folder that changed on two devices.
     this.version(7).stores({
       conflicts: '[kind+id]',
+    })
+    // The notes deleted for good that the server has not been told about yet.
+    this.version(8).stores({
+      purges: 'id',
     })
   }
 }

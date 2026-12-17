@@ -33,6 +33,21 @@ export function rpcClientOf(client: SupabaseClient): RpcClient {
       const { data, error } = await client.storage.from(IMAGE_BUCKET).download(path)
       return { data: data as unknown, error, status: statusOf(error) }
     },
+    async purgedFiles() {
+      const { data, error, status } = await client
+        .from('purged_files')
+        .select('image_id')
+        .limit(100)
+      return { data: data as unknown, error, status }
+    },
+    async remove(paths) {
+      const { data, error } = await client.storage.from(IMAGE_BUCKET).remove(paths)
+      return { data: data as unknown, error, status: statusOf(error) }
+    },
+    async clearPurgedFiles(ids) {
+      const { data, error, status } = await client.from('purged_files').delete().in('image_id', ids)
+      return { data: data as unknown, error, status }
+    },
     async rows(table, afterSeq, limit) {
       const { data, error, status } = await client
         .from(table)

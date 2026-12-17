@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createNote, markNoteDeleted, moveNote, updateNote } from './note'
+import { createNote, markNoteDeleted, markNoteRestored, moveNote, updateNote } from './note'
 
 describe('createNote', () => {
   it('creates an empty top-level note with matching timestamps', () => {
@@ -79,5 +79,28 @@ describe('markNoteDeleted', () => {
     const deleted = markNoteDeleted(note, 3000)
     expect(deleted.deletedAt).toBe(3000)
     expect(deleted.updatedAt).toBe(3000)
+  })
+})
+
+describe('markNoteRestored', () => {
+  it('clears deletedAt, sets the folder and refreshes updatedAt', () => {
+    const note = markNoteDeleted(createNote({ folderId: 'f' }, 1000, 'a'), 2000)
+    expect(markNoteRestored(note, 'g', 3000)).toMatchObject({
+      folderId: 'g',
+      deletedAt: null,
+      updatedAt: 3000,
+      createdAt: 1000,
+    })
+  })
+
+  it('can put the note at the top level', () => {
+    const note = markNoteDeleted(createNote({ folderId: 'f' }, 1000, 'a'), 2000)
+    expect(markNoteRestored(note, null, 3000).folderId).toBeNull()
+  })
+
+  it('does not modify the original note', () => {
+    const note = markNoteDeleted(createNote({}, 1000, 'a'), 2000)
+    markNoteRestored(note, null, 3000)
+    expect(note.deletedAt).toBe(2000)
   })
 })

@@ -161,3 +161,37 @@ describe('database version 7', () => {
     await upgraded.delete()
   })
 })
+
+describe('database version 8', () => {
+  it('adds the table of notes deleted for good and keeps what was there', async () => {
+    const legacy = new Dexie('legacy-before-purges')
+    legacy.version(7).stores({
+      notes: 'id, updatedAt',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+      serverRevisions: '[kind+id]',
+      conflicts: '[kind+id]',
+    })
+    await legacy.table('notes').put({
+      id: 'a',
+      title: 'Kept',
+      content: 'Text',
+      folderId: null,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: 5,
+    })
+    await legacy.table('pending').put({ kind: 'note', id: 'a', version: 1, queuedAt: 1 })
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-purges')
+    expect((await upgraded.notes.get('a'))?.title).toBe('Kept')
+    expect(await upgraded.pending.get(['note', 'a'])).toMatchObject({ version: 1 })
+    expect(await upgraded.purges.count()).toBe(0)
+    await upgraded.purges.put({ id: 'a', deletedAt: 5, purgedAt: 9, imageIds: ['i'] })
+    expect(await upgraded.purges.get('a')).toMatchObject({ purgedAt: 9, imageIds: ['i'] })
+    await upgraded.delete()
+  })
+})

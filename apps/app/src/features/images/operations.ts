@@ -51,6 +51,23 @@ export async function undeleteImage(
 
 // When a note goes to the trash its pictures go with it. Only the ones that were still alive
 // are marked, and they are returned, so restoring the note can bring back exactly those.
+// Brings back the pictures that went to the trash together with a note: the ones deleted at the
+// very moment the note was. A picture that the user removed on its own before stays removed.
+export async function restoreNoteImages(
+  noteId: string,
+  noteDeletedAt: number,
+  now: number = Date.now(),
+): Promise<NoteImage[]> {
+  return db.transaction('rw', db.images, db.pending, async () => {
+    const images = (await listAllNoteImages(noteId)).filter(
+      (image) => image.deletedAt === noteDeletedAt,
+    )
+    const restored = images.map((image) => restoreImage(image, now))
+    for (const image of restored) await saveImage(image)
+    return restored
+  })
+}
+
 export async function deleteNoteImages(
   noteId: string,
   now: number = Date.now(),

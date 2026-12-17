@@ -116,6 +116,13 @@ export type RemoteNote = {
   device: { id: string | null; name: string | null }
 }
 
+// A note that was deleted for good on some device: only its id, and its place in the order of
+// changes.
+export type RemotePurge = {
+  id: string
+  changeSeq: number
+}
+
 export type RemoteFolder = {
   folder: Folder
   meta: RemoteMeta
@@ -239,4 +246,9 @@ export function parseFolderRow(value: unknown): RemoteFolder | null {
   // The color is only there when there is one, as in the folders made on this device.
   if (value.color !== null) folder.color = value.color
   return { folder, meta, device: readDevice(value) }
+}
+
+export function parsePurgeRow(value: unknown): RemotePurge | null {
+  if (!isRow(value) || !isText(value.id) || !isNumber(value.change_seq)) return null
+  return { id: value.id, changeSeq: value.change_seq }
 }

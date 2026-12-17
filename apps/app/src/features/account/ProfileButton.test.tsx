@@ -25,14 +25,19 @@ function setup(email: string | null, status: SyncSnapshot['status'] = 'idle') {
     declineLink: vi.fn(async () => {}),
   }
   const onOpenSettings = vi.fn()
+  const onOpenTrash = vi.fn()
   render(
     <AccountProvider store={store}>
       <SyncContext.Provider value={engine}>
-        <ProfileButton labels={profileLabels} onOpenSettings={onOpenSettings} />
+        <ProfileButton
+          labels={profileLabels}
+          onOpenSettings={onOpenSettings}
+          onOpenTrash={onOpenTrash}
+        />
       </SyncContext.Provider>
     </AccountProvider>,
   )
-  return { engine, onOpenSettings, user: userEvent.setup() }
+  return { engine, onOpenSettings, onOpenTrash, user: userEvent.setup() }
 }
 
 const button = () => screen.getByRole('button', { name: profileLabels.open })
@@ -65,6 +70,14 @@ describe('ProfileButton', () => {
     await user.click(button())
     await user.click(screen.getByRole('menuitem', { name: profileLabels.settings }))
     expect(onOpenSettings).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
+  it('opens the trash from the menu, with or without an account', async () => {
+    const { user, onOpenTrash } = setup(null, 'off')
+    await user.click(button())
+    await user.click(screen.getByRole('menuitem', { name: profileLabels.trash }))
+    expect(onOpenTrash).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 

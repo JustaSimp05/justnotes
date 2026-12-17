@@ -1,16 +1,28 @@
 import type {
+  DeviceInfo,
   FolderUpload,
   ImageUpload,
   NoteUpload,
   RemoteFolder,
   RemoteImage,
   RemoteNote,
+  RemotePurge,
 } from './rows'
 
 // The answer to sending a note or a folder.
 //   saved     it is on the server now; `remote` is how the server has it
 //   conflict  the server has another version that this device did not know; nothing was written
 export type PushResult<T> = { status: 'saved'; remote: T } | { status: 'conflict'; remote: T }
+
+// The answer to deleting a note for good.
+//   purged       it is gone from the server (or it never was there), and the mark is written
+//   not-deleted  the server has a version that is not in the trash and is not older than the
+//                moment of the deletion (it was brought back elsewhere): nothing was deleted
+export type PurgeResult = { status: 'purged' } | { status: 'not-deleted'; remote: RemoteNote }
+
+// The answer when the note (or the note of the picture) was deleted for good: it is not accepted
+// again, even by a device that still has it.
+export type PurgedAnswer = { status: 'purged' }
 
 export type RemoteErrorKind =
   // No internet, or the server cannot be reached. Try again later.
@@ -35,7 +47,10 @@ export class RemoteError extends Error {
 
 // What the sync needs from the server. The app uses Supabase; tests use a fake one.
 export type RemoteStore = {
-  pushNote: (row: NoteUpload, baseRevision: number) => Promise<PushResult<RemoteNote>>
+  pushNote: (
+    row: NoteUpload,
+    baseRevision: number,
+  ) => Promise<PushResult<RemoteNote> | PurgedAnswer>
   pushFolder: (row: FolderUpload, baseRevision: number) => Promise<PushResult<RemoteFolder>>
   // What changed on the server after that place in the order of changes, oldest first, at most
   // `limit` rows. Rows that are not valid are left out.
@@ -48,6 +63,20 @@ export type RemoteStore = {
   downloadImage: (id: string) => Promise<Blob>
   // Sends the data of a picture. It never conflicts: the server keeps the most recent change of
   // "deleted or not" and answers with the picture as it is there after the call.
-  pushImage: (row: ImageUpload) => Promise<RemoteImage>
+  pushImage: (row: ImageUpload) => Promise<RemoteImage | PurgedAnswer>
   pullImages: (afterSeq: number, limit: number) => Promise<RemoteImage[]>
+  // The notes that were deleted for good on some device after that place in the order of
+  // changes, oldest first, at most `limit`.
+  pullPurges: (afterSeq: number, limit: number) => Promise<RemotePurge[]>
+  // Removes from the storage the files of the pictures of notes that were deleted for good. It
+  // goes through the whole list. Returns 0 when none is left, or 1 when it stopped before the end
+  // and has to be called again.
+  removePurgedFiles: () => Promise<number>
+  // Deletes a note of the trash for good, with the data of its pictures.
+  purgeNote: (
+    id: string,
+    deletedAt: number,
+    purgedAt: number,
+    device: DeviceInfo,
+  ) => Promise<PurgeResult>
 }

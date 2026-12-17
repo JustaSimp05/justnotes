@@ -7,6 +7,7 @@ import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
 import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
+import { trashLabels } from '../../test/trashLabels'
 import { SettingsProvider } from '../settings/SettingsProvider'
 import { createSettingsStore } from '../settings/settingsStore'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
@@ -15,7 +16,7 @@ import { getFolder } from '../folders/storage'
 import { db } from './db'
 import { NotesScreen } from './NotesScreen'
 import type { NotesScreenLabels } from './NotesScreen'
-import { addNote } from './operations'
+import { addNote, deleteNote } from './operations'
 import { getNote, listNotesInFolder } from './storage'
 
 const labels: NotesScreenLabels = {
@@ -37,6 +38,7 @@ const labels: NotesScreenLabels = {
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
+  trash: trashLabels,
   profile: profileLabels,
   settings: settingsLabels,
   rail: {
@@ -175,6 +177,75 @@ describe('NotesScreen', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
     expect(await screen.findByText('No notes yet')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Ideas/ })).not.toBeInTheDocument()
+  })
+
+  it('sends the deleted note to the trash, and restores it from there', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: /Ideas/ }))
+    await user.click(await screen.findByRole('button', { name: 'Delete note' }))
+    const confirm = await screen.findByRole('dialog', { name: 'Delete this note?' })
+    await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
+    expect(await screen.findByText('No notes yet')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    expect(await within(trash).findByText('Ideas')).toBeInTheDocument()
+    await user.click(within(trash).getByRole('button', { name: 'Restore' }))
+
+    expect(await within(trash).findByText('The trash is empty')).toBeInTheDocument()
+    await user.click(within(trash).getByRole('button', { name: 'Close' }))
+    expect(await screen.findByRole('button', { name: /Ideas/ })).toBeInTheDocument()
+    expect(screen.queryByText('No notes yet')).not.toBeInTheDocument()
+  })
+
+  it('deletes a note for good from the trash, after asking', async () => {
+    const user = userEvent.setup()
+    const note = await addNote({ title: 'Ideas' })
+    await addNote({ title: 'Plans' })
+    await deleteNote(note.id)
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Plans/ })
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    await user.click(await within(trash).findByRole('button', { name: 'Delete forever' }))
+    const ask = await screen.findByRole('dialog', { name: 'Delete this note forever?' })
+    await user.click(within(ask).getByRole('button', { name: 'Delete forever' }))
+    expect(await within(trash).findByText('The trash is empty')).toBeInTheDocument()
+    expect(await getNote(note.id)).toBeUndefined()
+  })
+
+  it('empties the whole trash after asking', async () => {
+    const user = userEvent.setup()
+    const a = await addNote({ title: 'Ideas' })
+    const b = await addNote({ title: 'Plans' })
+    await deleteNote(a.id)
+    await deleteNote(b.id)
+    render(<NotesScreen labels={labels} />)
+    await screen.findByText('No notes yet')
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    await user.click(await within(trash).findByRole('button', { name: 'Empty trash' }))
+    const ask = await screen.findByRole('dialog', { name: 'Empty the trash?' })
+    await user.click(within(ask).getByRole('button', { name: 'Empty trash' }))
+    expect(await within(trash).findByText('The trash is empty')).toBeInTheDocument()
+    expect(await getNote(a.id)).toBeUndefined()
+    expect(await getNote(b.id)).toBeUndefined()
+  })
+
+  it('shows an empty trash when nothing was deleted', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Ideas/ })
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    expect(await within(trash).findByText('The trash is empty')).toBeInTheDocument()
   })
 
   it('keeps the note when the user cancels the deletion', async () => {

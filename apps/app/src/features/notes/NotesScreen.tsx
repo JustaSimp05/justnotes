@@ -29,11 +29,21 @@ import { ProfileButton } from '../account/ProfileButton'
 import type { ProfileLabels } from '../account/ProfileButton'
 import { SettingsWindow } from '../settings/SettingsWindow'
 import type { SettingsLabels } from '../settings/SettingsWindow'
-import { addNote, deleteNote, editNote, moveNoteToFolder } from './operations'
+import { TrashDialog } from '../trash/TrashDialog'
+import type { TrashLabels } from '../trash/TrashDialog'
+import {
+  addNote,
+  deleteNote,
+  editNote,
+  moveNoteToFolder,
+  purgeNote,
+  emptyTrash,
+  restoreNote,
+} from './operations'
 import { ConflictDialog } from '../sync/ConflictDialog'
 import type { ConflictDialogLabels, ConflictTarget } from '../sync/ConflictDialog'
 import { useConflictIds } from '../sync/useConflicts'
-import { useNotes } from './useNotes'
+import { useDeletedNotes, useNotes } from './useNotes'
 
 type FolderRailLabels = ComponentProps<typeof FolderRail>['labels']
 type NoteListLabels = ComponentProps<typeof NoteSidebarList>['labels']
@@ -80,6 +90,7 @@ export type NotesScreenLabels = {
   lock: LockScreenLabels
   // The PIN of a folder: asking for it, and setting, changing and removing it.
   folderLock: FolderLockLabels
+  trash: TrashLabels
   profile: ProfileLabels
   settings: SettingsLabels
   noteList: Omit<NoteListLabels, 'empty'>
@@ -100,6 +111,7 @@ type FolderDialog =
 
 export function NotesScreen({ labels }: NotesScreenProps) {
   const notes = useNotes()
+  const deletedNotes = useDeletedNotes()
   const language = useLanguage()
   const [noteSort] = useSetting('noteSort')
   const [noteListView] = useSetting('noteListView')
@@ -112,6 +124,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null)
   const [resolving, setResolving] = useState<ConflictTarget | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [trashOpen, setTrashOpen] = useState(false)
+  // When the trash was opened, to count the days left of each note.
+  const [trashOpenedAt, setTrashOpenedAt] = useState(0)
 
   // The sidebar only shows the top-level folders, like the servers of Discord.
   const railFolders = (folders ?? []).filter((folder) => folder.parentId === null)
@@ -239,6 +254,10 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 <ProfileButton
                   labels={labels.profile}
                   onOpenSettings={() => setSettingsOpen(true)}
+                  onOpenTrash={() => {
+                    setTrashOpenedAt(Date.now())
+                    setTrashOpen(true)
+                  }}
                 />
               }
               labels={labels.rail}
@@ -404,6 +423,19 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           onClose={closeFolderDialog}
         />
       ) : null}
+
+      <TrashDialog
+        open={trashOpen}
+        onClose={() => setTrashOpen(false)}
+        notes={deletedNotes}
+        hiddenFolderIds={hiddenFolders}
+        labels={labels.trash}
+        language={language}
+        now={trashOpenedAt}
+        onRestore={(noteId) => void restoreNote(noteId)}
+        onDeleteForever={(noteId) => void purgeNote(noteId)}
+        onEmpty={() => void emptyTrash()}
+      />
 
       <SettingsWindow
         open={settingsOpen}
