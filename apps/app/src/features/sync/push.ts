@@ -1,5 +1,6 @@
 import { db } from '../notes/db'
-import { clearSent, holdChange, listReady } from './pending'
+import { recordFolderConflict, recordNoteConflict } from './conflicts'
+import { clearSent, listPending } from './pending'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
 import { toFolderRow, toNoteRow } from './rows'
@@ -38,12 +39,21 @@ async function sendOne(remote: RemoteStore, device: DeviceInfo, change: PendingC
   return folder ? await remote.pushFolder(toFolderRow(folder, device), base) : null
 }
 
+// What can be sent now: everything that is not held by a conflict, plus what is held but whose
+// other version was never kept (it is asked again, which writes nothing, to get that version).
+async function listToSend(): Promise<PendingChange[]> {
+  const kept = new Set((await db.conflicts.toArray()).map((c) => `${c.kind}:${c.id}`))
+  return (await listPending()).filter(
+    (change) => !change.held || !kept.has(`${change.kind}:${change.id}`),
+  )
+}
+
 // Sends what changed on this device. It never overwrites the work of another device: if the server
 // has a version this device did not know, that thing is held back (nothing is written, nothing is
 // lost) and the rest goes on. A thing is only forgotten after the server says it has it.
 export async function pushPending(remote: RemoteStore, device: DeviceInfo): Promise<PushSummary> {
   const summary: PushSummary = { saved: 0, conflicts: 0, stopped: null }
-  for (const change of await listReady()) {
+  for (const change of await listToSend()) {
     let result
     try {
       result = await sendOne(remote, device, change)
@@ -58,12 +68,15 @@ export async function pushPending(remote: RemoteStore, device: DeviceInfo): Prom
       continue
     }
     if (result.status === 'conflict') {
-      await holdChange(change.kind, change.id)
+      // Both versions are kept: this device's stays as it is, and the server's is saved.
+      if ('note' in result.remote) await recordNoteConflict(result.remote)
+      else await recordFolderConflict(result.remote)
       summary.conflicts += 1
       continue
     }
     // The new revision and the end of the wait are saved together.
-    await db.transaction('rw', db.serverRevisions, db.pending, async () => {
+    await db.transaction('rw', db.serverRevisions, db.pending, db.conflicts, async () => {
+      await db.conflicts.delete([change.kind, change.id])
       await db.serverRevisions.put({
         kind: change.kind,
         id: change.id,

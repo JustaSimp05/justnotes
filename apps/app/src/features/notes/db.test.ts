@@ -126,3 +126,38 @@ describe('database version 6', () => {
     await upgraded.delete()
   })
 })
+
+describe('database version 7', () => {
+  it('adds the table of conflicts and keeps what was there', async () => {
+    const legacy = new Dexie('legacy-before-conflicts')
+    legacy.version(6).stores({
+      notes: 'id, updatedAt',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+      serverRevisions: '[kind+id]',
+    })
+    await legacy.table('notes').put({
+      id: 'a',
+      title: 'Kept',
+      content: 'Text',
+      folderId: null,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    })
+    await legacy
+      .table('pending')
+      .put({ kind: 'note', id: 'a', version: 1, queuedAt: 1, held: true })
+    await legacy.table('serverRevisions').put({ kind: 'note', id: 'a', revision: 4 })
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-conflicts')
+    expect((await upgraded.notes.get('a'))?.title).toBe('Kept')
+    expect(await upgraded.pending.get(['note', 'a'])).toMatchObject({ held: true })
+    expect(await upgraded.serverRevisions.get(['note', 'a'])).toMatchObject({ revision: 4 })
+    expect(await upgraded.conflicts.count()).toBe(0)
+    await upgraded.delete()
+  })
+})

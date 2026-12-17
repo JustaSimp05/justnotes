@@ -1,7 +1,13 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Folder } from '../folders/types'
 import type { NoteImage } from '../images/types'
-import type { ChangeKind, PendingChange, ServerRevision, SyncStateEntry } from '../sync/types'
+import type {
+  ChangeKind,
+  ConflictRecord,
+  PendingChange,
+  ServerRevision,
+  SyncStateEntry,
+} from '../sync/types'
 import type { Note } from './types'
 
 export class JustNotesDatabase extends Dexie {
@@ -11,6 +17,7 @@ export class JustNotesDatabase extends Dexie {
   pending!: Table<PendingChange, [ChangeKind, string]>
   syncState!: EntityTable<SyncStateEntry, 'key'>
   serverRevisions!: Table<ServerRevision, [ChangeKind, string]>
+  conflicts!: Table<ConflictRecord, [ChangeKind, string]>
 
   constructor(name = 'justnotes') {
     super(name)
@@ -44,6 +51,10 @@ export class JustNotesDatabase extends Dexie {
     // The revision of each note and folder that this device last saw on the server.
     this.version(6).stores({
       serverRevisions: '[kind+id]',
+    })
+    // The version of the server of each note or folder that changed on two devices.
+    this.version(7).stores({
+      conflicts: '[kind+id]',
     })
   }
 }

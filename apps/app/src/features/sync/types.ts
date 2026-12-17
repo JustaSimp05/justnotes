@@ -1,3 +1,6 @@
+import type { Folder } from '../folders/types'
+import type { Note } from '../notes/types'
+
 export type ChangeKind = 'note' | 'folder'
 
 // A note or a folder that changed on this device and has not been sent yet. There is one per
@@ -27,3 +30,19 @@ export type SyncStateEntry = {
   key: string
   value: string
 }
+
+type ConflictBase = {
+  id: string
+  // The revision of the server that this is the copy of.
+  remoteRevision: number
+  // The device that wrote that version, when it is known.
+  remoteDevice: { id: string | null; name: string | null }
+  detectedAt: number
+}
+
+// A note or a folder that changed on this device and on the server without either knowing about
+// the other. The version of this device stays where it is; this is the full version of the server,
+// kept so the user can see both and decide. Nothing is ever overwritten or deleted on its own.
+export type ConflictRecord =
+  | (ConflictBase & { kind: 'note'; remote: Note })
+  | (ConflictBase & { kind: 'folder'; remote: Folder })

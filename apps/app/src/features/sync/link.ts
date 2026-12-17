@@ -52,7 +52,7 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
   const account = accountKey(email)
   await db.transaction(
     'rw',
-    [db.notes, db.folders, db.pending, db.serverRevisions, db.syncState],
+    [db.notes, db.folders, db.pending, db.serverRevisions, db.syncState, db.conflicts],
     async () => {
       const linked = await db.syncState.get(LINKED_KEY)
       if (linked?.value === account) return
@@ -60,6 +60,8 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
       await db.serverRevisions.clear()
       await db.syncState.bulkDelete([NOTES_CURSOR_KEY, FOLDERS_CURSOR_KEY])
       await db.pending.clear()
+      // The versions kept for conflicts belonged to the other account too.
+      await db.conflicts.clear()
       await enqueueEverything(now)
       await db.syncState.put({ key: LINKED_KEY, value: account })
       await db.syncState.delete(DECLINED_KEY)

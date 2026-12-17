@@ -2,10 +2,10 @@ import { db } from '../notes/db'
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
 import { FOLDERS_CURSOR_KEY, NOTES_CURSOR_KEY } from './link'
-import { holdChange } from './pending'
+import { recordFolderConflict, recordNoteConflict } from './conflicts'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
-import type { RemoteFolder, RemoteMeta, RemoteNote } from './rows'
+import type { RemoteFolder, RemoteNote } from './rows'
 import type { ChangeKind } from './types'
 
 // How many rows are asked for at a time.
@@ -58,12 +58,13 @@ type Outcome = 'applied' | 'conflict' | 'skipped'
 // does is written down as a change to send, because the server already has it.
 async function applyOne<T extends Note | Folder>(
   kind: ChangeKind,
+  remote: RemoteNote | RemoteFolder,
   incoming: T,
-  meta: RemoteMeta,
   read: (id: string) => Promise<T | undefined>,
   write: (item: T) => Promise<unknown>,
   same: (a: T, b: T) => boolean,
 ): Promise<Outcome> {
+  const meta = remote.meta
   const known = await db.serverRevisions.get([kind, incoming.id])
   // Already seen: it is what this device sent, or an old repeat.
   if (known && meta.revision <= known.revision) return 'skipped'
@@ -82,11 +83,14 @@ async function applyOne<T extends Note | Folder>(
     // Both have the same content: there is nothing to send any more.
     await remember()
     await db.pending.delete([kind, incoming.id])
+    await db.conflicts.delete([kind, incoming.id])
     return 'skipped'
   }
   // This device has unsent changes and the server has others. Neither is overwritten: this
   // device keeps its own, and the change is held until the conflict is solved.
-  await holdChange(kind, incoming.id)
+  // The version of the server is kept, replacing an older copy of it if there was one.
+  if ('note' in remote) await recordNoteConflict(remote)
+  else await recordFolderConflict(remote)
   return 'conflict'
 }
 
@@ -107,7 +111,7 @@ async function pullTable<T extends RemoteNote | RemoteFolder>(
     const last = Math.max(...page.map((row) => row.meta.changeSeq))
     await db.transaction(
       'rw',
-      [db.notes, db.folders, db.pending, db.serverRevisions, db.syncState],
+      [db.notes, db.folders, db.pending, db.serverRevisions, db.syncState, db.conflicts],
       async () => {
         for (const row of page) {
           const outcome = await apply(row)
@@ -135,8 +139,8 @@ export async function pullChanges(remote: RemoteStore): Promise<PullSummary> {
       (row) =>
         applyOne(
           'folder',
+          row,
           row.folder,
-          row.meta,
           (id) => db.folders.get(id),
           (folder) => db.folders.put(folder),
           sameFolder,
@@ -149,8 +153,8 @@ export async function pullChanges(remote: RemoteStore): Promise<PullSummary> {
       (row) =>
         applyOne(
           'note',
+          row,
           row.note,
-          row.meta,
           (id) => db.notes.get(id),
           (note) => db.notes.put(note),
           sameNote,
