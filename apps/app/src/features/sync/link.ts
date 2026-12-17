@@ -17,6 +17,7 @@ export const FILES_TO_REMOVE_KEY = 'filesToRemove'
 export const NOTES_CURSOR_KEY = 'cursor.notes'
 export const FOLDERS_CURSOR_KEY = 'cursor.folders'
 export const IMAGES_CURSOR_KEY = 'cursor.images'
+export const PURGES_CURSOR_KEY = 'cursor.purges'
 
 export type LinkGate =
   // This device is already linked to this account: changes go and come as usual.

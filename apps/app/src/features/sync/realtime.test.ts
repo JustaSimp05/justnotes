@@ -207,7 +207,7 @@ describe('createSupabaseChangeFeed', () => {
     expect(broken.order).toEqual(['subscribe'])
   })
 
-  it('listens to the three tables of the account', async () => {
+  it('listens to the tables of the account, and to the marks of the notes deleted for good', async () => {
     const fake = fakeClient()
     createSupabaseChangeFeed(fake.client).listen(() => {})
     await ready()
@@ -215,6 +215,7 @@ describe('createSupabaseChangeFeed', () => {
       'notes',
       'folders',
       'images',
+      'purged_notes',
     ])
   })
 

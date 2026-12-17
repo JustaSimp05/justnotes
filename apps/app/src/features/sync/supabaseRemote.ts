@@ -1,6 +1,6 @@
 import { RemoteError } from './remote'
 import type { PurgeResult, PushResult, RemoteStore } from './remote'
-import { parseFolderRow, parseImageRow, parseNoteRow } from './rows'
+import { parseFolderRow, parseImageRow, parseNoteRow, parsePurgeRow } from './rows'
 
 type RpcAnswer = {
   data: unknown
@@ -13,7 +13,7 @@ export type RpcClient = {
   rpc: (name: string, args: Record<string, unknown>) => Promise<RpcAnswer>
   // The rows of a table whose place in the order of changes is after `afterSeq`, oldest first.
   rows: (
-    table: 'notes' | 'folders' | 'images',
+    table: 'notes' | 'folders' | 'images' | 'purged_notes',
     afterSeq: number,
     limit: number,
   ) => Promise<RpcAnswer>
@@ -189,6 +189,10 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
       const data = await call(() => client.rows('notes', afterSeq, limit))
       // A row that is not valid is left out instead of stopping everything.
       return readRows(data).map(parseNoteRow).filter(present)
+    },
+    async pullPurges(afterSeq, limit) {
+      const data = await call(() => client.rows('purged_notes', afterSeq, limit))
+      return readRows(data).map(parsePurgeRow).filter(present)
     },
     async pullFolders(afterSeq, limit) {
       const data = await call(() => client.rows('folders', afterSeq, limit))

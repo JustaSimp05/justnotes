@@ -6,6 +6,7 @@ import type {
   RemoteFolder,
   RemoteImage,
   RemoteNote,
+  RemotePurge,
 } from './rows'
 
 // The answer to sending a note or a folder.
@@ -57,6 +58,9 @@ export type RemoteStore = {
   // "deleted or not" and answers with the picture as it is there after the call.
   pushImage: (row: ImageUpload) => Promise<RemoteImage>
   pullImages: (afterSeq: number, limit: number) => Promise<RemoteImage[]>
+  // The notes that were deleted for good on some device after that place in the order of
+  // changes, oldest first, at most `limit`.
+  pullPurges: (afterSeq: number, limit: number) => Promise<RemotePurge[]>
   // Removes from the storage the files of the pictures of notes that were deleted for good. It
   // goes through the whole list. Returns 0 when none is left, or 1 when it stopped before the end
   // and has to be called again.

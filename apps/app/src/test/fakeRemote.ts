@@ -1,7 +1,7 @@
 import { RemoteError } from '../features/sync/remote'
 import type { PurgeResult, PushResult, RemoteStore } from '../features/sync/remote'
 import { parseFolderRow, parseImageRow, parseNoteRow } from '../features/sync/rows'
-import type { RemoteFolder, RemoteImage, RemoteNote } from '../features/sync/rows'
+import type { RemoteFolder, RemoteImage, RemoteNote, RemotePurge } from '../features/sync/rows'
 import type { FolderUpload, ImageUpload, NoteUpload } from '../features/sync/rows'
 
 type Stored<T> = T & { user_id: string; revision: number; change_seq: number }
@@ -16,7 +16,7 @@ export function createFakeRemote() {
   // The files of the pictures, by picture id.
   const files = new Map<string, Blob>()
   // The notes deleted for good, and the files of their pictures that are still to be removed.
-  const purgedNotes = new Set<string>()
+  const purgedNotes = new Map<string, { change_seq: number }>()
   const purgedFiles = new Set<string>()
   let seq = 0
   const state = {
@@ -149,6 +149,14 @@ export function createFakeRemote() {
     async pullImages(afterSeq, limit): Promise<RemoteImage[]> {
       return changesAfter(images, afterSeq, limit, parseImageRow)
     },
+    async pullPurges(afterSeq, limit): Promise<RemotePurge[]> {
+      check()
+      return [...purgedNotes.entries()]
+        .filter(([, mark]) => mark.change_seq > afterSeq)
+        .sort((a, b) => a[1].change_seq - b[1].change_seq)
+        .slice(0, limit)
+        .map(([id, mark]) => ({ id, changeSeq: mark.change_seq }))
+    },
     async removePurgedFiles() {
       check()
       for (const id of purgedFiles) files.delete(id)
@@ -174,7 +182,7 @@ export function createFakeRemote() {
         }
         notes.delete(id)
       }
-      purgedNotes.add(id)
+      if (!purgedNotes.has(id)) purgedNotes.set(id, { change_seq: ++seq })
       if (state.loseAnswerOnCall === call) throw new RemoteError('offline', 'answer lost')
       return { status: 'purged' }
     },

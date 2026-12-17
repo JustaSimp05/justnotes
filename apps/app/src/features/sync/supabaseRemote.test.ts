@@ -114,6 +114,21 @@ describe('createSupabaseRemote pulling', () => {
     expect(result[0].meta).toEqual({ revision: 4, changeSeq: 9 })
   })
 
+  it('asks for the marks of the notes deleted for good and leaves out the invalid ones', async () => {
+    const client = rowsClient({
+      data: [
+        { id: 'n1', user_id: 'u', purged_at: 5, change_seq: 12 },
+        { id: 'n2' },
+        { change_seq: 3 },
+      ],
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(client).pullPurges(4, 50)
+    expect(client.rows).toHaveBeenCalledWith('purged_notes', 4, 50)
+    expect(result).toEqual([{ id: 'n1', changeSeq: 12 }])
+  })
+
   it('asks for the folders', async () => {
     const client = rowsClient({
       data: [{ ...toFolderRow(folder, device), ...server }],
