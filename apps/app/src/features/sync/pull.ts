@@ -1,7 +1,8 @@
 import { db } from '../notes/db'
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
-import { FOLDERS_CURSOR_KEY, IMAGES_CURSOR_KEY, NOTES_CURSOR_KEY } from './link'
+import { listAllNoteImages } from '../images/storage'
+import { FOLDERS_CURSOR_KEY, IMAGES_CURSOR_KEY, NOTES_CURSOR_KEY, PURGES_CURSOR_KEY } from './link'
 import { recordFolderConflict, recordNoteConflict } from './conflicts'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
@@ -204,6 +205,46 @@ async function pullImageTable(remote: RemoteStore, summary: PullSummary): Promis
   }
 }
 
+// Drops a note that was deleted for good on another device. Only a note that is in the trash here
+// and has nothing waiting to be sent is dropped: a note that is alive here, or that was changed
+// here and not sent yet, is the work of the user and is never deleted on its own.
+async function applyPurge(id: string): Promise<boolean> {
+  const note = await db.notes.get(id)
+  if (!note || note.deletedAt === null) return false
+  if (await db.pending.get(['note', id])) return false
+  for (const image of await listAllNoteImages(id)) {
+    await db.images.delete(image.id)
+    await db.pending.delete(['image', image.id])
+  }
+  await db.notes.delete(id)
+  await db.conflicts.delete(['note', id])
+  return true
+}
+
+async function pullPurgeTable(remote: RemoteStore, summary: PullSummary): Promise<void> {
+  const saved = await db.syncState.get(PURGES_CURSOR_KEY)
+  let cursor = Number(saved?.value ?? 0)
+  let after = Math.max(0, cursor - PULL_OVERLAP)
+  for (;;) {
+    const page = await remote.pullPurges(after, PULL_PAGE_SIZE)
+    if (page.length === 0) return
+    const last = Math.max(...page.map((row) => row.changeSeq))
+    await db.transaction(
+      'rw',
+      [db.notes, db.images, db.pending, db.conflicts, db.syncState],
+      async () => {
+        for (const row of page) {
+          if (await applyPurge(row.id)) summary.applied += 1
+        }
+        cursor = Math.max(cursor, last)
+        await db.syncState.put({ key: PURGES_CURSOR_KEY, value: String(cursor) })
+      },
+    )
+    after = last
+    if (page.length < PULL_PAGE_SIZE) return
+  }
+}
+
 // Brings to this device what changed in the account. A thing that changed here and there is never
 // overwritten: it is held back (see applyOne). If the connection fails in the middle, what was
 // applied stays, the place it got to is saved, and the next time goes on from there.
@@ -238,6 +279,9 @@ export async function pullChanges(remote: RemoteStore): Promise<PullSummary> {
         ),
       summary,
     )
+    // The notes deleted for good on other devices, before the pictures so none is downloaded for a
+    // note that is going away.
+    await pullPurgeTable(remote, summary)
     // Pictures last, so the notes that show them are already here.
     await pullImageTable(remote, summary)
   } catch (error) {

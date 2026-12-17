@@ -6,6 +6,7 @@ import {
   addImageFromFile,
   deleteImage,
   deleteNoteImages,
+  restoreNoteImages,
   undeleteImage,
 } from './operations'
 import { getImage, listNoteImages } from './storage'
@@ -105,5 +106,35 @@ describe('addImageFromFile', () => {
       addImageFromFile('n1', new Blob(['t'], { type: 'text/plain' }), decoder),
     ).rejects.toMatchObject({ code: 'not-image' })
     expect(await db.images.count()).toBe(0)
+  })
+})
+
+describe('restoreNoteImages', () => {
+  it('brings back the pictures that were deleted together with the note', async () => {
+    const a = await addImage(input('n1'))
+    const b = await addImage(input('n1'))
+    await deleteNoteImages('n1', 9000)
+    const restored = await restoreNoteImages('n1', 9000, 12000)
+    expect(restored.map((image) => image.id).sort()).toEqual([a.id, b.id].sort())
+    expect(await listNoteImages('n1')).toHaveLength(2)
+    expect((await getImage(a.id))?.updatedAt).toBe(12000)
+  })
+
+  it('keeps removed a picture that the user removed on its own before', async () => {
+    const early = await addImage(input('n1'))
+    await deleteImage(early.id, 1000)
+    const alive = await addImage(input('n1'))
+    await deleteNoteImages('n1', 9000)
+    const restored = await restoreNoteImages('n1', 9000, 12000)
+    expect(restored.map((image) => image.id)).toEqual([alive.id])
+    expect((await getImage(early.id))?.deletedAt).toBe(1000)
+  })
+
+  it('does not touch the pictures of other notes', async () => {
+    await addImage(input('n1'))
+    const other = await addImage(input('n2'))
+    await deleteNoteImages('n2', 9000)
+    await restoreNoteImages('n1', 9000, 12000)
+    expect((await getImage(other.id))?.deletedAt).toBe(9000)
   })
 })

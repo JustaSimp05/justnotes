@@ -2,8 +2,9 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createFakeRemote } from '../../test/fakeRemote'
 import { db } from '../notes/db'
-import { addNote, editNote } from '../notes/operations'
-import { linkAccount, NOTES_CURSOR_KEY } from './link'
+import { addImage } from '../images/operations'
+import { addNote, deleteNote, editNote } from '../notes/operations'
+import { linkAccount, NOTES_CURSOR_KEY, PURGES_CURSOR_KEY } from './link'
 import { listPending } from './pending'
 import { PULL_OVERLAP, PULL_PAGE_SIZE, pullChanges } from './pull'
 import { pushPending } from './push'
@@ -234,5 +235,88 @@ describe('when it cannot reach the account', () => {
     expect((await pullChanges(server.remote)).stopped).toBe('offline')
     server.state.failWith = new RemoteError('server', 'weird')
     expect((await pullChanges(server.remote)).stopped).toBe('error')
+  })
+})
+
+describe('pullChanges with notes deleted for good on another device', () => {
+  const standIn = { size: 5, type: 'image/png' } as unknown as Blob
+
+  // The note is in the trash here and on the server, as it is after a normal sync.
+  async function trashedEverywhere(id: string) {
+    const server = createFakeRemote()
+    server.writeNote({ ...noteRow(id, 'Old'), deleted_at: 3000, updated_at: 3000 })
+    await pullChanges(server.remote)
+    expect((await db.notes.get(id))?.deletedAt).toBe(3000)
+    return server
+  }
+
+  it('drops the note of the trash and its pictures', async () => {
+    const server = await trashedEverywhere('n1')
+    const image = await addImage({ noteId: 'n1', blob: standIn, width: 1, height: 1 })
+    await db.pending.clear()
+    await server.remote.purgeNote('n1', 3000, 4000, other)
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toMatchObject({ applied: 1, stopped: null })
+    expect(await db.notes.get('n1')).toBeUndefined()
+    expect(await db.images.get(image.id)).toBeUndefined()
+    expect(await listPending()).toEqual([])
+  })
+
+  it('does not touch the other notes', async () => {
+    const server = await trashedEverywhere('n1')
+    server.writeNote(noteRow('n2', 'Keep'))
+    await pullChanges(server.remote)
+    await server.remote.purgeNote('n1', 3000, 4000, other)
+    await pullChanges(server.remote)
+    expect((await db.notes.get('n2'))?.title).toBe('Keep')
+  })
+
+  it('never deletes a note that is alive here', async () => {
+    const server = await trashedEverywhere('n1')
+    // It was brought back from the trash here, and the change was sent.
+    await db.notes.update('n1', { deletedAt: null, updatedAt: 5000 })
+    await server.remote.purgeNote('n1', 3000, 4000, other)
+    const summary = await pullChanges(server.remote)
+    expect(summary.applied).toBe(0)
+    expect((await db.notes.get('n1'))?.deletedAt).toBeNull()
+  })
+
+  it('never deletes a note of the trash that has changes waiting to be sent', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Mine' })
+    await deleteNote(note.id)
+    await server.remote.purgeNote(note.id, 1, 2, other)
+    const summary = await pullChanges(server.remote)
+    expect(summary.applied).toBe(0)
+    expect(await db.notes.get(note.id)).toBeDefined()
+    expect(await listPending()).toHaveLength(1)
+  })
+
+  it('ignores a note that was never on this device', async () => {
+    const server = createFakeRemote()
+    await server.remote.purgeNote('stranger', 1, 2, other)
+    const summary = await pullChanges(server.remote)
+    expect(summary).toMatchObject({ applied: 0, stopped: null })
+    expect((await db.syncState.get(PURGES_CURSOR_KEY))?.value).toBe('1')
+  })
+
+  it('does it once: the same mark seen again changes nothing', async () => {
+    const server = await trashedEverywhere('n1')
+    await server.remote.purgeNote('n1', 3000, 4000, other)
+    await pullChanges(server.remote)
+    expect((await pullChanges(server.remote)).applied).toBe(0)
+  })
+
+  it('remembers where it got to when the connection fails', async () => {
+    const server = await trashedEverywhere('n1')
+    await server.remote.purgeNote('n1', 3000, 4000, other)
+    server.state.failWith = new RemoteError('offline', 'down')
+    expect((await pullChanges(server.remote)).stopped).toBe('offline')
+    expect(await db.notes.get('n1')).toBeDefined()
+    server.state.failWith = null
+    await pullChanges(server.remote)
+    expect(await db.notes.get('n1')).toBeUndefined()
   })
 })

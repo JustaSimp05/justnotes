@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { conflictLabels } from '../../test/conflictLabels'
 import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
+import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
+import { searchLabels } from '../../test/searchLabels'
+import { trashLabels } from '../../test/trashLabels'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
 import { addFolder } from '../folders/operations'
 import { getFolder } from '../folders/storage'
@@ -16,7 +19,7 @@ import type { LockStorage } from '../lock/lockStorage'
 import { db } from './db'
 import { NotesScreen } from './NotesScreen'
 import type { NotesScreenLabels } from './NotesScreen'
-import { addNote } from './operations'
+import { addNote, deleteNote } from './operations'
 import { getNote } from './storage'
 
 const labels: NotesScreenLabels = {
@@ -38,6 +41,9 @@ const labels: NotesScreenLabels = {
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
+  search: searchLabels,
+  trash: trashLabels,
+  profile: profileLabels,
   settings: settingsLabels,
   rail: {
     label: 'Folders',
@@ -117,6 +123,30 @@ async function typePin(pin: string) {
 beforeEach(async () => {
   await db.notes.clear()
   await db.table('folders').clear()
+})
+
+describe('NotesScreen trash with a folder that has a PIN', () => {
+  it('does not show the title of a deleted note of a locked folder', async () => {
+    const user = userEvent.setup()
+    const storage = memoryStorage()
+    const options = { iterations: 1000 }
+    const secret = await addFolder({ name: 'Secret' })
+    await createFolderLockStore(storage, options).setPin(secret.id, '4821')
+    const store = createFolderLockStore(storage, options)
+    const diary = await addNote({ title: 'Diary', folderId: secret.id })
+    await addNote({ title: 'Loose' })
+    await deleteNote(diary.id)
+    render(
+      <FolderLockProvider store={store}>
+        <NotesScreen labels={labels} />
+      </FolderLockProvider>,
+    )
+    await screen.findByRole('button', { name: 'Loose' })
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    expect(within(trash).queryByText('Diary')).not.toBeInTheDocument()
+  })
 })
 
 describe('NotesScreen with a folder that has a PIN', () => {
@@ -272,5 +302,31 @@ describe('NotesScreen with a folder that has a PIN', () => {
       expect(await screen.findByRole('button', { name: 'Open (Locked)' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Shopping' })).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('NotesScreen searching with a folder that has a PIN', () => {
+  it('never finds the notes of a locked folder, not even by their text', async () => {
+    const user = userEvent.setup()
+    await openApp()
+    await user.type(screen.getByRole('searchbox'), 'diary')
+    expect(await screen.findByText('No notes found')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Diary/ })).not.toBeInTheDocument()
+  })
+
+  it('finds them once the folder is open, and loses them when it is locked again', async () => {
+    const user = userEvent.setup()
+    await openApp()
+    await user.click(screen.getByRole('button', { name: 'Secret (Locked)' }))
+    await typePin('4821')
+    await user.type(screen.getByRole('searchbox'), 'diary')
+    expect(await screen.findByRole('button', { name: /Diary/ })).toBeInTheDocument()
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Secret' }), {
+      clientX: 100,
+      clientY: 50,
+    })
+    const menu = await screen.findByRole('menu', { name: 'Folder options' })
+    await user.click(within(menu).getByRole('menuitem', { name: 'Lock now' }))
+    expect(await screen.findByText('No notes found')).toBeInTheDocument()
   })
 })

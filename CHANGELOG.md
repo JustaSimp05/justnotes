@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.0-alpha.1] - 2026-12-17
+
+### Added
+
+- Profile menu: the gear of the settings is now a profile icon (the initial of the email, or a generic person when there is no account). Its menu has Settings, Trash and Sync now.
+- Trash: the deleted notes can be seen in a window, restored with the pictures that went with them, or deleted for good, one by one or all at once. Both ask first. The note of a folder with a PIN does not show its title in the trash.
+- A note that has been in the trash for 30 days is deleted for good, when the app opens and every hour while it is open, with no internet needed. Each note says when it goes.
+- Deleting for good follows the account: the other devices drop the note from their trash, the files of its pictures are removed from the storage, and a device that was offline cannot bring the note back. A note that is alive on a device is never deleted because of this: if the server cannot take it any more, it is kept as a new note with all its text and pictures.
+- Search: a box over the list of notes that looks in the title and in the text of every note, whatever folder is open, with no internet needed. Capital letters and accents do not matter, a part of a word is enough, and with several words a note needs all of them. The best matches come first, each result shows its folder and the part of its text where the words are, with the words marked.
+- Ctrl+F (Cmd+F on a Mac) goes to the search box.
+
+### Changed
+
+- The database moves to version 8 to hold the notes deleted for good that wait to be sent. Existing notes, folders and pictures are kept.
+- The message to delete a note now says that it goes to the trash.
+- The notes of a folder with a PIN never show up in a search while the folder is locked.
+
+### Notes
+
+- Run `supabase/migrations/005_purge.sql` once in the SQL editor of the Supabase project (after 001 to 004). It is safe to run again.
+- A device that was offline and adds a picture to a note that was deleted for good may leave a file in the storage. The data is refused.
+- The 30 days are counted with the clock of the device.
+
 ## [0.6.0-alpha.1] - 2026-12-17
 
 ### Added

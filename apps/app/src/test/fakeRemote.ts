@@ -1,7 +1,7 @@
 import { RemoteError } from '../features/sync/remote'
-import type { PushResult, RemoteStore } from '../features/sync/remote'
+import type { PurgedAnswer, PurgeResult, PushResult, RemoteStore } from '../features/sync/remote'
 import { parseFolderRow, parseImageRow, parseNoteRow } from '../features/sync/rows'
-import type { RemoteFolder, RemoteImage, RemoteNote } from '../features/sync/rows'
+import type { RemoteFolder, RemoteImage, RemoteNote, RemotePurge } from '../features/sync/rows'
 import type { FolderUpload, ImageUpload, NoteUpload } from '../features/sync/rows'
 
 type Stored<T> = T & { user_id: string; revision: number; change_seq: number }
@@ -15,6 +15,9 @@ export function createFakeRemote() {
   const images = new Map<string, Stored<ImageUpload>>()
   // The files of the pictures, by picture id.
   const files = new Map<string, Blob>()
+  // The notes deleted for good, and the files of their pictures that are still to be removed.
+  const purgedNotes = new Map<string, { change_seq: number }>()
+  const purgedFiles = new Set<string>()
   let seq = 0
   const state = {
     // When set, every call fails with this error, as if the connection was lost.
@@ -92,6 +95,7 @@ export function createFakeRemote() {
     async pushNote(row, base) {
       check()
       const call = state.calls
+      if (purgedNotes.has(row.id)) return { status: 'purged' }
       return answer(call, push(notes, row, base, noteKeys), parseNoteRow)
     },
     async pushFolder(row, base) {
@@ -118,9 +122,10 @@ export function createFakeRemote() {
     },
     // Follows sync_push_image: a new picture is written as it is; an existing one only changes
     // "deleted or not", and only when the change is more recent.
-    async pushImage(row): Promise<RemoteImage> {
+    async pushImage(row): Promise<RemoteImage | PurgedAnswer> {
       check()
       const call = state.calls
+      if (purgedNotes.has(row.note_id)) return { status: 'purged' }
       const found = images.get(row.id)
       let stored = found
       if (!found) {
@@ -146,6 +151,43 @@ export function createFakeRemote() {
     async pullImages(afterSeq, limit): Promise<RemoteImage[]> {
       return changesAfter(images, afterSeq, limit, parseImageRow)
     },
+    async pullPurges(afterSeq, limit): Promise<RemotePurge[]> {
+      check()
+      return [...purgedNotes.entries()]
+        .filter(([, mark]) => mark.change_seq > afterSeq)
+        .sort((a, b) => a[1].change_seq - b[1].change_seq)
+        .slice(0, limit)
+        .map(([id, mark]) => ({ id, changeSeq: mark.change_seq }))
+    },
+    async removePurgedFiles() {
+      check()
+      for (const id of purgedFiles) files.delete(id)
+      purgedFiles.clear()
+      return 0
+    },
+    // Follows sync_purge_note.
+    async purgeNote(id, deletedAt): Promise<PurgeResult> {
+      check()
+      const call = state.calls
+      const found = notes.get(id)
+      if (found) {
+        if (found.deleted_at === null && found.updated_at >= deletedAt) {
+          const remote = parseNoteRow(found)
+          if (remote === null) throw new RemoteError('server', 'bad row')
+          return { status: 'not-deleted', remote }
+        }
+        for (const [imageId, image] of images) {
+          if (image.note_id === id) {
+            images.delete(imageId)
+            purgedFiles.add(imageId)
+          }
+        }
+        notes.delete(id)
+      }
+      if (!purgedNotes.has(id)) purgedNotes.set(id, { change_seq: ++seq })
+      if (state.loseAnswerOnCall === call) throw new RemoteError('offline', 'answer lost')
+      return { status: 'purged' }
+    },
   }
 
   return {
@@ -155,6 +197,8 @@ export function createFakeRemote() {
     folders,
     images,
     files,
+    purgedNotes,
+    purgedFiles,
     // Another device writes a note straight into the server, as the SQL would.
     writeNote(row: NoteUpload) {
       const found = notes.get(row.id)

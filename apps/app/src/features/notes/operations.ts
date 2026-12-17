@@ -1,8 +1,10 @@
-import { deleteNoteImages } from '../images/operations'
+import { deleteNoteImages, restoreNoteImages } from '../images/operations'
+import { listAllNoteImages } from '../images/storage'
 import { getFolder } from '../folders/storage'
+import { expiresAt } from '../trash/retention'
 import { db } from './db'
-import { createNote, markNoteDeleted, moveNote, updateNote } from './note'
-import { getNote, saveNote } from './storage'
+import { createNote, markNoteDeleted, markNoteRestored, moveNote, updateNote } from './note'
+import { getNote, listDeletedNotes, saveNote } from './storage'
 import type { NewNoteInput, Note, NoteInput } from './types'
 
 export async function addNote(input: NewNoteInput = {}): Promise<Note> {
@@ -50,4 +52,80 @@ export async function deleteNote(id: string, now: number = Date.now()): Promise<
     await deleteNoteImages(id, now)
     return deleted
   })
+}
+
+// Takes a note out of the trash, with the pictures that went with it. It goes back to its folder,
+// or to the top level when that folder was deleted in the meantime.
+export async function restoreNote(id: string, now: number = Date.now()): Promise<Note | undefined> {
+  return db.transaction('rw', db.notes, db.folders, db.images, db.pending, async () => {
+    const note = await getNote(id)
+    if (!note || note.deletedAt === null) return undefined
+    let folderId = note.folderId
+    if (folderId !== null) {
+      const folder = await getFolder(folderId)
+      if (!folder || folder.deletedAt !== null) folderId = null
+    }
+    await restoreNoteImages(id, note.deletedAt, now)
+    const restored = markNoteRestored(note, folderId, now)
+    await saveNote(restored)
+    return restored
+  })
+}
+
+// Deletes a note that is in the trash for good, with all its pictures, and forgets what was waiting
+// to be sent about them. A note that is not in the trash is never touched. What the device knows of
+// the revisions of the server is kept, so the same version coming back from the server is not
+// taken as new.
+// Returns false when there was nothing to delete.
+export async function purgeNote(id: string, now: number = Date.now()): Promise<boolean> {
+  return db.transaction(
+    'rw',
+    [db.notes, db.images, db.pending, db.conflicts, db.purges],
+    async () => {
+      const note = await getNote(id)
+      if (!note || note.deletedAt === null) return false
+      const images = await listAllNoteImages(id)
+      // The server is told on the next sync.
+      await db.purges.put({
+        id,
+        deletedAt: note.deletedAt,
+        purgedAt: now,
+        imageIds: images.map((image) => image.id),
+      })
+      for (const image of images) {
+        await db.images.delete(image.id)
+        await db.pending.delete(['image', image.id])
+      }
+      await db.notes.delete(id)
+      await db.pending.delete(['note', id])
+      await db.conflicts.delete(['note', id])
+      return true
+    },
+  )
+}
+
+// Deletes for good every note that is in the trash. Returns how many there were.
+export async function emptyTrash(now: number = Date.now()): Promise<number> {
+  const deleted = await listDeletedNotes()
+  let count = 0
+  for (const note of deleted) {
+    if (await purgeNote(note.id, now)) count += 1
+  }
+  return count
+}
+
+// Deletes for good the notes that have been in the trash for too long (see TRASH_DAYS). Returns how
+// many there were.
+export async function purgeExpiredNotes(now: number = Date.now()): Promise<number> {
+  let count = 0
+  for (const note of await listDeletedNotes()) {
+    if (
+      note.deletedAt !== null &&
+      expiresAt(note.deletedAt) <= now &&
+      (await purgeNote(note.id, now))
+    ) {
+      count += 1
+    }
+  }
+  return count
 }

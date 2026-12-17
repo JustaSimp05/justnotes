@@ -5,6 +5,9 @@ import type { MenuItem } from '../../components/ui/ContextMenu'
 import { getDraggedNoteId, isNoteDrag, setDraggedNote } from '../folders/noteDrag'
 import type { Folder } from '../folders/types'
 import type { LanguageCode } from '../../i18n/languages'
+import { contentToPlainText } from '../editor/content'
+import { Highlighted } from '../search/Highlighted'
+import { matchSnippet } from '../search/search'
 import { formatNoteDate, notePreview } from './noteOrder'
 import type { Note } from './types'
 import { useNow } from './useNow'
@@ -39,6 +42,11 @@ export type NoteSidebarListProps = {
   labels: NoteSidebarListLabels
   // Without it, each note shows only its title.
   preview?: NoteListPreview
+  // Shows the folder of each note under its title (for lists that mix folders, like a search).
+  showFolder?: boolean
+  // The words of a search (as parseQuery gives them): they are marked in the titles, and each note
+  // shows the part of its text where they are.
+  highlight?: readonly string[]
   onSelect: (noteId: string) => void
   onMoveToFolder: (noteId: string, folderId: string | null) => void
   onDeleteNote: (noteId: string) => void
@@ -55,6 +63,8 @@ export function NoteSidebarList({
   conflictIds,
   labels,
   preview,
+  showFolder = false,
+  highlight = [],
   onSelect,
   onMoveToFolder,
   onDeleteNote,
@@ -65,6 +75,12 @@ export function NoteSidebarList({
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dropTargetId, setDropTargetId] = useState<string | null>(null)
 
+  const folderNames = new Map(
+    folders.map((folder) => [
+      folder.id,
+      folder.name.trim() === '' ? labels.unnamedFolder : folder.name,
+    ]),
+  )
   const menuNote = menu ? notes.find((note) => note.id === menu.noteId) : undefined
 
   function buildItems(note: Note): MenuItem[] {
@@ -157,6 +173,10 @@ export function NoteSidebarList({
           const selected = note.id === selectedId
           const inConflict = conflictIds?.has(note.id) ?? false
           const title = note.title.trim() === '' ? labels.untitled : note.title
+          const titleView =
+            note.title.trim() === '' ? title : <Highlighted text={title} terms={highlight} />
+          const snippet =
+            highlight.length > 0 ? matchSnippet(contentToPlainText(note.content), highlight) : null
           return (
             <li
               key={note.id}
@@ -185,19 +205,35 @@ export function NoteSidebarList({
               >
                 {preview ? (
                   <>
-                    <span className="block truncate font-medium">{title}</span>
+                    <span className="block truncate font-medium">{titleView}</span>
                     <span className="flex gap-2 text-xs text-ink-muted">
                       <span className="shrink-0">
                         {formatNoteDate(note[preview.dateField], now, preview.language)}
                       </span>
                       <span dir="auto" className="truncate">
-                        {notePreview(note.content)}
+                        {snippet ? (
+                          <Highlighted text="" terms={highlight} segments={snippet} />
+                        ) : (
+                          notePreview(note.content)
+                        )}
                       </span>
                     </span>
                   </>
                 ) : (
-                  <span className="block truncate">{title}</span>
+                  <>
+                    <span className="block truncate">{titleView}</span>
+                    {snippet ? (
+                      <span dir="auto" className="block truncate text-xs text-ink-muted">
+                        <Highlighted text="" terms={highlight} segments={snippet} />
+                      </span>
+                    ) : null}
+                  </>
                 )}
+                {showFolder && note.folderId !== null && folderNames.has(note.folderId) ? (
+                  <span dir="auto" className="block truncate text-xs text-ink-muted">
+                    {folderNames.get(note.folderId)}
+                  </span>
+                ) : null}
                 {inConflict ? (
                   <span className="mt-1 inline-block rounded border border-conflict bg-conflict-soft px-1.5 text-xs font-medium">
                     {labels.conflict}

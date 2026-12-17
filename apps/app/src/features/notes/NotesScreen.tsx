@@ -15,6 +15,9 @@ import { groupNotesIntoFolder } from '../folders/groupNotes'
 import { deleteFolder } from '../folders/operations'
 import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
+import { SearchBox } from '../search/SearchBox'
+import type { SearchLabels } from '../search/SearchBox'
+import { createSearchIndex, parseQuery } from '../search/search'
 import { NoteEditor } from './NoteEditor'
 import { NoteSidebarList } from './NoteSidebarList'
 import { sortNotes } from './noteOrder'
@@ -25,14 +28,25 @@ import { folderLockState, hiddenFolderIds } from '../lock/folderLocked'
 import type { FolderLockState } from '../lock/folderLocked'
 import type { LockScreenLabels } from '../lock/LockScreen'
 import { useFolderLocks } from '../lock/useFolderLocks'
-import { SettingsButton } from '../settings/SettingsButton'
+import { ProfileButton } from '../account/ProfileButton'
+import type { ProfileLabels } from '../account/ProfileButton'
 import { SettingsWindow } from '../settings/SettingsWindow'
 import type { SettingsLabels } from '../settings/SettingsWindow'
-import { addNote, deleteNote, editNote, moveNoteToFolder } from './operations'
+import { TrashDialog } from '../trash/TrashDialog'
+import type { TrashLabels } from '../trash/TrashDialog'
+import {
+  addNote,
+  deleteNote,
+  editNote,
+  moveNoteToFolder,
+  purgeNote,
+  emptyTrash,
+  restoreNote,
+} from './operations'
 import { ConflictDialog } from '../sync/ConflictDialog'
 import type { ConflictDialogLabels, ConflictTarget } from '../sync/ConflictDialog'
 import { useConflictIds } from '../sync/useConflicts'
-import { useNotes } from './useNotes'
+import { useDeletedNotes, useNotes } from './useNotes'
 
 type FolderRailLabels = ComponentProps<typeof FolderRail>['labels']
 type NoteListLabels = ComponentProps<typeof NoteSidebarList>['labels']
@@ -79,6 +93,9 @@ export type NotesScreenLabels = {
   lock: LockScreenLabels
   // The PIN of a folder: asking for it, and setting, changing and removing it.
   folderLock: FolderLockLabels
+  search: SearchLabels
+  trash: TrashLabels
+  profile: ProfileLabels
   settings: SettingsLabels
   noteList: Omit<NoteListLabels, 'empty'>
   folderDialogs: FolderDialogLabels
@@ -98,6 +115,7 @@ type FolderDialog =
 
 export function NotesScreen({ labels }: NotesScreenProps) {
   const notes = useNotes()
+  const deletedNotes = useDeletedNotes()
   const language = useLanguage()
   const [noteSort] = useSetting('noteSort')
   const [noteListView] = useSetting('noteListView')
@@ -110,6 +128,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null)
   const [resolving, setResolving] = useState<ConflictTarget | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [trashOpen, setTrashOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  // What was read from the notes is kept between letters typed.
+  const [searchIndex] = useState(createSearchIndex)
+  // When the trash was opened, to count the days left of each note.
+  const [trashOpenedAt, setTrashOpenedAt] = useState(0)
 
   // The sidebar only shows the top-level folders, like the servers of Discord.
   const railFolders = (folders ?? []).filter((folder) => folder.parentId === null)
@@ -133,12 +157,16 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const shownNotes = notes?.filter(
     (note) => note.folderId === null || !hiddenFolders.has(note.folderId),
   )
+  const searching = parseQuery(query).length > 0
+  // A search looks in every note that can be seen, whatever folder is open.
   const visibleNotes = shownNotes
-    ? sortNotes(
-        shownNotes.filter((note) => activeFolderId === null || note.folderId === activeFolderId),
-        noteSort,
-        language,
-      )
+    ? searching
+      ? searchIndex.search(sortNotes(shownNotes, noteSort, language), query).map((hit) => hit.note)
+      : sortNotes(
+          shownNotes.filter((note) => activeFolderId === null || note.folderId === activeFolderId),
+          noteSort,
+          language,
+        )
     : undefined
   const selectedNote = shownNotes?.find((note) => note.id === selectedId)
   // Only what the user can see is counted, so a locked folder does not give itself away.
@@ -215,7 +243,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   return (
     <AppLayout
       menuLabel={labels.menu}
-      sidebar={({ closeSidebar }) => (
+      sidebar={({ closeSidebar, openSidebar }) => (
         <div className="flex min-h-full">
           <div className="flex w-16 shrink-0 border-e border-line">
             <FolderRail
@@ -234,9 +262,13 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               onLockNow={(folder) => folderLocks.lockNow(folder.id)}
               onDropNote={handleDropNoteOnFolder}
               footer={
-                <SettingsButton
-                  label={labels.settings.open}
-                  onClick={() => setSettingsOpen(true)}
+                <ProfileButton
+                  labels={labels.profile}
+                  onOpenSettings={() => setSettingsOpen(true)}
+                  onOpenTrash={() => {
+                    setTrashOpenedAt(Date.now())
+                    setTrashOpen(true)
+                  }}
                 />
               }
               labels={labels.rail}
@@ -244,11 +276,19 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
             <p className="truncate px-1 pt-1 text-lg font-semibold">
-              {activeFolder
-                ? activeFolder.name || labels.noteList.unnamedFolder
-                : labels.rail.allNotes}
+              {searching
+                ? labels.search.results
+                : activeFolder
+                  ? activeFolder.name || labels.noteList.unnamedFolder
+                  : labels.rail.allNotes}
             </p>
             <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
+            <SearchBox
+              value={query}
+              labels={labels.search}
+              onChange={setQuery}
+              onShortcut={openSidebar}
+            />
             {conflictCount > 0 ? (
               <p
                 role="status"
@@ -266,6 +306,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               <NoteSidebarList
                 notes={visibleNotes}
                 folders={openFolders}
+                showFolder={searching}
+                highlight={searching ? parseQuery(query) : undefined}
                 selectedId={selectedId}
                 conflictIds={conflictIds.notes}
                 preview={
@@ -275,7 +317,11 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 }
                 labels={{
                   ...labels.noteList,
-                  empty: activeFolderId === null ? labels.emptyList : labels.emptyFolder,
+                  empty: searching
+                    ? labels.search.noResults
+                    : activeFolderId === null
+                      ? labels.emptyList
+                      : labels.emptyFolder,
                 }}
                 onSelect={(id) => {
                   setSelectedId(id)
@@ -402,6 +448,19 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           onClose={closeFolderDialog}
         />
       ) : null}
+
+      <TrashDialog
+        open={trashOpen}
+        onClose={() => setTrashOpen(false)}
+        notes={deletedNotes}
+        hiddenFolderIds={hiddenFolders}
+        labels={labels.trash}
+        language={language}
+        now={trashOpenedAt}
+        onRestore={(noteId) => void restoreNote(noteId)}
+        onDeleteForever={(noteId) => void purgeNote(noteId)}
+        onEmpty={() => void emptyTrash()}
+      />
 
       <SettingsWindow
         open={settingsOpen}

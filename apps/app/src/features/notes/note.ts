@@ -32,3 +32,12 @@ export function moveNote(note: Note, folderId: string | null, now: number = Date
 export function markNoteDeleted(note: Note, now: number = Date.now()): Note {
   return { ...note, deletedAt: now, updatedAt: now }
 }
+
+// Brings a deleted note back, in the given folder (null is the top level).
+export function markNoteRestored(
+  note: Note,
+  folderId: string | null,
+  now: number = Date.now(),
+): Note {
+  return { ...note, folderId, deletedAt: null, updatedAt: now }
+}

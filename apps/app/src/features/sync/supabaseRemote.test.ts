@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { RemoteError } from './remote'
 import { createSupabaseRemote } from './supabaseRemote'
 import type { RpcClient } from './supabaseRemote'
-import { toFolderRow, toNoteRow } from './rows'
+import { toFolderRow, toImageRow, toNoteRow } from './rows'
 
 const device = { id: 'd1', name: 'Windows' }
 const note = {
@@ -16,6 +16,17 @@ const note = {
 }
 const folder = { id: 'f1', name: 'F', parentId: null, createdAt: 1, updatedAt: 2, deletedAt: null }
 const server = { user_id: 'u', revision: 4, change_seq: 9 }
+const imageInfo = {
+  id: 'i1',
+  noteId: 'n1',
+  mimeType: 'image/png',
+  width: 1,
+  height: 1,
+  createdAt: 1,
+  updatedAt: 2,
+  deletedAt: null,
+  blob: new Blob(['x']),
+}
 
 function client(answer: Awaited<ReturnType<RpcClient['rpc']>> | Error) {
   const rpc = vi.fn(async () => {
@@ -47,6 +58,7 @@ describe('createSupabaseRemote', () => {
       p_base_revision: 3,
     })
     expect(result.status).toBe('saved')
+    if (result.status !== 'saved') throw new Error('not saved')
     expect(result.remote.meta).toEqual({ revision: 4, changeSeq: 9 })
   })
 
@@ -114,6 +126,21 @@ describe('createSupabaseRemote pulling', () => {
     expect(result[0].meta).toEqual({ revision: 4, changeSeq: 9 })
   })
 
+  it('asks for the marks of the notes deleted for good and leaves out the invalid ones', async () => {
+    const client = rowsClient({
+      data: [
+        { id: 'n1', user_id: 'u', purged_at: 5, change_seq: 12 },
+        { id: 'n2' },
+        { change_seq: 3 },
+      ],
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(client).pullPurges(4, 50)
+    expect(client.rows).toHaveBeenCalledWith('purged_notes', 4, 50)
+    expect(result).toEqual([{ id: 'n1', changeSeq: 12 }])
+  })
+
   it('asks for the folders', async () => {
     const client = rowsClient({
       data: [{ ...toFolderRow(folder, device), ...server }],
@@ -147,5 +174,128 @@ describe('createSupabaseRemote pulling', () => {
     expect(await pull({ data: null, error: { message: 'x' }, status: 401 })).toBe('auth')
     expect(await pull({ data: null, error: { message: 'x' }, status: 500 })).toBe('server')
     expect(await pull({ data: { not: 'a list' }, error: null, status: 200 })).toBe('server')
+  })
+})
+
+describe('createSupabaseRemote deleting for good', () => {
+  it('calls the function with the dates and the device and understands "purged"', async () => {
+    const rpc = client({ data: { status: 'purged' }, error: null, status: 200 })
+    const result = await createSupabaseRemote(rpc).purgeNote('n1', 100, 200, device)
+    expect(rpc.rpc).toHaveBeenCalledWith('sync_purge_note', {
+      p_id: 'n1',
+      p_deleted_at: 100,
+      p_purged_at: 200,
+      p_device_id: 'd1',
+      p_device_name: 'Windows',
+    })
+    expect(result).toEqual({ status: 'purged' })
+  })
+
+  it('returns the note when the server did not delete it', async () => {
+    const rpc = client({
+      data: { status: 'not-deleted', row: { ...toNoteRow(note, device), ...server } },
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(rpc).purgeNote('n1', 100, 200, device)
+    expect(result.status).toBe('not-deleted')
+    if (result.status === 'not-deleted') expect(result.remote.note.id).toBe('n1')
+  })
+
+  it('fails with a server error when the answer is not understood', async () => {
+    const rpc = client({ data: { status: 'maybe' }, error: null, status: 200 })
+    expect(await kindOf(createSupabaseRemote(rpc).purgeNote('n1', 1, 2, device))).toBe('server')
+    const noRow = client({ data: { status: 'not-deleted' }, error: null, status: 200 })
+    expect(await kindOf(createSupabaseRemote(noRow).purgeNote('n1', 1, 2, device))).toBe('server')
+  })
+
+  it('says offline when there is no connection', async () => {
+    const rpc = client(new Error('network'))
+    expect(await kindOf(createSupabaseRemote(rpc).purgeNote('n1', 1, 2, device))).toBe('offline')
+  })
+})
+
+describe('createSupabaseRemote removing the files of deleted pictures', () => {
+  const ok = (data: unknown) => ({ data, error: null, status: 200 })
+
+  function filesClient(lists: unknown[][]) {
+    const purgedFiles = vi.fn(async () => {
+      const next = lists.shift() ?? []
+      return ok(next.map((id) => ({ image_id: id })))
+    })
+    const remove = vi.fn(async () => ok([]))
+    const clearPurgedFiles = vi.fn(async () => ok(null))
+    const userId = vi.fn(async () => 'u1')
+    return { purgedFiles, remove, clearPurgedFiles, userId } as unknown as RpcClient & {
+      purgedFiles: ReturnType<typeof vi.fn>
+      remove: ReturnType<typeof vi.fn>
+      clearPurgedFiles: ReturnType<typeof vi.fn>
+      userId: ReturnType<typeof vi.fn>
+    }
+  }
+
+  it('removes the files of the list with the path of the user, and then clears the list', async () => {
+    const rpc = filesClient([['i1', 'i2'], []])
+    const left = await createSupabaseRemote(rpc).removePurgedFiles()
+    expect(left).toBe(0)
+    expect(rpc.remove).toHaveBeenCalledWith(['u1/i1', 'u1/i2'])
+    expect(rpc.clearPurgedFiles).toHaveBeenCalledWith(['i1', 'i2'])
+  })
+
+  it('does nothing when the list is empty', async () => {
+    const rpc = filesClient([[]])
+    expect(await createSupabaseRemote(rpc).removePurgedFiles()).toBe(0)
+    expect(rpc.remove).not.toHaveBeenCalled()
+    expect(rpc.clearPurgedFiles).not.toHaveBeenCalled()
+  })
+
+  it('goes through several groups of files', async () => {
+    const rpc = filesClient([['i1'], ['i2'], []])
+    await createSupabaseRemote(rpc).removePurgedFiles()
+    expect(rpc.remove).toHaveBeenCalledTimes(2)
+    expect(rpc.clearPurgedFiles).toHaveBeenCalledTimes(2)
+  })
+
+  it('says there is more to do when the list never ends', async () => {
+    const lists = Array.from({ length: 50 }, (_, index) => [`i${index}`])
+    const rpc = filesClient(lists)
+    expect(await createSupabaseRemote(rpc).removePurgedFiles()).toBe(1)
+    expect(rpc.remove.mock.calls.length).toBeLessThanOrEqual(20)
+  })
+
+  it('keeps the list when the files could not be removed', async () => {
+    const rpc = filesClient([['i1']])
+    rpc.remove.mockResolvedValue({ data: null, error: { message: 'down' }, status: 0 })
+    expect(await kindOf(createSupabaseRemote(rpc).removePurgedFiles())).toBe('offline')
+    expect(rpc.clearPurgedFiles).not.toHaveBeenCalled()
+  })
+
+  it('says the user must sign in when nobody is signed in', async () => {
+    const rpc = filesClient([['i1']])
+    rpc.userId.mockResolvedValue(null)
+    expect(await kindOf(createSupabaseRemote(rpc).removePurgedFiles())).toBe('auth')
+    expect(rpc.remove).not.toHaveBeenCalled()
+  })
+})
+
+describe('createSupabaseRemote with notes deleted for good', () => {
+  it('understands that a note was deleted for good', async () => {
+    const rpc = client({ data: { status: 'purged' }, error: null, status: 200 })
+    expect(await createSupabaseRemote(rpc).pushNote(toNoteRow(note, device), 1)).toEqual({
+      status: 'purged',
+    })
+  })
+
+  it('understands that the note of a picture was deleted for good', async () => {
+    const rpc = client({ data: { purged: true }, error: null, status: 200 })
+    const row = { ...toImageRow(imageInfo, device) }
+    expect(await createSupabaseRemote(rpc).pushImage(row)).toEqual({ status: 'purged' })
+  })
+
+  it('never takes that answer for a folder', async () => {
+    const rpc = client({ data: { status: 'purged' }, error: null, status: 200 })
+    expect(await kindOf(createSupabaseRemote(rpc).pushFolder(toFolderRow(folder, device), 0))).toBe(
+      'server',
+    )
   })
 })

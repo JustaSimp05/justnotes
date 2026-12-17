@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { conflictLabels } from '../../test/conflictLabels'
 import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
+import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
+import { searchLabels } from '../../test/searchLabels'
+import { trashLabels } from '../../test/trashLabels'
 import { SettingsProvider } from '../settings/SettingsProvider'
 import { createSettingsStore } from '../settings/settingsStore'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
@@ -14,7 +17,7 @@ import { getFolder } from '../folders/storage'
 import { db } from './db'
 import { NotesScreen } from './NotesScreen'
 import type { NotesScreenLabels } from './NotesScreen'
-import { addNote } from './operations'
+import { addNote, deleteNote } from './operations'
 import { getNote, listNotesInFolder } from './storage'
 
 const labels: NotesScreenLabels = {
@@ -36,6 +39,9 @@ const labels: NotesScreenLabels = {
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
+  search: searchLabels,
+  trash: trashLabels,
+  profile: profileLabels,
   settings: settingsLabels,
   rail: {
     label: 'Folders',
@@ -173,6 +179,75 @@ describe('NotesScreen', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
     expect(await screen.findByText('No notes yet')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Ideas/ })).not.toBeInTheDocument()
+  })
+
+  it('sends the deleted note to the trash, and restores it from there', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: /Ideas/ }))
+    await user.click(await screen.findByRole('button', { name: 'Delete note' }))
+    const confirm = await screen.findByRole('dialog', { name: 'Delete this note?' })
+    await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
+    expect(await screen.findByText('No notes yet')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    expect(await within(trash).findByText('Ideas')).toBeInTheDocument()
+    await user.click(within(trash).getByRole('button', { name: 'Restore' }))
+
+    expect(await within(trash).findByText('The trash is empty')).toBeInTheDocument()
+    await user.click(within(trash).getByRole('button', { name: 'Close' }))
+    expect(await screen.findByRole('button', { name: /Ideas/ })).toBeInTheDocument()
+    expect(screen.queryByText('No notes yet')).not.toBeInTheDocument()
+  })
+
+  it('deletes a note for good from the trash, after asking', async () => {
+    const user = userEvent.setup()
+    const note = await addNote({ title: 'Ideas' })
+    await addNote({ title: 'Plans' })
+    await deleteNote(note.id)
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Plans/ })
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    await user.click(await within(trash).findByRole('button', { name: 'Delete forever' }))
+    const ask = await screen.findByRole('dialog', { name: 'Delete this note forever?' })
+    await user.click(within(ask).getByRole('button', { name: 'Delete forever' }))
+    expect(await within(trash).findByText('The trash is empty')).toBeInTheDocument()
+    expect(await getNote(note.id)).toBeUndefined()
+  })
+
+  it('empties the whole trash after asking', async () => {
+    const user = userEvent.setup()
+    const a = await addNote({ title: 'Ideas' })
+    const b = await addNote({ title: 'Plans' })
+    await deleteNote(a.id)
+    await deleteNote(b.id)
+    render(<NotesScreen labels={labels} />)
+    await screen.findByText('No notes yet')
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    await user.click(await within(trash).findByRole('button', { name: 'Empty trash' }))
+    const ask = await screen.findByRole('dialog', { name: 'Empty the trash?' })
+    await user.click(within(ask).getByRole('button', { name: 'Empty trash' }))
+    expect(await within(trash).findByText('The trash is empty')).toBeInTheDocument()
+    expect(await getNote(a.id)).toBeUndefined()
+    expect(await getNote(b.id)).toBeUndefined()
+  })
+
+  it('shows an empty trash when nothing was deleted', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Ideas/ })
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    expect(await within(trash).findByText('The trash is empty')).toBeInTheDocument()
   })
 
   it('keeps the note when the user cancels the deletion', async () => {
@@ -344,10 +419,11 @@ describe('NotesScreen', () => {
     expect(await screen.findByText('No notes yet')).toBeInTheDocument()
   })
 
-  it('opens the settings from the button at the bottom of the rail', async () => {
+  it('opens the settings from the profile menu at the bottom of the rail', async () => {
     const user = userEvent.setup()
     render(<NotesScreen labels={labels} />)
-    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Settings' }))
     expect(await screen.findByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Close' })[0])
     expect(screen.queryByRole('radiogroup', { name: 'Theme' })).not.toBeInTheDocument()
@@ -473,5 +549,157 @@ describe('NotesScreen resolving conflicts', () => {
     render(<NotesScreen labels={labels} />)
     await screen.findByRole('button', { name: 'Plain' })
     expect(screen.queryByRole('button', { name: labels.conflicts.resolve })).not.toBeInTheDocument()
+  })
+})
+
+describe('NotesScreen searching', () => {
+  const titles = () =>
+    screen
+      .getAllByRole('listitem')
+      .map((item) => within(item).getAllByRole('button')[0].textContent ?? '')
+
+  it('filters the list while typing, by title and by text', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Shopping', content: 'buy milk' })
+    await addNote({ title: 'Trip', content: 'book a hotel' })
+    await addNote({ title: 'Milk recipes' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Trip/ })
+    await user.type(screen.getByRole('searchbox', { name: 'Search notes' }), 'MILK')
+    await waitFor(() =>
+      expect(titles().sort()).toEqual([
+        expect.stringMatching(/^Milk recipes/),
+        expect.stringMatching(/^Shopping/),
+      ]),
+    )
+    expect(screen.getByText('Search results')).toBeInTheDocument()
+  })
+
+  it('looks in every folder, not only in the one that is open, and says the folder', async () => {
+    const user = userEvent.setup()
+    const work = await addFolder({ name: 'Work' })
+    await addNote({ title: 'Report', folderId: work.id })
+    await addNote({ title: 'Report at home' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: 'Work' }))
+    expect(titles()).toEqual(['Report'])
+    await user.type(screen.getByRole('searchbox'), 'report')
+    await waitFor(() => expect(titles()).toHaveLength(2))
+    expect(
+      within(screen.getByRole('button', { name: /^Report$|^ReportWork$/ })).getByText('Work'),
+    ).toBeInTheDocument()
+  })
+
+  it('says when nothing was found', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Ideas/ })
+    await user.type(screen.getByRole('searchbox'), 'zzz')
+    expect(await screen.findByText('No notes found')).toBeInTheDocument()
+    expect(screen.queryByText('No notes yet')).not.toBeInTheDocument()
+  })
+
+  it('goes back to the list with the clear button', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas' })
+    await addNote({ title: 'Trip' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Trip/ })
+    await user.type(screen.getByRole('searchbox'), 'trip')
+    await waitFor(() => expect(titles()).toEqual(['Trip']))
+    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+    await waitFor(() => expect(titles().sort()).toEqual(['Ideas', 'Trip']))
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+    expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument()
+  })
+
+  it('clears with Escape', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Ideas/ })
+    await user.type(screen.getByRole('searchbox'), 'zzz{Escape}')
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+    expect(await screen.findByRole('button', { name: /Ideas/ })).toBeInTheDocument()
+  })
+
+  it('treats spaces alone as no search', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Ideas/ })
+    await user.type(screen.getByRole('searchbox'), '   ')
+    expect(screen.queryByText('Search results')).not.toBeInTheDocument()
+    expect(titles()).toEqual(['Ideas'])
+  })
+
+  it('opens a note found by the search', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas', content: 'Buy milk' })
+    await addNote({ title: 'Trip' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Trip/ })
+    await user.type(screen.getByRole('searchbox'), 'milk')
+    await user.click(await screen.findByRole('button', { name: /Ideas/ }))
+    expect(await screen.findByLabelText('Title')).toHaveValue('Ideas')
+  })
+})
+
+describe('NotesScreen showing what was found', () => {
+  it('shows the part of the text where the word is, with the word marked', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas', content: `${'lorem ipsum '.repeat(20)}needle in a haystack` })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Ideas/ })
+    await user.type(screen.getByRole('searchbox'), 'needle')
+    const note = await screen.findByRole('button', { name: /Ideas/ })
+    expect(note).toHaveTextContent(/….*needle in a haystack/)
+    expect(within(note).getByText('needle').tagName).toBe('MARK')
+  })
+
+  it('marks the word in the title too', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Garden plans' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Garden/ })
+    await user.type(screen.getByRole('searchbox'), 'gard')
+    const note = await screen.findByRole('button', { name: /Garden/ })
+    expect(within(note).getByText('Gard').tagName).toBe('MARK')
+  })
+
+  it('shows no marks and no snippet when there is no search', async () => {
+    await addNote({ title: 'Ideas', content: 'Buy milk' })
+    render(<NotesScreen labels={labels} />)
+    const note = await screen.findByRole('button', { name: /Ideas/ })
+    expect(note.querySelector('mark')).toBeNull()
+    expect(note).not.toHaveTextContent('Buy milk')
+  })
+
+  it('falls back to the start of the text when the note was found only by its title', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas', content: 'Buy bread' })
+    const data = new Map<string, string>()
+    const store = createSettingsStore({
+      getItem: (key) => data.get(key) ?? null,
+      setItem: (key, value) => void data.set(key, value),
+    })
+    store.set('noteListView', 'preview')
+    render(
+      <SettingsProvider store={store}>
+        <NotesScreen labels={labels} />
+      </SettingsProvider>,
+    )
+    await screen.findByRole('button', { name: /Ideas/ })
+    await user.type(screen.getByRole('searchbox'), 'ideas')
+    expect(await screen.findByRole('button', { name: /Ideas/ })).toHaveTextContent('Buy bread')
+  })
+
+  it('goes to the box with Ctrl+F', async () => {
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Ideas/ })
+    fireEvent.keyDown(document, { key: 'f', ctrlKey: true })
+    await waitFor(() => expect(screen.getByRole('searchbox')).toHaveFocus())
   })
 })

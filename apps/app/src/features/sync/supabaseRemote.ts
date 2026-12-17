@@ -1,6 +1,6 @@
 import { RemoteError } from './remote'
-import type { PushResult, RemoteStore } from './remote'
-import { parseFolderRow, parseImageRow, parseNoteRow } from './rows'
+import type { PurgedAnswer, PurgeResult, PushResult, RemoteStore } from './remote'
+import { parseFolderRow, parseImageRow, parseNoteRow, parsePurgeRow } from './rows'
 
 type RpcAnswer = {
   data: unknown
@@ -13,7 +13,7 @@ export type RpcClient = {
   rpc: (name: string, args: Record<string, unknown>) => Promise<RpcAnswer>
   // The rows of a table whose place in the order of changes is after `afterSeq`, oldest first.
   rows: (
-    table: 'notes' | 'folders' | 'images',
+    table: 'notes' | 'folders' | 'images' | 'purged_notes',
     afterSeq: number,
     limit: number,
   ) => Promise<RpcAnswer>
@@ -22,6 +22,12 @@ export type RpcClient = {
   // Files of pictures. The path is "<user id>/<picture id>".
   upload: (path: string, file: Blob) => Promise<RpcAnswer>
   download: (path: string) => Promise<RpcAnswer>
+  // The ids of the pictures whose files are waiting to be removed (the server limits the list).
+  purgedFiles: () => Promise<RpcAnswer>
+  // Removes files from the storage. A file that is not there is not an error.
+  remove: (paths: string[]) => Promise<RpcAnswer>
+  // Takes pictures off the list of files to remove.
+  clearPurgedFiles: (ids: string[]) => Promise<RpcAnswer>
 }
 
 // What the storage says when the file was already there.
@@ -51,10 +57,10 @@ async function call(request: () => Promise<RpcAnswer>): Promise<unknown> {
   return answer.data
 }
 
-function readStatus(data: unknown): { status: 'saved' | 'conflict'; row: unknown } {
+function readStatus(data: unknown): { status: 'saved' | 'conflict' | 'purged'; row: unknown } {
   if (typeof data === 'object' && data !== null) {
     const { status, row } = data as { status?: unknown; row?: unknown }
-    if (status === 'saved' || status === 'conflict') return { status, row }
+    if (status === 'saved' || status === 'conflict' || status === 'purged') return { status, row }
   }
   throw new RemoteError('server', 'The server answered something unexpected')
 }
@@ -72,6 +78,31 @@ function readRows(data: unknown): unknown[] {
 
 function present<T>(value: T | null): value is T {
   return value !== null
+}
+
+function readPurge(data: unknown): PurgeResult {
+  if (typeof data === 'object' && data !== null) {
+    const { status, row } = data as { status?: unknown; row?: unknown }
+    if (status === 'purged') return { status }
+    if (status === 'not-deleted') {
+      const remote = parseNoteRow(row)
+      if (remote !== null) return { status, remote }
+    }
+  }
+  throw new RemoteError('server', 'The server answered something unexpected')
+}
+
+// Files are removed in groups; this many groups at most per call, so a round always ends.
+const REMOVE_GROUPS = 20
+
+const purgedAnswer: PurgedAnswer = { status: 'purged' }
+
+function readIds(data: unknown): string[] {
+  return readRows(data)
+    .map((row) =>
+      typeof row === 'object' && row !== null ? (row as { image_id?: unknown }).image_id : null,
+    )
+    .filter((id): id is string => typeof id === 'string')
 }
 
 export function createSupabaseRemote(client: RpcClient): RemoteStore {
@@ -107,6 +138,13 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
     },
     async pushImage(row) {
       const data = await call(() => client.rpc('sync_push_image', { p_row: row }))
+      if (
+        typeof data === 'object' &&
+        data !== null &&
+        (data as { purged?: unknown }).purged === true
+      ) {
+        return purgedAnswer
+      }
       const saved =
         typeof data === 'object' && data !== null ? (data as { row?: unknown }).row : undefined
       const remote = parseImageRow(saved)
@@ -118,11 +156,36 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
       const data = await call(() => client.rows('images', afterSeq, limit))
       return readRows(data).map(parseImageRow).filter(present)
     },
+    async removePurgedFiles() {
+      for (let group = 0; group < REMOVE_GROUPS; group += 1) {
+        const ids = readIds(await call(() => client.purgedFiles()))
+        if (ids.length === 0) return 0
+        const paths = await Promise.all(ids.map(pathOf))
+        await call(() => client.remove(paths))
+        // The list is only cleared after the files are gone, so a failure tries again.
+        await call(() => client.clearPurgedFiles(ids))
+      }
+      // There may be more: the next round goes on.
+      return 1
+    },
+    async purgeNote(id, deletedAt, purgedAt, device) {
+      const data = await call(() =>
+        client.rpc('sync_purge_note', {
+          p_id: id,
+          p_deleted_at: deletedAt,
+          p_purged_at: purgedAt,
+          p_device_id: device.id,
+          p_device_name: device.name,
+        }),
+      )
+      return readPurge(data)
+    },
     async pushNote(row, baseRevision) {
       const data = await call(() =>
         client.rpc('sync_push_note', { p_row: row, p_base_revision: baseRevision }),
       )
       const { status, row: saved } = readStatus(data)
+      if (status === 'purged') return purgedAnswer
       return withRemote(status, parseNoteRow(saved))
     },
     async pushFolder(row, baseRevision) {
@@ -130,12 +193,19 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
         client.rpc('sync_push_folder', { p_row: row, p_base_revision: baseRevision }),
       )
       const { status, row: saved } = readStatus(data)
+      // Only notes are deleted for good: a folder is never answered with that.
+      if (status === 'purged')
+        throw new RemoteError('server', 'The server answered something unexpected')
       return withRemote(status, parseFolderRow(saved))
     },
     async pullNotes(afterSeq, limit) {
       const data = await call(() => client.rows('notes', afterSeq, limit))
       // A row that is not valid is left out instead of stopping everything.
       return readRows(data).map(parseNoteRow).filter(present)
+    },
+    async pullPurges(afterSeq, limit) {
+      const data = await call(() => client.rows('purged_notes', afterSeq, limit))
+      return readRows(data).map(parsePurgeRow).filter(present)
     },
     async pullFolders(afterSeq, limit) {
       const data = await call(() => client.rows('folders', afterSeq, limit))
