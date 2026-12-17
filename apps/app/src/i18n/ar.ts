@@ -234,6 +234,14 @@ export const ar: NotesScreenLabels = {
     deletedOn: (date) => `حُذفت في ${date}`,
     restore: 'استعادة',
     close: 'إغلاق',
+    deleteForever: 'حذف نهائي',
+    deleteForeverTitle: 'حذف هذه الملاحظة نهائيًا؟',
+    deleteForeverMessage: 'ستُحذف الملاحظة وصورها نهائيًا. لا يمكن التراجع عن ذلك.',
+    emptyTrash: 'إفراغ سلة المحذوفات',
+    emptyTrashTitle: 'إفراغ سلة المحذوفات؟',
+    emptyTrashMessage:
+      'ستُحذف جميع الملاحظات في سلة المحذوفات مع صورها نهائيًا. لا يمكن التراجع عن ذلك.',
+    cancel: 'إلغاء',
   },
   profile: {
     open: 'الملف الشخصي والحساب',

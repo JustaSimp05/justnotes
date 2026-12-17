@@ -205,6 +205,14 @@ export const hi: NotesScreenLabels = {
     deletedOn: (date) => `हटाया गया: ${date}`,
     restore: 'बहाल करें',
     close: 'बंद करें',
+    deleteForever: 'हमेशा के लिए हटाएँ',
+    deleteForeverTitle: 'इस नोट को हमेशा के लिए हटाएँ?',
+    deleteForeverMessage: 'नोट और उसकी तस्वीरें हमेशा के लिए हटा दी जाएँगी। इसे वापस नहीं किया जा सकता।',
+    emptyTrash: 'ट्रैश खाली करें',
+    emptyTrashTitle: 'ट्रैश खाली करें?',
+    emptyTrashMessage:
+      'ट्रैश के सभी नोट उनकी तस्वीरों सहित हमेशा के लिए हटा दिए जाएँगे। इसे वापस नहीं किया जा सकता।',
+    cancel: 'रद्द करें',
   },
   profile: {
     open: 'प्रोफ़ाइल और खाता',

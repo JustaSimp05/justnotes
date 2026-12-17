@@ -13,6 +13,8 @@ function deleted(title: string, id: string, deletedAt: number, folderId: string 
 function setup(notes: Note[] | undefined, hidden: string[] = [], open = true) {
   const onClose = vi.fn()
   const onRestore = vi.fn()
+  const onDeleteForever = vi.fn()
+  const onEmpty = vi.fn()
   render(
     <TrashDialog
       open={open}
@@ -22,9 +24,11 @@ function setup(notes: Note[] | undefined, hidden: string[] = [], open = true) {
       labels={trashLabels}
       language="en"
       onRestore={onRestore}
+      onDeleteForever={onDeleteForever}
+      onEmpty={onEmpty}
     />,
   )
-  return { onClose, onRestore, user: userEvent.setup() }
+  return { onClose, onRestore, onDeleteForever, onEmpty, user: userEvent.setup() }
 }
 
 describe('TrashDialog', () => {
@@ -82,5 +86,65 @@ describe('TrashDialog', () => {
   it('shows nothing while it is closed', () => {
     setup([deleted('Ideas', 'a', 3000)], [], false)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('TrashDialog deleting for good', () => {
+  const notes = () => [deleted('Ideas', 'a', 3000), deleted('Plans', 'b', 2000)]
+
+  it('asks first, naming nothing, and deletes the note that was chosen', async () => {
+    const { user, onDeleteForever } = setup(notes())
+    const buttons = screen.getAllByRole('button', { name: trashLabels.deleteForever })
+    await user.click(buttons[1] as HTMLElement)
+    expect(onDeleteForever).not.toHaveBeenCalled()
+    const ask = screen.getByRole('dialog', { name: trashLabels.deleteForeverTitle })
+    expect(within(ask).getByText(trashLabels.deleteForeverMessage)).toBeInTheDocument()
+    await user.click(within(ask).getByRole('button', { name: trashLabels.deleteForever }))
+    expect(onDeleteForever).toHaveBeenCalledExactlyOnceWith('b')
+  })
+
+  it('keeps the note when the user cancels', async () => {
+    const { user, onDeleteForever } = setup(notes())
+    await user.click(
+      screen.getAllByRole('button', { name: trashLabels.deleteForever })[0] as HTMLElement,
+    )
+    const ask = screen.getByRole('dialog', { name: trashLabels.deleteForeverTitle })
+    await user.click(within(ask).getByRole('button', { name: trashLabels.cancel }))
+    expect(onDeleteForever).not.toHaveBeenCalled()
+    expect(
+      screen.queryByRole('dialog', { name: trashLabels.deleteForeverTitle }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('also deletes the note of a locked folder, without saying what it is', async () => {
+    const { user, onDeleteForever } = setup([deleted('Diary', 'a', 3000, 'secret')], ['secret'])
+    await user.click(screen.getByRole('button', { name: trashLabels.deleteForever }))
+    const ask = screen.getByRole('dialog', { name: trashLabels.deleteForeverTitle })
+    expect(within(ask).queryByText(/Diary/)).not.toBeInTheDocument()
+    await user.click(within(ask).getByRole('button', { name: trashLabels.deleteForever }))
+    expect(onDeleteForever).toHaveBeenCalledExactlyOnceWith('a')
+  })
+
+  it('empties the trash after asking', async () => {
+    const { user, onEmpty } = setup(notes())
+    await user.click(screen.getByRole('button', { name: trashLabels.emptyTrash }))
+    expect(onEmpty).not.toHaveBeenCalled()
+    const ask = screen.getByRole('dialog', { name: trashLabels.emptyTrashTitle })
+    expect(within(ask).getByText(trashLabels.emptyTrashMessage)).toBeInTheDocument()
+    await user.click(within(ask).getByRole('button', { name: trashLabels.emptyTrash }))
+    expect(onEmpty).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not empty the trash when the user cancels', async () => {
+    const { user, onEmpty } = setup(notes())
+    await user.click(screen.getByRole('button', { name: trashLabels.emptyTrash }))
+    const ask = screen.getByRole('dialog', { name: trashLabels.emptyTrashTitle })
+    await user.click(within(ask).getByRole('button', { name: trashLabels.cancel }))
+    expect(onEmpty).not.toHaveBeenCalled()
+  })
+
+  it('has no button to empty an empty trash', () => {
+    setup([])
+    expect(screen.queryByRole('button', { name: trashLabels.emptyTrash })).not.toBeInTheDocument()
   })
 })

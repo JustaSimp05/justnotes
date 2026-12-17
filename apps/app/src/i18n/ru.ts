@@ -224,6 +224,15 @@ export const ru: NotesScreenLabels = {
     deletedOn: (date) => `Удалена ${date}`,
     restore: 'Восстановить',
     close: 'Закрыть',
+    deleteForever: 'Удалить навсегда',
+    deleteForeverTitle: 'Удалить эту заметку навсегда?',
+    deleteForeverMessage:
+      'Заметка и её изображения будут удалены безвозвратно. Это нельзя отменить.',
+    emptyTrash: 'Очистить корзину',
+    emptyTrashTitle: 'Очистить корзину?',
+    emptyTrashMessage:
+      'Все заметки в корзине будут удалены безвозвратно вместе с изображениями. Это нельзя отменить.',
+    cancel: 'Отмена',
   },
   profile: {
     open: 'Профиль и аккаунт',

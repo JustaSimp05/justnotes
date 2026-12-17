@@ -10,4 +10,13 @@ export const trashLabels: TrashLabels = {
   deletedOn: (date) => `Deleted ${date}`,
   restore: 'Restore',
   close: 'Close',
+  deleteForever: 'Delete forever',
+  deleteForeverTitle: 'Delete this note forever?',
+  deleteForeverMessage:
+    'The note and its pictures will be deleted for good. This cannot be undone.',
+  emptyTrash: 'Empty trash',
+  emptyTrashTitle: 'Empty the trash?',
+  emptyTrashMessage:
+    'All the notes in the trash will be deleted for good, with their pictures. This cannot be undone.',
+  cancel: 'Cancel',
 }

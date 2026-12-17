@@ -211,6 +211,14 @@ export const es: NotesScreenLabels = {
     deletedOn: (date) => `Borrada el ${date}`,
     restore: 'Restaurar',
     close: 'Cerrar',
+    deleteForever: 'Borrar definitivamente',
+    deleteForeverTitle: '¿Borrar esta nota definitivamente?',
+    deleteForeverMessage: 'La nota y sus imágenes se borrarán para siempre. No se puede deshacer.',
+    emptyTrash: 'Vaciar papelera',
+    emptyTrashTitle: '¿Vaciar la papelera?',
+    emptyTrashMessage:
+      'Todas las notas de la papelera se borrarán para siempre, con sus imágenes. No se puede deshacer.',
+    cancel: 'Cancelar',
   },
   profile: {
     open: 'Perfil y cuenta',

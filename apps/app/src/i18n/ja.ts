@@ -205,6 +205,14 @@ export const ja: NotesScreenLabels = {
     deletedOn: (date) => `${date} に削除`,
     restore: '元に戻す',
     close: '閉じる',
+    deleteForever: '完全に削除',
+    deleteForeverTitle: 'このノートを完全に削除しますか？',
+    deleteForeverMessage: 'ノートと画像は完全に削除されます。元に戻すことはできません。',
+    emptyTrash: 'ごみ箱を空にする',
+    emptyTrashTitle: 'ごみ箱を空にしますか？',
+    emptyTrashMessage:
+      'ごみ箱のノートはすべて画像ごと完全に削除されます。元に戻すことはできません。',
+    cancel: 'キャンセル',
   },
   profile: {
     open: 'プロフィールとアカウント',

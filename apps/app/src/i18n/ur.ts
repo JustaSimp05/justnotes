@@ -205,6 +205,15 @@ export const ur: NotesScreenLabels = {
     deletedOn: (date) => `حذف کیا گیا: ${date}`,
     restore: 'بحال کریں',
     close: 'بند کریں',
+    deleteForever: 'ہمیشہ کے لیے حذف کریں',
+    deleteForeverTitle: 'کیا اس نوٹ کو ہمیشہ کے لیے حذف کریں؟',
+    deleteForeverMessage:
+      'نوٹ اور اس کی تصاویر ہمیشہ کے لیے حذف ہو جائیں گی۔ اسے واپس نہیں کیا جا سکتا۔',
+    emptyTrash: 'ٹریش خالی کریں',
+    emptyTrashTitle: 'کیا ٹریش خالی کریں؟',
+    emptyTrashMessage:
+      'ٹریش کے تمام نوٹس تصاویر سمیت ہمیشہ کے لیے حذف ہو جائیں گے۔ اسے واپس نہیں کیا جا سکتا۔',
+    cancel: 'منسوخ کریں',
   },
   profile: {
     open: 'پروفائل اور اکاؤنٹ',

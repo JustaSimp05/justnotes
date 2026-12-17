@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import type { LanguageCode } from '../../i18n/languages'
@@ -14,6 +14,13 @@ export type TrashLabels = {
   deletedOn: (date: string) => string
   restore: string
   close: string
+  deleteForever: string
+  deleteForeverTitle: string
+  deleteForeverMessage: string
+  emptyTrash: string
+  emptyTrashTitle: string
+  emptyTrashMessage: string
+  cancel: string
 }
 
 export type TrashDialogProps = {
@@ -26,6 +33,9 @@ export type TrashDialogProps = {
   labels: TrashLabels
   language: LanguageCode
   onRestore: (noteId: string) => void
+  // Delete for good. Both are asked about first.
+  onDeleteForever: (noteId: string) => void
+  onEmpty: () => void
 }
 
 function TrashRow({
@@ -34,12 +44,14 @@ function TrashRow({
   labels,
   language,
   onRestore,
+  onDeleteForever,
 }: {
   note: Note
   hidden: boolean
   labels: TrashLabels
   language: LanguageCode
   onRestore: (noteId: string) => void
+  onDeleteForever: (noteId: string) => void
 }) {
   const titleId = useId()
   const title = hidden ? labels.lockedNote : note.title.trim() || labels.untitled
@@ -48,7 +60,7 @@ function TrashRow({
     timeStyle: 'short',
   }).format(new Date(note.deletedAt ?? note.updatedAt))
   return (
-    <li className="flex items-center gap-3 rounded-xl border border-line bg-surface-raised p-3">
+    <li className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-raised p-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p
           id={titleId}
@@ -58,9 +70,19 @@ function TrashRow({
         </p>
         <p className="text-xs text-ink-muted">{labels.deletedOn(date)}</p>
       </div>
-      <Button variant="secondary" aria-describedby={titleId} onClick={() => onRestore(note.id)}>
-        {labels.restore}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" aria-describedby={titleId} onClick={() => onRestore(note.id)}>
+          {labels.restore}
+        </Button>
+        <Button
+          variant="secondary"
+          className="text-accent"
+          aria-describedby={titleId}
+          onClick={() => onDeleteForever(note.id)}
+        >
+          {labels.deleteForever}
+        </Button>
+      </div>
     </li>
   )
 }
@@ -75,40 +97,81 @@ export function TrashDialog({
   labels,
   language,
   onRestore,
+  onDeleteForever,
+  onEmpty,
 }: TrashDialogProps) {
+  // What is waiting for the answer to "are you sure?": one note, or the whole trash.
+  const [asking, setAsking] = useState<{ noteId: string } | 'all' | null>(null)
+  const close = () => setAsking(null)
+
+  function confirm() {
+    if (asking === 'all') onEmpty()
+    else if (asking) onDeleteForever(asking.noteId)
+    close()
+  }
+
   return (
-    <Modal
-      wide
-      open={open}
-      onClose={onClose}
-      title={labels.title}
-      footer={
-        <Button variant="secondary" onClick={onClose}>
-          {labels.close}
-        </Button>
-      }
-    >
-      <div className="flex flex-col gap-3">
-        <p className="text-sm text-ink-muted">{labels.hint}</p>
-        {notes === undefined ? null : notes.length === 0 ? (
-          <p role="status" className="py-6 text-center text-ink-muted">
-            {labels.empty}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {notes.map((note) => (
-              <TrashRow
-                key={note.id}
-                note={note}
-                hidden={note.folderId !== null && hiddenFolderIds.has(note.folderId)}
-                labels={labels}
-                language={language}
-                onRestore={onRestore}
-              />
-            ))}
-          </ul>
-        )}
-      </div>
-    </Modal>
+    <>
+      <Modal
+        wide
+        open={open}
+        onClose={onClose}
+        title={labels.title}
+        footer={
+          <>
+            {notes !== undefined && notes.length > 0 ? (
+              <Button variant="secondary" className="text-accent" onClick={() => setAsking('all')}>
+                {labels.emptyTrash}
+              </Button>
+            ) : null}
+            <Button variant="secondary" onClick={onClose}>
+              {labels.close}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-ink-muted">{labels.hint}</p>
+          {notes === undefined ? null : notes.length === 0 ? (
+            <p role="status" className="py-6 text-center text-ink-muted">
+              {labels.empty}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {notes.map((note) => (
+                <TrashRow
+                  key={note.id}
+                  note={note}
+                  hidden={note.folderId !== null && hiddenFolderIds.has(note.folderId)}
+                  labels={labels}
+                  language={language}
+                  onRestore={onRestore}
+                  onDeleteForever={(noteId) => setAsking({ noteId })}
+                />
+              ))}
+            </ul>
+          )}
+        </div>
+      </Modal>
+      <Modal
+        open={asking !== null}
+        onClose={close}
+        title={asking === 'all' ? labels.emptyTrashTitle : labels.deleteForeverTitle}
+        footer={
+          <>
+            <Button variant="ghost" onClick={close}>
+              {labels.cancel}
+            </Button>
+            <Button onClick={confirm}>
+              {asking === 'all' ? labels.emptyTrash : labels.deleteForever}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-ink-muted">
+          {asking === 'all' ? labels.emptyTrashMessage : labels.deleteForeverMessage}
+        </p>
+      </Modal>
+    </>
   )
 }

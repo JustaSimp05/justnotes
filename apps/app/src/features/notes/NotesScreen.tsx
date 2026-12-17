@@ -31,7 +31,15 @@ import { SettingsWindow } from '../settings/SettingsWindow'
 import type { SettingsLabels } from '../settings/SettingsWindow'
 import { TrashDialog } from '../trash/TrashDialog'
 import type { TrashLabels } from '../trash/TrashDialog'
-import { addNote, deleteNote, editNote, moveNoteToFolder, restoreNote } from './operations'
+import {
+  addNote,
+  deleteNote,
+  editNote,
+  moveNoteToFolder,
+  purgeNote,
+  emptyTrash,
+  restoreNote,
+} from './operations'
 import { ConflictDialog } from '../sync/ConflictDialog'
 import type { ConflictDialogLabels, ConflictTarget } from '../sync/ConflictDialog'
 import { useConflictIds } from '../sync/useConflicts'
@@ -419,6 +427,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
         labels={labels.trash}
         language={language}
         onRestore={(noteId) => void restoreNote(noteId)}
+        onDeleteForever={(noteId) => void purgeNote(noteId)}
+        onEmpty={() => void emptyTrash()}
       />
 
       <SettingsWindow

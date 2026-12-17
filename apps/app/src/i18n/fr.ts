@@ -212,6 +212,15 @@ export const fr: NotesScreenLabels = {
     deletedOn: (date) => `Supprimée le ${date}`,
     restore: 'Restaurer',
     close: 'Fermer',
+    deleteForever: 'Supprimer définitivement',
+    deleteForeverTitle: 'Supprimer définitivement cette note ?',
+    deleteForeverMessage:
+      'La note et ses images seront supprimées pour de bon. Cette action est irréversible.',
+    emptyTrash: 'Vider la corbeille',
+    emptyTrashTitle: 'Vider la corbeille ?',
+    emptyTrashMessage:
+      'Toutes les notes de la corbeille seront supprimées pour de bon, avec leurs images. Cette action est irréversible.',
+    cancel: 'Annuler',
   },
   profile: {
     open: 'Profil et compte',

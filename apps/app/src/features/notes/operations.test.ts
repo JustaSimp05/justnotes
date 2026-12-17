@@ -6,13 +6,16 @@ import { addImage } from '../images/operations'
 import { getImage } from '../images/storage'
 import { db } from './db'
 import { createNote, markNoteDeleted } from './note'
-import { addNote, deleteNote, editNote, restoreNote } from './operations'
+import { addNote, deleteNote, editNote, emptyTrash, purgeNote, restoreNote } from './operations'
 import { getNote, listNotes, saveNote } from './storage'
 
 beforeEach(async () => {
   await db.notes.clear()
   await db.images.clear()
   await db.folders.clear()
+  await db.pending.clear()
+  await db.conflicts.clear()
+  await db.serverRevisions.clear()
 })
 
 describe('addNote', () => {
@@ -143,5 +146,87 @@ describe('restoreNote', () => {
     expect(await restoreNote('a', 5000)).toBeUndefined()
     expect(await restoreNote('missing', 5000)).toBeUndefined()
     expect((await getNote('a'))?.updatedAt).toBe(1000)
+  })
+})
+
+describe('purgeNote', () => {
+  it('deletes a note of the trash for good, with all its pictures', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    const kept = await addImage({ noteId: 'a', blob: new Blob(['x']), width: 1, height: 1 })
+    const removed = await addImage({ noteId: 'a', blob: new Blob(['y']), width: 1, height: 1 })
+    await db.images.update(removed.id, { deletedAt: 1500 })
+    await deleteNote('a', 3000)
+    expect(await purgeNote('a')).toBe(true)
+    expect(await getNote('a')).toBeUndefined()
+    expect(await getImage(kept.id)).toBeUndefined()
+    expect(await getImage(removed.id)).toBeUndefined()
+  })
+
+  it('never touches a note that is not in the trash', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    const image = await addImage({ noteId: 'a', blob: new Blob(['x']), width: 1, height: 1 })
+    expect(await purgeNote('a')).toBe(false)
+    expect(await getNote('a')).toBeDefined()
+    expect(await getImage(image.id)).toBeDefined()
+  })
+
+  it('does nothing for a note that does not exist', async () => {
+    expect(await purgeNote('missing')).toBe(false)
+  })
+
+  it('leaves the other notes and their pictures alone', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    await saveNote(createNote({}, 1000, 'b'))
+    const other = await addImage({ noteId: 'b', blob: new Blob(['x']), width: 1, height: 1 })
+    await deleteNote('a', 3000)
+    await purgeNote('a')
+    expect(await getNote('b')).toBeDefined()
+    expect(await getImage(other.id)).toBeDefined()
+  })
+
+  it('forgets what was waiting to be sent, and the conflict, of the note and its pictures', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    const image = await addImage({ noteId: 'a', blob: new Blob(['x']), width: 1, height: 1 })
+    await deleteNote('a', 3000)
+    await db.conflicts.put({ kind: 'note', id: 'a' } as never)
+    await saveNote(createNote({}, 1000, 'other'))
+    await purgeNote('a')
+    expect(await db.pending.get(['note', 'a'])).toBeUndefined()
+    expect(await db.pending.get(['image', image.id])).toBeUndefined()
+    expect(await db.conflicts.get(['note', 'a'])).toBeUndefined()
+    expect(await db.pending.get(['note', 'other'])).toBeDefined()
+  })
+
+  it('keeps the revision of the server it knew, so the same version is not taken as new', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    await db.serverRevisions.put({ kind: 'note', id: 'a', revision: 4 })
+    await deleteNote('a', 3000)
+    await purgeNote('a')
+    expect(await db.serverRevisions.get(['note', 'a'])).toEqual({
+      kind: 'note',
+      id: 'a',
+      revision: 4,
+    })
+  })
+})
+
+describe('emptyTrash', () => {
+  it('deletes every note of the trash and nothing else', async () => {
+    await saveNote(createNote({}, 1000, 'live'))
+    await saveNote(createNote({}, 1000, 'a'))
+    await saveNote(createNote({}, 1000, 'b'))
+    const image = await addImage({ noteId: 'a', blob: new Blob(['x']), width: 1, height: 1 })
+    await deleteNote('a', 3000)
+    await deleteNote('b', 4000)
+    expect(await emptyTrash()).toBe(2)
+    expect(await getNote('a')).toBeUndefined()
+    expect(await getNote('b')).toBeUndefined()
+    expect(await getImage(image.id)).toBeUndefined()
+    expect((await listNotes()).map((note) => note.id)).toEqual(['live'])
+  })
+
+  it('returns 0 when the trash is empty', async () => {
+    await saveNote(createNote({}, 1000, 'live'))
+    expect(await emptyTrash()).toBe(0)
   })
 })

@@ -210,6 +210,15 @@ export const pt: NotesScreenLabels = {
     deletedOn: (date) => `Apagada em ${date}`,
     restore: 'Restaurar',
     close: 'Fechar',
+    deleteForever: 'Apagar definitivamente',
+    deleteForeverTitle: 'Apagar esta nota definitivamente?',
+    deleteForeverMessage:
+      'A nota e as suas imagens serão apagadas para sempre. Isso não pode ser desfeito.',
+    emptyTrash: 'Esvaziar lixeira',
+    emptyTrashTitle: 'Esvaziar a lixeira?',
+    emptyTrashMessage:
+      'Todas as notas da lixeira serão apagadas para sempre, com as suas imagens. Isso não pode ser desfeito.',
+    cancel: 'Cancelar',
   },
   profile: {
     open: 'Perfil e conta',

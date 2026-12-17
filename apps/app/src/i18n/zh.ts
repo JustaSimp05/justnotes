@@ -204,6 +204,13 @@ export const zh: NotesScreenLabels = {
     deletedOn: (date) => `删除于 ${date}`,
     restore: '恢复',
     close: '关闭',
+    deleteForever: '永久删除',
+    deleteForeverTitle: '永久删除这条笔记？',
+    deleteForeverMessage: '这条笔记及其图片将被永久删除，无法撤销。',
+    emptyTrash: '清空回收站',
+    emptyTrashTitle: '清空回收站？',
+    emptyTrashMessage: '回收站中的所有笔记及其图片将被永久删除，无法撤销。',
+    cancel: '取消',
   },
   profile: {
     open: '个人资料和账户',
