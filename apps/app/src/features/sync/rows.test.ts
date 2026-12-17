@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
-import { parseFolderRow, parseNoteRow, toFolderRow, toNoteRow } from './rows'
+import { parseFolderRow, parseNoteRow, parseTagRow, toFolderRow, toNoteRow, toTagRow } from './rows'
 
 const device = { id: 'device-1', name: 'Windows' }
 
@@ -35,12 +35,17 @@ describe('toNoteRow', () => {
       title: 'Title',
       content: '{"type":"doc"}',
       folder_id: 'f1',
+      tag_ids: [],
       created_at: 1000,
       updated_at: 2000,
       deleted_at: null,
       device_id: 'device-1',
       device_name: 'Windows',
     })
+  })
+
+  it('sends the ids of the tags of the note', () => {
+    expect(toNoteRow({ ...note, tagIds: ['t1', 't2'] }, device).tag_ids).toEqual(['t1', 't2'])
   })
 
   it('does not send what the server decides', () => {
@@ -85,9 +90,24 @@ describe('parseNoteRow', () => {
     const row = { ...toNoteRow(note, device), ...server }
     expect(parseNoteRow(row)).toEqual({
       note,
+      hasTags: true,
       meta: { revision: 3, changeSeq: 42 },
       device: { id: 'device-1', name: 'Windows' },
     })
+  })
+
+  it('reads the tags of the note, leaving out what is not an id', () => {
+    const row = { ...toNoteRow(note, device), ...server, tag_ids: ['t1', 5, null, 't2'] }
+    const parsed = parseNoteRow(row)
+    expect(parsed?.note.tagIds).toEqual(['t1', 't2'])
+    expect(parsed?.hasTags).toBe(true)
+  })
+
+  it('says so when the row has no list of tags (a server that was not updated)', () => {
+    const { tag_ids: _tags, ...row } = { ...toNoteRow(note, device), ...server }
+    void _tags
+    expect(parseNoteRow(row)).toMatchObject({ hasTags: false, note: { tagIds: [] } })
+    expect(parseNoteRow({ ...row, tag_ids: null })?.hasTags).toBe(false)
   })
 
   it('keeps the exact text of the note', () => {
@@ -161,5 +181,51 @@ describe('going there and back', () => {
   it('gives back the same note and the same folder', () => {
     expect(parseNoteRow({ ...toNoteRow(note, device), ...server })?.note).toEqual(note)
     expect(parseFolderRow({ ...toFolderRow(folder, device), ...server })?.folder).toEqual(folder)
+  })
+})
+
+describe('tags', () => {
+  const tag = {
+    id: 't1',
+    name: 'Travel',
+    color: '#22c55e',
+    createdAt: 1000,
+    updatedAt: 2000,
+    deletedAt: null,
+  }
+
+  it('turns a tag into a row, with null for no color', () => {
+    expect(toTagRow(tag, device)).toEqual({
+      id: 't1',
+      name: 'Travel',
+      color: '#22c55e',
+      created_at: 1000,
+      updated_at: 2000,
+      deleted_at: null,
+      device_id: 'device-1',
+      device_name: 'Windows',
+    })
+    expect(toTagRow({ ...tag, color: undefined }, device).color).toBeNull()
+  })
+
+  it('turns what the server sends into a tag, with no color key when there is none', () => {
+    const row = { ...toTagRow(tag, device), ...server }
+    expect(parseTagRow(row)).toEqual({
+      tag,
+      meta: { revision: 3, changeSeq: 42 },
+      device: { id: 'device-1', name: 'Windows' },
+    })
+    const plain = parseTagRow({ ...row, color: null })
+    expect(plain?.tag).not.toHaveProperty('color')
+  })
+
+  it.each([
+    ['not an object', 'text'],
+    ['no name', { ...toTagRow(tag, device), ...server, name: undefined }],
+    ['a color that is a number', { ...toTagRow(tag, device), ...server, color: 5 }],
+    ['a date that is text', { ...toTagRow(tag, device), ...server, updated_at: 'x' }],
+    ['no revision', { ...toTagRow(tag, device), change_seq: 1 }],
+  ])('leaves out a row with %s', (_name, row) => {
+    expect(parseTagRow(row)).toBeNull()
   })
 })

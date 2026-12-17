@@ -82,8 +82,9 @@ describe('pullChanges', () => {
     expect(await db.serverRevisions.get(['note', note.id])).toMatchObject({ revision: 2 })
   })
 
-  it('keeps the tags the note has here while they are not synced', async () => {
+  it('keeps the tags the note has here when the server does not know about tags', async () => {
     const server = createFakeRemote()
+    server.state.withoutTags = true
     const note = await addNote({ title: 'Old' })
     await pushPending(server.remote, device)
     await db.notes.update(note.id, { tagIds: ['t1', 't2'] })
@@ -93,6 +94,29 @@ describe('pullChanges', () => {
     await pullChanges(server.remote)
 
     expect(await db.notes.get(note.id)).toMatchObject({ title: 'New', tagIds: ['t1', 't2'] })
+  })
+
+  it('takes the tags of a note that changed on the server', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Old' })
+    await pushPending(server.remote, device)
+    server.writeNote({ ...toNoteRow(note, other), tag_ids: ['t1', 't2'], updated_at: 5000 })
+
+    await pullChanges(server.remote)
+
+    expect((await db.notes.get(note.id))?.tagIds).toEqual(['t1', 't2'])
+  })
+
+  it('takes away the tags the server took away', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Old' })
+    await db.notes.update(note.id, { tagIds: ['t1'] })
+    await pushPending(server.remote, device)
+    server.writeNote({ ...toNoteRow(note, other), tag_ids: [], updated_at: 5000 })
+
+    await pullChanges(server.remote)
+
+    expect((await db.notes.get(note.id))?.tagIds).toEqual([])
   })
 
   it('brings a note that is new here with no tags', async () => {
@@ -223,8 +247,8 @@ describe('where it got to', () => {
     const server = createFakeRemote()
     const total = PULL_PAGE_SIZE * 2 + 5
     for (let i = 0; i < total; i += 1) server.writeNote(noteRow(`n${i}`, `Note ${i}`))
-    // Calls: folders (1), first page of notes (2), second page of notes (3) fails.
-    server.state.failOnCall = 3
+    // Calls: tags (1), folders (2), first page of notes (3), second page of notes (4) fails.
+    server.state.failOnCall = 4
 
     const first = await pullChanges(server.remote)
     expect(first.stopped).toBe('offline')
@@ -339,5 +363,93 @@ describe('pullChanges with notes deleted for good on another device', () => {
     server.state.failWith = null
     await pullChanges(server.remote)
     expect(await db.notes.get('n1')).toBeUndefined()
+  })
+})
+
+describe('tags that come from the account', () => {
+  const tagRow = (id: string, name: string, updatedAt: number) => ({
+    id,
+    name,
+    color: null,
+    created_at: 1000,
+    updated_at: updatedAt,
+    deleted_at: null,
+    device_id: other.id,
+    device_name: other.name,
+  })
+
+  it('saves a new tag and remembers its revision, without sending it back', async () => {
+    const server = createFakeRemote()
+    server.writeTag(tagRow('t1', 'Travel', 2000))
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: 1, conflicts: 0, stopped: null })
+    expect(await db.tags.get('t1')).toMatchObject({ name: 'Travel', deletedAt: null })
+    expect(await db.serverRevisions.get(['tag', 't1'])).toMatchObject({ revision: 1 })
+    expect(await listPending()).toEqual([])
+  })
+
+  it('brings the new name and color of a tag', async () => {
+    const server = createFakeRemote()
+    server.writeTag(tagRow('t1', 'Travel', 2000))
+    await pullChanges(server.remote)
+    server.writeTag({ ...tagRow('t1', 'Trips', 3000), color: '#22c55e' })
+
+    await pullChanges(server.remote)
+
+    expect(await db.tags.get('t1')).toMatchObject({ name: 'Trips', color: '#22c55e' })
+  })
+
+  it('brings a deleted tag as deleted', async () => {
+    const server = createFakeRemote()
+    server.writeTag({ ...tagRow('t1', 'Travel', 2000), deleted_at: 2000 })
+    await pullChanges(server.remote)
+    expect((await db.tags.get('t1'))?.deletedAt).toBe(2000)
+  })
+
+  it('keeps a tag of this device that is more recent and waits to be sent', async () => {
+    const server = createFakeRemote()
+    server.writeTag(tagRow('t1', 'Travel', 2000))
+    await pullChanges(server.remote)
+    await db.tags.update('t1', { name: 'Mine', updatedAt: 9000 })
+    await db.pending.put({ kind: 'tag', id: 't1', version: 1, queuedAt: 1 })
+    server.writeTag(tagRow('t1', 'Theirs', 5000))
+
+    await pullChanges(server.remote)
+
+    expect((await db.tags.get('t1'))?.name).toBe('Mine')
+    expect(await db.pending.get(['tag', 't1'])).toBeDefined()
+  })
+
+  it('follows the server when its tag is more recent than the one waiting here', async () => {
+    const server = createFakeRemote()
+    server.writeTag(tagRow('t1', 'Travel', 2000))
+    await pullChanges(server.remote)
+    await db.tags.update('t1', { name: 'Mine', updatedAt: 3000 })
+    await db.pending.put({ kind: 'tag', id: 't1', version: 1, queuedAt: 1 })
+    server.writeTag(tagRow('t1', 'Theirs', 5000))
+
+    await pullChanges(server.remote)
+
+    expect((await db.tags.get('t1'))?.name).toBe('Theirs')
+    expect(await db.pending.get(['tag', 't1'])).toBeUndefined()
+  })
+
+  it('does not stop the notes when the server has no tags yet', async () => {
+    const server = createFakeRemote()
+    server.state.withoutTags = true
+    server.writeNote(noteRow('n1', 'From the account'))
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: 1, conflicts: 0, stopped: null })
+    expect(await db.notes.get('n1')).toBeDefined()
+  })
+
+  it('stops, like for anything else, when the connection fails', async () => {
+    const server = createFakeRemote()
+    server.state.failWith = new RemoteError('offline', 'lost')
+    expect((await pullChanges(server.remote)).stopped).toBe('offline')
   })
 })

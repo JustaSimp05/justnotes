@@ -9,11 +9,15 @@ import type { ConflictKind, ConflictRecord } from './types'
 // Keeps the version of the server next to the one of this device, and holds the change so it is
 // not sent. If a record already exists it is replaced by the newer version of the server.
 export async function recordNoteConflict(remote: RemoteNote, now: number = Date.now()) {
+  // A server that does not know about tags says nothing of them: the version kept has the tags
+  // this device has, so choosing it later does not take them away.
+  const local = remote.hasTags ? undefined : await db.notes.get(remote.note.id)
+  const note = remote.hasTags ? remote.note : { ...remote.note, tagIds: local?.tagIds ?? [] }
   await db.transaction('rw', db.conflicts, db.pending, async () => {
     await db.conflicts.put({
       kind: 'note',
       id: remote.note.id,
-      remote: remote.note,
+      remote: note,
       remoteRevision: remote.meta.revision,
       remoteDevice: remote.device,
       detectedAt: now,
@@ -74,11 +78,8 @@ export async function keepTheirs(kind: ConflictKind, id: string): Promise<void> 
     async () => {
       const conflict = await db.conflicts.get([kind, id])
       if (!conflict) return
-      if (conflict.kind === 'note') {
-        // The tags are not synced yet: the note keeps the ones it has here.
-        const local = await db.notes.get(conflict.remote.id)
-        await db.notes.put({ ...conflict.remote, tagIds: local?.tagIds ?? [] })
-      } else await db.folders.put(conflict.remote)
+      if (conflict.kind === 'note') await db.notes.put(conflict.remote)
+      else await db.folders.put(conflict.remote)
       await db.serverRevisions.put({ kind, id, revision: conflict.remoteRevision })
       await db.pending.delete([kind, id])
       await db.conflicts.delete([kind, id])
@@ -105,6 +106,7 @@ export async function keepBoth(
           { title: copyTitle, content: theirs.content, folderId: theirs.folderId },
           now,
         ),
+        tagIds: theirs.tagIds,
         createdAt: theirs.createdAt,
         updatedAt: now,
         deletedAt: theirs.deletedAt,

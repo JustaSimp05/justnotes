@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { NoteImage } from '../images/types'
+import type { Tag } from '../tags/types'
 import type { Note } from '../notes/types'
 
 // How a note and a folder look in the tables of Supabase (see supabase/migrations). The names
@@ -18,6 +19,18 @@ export type NoteUpload = {
   title: string
   content: string
   folder_id: string | null
+  tag_ids: string[]
+  created_at: number
+  updated_at: number
+  deleted_at: number | null
+  device_id: string
+  device_name: string
+}
+
+export type TagUpload = {
+  id: string
+  name: string
+  color: string | null
   created_at: number
   updated_at: number
   deleted_at: number | null
@@ -60,9 +73,23 @@ export function toNoteRow(note: Note, device: DeviceInfo): NoteUpload {
     title: note.title,
     content: note.content,
     folder_id: note.folderId,
+    tag_ids: note.tagIds,
     created_at: note.createdAt,
     updated_at: note.updatedAt,
     deleted_at: note.deletedAt,
+    device_id: device.id,
+    device_name: device.name,
+  }
+}
+
+export function toTagRow(tag: Tag, device: DeviceInfo): TagUpload {
+  return {
+    id: tag.id,
+    name: tag.name,
+    color: tag.color ?? null,
+    created_at: tag.createdAt,
+    updated_at: tag.updatedAt,
+    deleted_at: tag.deletedAt,
     device_id: device.id,
     device_name: device.name,
   }
@@ -111,6 +138,9 @@ export type RemoteImage = {
 
 export type RemoteNote = {
   note: Note
+  // Whether the row says which tags the note has. A server that was not updated yet does not
+  // (its tag list is empty then, and is not to be believed).
+  hasTags: boolean
   meta: RemoteMeta
   // The device that wrote this version, shown when there is a conflict.
   device: { id: string | null; name: string | null }
@@ -121,6 +151,12 @@ export type RemoteNote = {
 export type RemotePurge = {
   id: string
   changeSeq: number
+}
+
+export type RemoteTag = {
+  tag: Tag
+  meta: RemoteMeta
+  device: { id: string | null; name: string | null }
 }
 
 export type RemoteFolder = {
@@ -140,6 +176,11 @@ const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value)
 const isTextOrNull = (value: unknown): value is string | null => value === null || isText(value)
 const isNumberOrNull = (value: unknown): value is number | null => value === null || isNumber(value)
+
+// The ids of the tags of a note. Anything that is not an id is left out; no list is an empty one.
+function readTagIds(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter(isText) : []
+}
 
 function readMeta(row: Row): RemoteMeta | null {
   return isNumber(row.revision) && isNumber(row.change_seq)
@@ -177,12 +218,12 @@ export function parseNoteRow(value: unknown): RemoteNote | null {
       title: value.title,
       content: value.content,
       folderId: value.folder_id,
-      // The tags are not sent yet: a note from the server has none.
-      tagIds: [],
+      tagIds: readTagIds(value.tag_ids),
       createdAt: value.created_at,
       updatedAt: value.updated_at,
       deletedAt: value.deleted_at,
     },
+    hasTags: Array.isArray(value.tag_ids),
     meta,
     device: readDevice(value),
   }
@@ -248,6 +289,31 @@ export function parseFolderRow(value: unknown): RemoteFolder | null {
   // The color is only there when there is one, as in the folders made on this device.
   if (value.color !== null) folder.color = value.color
   return { folder, meta, device: readDevice(value) }
+}
+
+export function parseTagRow(value: unknown): RemoteTag | null {
+  if (!isRow(value)) return null
+  const meta = readMeta(value)
+  if (
+    meta === null ||
+    !isText(value.id) ||
+    !isText(value.name) ||
+    !isTextOrNull(value.color) ||
+    !isNumber(value.created_at) ||
+    !isNumber(value.updated_at) ||
+    !isNumberOrNull(value.deleted_at)
+  ) {
+    return null
+  }
+  const tag: Tag = {
+    id: value.id,
+    name: value.name,
+    createdAt: value.created_at,
+    updatedAt: value.updated_at,
+    deletedAt: value.deleted_at,
+  }
+  if (value.color !== null) tag.color = value.color
+  return { tag, meta, device: readDevice(value) }
 }
 
 export function parsePurgeRow(value: unknown): RemotePurge | null {

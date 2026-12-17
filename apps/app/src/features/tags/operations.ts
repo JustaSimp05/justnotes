@@ -27,7 +27,7 @@ export type NoteTagResult =
 export async function createTagNamed(name: string, color?: string): Promise<TagResult> {
   const cleaned = cleanTagName(name)
   if (cleaned === '') return { ok: false, reason: 'empty-name' }
-  return db.transaction('rw', db.tags, async () => {
+  return db.transaction('rw', db.tags, db.pending, async () => {
     if (await findTagByName(cleaned)) return { ok: false, reason: 'duplicate' } as const
     const hex = color === undefined ? undefined : (normalizeHex(color) ?? undefined)
     const tag = createTag({ name: cleaned, color: hex })
@@ -45,7 +45,7 @@ export async function renameTagNamed(
 ): Promise<TagResult> {
   const cleaned = cleanTagName(name)
   if (cleaned === '') return { ok: false, reason: 'empty-name' }
-  return db.transaction('rw', db.tags, async () => {
+  return db.transaction('rw', db.tags, db.pending, async () => {
     const tag = await getTag(id)
     if (!tag || tag.deletedAt !== null) return { ok: false, reason: 'not-found' } as const
     const others = (await listTags()).filter((other) => other.id !== id)

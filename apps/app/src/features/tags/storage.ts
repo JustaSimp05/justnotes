@@ -1,10 +1,14 @@
 import { db } from '../notes/db'
+import { recordChange } from '../sync/pending'
 import type { Note } from '../notes/types'
 import { sameTagName } from './tag'
 import type { Tag } from './types'
 
 export async function saveTag(tag: Tag): Promise<void> {
-  await db.tags.put(tag)
+  await db.transaction('rw', db.tags, db.pending, async () => {
+    await db.tags.put(tag)
+    await recordChange('tag', tag.id)
+  })
 }
 
 export async function getTag(id: string): Promise<Tag | undefined> {

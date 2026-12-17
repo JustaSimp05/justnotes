@@ -133,8 +133,8 @@ describe('the tags of a note', () => {
 
   it('writes the note down as a change to send', async () => {
     const note = await addNote({ title: 'A' })
-    await db.pending.clear()
     const tag = await tagNamed('trip')
+    await db.pending.clear()
     await addTagToNote(note.id, tag.id)
     expect(await listPending()).toEqual([expect.objectContaining({ kind: 'note', id: note.id })])
   })
@@ -260,7 +260,9 @@ describe('deleteTag', () => {
     await addTagToNote(note.id, tag.id)
     await db.pending.clear()
     await deleteTag(tag.id)
-    expect(await listPending()).toEqual([expect.objectContaining({ kind: 'note', id: note.id })])
+    expect((await listPending()).map((change) => `${change.kind}:${change.id}`).sort()).toEqual(
+      [`note:${note.id}`, `tag:${tag.id}`].sort(),
+    )
   })
 
   it('is undefined for a tag that is not there or was already deleted', async () => {
@@ -284,5 +286,29 @@ describe('listTags', () => {
     const gone = await tagNamed('apple')
     await deleteTag(gone.id)
     expect((await listTags()).map((tag) => tag.name)).toEqual(['Árbol', 'banana', 'cherry'])
+  })
+})
+
+describe('the changes to send', () => {
+  it('writes down the tag that was made, renamed, recolored and deleted', async () => {
+    const tag = await tagNamed('trip')
+    expect(await listPending()).toEqual([expect.objectContaining({ kind: 'tag', id: tag.id })])
+    await db.pending.clear()
+    await renameTagNamed(tag.id, 'travel')
+    expect((await listPending()).map((change) => change.kind)).toEqual(['tag'])
+    await db.pending.clear()
+    await changeTagColor(tag.id, '#22c55e')
+    expect((await listPending()).map((change) => change.kind)).toEqual(['tag'])
+    await db.pending.clear()
+    await deleteTag(tag.id)
+    expect((await listPending()).map((change) => change.kind)).toEqual(['tag'])
+  })
+
+  it('does not write down a tag that was refused', async () => {
+    await tagNamed('trip')
+    await db.pending.clear()
+    await createTagNamed('TRIP')
+    await createTagNamed(' ')
+    expect(await listPending()).toEqual([])
   })
 })
