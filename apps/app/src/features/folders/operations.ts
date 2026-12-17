@@ -27,7 +27,7 @@ export async function deleteFolder(
   id: string,
   now: number = Date.now(),
 ): Promise<Folder | undefined> {
-  return db.transaction('rw', db.notes, db.folders, async () => {
+  return db.transaction('rw', db.notes, db.folders, db.pending, async () => {
     const folder = await getFolder(id)
     if (!folder || folder.deletedAt !== null) return undefined
 
@@ -54,7 +54,7 @@ export async function addSubfolder(
   parentId: string,
   input: FolderInput = {},
 ): Promise<Folder | undefined> {
-  return db.transaction('rw', db.folders, async () => {
+  return db.transaction('rw', db.folders, db.pending, async () => {
     const parent = await getFolder(parentId)
     if (!parent || parent.deletedAt !== null) return undefined
     const folder = { ...createFolder(input), parentId }
@@ -81,7 +81,7 @@ export async function moveFolderToParent(
   parentId: string | null,
   now: number = Date.now(),
 ): Promise<Folder | undefined> {
-  return db.transaction('rw', db.folders, async () => {
+  return db.transaction('rw', db.folders, db.pending, async () => {
     const folder = await getFolder(id)
     if (!folder || folder.deletedAt !== null) return undefined
     if (folder.parentId === parentId) return folder

@@ -128,6 +128,7 @@ export const zh: NotesScreenLabels = {
   cancel: '取消',
   newFolderName: '新文件夹',
   rail: {
+    conflict: '有冲突',
     label: '文件夹',
     allNotes: '所有笔记',
     newFolder: '新建文件夹',
@@ -302,11 +303,38 @@ export const zh: NotesScreenLabels = {
     },
     account: {
       title: '账户',
-      description: '登录后，以后可以在多台设备之间同步笔记。',
+      description: '登录后即可在你的多台设备之间同步笔记。',
       offlineNotice: '使用本应用不需要账户：一切都可以离线使用。账户只用于同步。',
       signedInAs: (email) => `已登录：${email}`,
-      signedInNotice: '你的笔记仍然只保存在这台设备上。同步功能将在以后推出。',
+      signedInNotice:
+        '笔记会先保存在此设备上，无需联网即可使用。登录账户后，它们会与你的其他设备同步。',
       signOut: '退出登录',
+      deviceName: '此设备的名称',
+      deviceNameHint: '当笔记在设备之间发生冲突时会显示。',
+      deviceNameSave: '保存名称',
+      sync: {
+        title: '同步',
+        syncNow: '立即同步',
+        status: {
+          idle: '已是最新',
+          syncing: '正在同步…',
+          offline: '没有网络连接。恢复后会自动同步。',
+          auth: '你的登录已失效。请退出后重新登录。',
+          error: '同步失败。稍后会自动重试。',
+        },
+        lastSync: (time) => `上次同步：${time}`,
+        held: (count) => `有冲突的笔记或文件夹：${count}`,
+        heldHint:
+          '它们在两台设备上都被修改过。两个版本都会保留，不会丢失任何内容；解决冲突的功能将在后续版本推出。',
+        choose: {
+          title: '此设备上有来自其他账户的笔记',
+          description: (email) =>
+            `要将此设备上的笔记上传到 ${email} 吗？如果不上传，它们只会保留在这里，同步将暂停。`,
+          accept: '将笔记上传到此账户',
+          decline: '不上传',
+        },
+        declinedHint: (email) => `同步已暂停：此设备上的笔记不会上传到 ${email}。`,
+      },
       modes: {
         signIn: '登录',
         signUp: '创建账户',
@@ -372,7 +400,39 @@ export const zh: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `有冲突的项目：${count}。两个版本都已保留。`,
+    editorNotice:
+      '这条笔记在另一台设备上被同时修改了。两个版本都会保留，不会丢失任何内容；比较它们的功能将在后续版本推出。',
+    resolve: '解决',
+    dialog: {
+      noteTitle: '解决笔记冲突',
+      folderTitle: '解决文件夹冲突',
+      noteIntro:
+        '这条笔记在两台设备上都被修改过。请比较两个版本并选择如何处理；在你决定之前不会删除任何内容。',
+      folderIntro: '这个文件夹在两台设备上都被修改过。请比较两个版本并选择保留哪一个。',
+      mine: '此版本（本设备）',
+      theirs: (device) => `另一个版本（${device}）`,
+      unknownDevice: '另一台设备',
+      edited: (when) => `编辑于：${when}`,
+      untitled: '无标题',
+      noText: '没有文字',
+      unnamedFolder: '未命名文件夹',
+      deleted: '已删除',
+      keepMine: '保留此版本',
+      keepMineHint: '此版本会同步到账户，另一个版本将被舍弃。',
+      keepTheirs: '保留另一个版本',
+      keepTheirsHint: '此版本会被另一个版本替换。',
+      keepBoth: '两个都保留',
+      keepBothHint: '另一个版本会保存为一条新笔记，此版本保持不变。',
+      copyTitle: (title) => `${title}（副本）`,
+      editHint:
+        '你可以选择并复制任一版本中的文字。要编辑你的版本，请关闭此窗口，在笔记中修改后再点击“解决”。',
+      close: '关闭',
+    },
+  },
   noteList: {
+    conflict: '有冲突',
     untitled: '无标题',
     options: '笔记选项',
     moreOptions: '更多笔记选项',

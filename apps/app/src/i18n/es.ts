@@ -135,6 +135,7 @@ export const es: NotesScreenLabels = {
   cancel: 'Cancelar',
   newFolderName: 'Carpeta nueva',
   rail: {
+    conflict: 'en conflicto',
     label: 'Carpetas',
     allNotes: 'Todas las notas',
     newFolder: 'Nueva carpeta',
@@ -320,13 +321,40 @@ export const es: NotesScreenLabels = {
     },
     account: {
       title: 'Cuenta',
-      description: 'Entra para poder sincronizar tus notas entre dispositivos más adelante.',
+      description: 'Entra para sincronizar tus notas entre tus dispositivos.',
       offlineNotice:
         'No necesitas una cuenta para usar la aplicación: todo funciona sin internet. La cuenta solo servirá para sincronizar.',
       signedInAs: (email) => `Has entrado como ${email}`,
       signedInNotice:
-        'Tus notas siguen guardadas solo en este dispositivo. La sincronización llegará más adelante.',
+        'Tus notas se guardan primero en este dispositivo y funcionan sin internet. Con tu cuenta se sincronizan con tus otros dispositivos.',
       signOut: 'Cerrar sesión',
+      deviceName: 'Nombre de este dispositivo',
+      deviceNameHint: 'Se muestra si una nota queda en conflicto entre dispositivos.',
+      deviceNameSave: 'Guardar nombre',
+      sync: {
+        title: 'Sincronización',
+        syncNow: 'Sincronizar ahora',
+        status: {
+          idle: 'Al día',
+          syncing: 'Sincronizando…',
+          offline: 'Sin conexión. Se sincronizará solo cuando vuelva.',
+          auth: 'Tu sesión ya no es válida. Cierra sesión y vuelve a entrar.',
+          error: 'No se pudo sincronizar. Se reintentará solo.',
+        },
+        lastSync: (time) => `Última sincronización: ${time}`,
+        held: (count) => `Notas o carpetas con conflicto: ${count}`,
+        heldHint:
+          'Se cambiaron en dos dispositivos. Se conservan las dos versiones y no se pierde nada; poder resolverlas llegará en una próxima versión.',
+        choose: {
+          title: 'Este dispositivo tiene notas de otra cuenta',
+          description: (email) =>
+            `¿Quieres subir las notas de este dispositivo a ${email}? Si no, se quedan solo aquí y la sincronización queda en pausa.`,
+          accept: 'Subir las notas a esta cuenta',
+          decline: 'No subirlas',
+        },
+        declinedHint: (email) =>
+          `La sincronización está en pausa: las notas de este dispositivo no se suben a ${email}.`,
+      },
       modes: {
         signIn: 'Entrar',
         signUp: 'Crear cuenta',
@@ -393,7 +421,40 @@ export const es: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `Elementos con conflicto: ${count}. Se conservan las dos versiones.`,
+    editorNotice:
+      'Esta nota se cambió en otro dispositivo a la vez. Se conservan las dos versiones y no se pierde nada; poder compararlas llegará en una próxima versión.',
+    resolve: 'Resolver',
+    dialog: {
+      noteTitle: 'Resolver el conflicto de la nota',
+      folderTitle: 'Resolver el conflicto de la carpeta',
+      noteIntro:
+        'Esta nota se cambió en dos dispositivos. Compara las dos versiones y elige qué hacer; no se borra nada hasta que tú lo decidas.',
+      folderIntro:
+        'Esta carpeta se cambió en dos dispositivos. Compara las dos versiones y elige cuál conservar.',
+      mine: 'Esta versión (este dispositivo)',
+      theirs: (device) => `La otra versión (${device})`,
+      unknownDevice: 'otro dispositivo',
+      edited: (when) => `Editada: ${when}`,
+      untitled: 'Sin título',
+      noText: 'Sin texto',
+      unnamedFolder: 'Carpeta sin nombre',
+      deleted: 'Borrada',
+      keepMine: 'Quedarme con esta',
+      keepMineHint: 'Esta versión pasa a la cuenta y la otra se descarta.',
+      keepTheirs: 'Quedarme con la otra',
+      keepTheirsHint: 'Esta versión se sustituye por la otra.',
+      keepBoth: 'Conservar las dos',
+      keepBothHint: 'La otra versión se guarda como una nota nueva y esta se queda como está.',
+      copyTitle: (title) => `${title} (copia)`,
+      editHint:
+        'Puedes seleccionar y copiar texto de cualquiera de las dos versiones. Para editar la tuya, cierra esta ventana, cámbiala en la nota y vuelve a pulsar Resolver.',
+      close: 'Cerrar',
+    },
+  },
   noteList: {
+    conflict: 'En conflicto',
     untitled: 'Sin título',
     options: 'Opciones de la nota',
     moreOptions: 'Más opciones de la nota',

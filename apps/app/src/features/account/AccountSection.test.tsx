@@ -1,6 +1,9 @@
+import 'fake-indexeddb/auto'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { db } from '../notes/db'
+import { defaultDeviceName, getDeviceName } from '../sync/device'
 import { settingsLabels } from '../../test/settingsLabels'
 import { AccountProvider } from './AccountProvider'
 import { AccountSection } from './AccountSection'
@@ -9,6 +12,10 @@ import { ACCOUNT_STORAGE_KEY } from './storedAccount'
 import type { AccountApi } from './types'
 
 const labels = settingsLabels.account
+
+beforeEach(async () => {
+  await db.syncState.clear()
+})
 
 function setup(overrides: Partial<AccountApi> = {}, savedEmail: string | null = null) {
   let emit: (email: string | null) => void = () => {}
@@ -214,5 +221,43 @@ describe('AccountSection signed in', () => {
     await user.click(screen.getByRole('button', { name: labels.signOut }))
     expect(api.signOut).toHaveBeenCalled()
     expect(await screen.findByRole('heading', { name: labels.modes.signIn })).toBeInTheDocument()
+  })
+
+  it('shows the name of this device and lets the user change it', async () => {
+    const { user } = setup({}, 'ana@example.com')
+    const field = await screen.findByLabelText(labels.deviceName)
+    await waitFor(() => expect(field).toHaveValue(defaultDeviceName(navigator.userAgent)))
+    const save = screen.getByRole('button', { name: labels.deviceNameSave })
+    expect(save).toBeDisabled()
+
+    await user.clear(field)
+    await user.type(field, 'Laptop of Ana')
+    expect(save).toBeEnabled()
+    await user.click(save)
+    await waitFor(async () => expect(await getDeviceName()).toBe('Laptop of Ana'))
+    await waitFor(() =>
+      expect(screen.getByLabelText(labels.deviceName)).toHaveValue('Laptop of Ana'),
+    )
+    expect(screen.getByRole('button', { name: labels.deviceNameSave })).toBeDisabled()
+  })
+
+  it('goes back to the name of the system when the field is emptied', async () => {
+    const { user } = setup({}, 'ana@example.com')
+    const field = await screen.findByLabelText(labels.deviceName)
+    await waitFor(() => expect(field).toHaveValue(defaultDeviceName(navigator.userAgent)))
+    await user.clear(field)
+    await user.type(field, 'Laptop')
+    await user.click(screen.getByRole('button', { name: labels.deviceNameSave }))
+    await waitFor(async () => expect(await getDeviceName()).toBe('Laptop'))
+    await user.clear(screen.getByLabelText(labels.deviceName))
+    await user.click(screen.getByRole('button', { name: labels.deviceNameSave }))
+    await waitFor(async () =>
+      expect(await getDeviceName()).toBe(defaultDeviceName(navigator.userAgent)),
+    )
+  })
+
+  it('is not shown when nobody is signed in', () => {
+    setup()
+    expect(screen.queryByLabelText(labels.deviceName)).not.toBeInTheDocument()
   })
 })

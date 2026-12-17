@@ -15,6 +15,7 @@ const labels: NoteSidebarListLabels = {
   moveToFolder: 'Move to folder',
   noFolder: 'No folder',
   unnamedFolder: 'Unnamed folder',
+  conflict: 'In conflict',
   deleteNote: 'Delete note',
 }
 
@@ -194,5 +195,23 @@ describe('NoteSidebarList', () => {
     const other = makeDataTransfer()
     other.setData('text/plain', 'hello')
     expect(fireEvent.dragOver(rowOf('Plan'), { dataTransfer: other })).toBe(true)
+  })
+})
+
+describe('NoteSidebarList notes in conflict', () => {
+  it('marks only the notes in conflict, with a text and not just a color', () => {
+    renderList({ conflictIds: new Set(['plan']) })
+    const marked = screen.getByRole('button', { name: /Plan/ })
+    expect(marked).toHaveTextContent('In conflict')
+    expect(marked.closest('li')?.className).toContain('border-conflict')
+    expect(screen.getByRole('button', { name: 'Ideas' }).closest('li')?.className).not.toContain(
+      'conflict',
+    )
+    expect(screen.getAllByText('In conflict')).toHaveLength(1)
+  })
+
+  it('shows nothing special when no note is in conflict', () => {
+    renderList()
+    expect(screen.queryByText('In conflict')).not.toBeInTheDocument()
   })
 })

@@ -136,6 +136,7 @@ export const fr: NotesScreenLabels = {
   cancel: 'Annuler',
   newFolderName: 'Nouveau dossier',
   rail: {
+    conflict: 'en conflit',
     label: 'Dossiers',
     allNotes: 'Toutes les notes',
     newFolder: 'Nouveau dossier',
@@ -324,14 +325,41 @@ export const fr: NotesScreenLabels = {
     },
     account: {
       title: 'Compte',
-      description:
-        'Connectez-vous pour pouvoir synchroniser vos notes entre vos appareils plus tard.',
+      description: 'Connectez-vous pour synchroniser vos notes entre vos appareils.',
       offlineNotice:
         "Vous n'avez pas besoin de compte pour utiliser l'application : tout fonctionne sans internet. Le compte servira seulement à synchroniser.",
       signedInAs: (email) => `Connecté en tant que ${email}`,
       signedInNotice:
-        'Vos notes restent enregistrées uniquement sur cet appareil. La synchronisation arrivera plus tard.',
+        'Vos notes sont d’abord enregistrées sur cet appareil et fonctionnent sans internet. Avec votre compte, elles se synchronisent avec vos autres appareils.',
       signOut: 'Se déconnecter',
+      deviceName: 'Nom de cet appareil',
+      deviceNameHint: 'Affiché si une note est en conflit entre appareils.',
+      deviceNameSave: 'Enregistrer le nom',
+      sync: {
+        title: 'Synchronisation',
+        syncNow: 'Synchroniser maintenant',
+        status: {
+          idle: 'À jour',
+          syncing: 'Synchronisation…',
+          offline:
+            'Pas de connexion. La synchronisation reprendra toute seule au retour du réseau.',
+          auth: 'Votre session n’est plus valide. Déconnectez-vous puis reconnectez-vous.',
+          error: 'La synchronisation a échoué. Elle sera retentée automatiquement.',
+        },
+        lastSync: (time) => `Dernière synchronisation : ${time}`,
+        held: (count) => `Notes ou dossiers en conflit : ${count}`,
+        heldHint:
+          'Ils ont été modifiés sur deux appareils. Les deux versions sont conservées et rien n’est perdu ; pouvoir les résoudre viendra dans une prochaine version.',
+        choose: {
+          title: 'Cet appareil contient des notes d’un autre compte',
+          description: (email) =>
+            `Voulez-vous envoyer les notes de cet appareil vers ${email} ? Sinon, elles restent ici uniquement et la synchronisation est en pause.`,
+          accept: 'Envoyer les notes vers ce compte',
+          decline: 'Ne pas les envoyer',
+        },
+        declinedHint: (email) =>
+          `Synchronisation en pause : les notes de cet appareil ne sont pas envoyées vers ${email}.`,
+      },
       modes: {
         signIn: 'Se connecter',
         signUp: 'Créer un compte',
@@ -403,7 +431,41 @@ export const fr: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `Éléments en conflit : ${count}. Les deux versions sont conservées.`,
+    editorNotice:
+      'Cette note a été modifiée en même temps sur un autre appareil. Les deux versions sont conservées et rien n’est perdu ; pouvoir les comparer viendra dans une prochaine version.',
+    resolve: 'Résoudre',
+    dialog: {
+      noteTitle: 'Résoudre le conflit de la note',
+      folderTitle: 'Résoudre le conflit du dossier',
+      noteIntro:
+        'Cette note a été modifiée sur deux appareils. Comparez les deux versions et choisissez quoi faire ; rien n’est supprimé tant que vous ne l’avez pas décidé.',
+      folderIntro:
+        'Ce dossier a été modifié sur deux appareils. Comparez les deux versions et choisissez laquelle garder.',
+      mine: 'Cette version (cet appareil)',
+      theirs: (device) => `L’autre version (${device})`,
+      unknownDevice: 'un autre appareil',
+      edited: (when) => `Modifiée : ${when}`,
+      untitled: 'Sans titre',
+      noText: 'Aucun texte',
+      unnamedFolder: 'Dossier sans nom',
+      deleted: 'Supprimée',
+      keepMine: 'Garder celle-ci',
+      keepMineHint: 'Cette version est envoyée au compte et l’autre est abandonnée.',
+      keepTheirs: 'Garder l’autre',
+      keepTheirsHint: 'Cette version est remplacée par l’autre.',
+      keepBoth: 'Garder les deux',
+      keepBothHint:
+        'L’autre version est enregistrée comme nouvelle note et celle-ci reste telle quelle.',
+      copyTitle: (title) => `${title} (copie)`,
+      editHint:
+        'Vous pouvez sélectionner et copier le texte de l’une ou l’autre version. Pour modifier la vôtre, fermez cette fenêtre, changez-la dans la note et appuyez de nouveau sur Résoudre.',
+      close: 'Fermer',
+    },
+  },
   noteList: {
+    conflict: 'En conflit',
     untitled: 'Sans titre',
     options: 'Options de la note',
     moreOptions: 'Plus d’options pour la note',

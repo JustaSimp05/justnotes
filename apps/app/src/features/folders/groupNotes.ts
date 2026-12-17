@@ -29,7 +29,7 @@ export async function groupNotesIntoFolder(
 ): Promise<GroupResult | undefined> {
   if (sourceId === targetId) return undefined
 
-  return db.transaction('rw', db.notes, db.folders, async () => {
+  return db.transaction('rw', db.notes, db.folders, db.pending, async () => {
     const source = await getNote(sourceId)
     const target = await getNote(targetId)
     if (!source || !target || source.deletedAt !== null || target.deletedAt !== null) {

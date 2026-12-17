@@ -129,6 +129,7 @@ export const ja: NotesScreenLabels = {
   cancel: 'キャンセル',
   newFolderName: '新しいフォルダ',
   rail: {
+    conflict: '競合中',
     label: 'フォルダ',
     allNotes: 'すべてのノート',
     newFolder: '新しいフォルダ',
@@ -313,12 +314,40 @@ export const ja: NotesScreenLabels = {
     },
     account: {
       title: 'アカウント',
-      description: 'サインインすると、今後ノートを端末間で同期できるようになります。',
+      description: 'サインインすると、ノートを端末間で同期できます。',
       offlineNotice:
         'アプリを使うのにアカウントは必要ありません。すべてインターネットなしで動作します。アカウントは同期のためだけに使います。',
       signedInAs: (email) => `${email} でサインイン中`,
-      signedInNotice: 'ノートは引き続きこの端末にのみ保存されています。同期は今後対応予定です。',
+      signedInNotice:
+        'ノートはまずこの端末に保存され、インターネットなしでも使えます。アカウントを使うと、ほかの端末と同期されます。',
       signOut: 'サインアウト',
+      deviceName: 'この端末の名前',
+      deviceNameHint: 'ノートが端末間で競合したときに表示されます。',
+      deviceNameSave: '名前を保存',
+      sync: {
+        title: '同期',
+        syncNow: '今すぐ同期',
+        status: {
+          idle: '最新の状態です',
+          syncing: '同期中…',
+          offline: 'オフラインです。接続が戻ると自動で同期します。',
+          auth: 'セッションが無効になりました。サインアウトして、もう一度サインインしてください。',
+          error: '同期できませんでした。自動で再試行します。',
+        },
+        lastSync: (time) => `最終同期：${time}`,
+        held: (count) => `競合しているノートまたはフォルダ：${count}`,
+        heldHint:
+          '2つの端末で変更されました。両方のバージョンが保存されていて、何も失われません。競合を解決する機能は今後のバージョンで追加されます。',
+        choose: {
+          title: 'この端末には別のアカウントのノートがあります',
+          description: (email) =>
+            `この端末のノートを ${email} にアップロードしますか？しない場合、ノートはこの端末にのみ残り、同期は一時停止されます。`,
+          accept: 'ノートをこのアカウントにアップロード',
+          decline: 'アップロードしない',
+        },
+        declinedHint: (email) =>
+          `同期は一時停止中：この端末のノートは ${email} にアップロードされません。`,
+      },
       modes: {
         signIn: 'サインイン',
         signUp: 'アカウントを作成',
@@ -385,7 +414,40 @@ export const ja: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `競合している項目：${count}。両方のバージョンが保存されています。`,
+    editorNotice:
+      'このノートは別の端末でも同時に変更されました。両方のバージョンが保存されていて、何も失われません。比較する機能は今後のバージョンで追加されます。',
+    resolve: '解決',
+    dialog: {
+      noteTitle: 'ノートの競合を解決',
+      folderTitle: 'フォルダの競合を解決',
+      noteIntro:
+        'このノートは2つの端末で変更されました。2つのバージョンを比べて、どうするか選んでください。あなたが決めるまで何も削除されません。',
+      folderIntro:
+        'このフォルダは2つの端末で変更されました。2つのバージョンを比べて、残す方を選んでください。',
+      mine: 'このバージョン（この端末）',
+      theirs: (device) => `もう一方のバージョン（${device}）`,
+      unknownDevice: '別の端末',
+      edited: (when) => `編集日時：${when}`,
+      untitled: '無題',
+      noText: 'テキストなし',
+      unnamedFolder: '名前のないフォルダ',
+      deleted: '削除済み',
+      keepMine: 'こちらを残す',
+      keepMineHint: 'このバージョンがアカウントに送られ、もう一方は破棄されます。',
+      keepTheirs: 'もう一方を残す',
+      keepTheirsHint: 'このバージョンはもう一方に置き換えられます。',
+      keepBoth: '両方残す',
+      keepBothHint: 'もう一方のバージョンは新しいノートとして保存され、こちらはそのまま残ります。',
+      copyTitle: (title) => `${title}（コピー）`,
+      editHint:
+        'どちらのバージョンのテキストも選択してコピーできます。自分のバージョンを編集するには、このウィンドウを閉じてノートで変更し、もう一度「解決」を押してください。',
+      close: '閉じる',
+    },
+  },
   noteList: {
+    conflict: '競合中',
     untitled: '無題',
     options: 'ノートのオプション',
     moreOptions: 'ノートのその他のオプション',

@@ -15,6 +15,11 @@ export type NoteEditorProps = {
   toolbarLabels: EditorToolbarLabels
   mathLabels: MathLabels
   deleteLabel: string
+  // Shown when this note was changed on two devices and waits for the user to decide.
+  conflictNotice?: string
+  // Opens the window that resolves it; it comes with the notice.
+  resolveLabel?: string
+  onResolve?: () => void
 }
 
 // The editor keeps its own copy of the text while the user types.
@@ -28,6 +33,9 @@ export function NoteEditor({
   toolbarLabels,
   mathLabels,
   deleteLabel,
+  conflictNotice,
+  resolveLabel,
+  onResolve,
 }: NoteEditorProps) {
   const [title, setTitle] = useState(note.title)
   const [content, setContent] = useState(note.content)
@@ -44,6 +52,19 @@ export function NoteEditor({
 
   return (
     <div className="mx-auto flex h-full w-full max-w-[var(--editor-max-width)] flex-col gap-4">
+      {conflictNotice ? (
+        <p
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-conflict bg-conflict-soft px-3 py-2 text-sm"
+        >
+          <span>{conflictNotice}</span>
+          {onResolve && resolveLabel ? (
+            <Button variant="secondary" onClick={onResolve}>
+              {resolveLabel}
+            </Button>
+          ) : null}
+        </p>
+      ) : null}
       <TextField
         label={titleLabel}
         value={title}

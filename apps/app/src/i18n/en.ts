@@ -134,6 +134,7 @@ export const en: NotesScreenLabels = {
   cancel: 'Cancel',
   newFolderName: 'New folder',
   rail: {
+    conflict: 'in conflict',
     label: 'Folders',
     allNotes: 'All notes',
     newFolder: 'New folder',
@@ -324,12 +325,40 @@ export const en: NotesScreenLabels = {
     },
     account: {
       title: 'Account',
-      description: 'Sign in to be able to sync your notes between devices later.',
+      description: 'Sign in to sync your notes between your devices.',
       offlineNotice:
         'You do not need an account to use the app: everything works without internet. The account will only be for syncing.',
       signedInAs: (email) => `Signed in as ${email}`,
-      signedInNotice: 'Your notes are still stored only on this device. Syncing will come later.',
+      signedInNotice:
+        'Your notes are saved on this device first and work without internet. With your account they sync with your other devices.',
       signOut: 'Sign out',
+      deviceName: 'Name of this device',
+      deviceNameHint: 'Shown if a note has a conflict between devices.',
+      deviceNameSave: 'Save name',
+      sync: {
+        title: 'Sync',
+        syncNow: 'Sync now',
+        status: {
+          idle: 'Up to date',
+          syncing: 'Syncing…',
+          offline: 'No connection. It will sync by itself when it is back.',
+          auth: 'Your session is no longer valid. Sign out and sign in again.',
+          error: 'Could not sync. It will try again by itself.',
+        },
+        lastSync: (time) => `Last sync: ${time}`,
+        held: (count) => `Notes or folders with a conflict: ${count}`,
+        heldHint:
+          'They were changed on two devices. Both versions are kept and nothing is lost; being able to resolve them will come in a later version.',
+        choose: {
+          title: 'This device has notes from another account',
+          description: (email) =>
+            `Do you want to upload the notes of this device to ${email}? If not, they stay only here and sync is paused.`,
+          accept: 'Upload the notes to this account',
+          decline: 'Do not upload them',
+        },
+        declinedHint: (email) =>
+          `Sync is paused: the notes of this device are not uploaded to ${email}.`,
+      },
       modes: {
         signIn: 'Sign in',
         signUp: 'Create account',
@@ -396,7 +425,40 @@ export const en: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `Items in conflict: ${count}. Both versions are kept.`,
+    editorNotice:
+      'This note was changed on another device at the same time. Both versions are kept and nothing is lost; being able to compare them will come in a later version.',
+    resolve: 'Resolve',
+    dialog: {
+      noteTitle: 'Resolve the note conflict',
+      folderTitle: 'Resolve the folder conflict',
+      noteIntro:
+        'This note was changed on two devices. Compare both versions and choose what to do; nothing is deleted until you decide.',
+      folderIntro:
+        'This folder was changed on two devices. Compare both versions and choose which one to keep.',
+      mine: 'This version (this device)',
+      theirs: (device) => `The other version (${device})`,
+      unknownDevice: 'another device',
+      edited: (when) => `Edited: ${when}`,
+      untitled: 'Untitled',
+      noText: 'No text',
+      unnamedFolder: 'Unnamed folder',
+      deleted: 'Deleted',
+      keepMine: 'Keep this one',
+      keepMineHint: 'This version goes to the account and the other one is discarded.',
+      keepTheirs: 'Keep the other one',
+      keepTheirsHint: 'This version is replaced by the other one.',
+      keepBoth: 'Keep both',
+      keepBothHint: 'The other version is saved as a new note and this one stays as it is.',
+      copyTitle: (title) => `${title} (copy)`,
+      editHint:
+        'You can select and copy text from either version. To edit yours, close this window, change it in the note and press Resolve again.',
+      close: 'Close',
+    },
+  },
   noteList: {
+    conflict: 'In conflict',
     untitled: 'Untitled',
     options: 'Note options',
     moreOptions: 'More note options',
