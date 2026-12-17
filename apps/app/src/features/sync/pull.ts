@@ -274,7 +274,9 @@ export async function pullChanges(remote: RemoteStore): Promise<PullSummary> {
           row,
           row.note,
           (id) => db.notes.get(id),
-          (note) => db.notes.put(note),
+          // The tags are not synced yet: a note that comes from the server keeps the ones it has here.
+          async (note) =>
+            db.notes.put({ ...note, tagIds: (await db.notes.get(note.id))?.tagIds ?? [] }),
           sameNote,
         ),
       summary,

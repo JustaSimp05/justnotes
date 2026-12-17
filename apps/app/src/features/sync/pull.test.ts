@@ -22,6 +22,7 @@ function noteRow(id: string, title: string): NoteUpload {
       title,
       content: `content of ${title}`,
       folderId: null,
+      tagIds: [],
       createdAt: 1000,
       updatedAt: 2000,
       deletedAt: null,
@@ -79,6 +80,26 @@ describe('pullChanges', () => {
     expect(summary).toEqual({ applied: 1, conflicts: 0, stopped: null })
     expect((await db.notes.get(note.id))?.title).toBe('New')
     expect(await db.serverRevisions.get(['note', note.id])).toMatchObject({ revision: 2 })
+  })
+
+  it('keeps the tags the note has here while they are not synced', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Old' })
+    await pushPending(server.remote, device)
+    await db.notes.update(note.id, { tagIds: ['t1', 't2'] })
+    await db.pending.clear()
+    server.writeNote({ ...toNoteRow(note, other), title: 'New', updated_at: 5000 })
+
+    await pullChanges(server.remote)
+
+    expect(await db.notes.get(note.id)).toMatchObject({ title: 'New', tagIds: ['t1', 't2'] })
+  })
+
+  it('brings a note that is new here with no tags', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'From the account'))
+    await pullChanges(server.remote)
+    expect((await db.notes.get('n1'))?.tagIds).toEqual([])
   })
 
   it('brings a deleted note as deleted', async () => {

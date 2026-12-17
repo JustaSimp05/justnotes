@@ -177,6 +177,8 @@ export function parseNoteRow(value: unknown): RemoteNote | null {
       title: value.title,
       content: value.content,
       folderId: value.folder_id,
+      // The tags are not sent yet: a note from the server has none.
+      tagIds: [],
       createdAt: value.created_at,
       updatedAt: value.updated_at,
       deletedAt: value.deleted_at,

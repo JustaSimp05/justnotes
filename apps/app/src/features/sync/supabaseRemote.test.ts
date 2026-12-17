@@ -10,6 +10,7 @@ const note = {
   title: 'T',
   content: 'C',
   folderId: null,
+  tagIds: [],
   createdAt: 1,
   updatedAt: 2,
   deletedAt: null,

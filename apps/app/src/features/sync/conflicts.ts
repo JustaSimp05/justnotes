@@ -74,8 +74,11 @@ export async function keepTheirs(kind: ConflictKind, id: string): Promise<void> 
     async () => {
       const conflict = await db.conflicts.get([kind, id])
       if (!conflict) return
-      if (conflict.kind === 'note') await db.notes.put(conflict.remote)
-      else await db.folders.put(conflict.remote)
+      if (conflict.kind === 'note') {
+        // The tags are not synced yet: the note keeps the ones it has here.
+        const local = await db.notes.get(conflict.remote.id)
+        await db.notes.put({ ...conflict.remote, tagIds: local?.tagIds ?? [] })
+      } else await db.folders.put(conflict.remote)
       await db.serverRevisions.put({ kind, id, revision: conflict.remoteRevision })
       await db.pending.delete([kind, id])
       await db.conflicts.delete([kind, id])
