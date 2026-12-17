@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { addFolder } from '../folders/operations'
 import { db } from '../notes/db'
 import { addNote, deleteNote } from '../notes/operations'
-import { declineAccount, getLinkGate, linkAccount } from './link'
+import {
+  FOLDERS_CURSOR_KEY,
+  NOTES_CURSOR_KEY,
+  declineAccount,
+  getLinkGate,
+  linkAccount,
+} from './link'
 import { holdChange, listPending } from './pending'
 
 beforeEach(async () => {
@@ -95,6 +101,24 @@ describe('linkAccount', () => {
     expect(change.held).toBeUndefined()
     expect(await getLinkGate('luis@example.com')).toBe('ready')
     expect(await getLinkGate('ana@example.com')).toBe('choose')
+  })
+
+  it('starts the changes of the account from the beginning when the account changes', async () => {
+    await linkAccount('ana@example.com')
+    await db.syncState.bulkPut([
+      { key: NOTES_CURSOR_KEY, value: '50' },
+      { key: FOLDERS_CURSOR_KEY, value: '60' },
+    ])
+    await linkAccount('luis@example.com')
+    expect(await db.syncState.get(NOTES_CURSOR_KEY)).toBeUndefined()
+    expect(await db.syncState.get(FOLDERS_CURSOR_KEY)).toBeUndefined()
+  })
+
+  it('keeps the place reached when the same account is linked again', async () => {
+    await linkAccount('ana@example.com')
+    await db.syncState.put({ key: NOTES_CURSOR_KEY, value: '50' })
+    await linkAccount('ana@example.com')
+    expect((await db.syncState.get(NOTES_CURSOR_KEY))?.value).toBe('50')
   })
 
   it('clears a previous no when the user says yes later', async () => {

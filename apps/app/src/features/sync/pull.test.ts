@@ -1,0 +1,238 @@
+import 'fake-indexeddb/auto'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createFakeRemote } from '../../test/fakeRemote'
+import { db } from '../notes/db'
+import { addNote, editNote } from '../notes/operations'
+import { linkAccount, NOTES_CURSOR_KEY } from './link'
+import { listPending } from './pending'
+import { PULL_OVERLAP, PULL_PAGE_SIZE, pullChanges } from './pull'
+import { pushPending } from './push'
+import { RemoteError } from './remote'
+import { toFolderRow, toNoteRow } from './rows'
+import type { NoteUpload } from './rows'
+
+const device = { id: 'device-1', name: 'Windows' }
+const other = { id: 'device-2', name: 'Android' }
+
+function noteRow(id: string, title: string): NoteUpload {
+  return toNoteRow(
+    {
+      id,
+      title,
+      content: `content of ${title}`,
+      folderId: null,
+      createdAt: 1000,
+      updatedAt: 2000,
+      deletedAt: null,
+    },
+    other,
+  )
+}
+
+beforeEach(async () => {
+  await db.notes.clear()
+  await db.folders.clear()
+  await db.images.clear()
+  await db.pending.clear()
+  await db.serverRevisions.clear()
+  await db.syncState.clear()
+})
+
+describe('pullChanges', () => {
+  it('saves what is new in the account and remembers its revision', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'From the account'))
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: 1, conflicts: 0, stopped: null })
+    expect(await db.notes.get('n1')).toMatchObject({
+      title: 'From the account',
+      content: 'content of From the account',
+    })
+    expect(await db.serverRevisions.get(['note', 'n1'])).toMatchObject({ revision: 1 })
+  })
+
+  it('does not write it down as a change to send back', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A'))
+    server.writeFolder(
+      toFolderRow(
+        { id: 'f1', name: 'F', parentId: null, createdAt: 1, updatedAt: 2, deletedAt: null },
+        other,
+      ),
+    )
+    await pullChanges(server.remote)
+    expect(await listPending()).toEqual([])
+    expect(await db.folders.get('f1')).toMatchObject({ name: 'F' })
+  })
+
+  it('updates a note that was changed in the account when nothing waits here', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Old' })
+    await pushPending(server.remote, device)
+    server.writeNote({ ...toNoteRow(note, other), title: 'New', updated_at: 5000 })
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: 1, conflicts: 0, stopped: null })
+    expect((await db.notes.get(note.id))?.title).toBe('New')
+    expect(await db.serverRevisions.get(['note', note.id])).toMatchObject({ revision: 2 })
+  })
+
+  it('brings a deleted note as deleted', async () => {
+    const server = createFakeRemote()
+    server.writeNote({ ...noteRow('n1', 'Gone'), deleted_at: 3000 })
+    await pullChanges(server.remote)
+    expect((await db.notes.get('n1'))?.deletedAt).toBe(3000)
+  })
+
+  it('ignores what this device itself sent', async () => {
+    const server = createFakeRemote()
+    await addNote({ title: 'Mine' })
+    await pushPending(server.remote, device)
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: 0, conflicts: 0, stopped: null })
+    expect(await listPending()).toEqual([])
+  })
+})
+
+describe('changes on both sides', () => {
+  it('keeps the unsent changes of this device and holds the change, never overwriting', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Mine' })
+    await pushPending(server.remote, device)
+    server.writeNote({ ...toNoteRow(note, other), title: 'Theirs', updated_at: 5000 })
+    await editNote(note.id, { title: 'Mine, edited' })
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: 0, conflicts: 1, stopped: null })
+    expect((await db.notes.get(note.id))?.title).toBe('Mine, edited')
+    expect(server.notes.get(note.id)?.title).toBe('Theirs')
+    expect(await listPending()).toEqual([expect.objectContaining({ id: note.id, held: true })])
+    // The revision is not moved on, so the conflict can still be told apart later.
+    expect(await db.serverRevisions.get(['note', note.id])).toMatchObject({ revision: 1 })
+  })
+
+  it('is not a conflict when both sides ended up with the same content', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Same' })
+    server.writeNote(toNoteRow(note, other))
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: 0, conflicts: 0, stopped: null })
+    expect(await listPending()).toEqual([])
+    expect(await db.serverRevisions.get(['note', note.id])).toMatchObject({ revision: 1 })
+  })
+
+  it('holds a note that was just linked and exists in the account with other content', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Local' })
+    server.writeNote({ ...toNoteRow(note, other), title: 'Remote' })
+    await linkAccount('ana@example.com')
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary.conflicts).toBe(1)
+    expect((await db.notes.get(note.id))?.title).toBe('Local')
+  })
+})
+
+describe('where it got to', () => {
+  it('saves the place it reached and does not apply the same change twice', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A'))
+    await pullChanges(server.remote)
+    expect(Number((await db.syncState.get(NOTES_CURSOR_KEY))?.value)).toBeGreaterThan(0)
+
+    const again = await pullChanges(server.remote)
+    expect(again).toEqual({ applied: 0, conflicts: 0, stopped: null })
+  })
+
+  it('looks a little back, so a change that became visible late is not missed', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A'))
+    server.writeNote(noteRow('n2', 'B'))
+    await pullChanges(server.remote)
+    const cursor = Number((await db.syncState.get(NOTES_CURSOR_KEY))?.value)
+
+    // A change with a place in the order before the one reached, that only shows up now.
+    server.notes.set('late', {
+      ...noteRow('late', 'Late'),
+      user_id: 'user-1',
+      revision: 1,
+      change_seq: cursor - 1,
+    })
+    expect(PULL_OVERLAP).toBeGreaterThan(1)
+
+    const summary = await pullChanges(server.remote)
+    expect(summary.applied).toBe(1)
+    expect((await db.notes.get('late'))?.title).toBe('Late')
+  })
+
+  it('goes through many pages', async () => {
+    const server = createFakeRemote()
+    const total = PULL_PAGE_SIZE * 2 + 50
+    for (let i = 0; i < total; i += 1) server.writeNote(noteRow(`n${i}`, `Note ${i}`))
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: total, conflicts: 0, stopped: null })
+    expect(await db.notes.count()).toBe(total)
+  })
+
+  it('goes through a lot of changes even when each page repeats the overlap', async () => {
+    const server = createFakeRemote()
+    const total = PULL_PAGE_SIZE + 10
+    for (let i = 0; i < total; i += 1) server.writeNote(noteRow(`n${i}`, `Note ${i}`))
+    await pullChanges(server.remote)
+    server.state.calls = 0
+    // A second round must end, not repeat the same page for ever.
+    const summary = await pullChanges(server.remote)
+    expect(summary.applied).toBe(0)
+    expect(server.state.calls).toBeLessThan(10)
+  })
+
+  it('keeps what was applied and goes on from there when the connection drops', async () => {
+    const server = createFakeRemote()
+    const total = PULL_PAGE_SIZE * 2 + 5
+    for (let i = 0; i < total; i += 1) server.writeNote(noteRow(`n${i}`, `Note ${i}`))
+    // Calls: folders (1), first page of notes (2), second page of notes (3) fails.
+    server.state.failOnCall = 3
+
+    const first = await pullChanges(server.remote)
+    expect(first.stopped).toBe('offline')
+    expect(first.applied).toBe(PULL_PAGE_SIZE)
+    expect(await db.notes.count()).toBe(PULL_PAGE_SIZE)
+
+    const second = await pullChanges(server.remote)
+    expect(second).toEqual({ applied: total - PULL_PAGE_SIZE, conflicts: 0, stopped: null })
+    expect(await db.notes.count()).toBe(total)
+  })
+})
+
+describe('when it cannot reach the account', () => {
+  it('changes nothing and says why', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Mine' })
+    server.state.failWith = new RemoteError('auth', 'expired')
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: 0, conflicts: 0, stopped: 'auth' })
+    expect((await db.notes.get(note.id))?.title).toBe('Mine')
+    expect(await db.notes.count()).toBe(1)
+  })
+
+  it('says offline, and treats a strange answer as an error', async () => {
+    const server = createFakeRemote()
+    server.state.failWith = new RemoteError('offline', 'no internet')
+    expect((await pullChanges(server.remote)).stopped).toBe('offline')
+    server.state.failWith = new RemoteError('server', 'weird')
+    expect((await pullChanges(server.remote)).stopped).toBe('error')
+  })
+})

@@ -91,3 +91,61 @@ describe('createSupabaseRemote', () => {
     }
   })
 })
+
+describe('createSupabaseRemote pulling', () => {
+  function rowsClient(answer: Awaited<ReturnType<RpcClient['rows']>> | Error) {
+    const rows = vi.fn(async () => {
+      if (answer instanceof Error) throw answer
+      return answer
+    })
+    return { rows } as unknown as RpcClient & { rows: ReturnType<typeof vi.fn> }
+  }
+
+  it('asks for the notes after a place in the order and parses them', async () => {
+    const client = rowsClient({
+      data: [{ ...toNoteRow(note, device), ...server }],
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(client).pullNotes(7, 200)
+    expect(client.rows).toHaveBeenCalledWith('notes', 7, 200)
+    expect(result).toHaveLength(1)
+    expect(result[0].note.id).toBe('n1')
+    expect(result[0].meta).toEqual({ revision: 4, changeSeq: 9 })
+  })
+
+  it('asks for the folders', async () => {
+    const client = rowsClient({
+      data: [{ ...toFolderRow(folder, device), ...server }],
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(client).pullFolders(0, 10)
+    expect(client.rows).toHaveBeenCalledWith('folders', 0, 10)
+    expect(result[0].folder.id).toBe('f1')
+  })
+
+  it('leaves out the rows that are not valid instead of stopping', async () => {
+    const client = rowsClient({
+      data: [{ id: 5 }, { ...toNoteRow(note, device), ...server }, 'junk', null],
+      error: null,
+      status: 200,
+    })
+    expect(await createSupabaseRemote(client).pullNotes(0, 10)).toHaveLength(1)
+  })
+
+  it('gives an empty list when there is nothing new', async () => {
+    const client = rowsClient({ data: [], error: null, status: 200 })
+    expect(await createSupabaseRemote(client).pullNotes(0, 10)).toEqual([])
+  })
+
+  it('says offline, auth or server like the sending does', async () => {
+    const pull = (answer: Parameters<typeof rowsClient>[0]) =>
+      kindOf(createSupabaseRemote(rowsClient(answer)).pullNotes(0, 10))
+    expect(await pull(new TypeError('Failed to fetch'))).toBe('offline')
+    expect(await pull({ data: null, error: { message: 'x' }, status: 0 })).toBe('offline')
+    expect(await pull({ data: null, error: { message: 'x' }, status: 401 })).toBe('auth')
+    expect(await pull({ data: null, error: { message: 'x' }, status: 500 })).toBe('server')
+    expect(await pull({ data: { not: 'a list' }, error: null, status: 200 })).toBe('server')
+  })
+})

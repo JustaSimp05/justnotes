@@ -1,6 +1,7 @@
 import { RemoteError } from '../features/sync/remote'
 import type { PushResult, RemoteStore } from '../features/sync/remote'
 import { parseFolderRow, parseNoteRow } from '../features/sync/rows'
+import type { RemoteFolder, RemoteNote } from '../features/sync/rows'
 import type { FolderUpload, NoteUpload } from '../features/sync/rows'
 
 type Stored<T> = T & { user_id: string; revision: number; change_seq: number }
@@ -55,6 +56,21 @@ export function createFakeRemote() {
     return { status: 'conflict', row: found }
   }
 
+  function changesAfter<T>(
+    table: Map<string, { change_seq: number }>,
+    afterSeq: number,
+    limit: number,
+    parse: (row: unknown) => T | null,
+  ): T[] {
+    check()
+    return [...table.values()]
+      .filter((row) => row.change_seq > afterSeq)
+      .sort((a, b) => a.change_seq - b.change_seq)
+      .slice(0, limit)
+      .map(parse)
+      .filter((row): row is T => row !== null)
+  }
+
   const noteKeys = ['title', 'content', 'folder_id', 'created_at', 'updated_at', 'deleted_at']
   const folderKeys = ['name', 'parent_id', 'color', 'created_at', 'updated_at', 'deleted_at']
 
@@ -79,6 +95,12 @@ export function createFakeRemote() {
       check()
       const call = state.calls
       return answer(call, push(folders, row, base, folderKeys), parseFolderRow)
+    },
+    async pullNotes(afterSeq, limit): Promise<RemoteNote[]> {
+      return changesAfter(notes, afterSeq, limit, parseNoteRow)
+    },
+    async pullFolders(afterSeq, limit): Promise<RemoteFolder[]> {
+      return changesAfter(folders, afterSeq, limit, parseFolderRow)
     },
   }
 

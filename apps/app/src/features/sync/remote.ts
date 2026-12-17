@@ -27,4 +27,8 @@ export class RemoteError extends Error {
 export type RemoteStore = {
   pushNote: (row: NoteUpload, baseRevision: number) => Promise<PushResult<RemoteNote>>
   pushFolder: (row: FolderUpload, baseRevision: number) => Promise<PushResult<RemoteFolder>>
+  // What changed on the server after that place in the order of changes, oldest first, at most
+  // `limit` rows. Rows that are not valid are left out.
+  pullNotes: (afterSeq: number, limit: number) => Promise<RemoteNote[]>
+  pullFolders: (afterSeq: number, limit: number) => Promise<RemoteFolder[]>
 }

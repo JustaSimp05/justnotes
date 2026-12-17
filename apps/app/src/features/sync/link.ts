@@ -8,6 +8,9 @@ import { recordChange } from './pending'
 
 const LINKED_KEY = 'linkedAccount'
 const DECLINED_KEY = 'declinedAccount'
+// Where this device got to in the changes of each table of the account.
+export const NOTES_CURSOR_KEY = 'cursor.notes'
+export const FOLDERS_CURSOR_KEY = 'cursor.folders'
 
 export type LinkGate =
   // This device is already linked to this account: changes go and come as usual.
@@ -55,6 +58,7 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
       if (linked?.value === account) return
       // What this device knew of the server belonged to the other account.
       await db.serverRevisions.clear()
+      await db.syncState.bulkDelete([NOTES_CURSOR_KEY, FOLDERS_CURSOR_KEY])
       await db.pending.clear()
       await enqueueEverything(now)
       await db.syncState.put({ key: LINKED_KEY, value: account })
