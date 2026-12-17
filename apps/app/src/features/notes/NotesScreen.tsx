@@ -25,7 +25,8 @@ import { folderLockState, hiddenFolderIds } from '../lock/folderLocked'
 import type { FolderLockState } from '../lock/folderLocked'
 import type { LockScreenLabels } from '../lock/LockScreen'
 import { useFolderLocks } from '../lock/useFolderLocks'
-import { SettingsButton } from '../settings/SettingsButton'
+import { ProfileButton } from '../account/ProfileButton'
+import type { ProfileLabels } from '../account/ProfileButton'
 import { SettingsWindow } from '../settings/SettingsWindow'
 import type { SettingsLabels } from '../settings/SettingsWindow'
 import { addNote, deleteNote, editNote, moveNoteToFolder } from './operations'
@@ -79,6 +80,7 @@ export type NotesScreenLabels = {
   lock: LockScreenLabels
   // The PIN of a folder: asking for it, and setting, changing and removing it.
   folderLock: FolderLockLabels
+  profile: ProfileLabels
   settings: SettingsLabels
   noteList: Omit<NoteListLabels, 'empty'>
   folderDialogs: FolderDialogLabels
@@ -234,9 +236,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               onLockNow={(folder) => folderLocks.lockNow(folder.id)}
               onDropNote={handleDropNoteOnFolder}
               footer={
-                <SettingsButton
-                  label={labels.settings.open}
-                  onClick={() => setSettingsOpen(true)}
+                <ProfileButton
+                  labels={labels.profile}
+                  onOpenSettings={() => setSettingsOpen(true)}
                 />
               }
               labels={labels.rail}

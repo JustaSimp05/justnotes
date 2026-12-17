@@ -215,6 +215,12 @@ export const ru: NotesScreenLabels = {
       cancel: 'Ввести PIN-код',
     },
   },
+  profile: {
+    open: 'Профиль и аккаунт',
+    menu: 'Меню профиля',
+    settings: 'Настройки',
+    syncNow: 'Синхронизировать сейчас',
+  },
   settings: {
     open: 'Настройки',
     title: 'Настройки',

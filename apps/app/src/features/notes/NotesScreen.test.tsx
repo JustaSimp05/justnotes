@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { conflictLabels } from '../../test/conflictLabels'
 import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
+import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
 import { SettingsProvider } from '../settings/SettingsProvider'
 import { createSettingsStore } from '../settings/settingsStore'
@@ -36,6 +37,7 @@ const labels: NotesScreenLabels = {
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
+  profile: profileLabels,
   settings: settingsLabels,
   rail: {
     label: 'Folders',
@@ -344,10 +346,11 @@ describe('NotesScreen', () => {
     expect(await screen.findByText('No notes yet')).toBeInTheDocument()
   })
 
-  it('opens the settings from the button at the bottom of the rail', async () => {
+  it('opens the settings from the profile menu at the bottom of the rail', async () => {
     const user = userEvent.setup()
     render(<NotesScreen labels={labels} />)
-    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Settings' }))
     expect(await screen.findByRole('radiogroup', { name: 'Theme' })).toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Close' })[0])
     expect(screen.queryByRole('radiogroup', { name: 'Theme' })).not.toBeInTheDocument()

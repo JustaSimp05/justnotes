@@ -201,6 +201,12 @@ export const pt: NotesScreenLabels = {
       cancel: 'Usar PIN',
     },
   },
+  profile: {
+    open: 'Perfil e conta',
+    menu: 'Menu do perfil',
+    settings: 'Configurações',
+    syncNow: 'Sincronizar agora',
+  },
   settings: {
     open: 'Configurações',
     title: 'Configurações',
