@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
 import { createNote, markNoteDeleted } from './note'
-import { getNote, listNotes, saveNote } from './storage'
+import { getNote, listDeletedNotes, listNotes, saveNote } from './storage'
 
 beforeEach(async () => {
   await db.notes.clear()
@@ -46,5 +46,20 @@ describe('listNotes', () => {
     await saveNote(markNoteDeleted(createNote({}, 1000, 'b'), 2000))
     const notes = await listNotes()
     expect(notes.map((note) => note.id)).toEqual(['a'])
+  })
+})
+
+describe('listDeletedNotes', () => {
+  it('is empty when nothing was deleted', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    expect(await listDeletedNotes()).toEqual([])
+  })
+
+  it('returns only deleted notes, the ones deleted last first', async () => {
+    await saveNote(createNote({}, 1000, 'live'))
+    await saveNote(markNoteDeleted(createNote({}, 1000, 'old'), 2000))
+    await saveNote(markNoteDeleted(createNote({}, 1000, 'recent'), 5000))
+    await saveNote(markNoteDeleted(createNote({}, 1000, 'middle'), 3000))
+    expect((await listDeletedNotes()).map((note) => note.id)).toEqual(['recent', 'middle', 'old'])
   })
 })
