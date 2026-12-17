@@ -17,6 +17,10 @@ import { deleteFolder } from '../folders/operations'
 import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
 import type { ColorPickerLabels } from '../colors/ColorPicker'
+import { NoteTags } from '../tags/NoteTags'
+import type { TagLabels } from '../tags/NoteTags'
+import { addTagNamedToNote, changeTagColor, removeTagFromNote } from '../tags/operations'
+import { useTags } from '../tags/useTags'
 import { SearchBox } from '../search/SearchBox'
 import type { SearchLabels } from '../search/SearchBox'
 import { createSearchIndex, parseQuery } from '../search/search'
@@ -99,6 +103,7 @@ export type NotesScreenLabels = {
   // The PIN of a folder: asking for it, and setting, changing and removing it.
   folderLock: FolderLockLabels
   colorPicker: ColorPickerLabels
+  tags: TagLabels
   search: SearchLabels
   trash: TrashLabels
   profile: ProfileLabels
@@ -127,6 +132,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [noteSort] = useSetting('noteSort')
   const [noteListView] = useSetting('noteListView')
   const [recentColors, setRecentColors] = useSetting('recentColors')
+  const tags = useTags()
   const folders = useFolders()
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
@@ -361,6 +367,21 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           }
           resolveLabel={labels.conflicts.resolve}
           onResolve={() => setResolving({ kind: 'note', id: selectedNote.id })}
+          tags={
+            <NoteTags
+              tagIds={selectedNote.tagIds}
+              tags={tags ?? []}
+              labels={labels.tags}
+              pickerLabels={labels.colorPicker}
+              recentColors={recentColors}
+              onAdd={(name) => addTagNamedToNote(selectedNote.id, name)}
+              onRemove={(tagId) => void removeTagFromNote(selectedNote.id, tagId)}
+              onChooseColor={(tagId, hex) => {
+                void changeTagColor(tagId, hex)
+                setRecentColors(addRecentColor(recentColors, hex))
+              }}
+            />
+          }
         />
       ) : (
         <p className="text-ink-muted">{labels.noNoteSelected}</p>
