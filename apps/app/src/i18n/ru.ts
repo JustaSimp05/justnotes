@@ -231,6 +231,13 @@ export const ru: NotesScreenLabels = {
     colorTitle: 'Цвет тега',
     colorDone: 'Готово',
   },
+  tagFilter: {
+    filter: 'Фильтр по тегу',
+    list: 'Теги для фильтра',
+    clear: 'Сбросить фильтр',
+    remove: (name) => `Не фильтровать по ${name}`,
+    noResults: 'Нет заметок со всеми этими тегами',
+  },
   search: {
     label: 'Поиск заметок',
     placeholder: 'Поиск',

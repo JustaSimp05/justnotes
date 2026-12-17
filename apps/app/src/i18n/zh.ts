@@ -211,6 +211,13 @@ export const zh: NotesScreenLabels = {
     colorTitle: '标签颜色',
     colorDone: '完成',
   },
+  tagFilter: {
+    filter: '按标签筛选',
+    list: '用于筛选的标签',
+    clear: '清除筛选',
+    remove: (name) => `不再按 ${name} 筛选`,
+    noResults: '没有同时包含所有这些标签的笔记',
+  },
   search: {
     label: '搜索笔记',
     placeholder: '搜索',

@@ -9,6 +9,7 @@ import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
 import { colorPickerLabels } from '../../test/colorPickerLabels'
 import { searchLabels } from '../../test/searchLabels'
+import { tagFilterLabels } from '../../test/tagFilterLabels'
 import { tagLabels } from '../../test/tagLabels'
 import { trashLabels } from '../../test/trashLabels'
 import { SettingsProvider } from '../settings/SettingsProvider'
@@ -16,6 +17,8 @@ import { createSettingsStore } from '../settings/settingsStore'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
 import { addFolder } from '../folders/operations'
 import { getFolder } from '../folders/storage'
+import { addTagNamedToNote, deleteTag } from '../tags/operations'
+import { findTagByName } from '../tags/storage'
 import { db } from './db'
 import { NotesScreen } from './NotesScreen'
 import type { NotesScreenLabels } from './NotesScreen'
@@ -44,6 +47,7 @@ const labels: NotesScreenLabels = {
   colorPicker: colorPickerLabels,
   search: searchLabels,
   tags: tagLabels,
+  tagFilter: tagFilterLabels,
   trash: trashLabels,
   profile: profileLabels,
   settings: settingsLabels,
@@ -93,6 +97,106 @@ beforeEach(async () => {
   await db.notes.clear()
   await db.table('folders').clear()
   await db.conflicts.clear()
+  await db.tags.clear()
+})
+
+describe('NotesScreen with tags', () => {
+  // Only the notes of the list: the tags to choose from are list items too.
+  const titles = () =>
+    screen
+      .getAllByRole('listitem')
+      .filter((item) => within(item).queryByRole('button', { name: 'More options' }))
+      .map((item) => within(item).getAllByRole('button')[0].textContent ?? '')
+
+  async function setup() {
+    const travel = await addNote({ title: 'Trip' })
+    const both = await addNote({ title: 'Hotel' })
+    await addNote({ title: 'Loose' })
+    await addTagNamedToNote(travel.id, 'Travel')
+    await addTagNamedToNote(both.id, 'Travel')
+    await addTagNamedToNote(both.id, 'Work')
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Loose/ })
+    return userEvent.setup()
+  }
+
+  it('shows the tags of each note in the list', async () => {
+    await setup()
+    expect(screen.getByRole('button', { name: /Hotel/ })).toHaveTextContent('TravelWork')
+  })
+
+  it('has no filter while there are no tags', async () => {
+    await addNote({ title: 'Plain' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Plain/ })
+    expect(screen.queryByRole('button', { name: 'Filter by tag' })).toBeNull()
+  })
+
+  it('filters by a tag, and by every chosen tag when there are several', async () => {
+    const user = await setup()
+    await user.click(await screen.findByRole('button', { name: 'Filter by tag' }))
+    const list = screen.getByRole('list', { name: 'Tags to filter by' })
+    await user.click(within(list).getByRole('button', { name: 'Travel' }))
+    await waitFor(() => expect(titles()).toHaveLength(2))
+    expect(screen.queryByRole('button', { name: /Loose/ })).toBeNull()
+    await user.click(within(list).getByRole('button', { name: 'Work' }))
+    await waitFor(() => expect(titles()).toHaveLength(1))
+    expect(screen.getByRole('button', { name: /Hotel/ })).toBeInTheDocument()
+  })
+
+  it('shows every note again when the filter is cleared', async () => {
+    const user = await setup()
+    await user.click(await screen.findByRole('button', { name: 'Filter by tag' }))
+    await user.click(
+      within(screen.getByRole('list', { name: 'Tags to filter by' })).getByRole('button', {
+        name: 'Work',
+      }),
+    )
+    await waitFor(() => expect(titles()).toHaveLength(1))
+    await user.click(screen.getByRole('button', { name: 'Clear the filter' }))
+    await waitFor(() => expect(titles()).toHaveLength(3))
+  })
+
+  it('works together with the search', async () => {
+    const user = await setup()
+    await user.click(await screen.findByRole('button', { name: 'Filter by tag' }))
+    await user.click(
+      within(screen.getByRole('list', { name: 'Tags to filter by' })).getByRole('button', {
+        name: 'Travel',
+      }),
+    )
+    await user.type(screen.getByRole('searchbox'), 'hotel')
+    await waitFor(() => expect(titles()).toHaveLength(1))
+    expect(screen.getByRole('button', { name: /Hotel/ })).toBeInTheDocument()
+    await user.clear(screen.getByRole('searchbox'))
+    await user.type(screen.getByRole('searchbox'), 'loose')
+    expect(await screen.findByText('No notes found')).toBeInTheDocument()
+  })
+
+  it('says so when no note has all the chosen tags', async () => {
+    const user = await setup()
+    const alone = await addNote({ title: 'Only work' })
+    await addTagNamedToNote(alone.id, 'Solo')
+    await user.click(await screen.findByRole('button', { name: 'Filter by tag' }))
+    const list = screen.getByRole('list', { name: 'Tags to filter by' })
+    await user.click(within(list).getByRole('button', { name: 'Solo' }))
+    await user.click(within(list).getByRole('button', { name: 'Work' }))
+    expect(await screen.findByText('No note has all of those tags')).toBeInTheDocument()
+  })
+
+  it('stops filtering by a tag that was deleted', async () => {
+    const user = await setup()
+    await user.click(await screen.findByRole('button', { name: 'Filter by tag' }))
+    await user.click(
+      within(screen.getByRole('list', { name: 'Tags to filter by' })).getByRole('button', {
+        name: 'Work',
+      }),
+    )
+    await waitFor(() => expect(titles()).toHaveLength(1))
+    const work = await findTagByName('Work')
+    await deleteTag(work?.id ?? '')
+    await waitFor(() => expect(titles()).toHaveLength(3))
+  })
 })
 
 describe('NotesScreen', () => {

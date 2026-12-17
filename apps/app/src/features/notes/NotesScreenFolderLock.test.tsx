@@ -9,6 +9,7 @@ import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
 import { colorPickerLabels } from '../../test/colorPickerLabels'
 import { searchLabels } from '../../test/searchLabels'
+import { tagFilterLabels } from '../../test/tagFilterLabels'
 import { tagLabels } from '../../test/tagLabels'
 import { trashLabels } from '../../test/trashLabels'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
@@ -46,6 +47,7 @@ const labels: NotesScreenLabels = {
   colorPicker: colorPickerLabels,
   search: searchLabels,
   tags: tagLabels,
+  tagFilter: tagFilterLabels,
   trash: trashLabels,
   profile: profileLabels,
   settings: settingsLabels,

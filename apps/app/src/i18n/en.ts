@@ -217,6 +217,13 @@ export const en: NotesScreenLabels = {
     colorTitle: 'Tag color',
     colorDone: 'Done',
   },
+  tagFilter: {
+    filter: 'Filter by tag',
+    list: 'Tags to filter by',
+    clear: 'Clear the filter',
+    remove: (name) => `Stop filtering by ${name}`,
+    noResults: 'No note has all of those tags',
+  },
   search: {
     label: 'Search notes',
     placeholder: 'Search',

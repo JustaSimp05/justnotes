@@ -212,6 +212,13 @@ export const hi: NotesScreenLabels = {
     colorTitle: 'टैग का रंग',
     colorDone: 'हो गया',
   },
+  tagFilter: {
+    filter: 'टैग से फ़िल्टर करें',
+    list: 'फ़िल्टर के लिए टैग',
+    clear: 'फ़िल्टर हटाएँ',
+    remove: (name) => `${name} से फ़िल्टर करना बंद करें`,
+    noResults: 'किसी नोट में ये सभी टैग नहीं हैं',
+  },
   search: {
     label: 'नोट खोजें',
     placeholder: 'खोजें',

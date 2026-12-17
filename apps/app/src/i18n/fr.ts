@@ -219,6 +219,13 @@ export const fr: NotesScreenLabels = {
     colorTitle: 'Couleur de l’étiquette',
     colorDone: 'Terminé',
   },
+  tagFilter: {
+    filter: 'Filtrer par étiquette',
+    list: 'Étiquettes pour filtrer',
+    clear: 'Supprimer le filtre',
+    remove: (name) => `Ne plus filtrer par ${name}`,
+    noResults: 'Aucune note n’a toutes ces étiquettes',
+  },
   search: {
     label: 'Rechercher des notes',
     placeholder: 'Rechercher',

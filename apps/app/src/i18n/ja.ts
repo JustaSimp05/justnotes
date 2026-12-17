@@ -212,6 +212,13 @@ export const ja: NotesScreenLabels = {
     colorTitle: 'タグの色',
     colorDone: '完了',
   },
+  tagFilter: {
+    filter: 'タグで絞り込む',
+    list: '絞り込みに使うタグ',
+    clear: '絞り込みを解除',
+    remove: (name) => `${name} での絞り込みをやめる`,
+    noResults: 'これらのタグをすべて持つノートはありません',
+  },
   search: {
     label: 'ノートを検索',
     placeholder: '検索',

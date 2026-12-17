@@ -241,6 +241,13 @@ export const ar: NotesScreenLabels = {
     colorTitle: 'لون الوسم',
     colorDone: 'تم',
   },
+  tagFilter: {
+    filter: 'تصفية حسب الوسم',
+    list: 'الوسوم للتصفية',
+    clear: 'إزالة التصفية',
+    remove: (name) => `إيقاف التصفية حسب ${name}`,
+    noResults: 'لا توجد ملاحظة تحمل كل هذه الوسوم',
+  },
   search: {
     label: 'البحث في الملاحظات',
     placeholder: 'بحث',

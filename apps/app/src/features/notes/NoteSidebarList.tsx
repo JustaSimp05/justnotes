@@ -4,6 +4,8 @@ import { ContextMenu } from '../../components/ui/ContextMenu'
 import type { MenuItem } from '../../components/ui/ContextMenu'
 import { getDraggedNoteId, isNoteDrag, setDraggedNote } from '../folders/noteDrag'
 import type { Folder } from '../folders/types'
+import { getTagColor } from '../tags/tagStyle'
+import type { Tag } from '../tags/types'
 import type { LanguageCode } from '../../i18n/languages'
 import { contentToPlainText } from '../editor/content'
 import { Highlighted } from '../search/Highlighted'
@@ -47,12 +49,17 @@ export type NoteSidebarListProps = {
   // The words of a search (as parseQuery gives them): they are marked in the titles, and each note
   // shows the part of its text where they are.
   highlight?: readonly string[]
+  // Every tag that exists: the tags of each note are shown under its title.
+  tags?: readonly Tag[]
   onSelect: (noteId: string) => void
   onMoveToFolder: (noteId: string, folderId: string | null) => void
   onDeleteNote: (noteId: string) => void
   // A note was dropped on another note.
   onDropNoteOnNote: (sourceId: string, targetId: string) => void
 }
+
+// The most tags a note shows in the list; the rest are counted.
+const MAX_LIST_TAGS = 3
 
 type OpenMenu = { noteId: string; x: number; y: number }
 
@@ -65,6 +72,7 @@ export function NoteSidebarList({
   preview,
   showFolder = false,
   highlight = [],
+  tags = [],
   onSelect,
   onMoveToFolder,
   onDeleteNote,
@@ -81,7 +89,16 @@ export function NoteSidebarList({
       folder.name.trim() === '' ? labels.unnamedFolder : folder.name,
     ]),
   )
+  const tagsById = new Map(tags.map((tag) => [tag.id, tag]))
   const menuNote = menu ? notes.find((note) => note.id === menu.noteId) : undefined
+
+  // The tags of a note, the ones that still exist, in the order the note has them.
+  function noteTags(note: Note): Tag[] {
+    return note.tagIds.flatMap((id) => {
+      const tag = tagsById.get(id)
+      return tag ? [tag] : []
+    })
+  }
 
   function buildItems(note: Note): MenuItem[] {
     return [
@@ -232,6 +249,32 @@ export function NoteSidebarList({
                 {showFolder && note.folderId !== null && folderNames.has(note.folderId) ? (
                   <span dir="auto" className="block truncate text-xs text-ink-muted">
                     {folderNames.get(note.folderId)}
+                  </span>
+                ) : null}
+                {noteTags(note).length > 0 ? (
+                  <span className="mt-1 flex flex-wrap items-center gap-1">
+                    {noteTags(note)
+                      .slice(0, MAX_LIST_TAGS)
+                      .map((tag) => (
+                        <span
+                          key={tag.id}
+                          className="inline-flex max-w-full items-center gap-1 rounded-full border border-line px-1.5 text-xs text-ink-muted"
+                        >
+                          <span
+                            aria-hidden="true"
+                            style={{ backgroundColor: getTagColor(tag) }}
+                            className="size-2 shrink-0 rounded-full"
+                          />
+                          <span dir="auto" className="truncate">
+                            {tag.name}
+                          </span>
+                        </span>
+                      ))}
+                    {noteTags(note).length > MAX_LIST_TAGS ? (
+                      <span className="text-xs text-ink-muted">
+                        +{noteTags(note).length - MAX_LIST_TAGS}
+                      </span>
+                    ) : null}
                   </span>
                 ) : null}
                 {inConflict ? (

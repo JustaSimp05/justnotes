@@ -21,6 +21,9 @@ import { NoteTags } from '../tags/NoteTags'
 import type { TagLabels } from '../tags/NoteTags'
 import { addTagNamedToNote, changeTagColor, removeTagFromNote } from '../tags/operations'
 import { useTags } from '../tags/useTags'
+import { TagFilter } from '../tags/TagFilter'
+import type { TagFilterLabels } from '../tags/TagFilter'
+import { existingTagIds, filterByTags, toggleTagId } from '../tags/filterByTags'
 import { SearchBox } from '../search/SearchBox'
 import type { SearchLabels } from '../search/SearchBox'
 import { createSearchIndex, parseQuery } from '../search/search'
@@ -104,6 +107,7 @@ export type NotesScreenLabels = {
   folderLock: FolderLockLabels
   colorPicker: ColorPickerLabels
   tags: TagLabels
+  tagFilter: TagFilterLabels
   search: SearchLabels
   trash: TrashLabels
   profile: ProfileLabels
@@ -144,6 +148,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
   const [query, setQuery] = useState('')
+  // The tags the list is filtered by.
+  const [filterTagIds, setFilterTagIds] = useState<string[]>([])
   // What was read from the notes is kept between letters typed.
   const [searchIndex] = useState(createSearchIndex)
   // When the trash was opened, to count the days left of each note.
@@ -172,12 +178,20 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     (note) => note.folderId === null || !hiddenFolders.has(note.folderId),
   )
   const searching = parseQuery(query).length > 0
+  const activeTagIds = existingTagIds(filterTagIds, tags ?? [])
+  const tagFiltering = activeTagIds.length > 0
+  // Only the notes that have every chosen tag, in a folder or in a search.
+  const filteredNotes = shownNotes ? filterByTags(shownNotes, activeTagIds) : undefined
   // A search looks in every note that can be seen, whatever folder is open.
-  const visibleNotes = shownNotes
+  const visibleNotes = filteredNotes
     ? searching
-      ? searchIndex.search(sortNotes(shownNotes, noteSort, language), query).map((hit) => hit.note)
+      ? searchIndex
+          .search(sortNotes(filteredNotes, noteSort, language), query)
+          .map((hit) => hit.note)
       : sortNotes(
-          shownNotes.filter((note) => activeFolderId === null || note.folderId === activeFolderId),
+          filteredNotes.filter(
+            (note) => activeFolderId === null || note.folderId === activeFolderId,
+          ),
           noteSort,
           language,
         )
@@ -304,6 +318,13 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               onChange={setQuery}
               onShortcut={openSidebar}
             />
+            <TagFilter
+              tags={tags ?? []}
+              selected={activeTagIds}
+              labels={labels.tagFilter}
+              onToggle={(id) => setFilterTagIds(toggleTagId(activeTagIds, id))}
+              onClear={() => setFilterTagIds([])}
+            />
             {conflictCount > 0 ? (
               <p
                 role="status"
@@ -323,6 +344,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 folders={openFolders}
                 showFolder={searching}
                 highlight={searching ? parseQuery(query) : undefined}
+                tags={tags ?? []}
                 selectedId={selectedId}
                 conflictIds={conflictIds.notes}
                 preview={
@@ -332,11 +354,14 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 }
                 labels={{
                   ...labels.noteList,
-                  empty: searching
-                    ? labels.search.noResults
-                    : activeFolderId === null
-                      ? labels.emptyList
-                      : labels.emptyFolder,
+                  empty:
+                    searching || tagFiltering
+                      ? tagFiltering && !searching
+                        ? labels.tagFilter.noResults
+                        : labels.search.noResults
+                      : activeFolderId === null
+                        ? labels.emptyList
+                        : labels.emptyFolder,
                 }}
                 onSelect={(id) => {
                   setSelectedId(id)
