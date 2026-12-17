@@ -8,9 +8,12 @@ import { recordChange } from './pending'
 
 const LINKED_KEY = 'linkedAccount'
 const DECLINED_KEY = 'declinedAccount'
+// Set once the pictures that were on the device before they could sync have been written down.
+const PICTURES_QUEUED_KEY = 'picturesQueued'
 // Where this device got to in the changes of each table of the account.
 export const NOTES_CURSOR_KEY = 'cursor.notes'
 export const FOLDERS_CURSOR_KEY = 'cursor.folders'
+export const IMAGES_CURSOR_KEY = 'cursor.images'
 
 export type LinkGate =
   // This device is already linked to this account: changes go and come as usual.
@@ -43,6 +46,9 @@ async function enqueueEverything(now: number): Promise<void> {
   for (const id of await db.folders.toCollection().primaryKeys()) {
     await recordChange('folder', id, now)
   }
+  for (const id of await db.images.toCollection().primaryKeys()) {
+    await recordChange('image', id, now)
+  }
 }
 
 // Links this device to the account and sends everything that is here. Nothing is deleted: the
@@ -52,21 +58,37 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
   const account = accountKey(email)
   await db.transaction(
     'rw',
-    [db.notes, db.folders, db.pending, db.serverRevisions, db.syncState, db.conflicts],
+    [db.notes, db.folders, db.images, db.pending, db.serverRevisions, db.syncState, db.conflicts],
     async () => {
       const linked = await db.syncState.get(LINKED_KEY)
       if (linked?.value === account) return
       // What this device knew of the server belonged to the other account.
       await db.serverRevisions.clear()
-      await db.syncState.bulkDelete([NOTES_CURSOR_KEY, FOLDERS_CURSOR_KEY])
+      await db.syncState.bulkDelete([NOTES_CURSOR_KEY, FOLDERS_CURSOR_KEY, IMAGES_CURSOR_KEY])
       await db.pending.clear()
       // The versions kept for conflicts belonged to the other account too.
       await db.conflicts.clear()
       await enqueueEverything(now)
       await db.syncState.put({ key: LINKED_KEY, value: account })
+      // Everything, pictures included, was written down just above.
+      await db.syncState.put({ key: PICTURES_QUEUED_KEY, value: '1' })
       await db.syncState.delete(DECLINED_KEY)
     },
   )
+}
+
+// Pictures that were saved before they could sync were never written down to be sent, so a device
+// that was linked before has them only here. This writes them down, once. After that, every
+// picture is written down when it is saved.
+export async function queueExistingPictures(now: number = Date.now()): Promise<void> {
+  await db.transaction('rw', [db.images, db.pending, db.syncState], async () => {
+    if (await db.syncState.get(PICTURES_QUEUED_KEY)) return
+    for (const id of await db.images.toCollection().primaryKeys()) {
+      // One that is already waiting keeps its place.
+      if (!(await db.pending.get(['image', id]))) await recordChange('image', id, now)
+    }
+    await db.syncState.put({ key: PICTURES_QUEUED_KEY, value: '1' })
+  })
 }
 
 // The user does not want the notes of this device in this account. Nothing is sent, and the sync

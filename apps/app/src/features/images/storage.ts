@@ -1,8 +1,12 @@
 import { db } from '../notes/db'
+import { recordChange } from '../sync/pending'
 import type { NoteImage } from './types'
 
 export async function saveImage(image: NoteImage): Promise<void> {
-  await db.images.put(image)
+  await db.transaction('rw', db.images, db.pending, async () => {
+    await db.images.put(image)
+    await recordChange('image', image.id)
+  })
 }
 
 // Also returns a deleted picture, so it can be brought back (undo, restore from the trash).
