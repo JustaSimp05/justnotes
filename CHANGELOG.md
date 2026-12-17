@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0-alpha.1] - 2026-12-17
+
+### Added
+
+- Accounts with email and password. The account is optional: every other feature keeps working with no account and no internet. Sign up and sign in use an 8-digit code sent by email, and a forgotten password is changed with a code as well.
+- Password field with a "Show password" button, and a keyboard that does not capitalize or correct what is typed.
+- Sync of notes and folders with the account. The notes on the device are the source of truth, and sync runs in the background and waits when there is no connection. The first sign-in uploads the notes of the device. When another account signs in, the app asks before uploading. Signing out keeps the notes on the device.
+- Sync of the pictures of the notes, which are downloaded automatically when syncing. Pictures that existed before sync are sent once.
+- Changes arrive in a couple of seconds from the other devices, and the note that is open follows them.
+- Conflicts: when the same note or folder is changed on two devices while offline, or deleted on one and edited on the other, both full versions are kept and nothing is overwritten. The note shows in yellow in the list, and a window shows both versions side by side with their date and device, to keep one, keep both or edit.
+- Sync status and the name of the device in Settings, in the Account section, with a "Sync now" button.
+
+### Changed
+
+- The database moves to version 7 to hold the changes waiting to be sent, the sync state and the conflicts. Existing notes, folders and pictures are kept.
+
+### Notes
+
+- The server is Supabase. The tables, the policies and the realtime publication are in `supabase/migrations`, to be run in order (001 to 004).
+- Notes are stored as plain data on the server and are not end-to-end encrypted.
+
 ## [0.5.0-alpha.1] - 2026-12-16
 
 ### Added
