@@ -7,6 +7,7 @@ import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
 import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
+import { searchLabels } from '../../test/searchLabels'
 import { trashLabels } from '../../test/trashLabels'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
 import { addFolder } from '../folders/operations'
@@ -40,6 +41,7 @@ const labels: NotesScreenLabels = {
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
+  search: searchLabels,
   trash: trashLabels,
   profile: profileLabels,
   settings: settingsLabels,
@@ -300,5 +302,31 @@ describe('NotesScreen with a folder that has a PIN', () => {
       expect(await screen.findByRole('button', { name: 'Open (Locked)' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Shopping' })).not.toBeInTheDocument()
     })
+  })
+})
+
+describe('NotesScreen searching with a folder that has a PIN', () => {
+  it('never finds the notes of a locked folder, not even by their text', async () => {
+    const user = userEvent.setup()
+    await openApp()
+    await user.type(screen.getByRole('searchbox'), 'diary')
+    expect(await screen.findByText('No notes found')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Diary/ })).not.toBeInTheDocument()
+  })
+
+  it('finds them once the folder is open, and loses them when it is locked again', async () => {
+    const user = userEvent.setup()
+    await openApp()
+    await user.click(screen.getByRole('button', { name: 'Secret (Locked)' }))
+    await typePin('4821')
+    await user.type(screen.getByRole('searchbox'), 'diary')
+    expect(await screen.findByRole('button', { name: /Diary/ })).toBeInTheDocument()
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Secret' }), {
+      clientX: 100,
+      clientY: 50,
+    })
+    const menu = await screen.findByRole('menu', { name: 'Folder options' })
+    await user.click(within(menu).getByRole('menuitem', { name: 'Lock now' }))
+    expect(await screen.findByText('No notes found')).toBeInTheDocument()
   })
 })

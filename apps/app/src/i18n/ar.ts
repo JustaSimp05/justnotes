@@ -225,6 +225,13 @@ export const ar: NotesScreenLabels = {
       cancel: 'استخدم رمز PIN',
     },
   },
+  search: {
+    label: 'البحث في الملاحظات',
+    placeholder: 'بحث',
+    clear: 'مسح البحث',
+    results: 'نتائج البحث',
+    noResults: 'لم يتم العثور على ملاحظات',
+  },
   trash: {
     title: 'سلة المحذوفات',
     hint: 'تبقى الملاحظات المحذوفة هنا 30 يومًا ويمكنك استعادتها مع صورها.',

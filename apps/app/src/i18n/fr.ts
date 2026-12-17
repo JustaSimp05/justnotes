@@ -203,6 +203,13 @@ export const fr: NotesScreenLabels = {
       cancel: 'Utiliser le code PIN',
     },
   },
+  search: {
+    label: 'Rechercher des notes',
+    placeholder: 'Rechercher',
+    clear: 'Effacer la recherche',
+    results: 'Résultats de la recherche',
+    noResults: 'Aucune note trouvée',
+  },
   trash: {
     title: 'Corbeille',
     hint: 'Les notes supprimées restent ici 30 jours. Vous pouvez les restaurer avec leurs images.',

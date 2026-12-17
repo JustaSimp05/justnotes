@@ -196,6 +196,13 @@ export const ur: NotesScreenLabels = {
       cancel: 'PIN استعمال کریں',
     },
   },
+  search: {
+    label: 'نوٹس تلاش کریں',
+    placeholder: 'تلاش',
+    clear: 'تلاش صاف کریں',
+    results: 'تلاش کے نتائج',
+    noResults: 'کوئی نوٹ نہیں ملا',
+  },
   trash: {
     title: 'ٹریش',
     hint: 'حذف شدہ نوٹس یہاں 30 دن تک رہتے ہیں۔ انہیں تصاویر کے ساتھ بحال کیا جا سکتا ہے۔',

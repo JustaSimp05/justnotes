@@ -202,6 +202,13 @@ export const es: NotesScreenLabels = {
       cancel: 'Usar PIN',
     },
   },
+  search: {
+    label: 'Buscar notas',
+    placeholder: 'Buscar',
+    clear: 'Borrar la búsqueda',
+    results: 'Resultados de la búsqueda',
+    noResults: 'No se encontró ninguna nota',
+  },
   trash: {
     title: 'Papelera',
     hint: 'Las notas borradas se quedan aquí 30 días. Puedes restaurarlas con sus imágenes.',

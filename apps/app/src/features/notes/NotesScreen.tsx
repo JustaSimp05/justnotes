@@ -15,6 +15,9 @@ import { groupNotesIntoFolder } from '../folders/groupNotes'
 import { deleteFolder } from '../folders/operations'
 import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
+import { SearchBox } from '../search/SearchBox'
+import type { SearchLabels } from '../search/SearchBox'
+import { createSearchIndex, parseQuery } from '../search/search'
 import { NoteEditor } from './NoteEditor'
 import { NoteSidebarList } from './NoteSidebarList'
 import { sortNotes } from './noteOrder'
@@ -90,6 +93,7 @@ export type NotesScreenLabels = {
   lock: LockScreenLabels
   // The PIN of a folder: asking for it, and setting, changing and removing it.
   folderLock: FolderLockLabels
+  search: SearchLabels
   trash: TrashLabels
   profile: ProfileLabels
   settings: SettingsLabels
@@ -125,6 +129,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [resolving, setResolving] = useState<ConflictTarget | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  // What was read from the notes is kept between letters typed.
+  const [searchIndex] = useState(createSearchIndex)
   // When the trash was opened, to count the days left of each note.
   const [trashOpenedAt, setTrashOpenedAt] = useState(0)
 
@@ -150,12 +157,16 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const shownNotes = notes?.filter(
     (note) => note.folderId === null || !hiddenFolders.has(note.folderId),
   )
+  const searching = parseQuery(query).length > 0
+  // A search looks in every note that can be seen, whatever folder is open.
   const visibleNotes = shownNotes
-    ? sortNotes(
-        shownNotes.filter((note) => activeFolderId === null || note.folderId === activeFolderId),
-        noteSort,
-        language,
-      )
+    ? searching
+      ? searchIndex.search(sortNotes(shownNotes, noteSort, language), query).map((hit) => hit.note)
+      : sortNotes(
+          shownNotes.filter((note) => activeFolderId === null || note.folderId === activeFolderId),
+          noteSort,
+          language,
+        )
     : undefined
   const selectedNote = shownNotes?.find((note) => note.id === selectedId)
   // Only what the user can see is counted, so a locked folder does not give itself away.
@@ -265,11 +276,14 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
             <p className="truncate px-1 pt-1 text-lg font-semibold">
-              {activeFolder
-                ? activeFolder.name || labels.noteList.unnamedFolder
-                : labels.rail.allNotes}
+              {searching
+                ? labels.search.results
+                : activeFolder
+                  ? activeFolder.name || labels.noteList.unnamedFolder
+                  : labels.rail.allNotes}
             </p>
             <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
+            <SearchBox value={query} labels={labels.search} onChange={setQuery} />
             {conflictCount > 0 ? (
               <p
                 role="status"
@@ -287,6 +301,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               <NoteSidebarList
                 notes={visibleNotes}
                 folders={openFolders}
+                showFolder={searching}
                 selectedId={selectedId}
                 conflictIds={conflictIds.notes}
                 preview={
@@ -296,7 +311,11 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 }
                 labels={{
                   ...labels.noteList,
-                  empty: activeFolderId === null ? labels.emptyList : labels.emptyFolder,
+                  empty: searching
+                    ? labels.search.noResults
+                    : activeFolderId === null
+                      ? labels.emptyList
+                      : labels.emptyFolder,
                 }}
                 onSelect={(id) => {
                   setSelectedId(id)

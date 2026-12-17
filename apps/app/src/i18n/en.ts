@@ -201,6 +201,13 @@ export const en: NotesScreenLabels = {
       cancel: 'Use PIN',
     },
   },
+  search: {
+    label: 'Search notes',
+    placeholder: 'Search',
+    clear: 'Clear search',
+    results: 'Search results',
+    noResults: 'No notes found',
+  },
   trash: {
     title: 'Trash',
     hint: 'Deleted notes stay here for 30 days. You can restore them with their pictures.',

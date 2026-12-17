@@ -39,6 +39,8 @@ export type NoteSidebarListProps = {
   labels: NoteSidebarListLabels
   // Without it, each note shows only its title.
   preview?: NoteListPreview
+  // Shows the folder of each note under its title (for lists that mix folders, like a search).
+  showFolder?: boolean
   onSelect: (noteId: string) => void
   onMoveToFolder: (noteId: string, folderId: string | null) => void
   onDeleteNote: (noteId: string) => void
@@ -55,6 +57,7 @@ export function NoteSidebarList({
   conflictIds,
   labels,
   preview,
+  showFolder = false,
   onSelect,
   onMoveToFolder,
   onDeleteNote,
@@ -65,6 +68,12 @@ export function NoteSidebarList({
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dropTargetId, setDropTargetId] = useState<string | null>(null)
 
+  const folderNames = new Map(
+    folders.map((folder) => [
+      folder.id,
+      folder.name.trim() === '' ? labels.unnamedFolder : folder.name,
+    ]),
+  )
   const menuNote = menu ? notes.find((note) => note.id === menu.noteId) : undefined
 
   function buildItems(note: Note): MenuItem[] {
@@ -198,6 +207,11 @@ export function NoteSidebarList({
                 ) : (
                   <span className="block truncate">{title}</span>
                 )}
+                {showFolder && note.folderId !== null && folderNames.has(note.folderId) ? (
+                  <span dir="auto" className="block truncate text-xs text-ink-muted">
+                    {folderNames.get(note.folderId)}
+                  </span>
+                ) : null}
                 {inConflict ? (
                   <span className="mt-1 inline-block rounded border border-conflict bg-conflict-soft px-1.5 text-xs font-medium">
                     {labels.conflict}
