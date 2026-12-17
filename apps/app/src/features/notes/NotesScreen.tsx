@@ -29,6 +29,7 @@ import { SettingsButton } from '../settings/SettingsButton'
 import { SettingsWindow } from '../settings/SettingsWindow'
 import type { SettingsLabels } from '../settings/SettingsWindow'
 import { addNote, deleteNote, editNote, moveNoteToFolder } from './operations'
+import { useConflictIds } from '../sync/useConflicts'
 import { useNotes } from './useNotes'
 
 type FolderRailLabels = ComponentProps<typeof FolderRail>['labels']
@@ -62,6 +63,10 @@ export type NotesScreenLabels = {
   deleteMessage: string
   confirmDelete: string
   cancel: string
+  conflicts: {
+    banner: (count: number) => string
+    editorNotice: string
+  }
   // Name suggested for the folder that is created when two notes are grouped
   // and the note it is dropped on has no title.
   newFolderName: string
@@ -93,6 +98,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [noteSort] = useSetting('noteSort')
   const [noteListView] = useSetting('noteListView')
   const folders = useFolders()
+  const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
@@ -130,6 +136,10 @@ export function NotesScreen({ labels }: NotesScreenProps) {
       )
     : undefined
   const selectedNote = shownNotes?.find((note) => note.id === selectedId)
+  // Only what the user can see is counted, so a locked folder does not give itself away.
+  const conflictCount =
+    (shownNotes ?? []).filter((note) => conflictIds.notes.has(note.id)).length +
+    openFolders.filter((folder) => conflictIds.folders.has(folder.id)).length
 
   const creatingFolder = folderDialog?.kind === 'create'
   const renamingFolder = folderDialog?.kind === 'rename' ? folderDialog.folder : null
@@ -206,6 +216,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               onDelete={handleDeleteFolder}
               onChangeColor={(folder, colorKey) => changeFolderColor(folder.id, colorKey)}
               lockStates={lockStates}
+              conflictIds={conflictIds.folders}
               onSetPin={(folder) => setFolderDialog({ kind: 'pin', folder, mode: 'set' })}
               onChangePin={(folder) => setFolderDialog({ kind: 'pin', folder, mode: 'change' })}
               onRemovePin={(folder) => setFolderDialog({ kind: 'pin', folder, mode: 'remove' })}
@@ -227,11 +238,20 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 : labels.rail.allNotes}
             </p>
             <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
+            {conflictCount > 0 ? (
+              <p
+                role="status"
+                className="rounded-lg border border-conflict bg-conflict-soft px-3 py-2 text-xs"
+              >
+                {labels.conflicts.banner(conflictCount)}
+              </p>
+            ) : null}
             {visibleNotes ? (
               <NoteSidebarList
                 notes={visibleNotes}
                 folders={openFolders}
                 selectedId={selectedId}
+                conflictIds={conflictIds.notes}
                 preview={
                   noteListView === 'preview'
                     ? { dateField: noteSort === 'created' ? 'createdAt' : 'updatedAt', language }
@@ -265,6 +285,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           toolbarLabels={labels.editorToolbar}
           mathLabels={labels.editorMath}
           deleteLabel={labels.deleteNote}
+          conflictNotice={
+            conflictIds.notes.has(selectedNote.id) ? labels.conflicts.editorNotice : undefined
+          }
         />
       ) : (
         <p className="text-ink-muted">{labels.noNoteSelected}</p>

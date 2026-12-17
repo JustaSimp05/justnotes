@@ -134,6 +134,7 @@ export const en: NotesScreenLabels = {
   cancel: 'Cancel',
   newFolderName: 'New folder',
   rail: {
+    conflict: 'in conflict',
     label: 'Folders',
     allNotes: 'All notes',
     newFolder: 'New folder',
@@ -424,7 +425,13 @@ export const en: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `Items in conflict: ${count}. Both versions are kept.`,
+    editorNotice:
+      'This note was changed on another device at the same time. Both versions are kept and nothing is lost; being able to compare them will come in a later version.',
+  },
   noteList: {
+    conflict: 'In conflict',
     untitled: 'Untitled',
     options: 'Note options',
     moreOptions: 'More note options',

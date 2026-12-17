@@ -128,6 +128,7 @@ export const zh: NotesScreenLabels = {
   cancel: '取消',
   newFolderName: '新文件夹',
   rail: {
+    conflict: '有冲突',
     label: '文件夹',
     allNotes: '所有笔记',
     newFolder: '新建文件夹',
@@ -399,7 +400,13 @@ export const zh: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `有冲突的项目：${count}。两个版本都已保留。`,
+    editorNotice:
+      '这条笔记在另一台设备上被同时修改了。两个版本都会保留，不会丢失任何内容；比较它们的功能将在后续版本推出。',
+  },
   noteList: {
+    conflict: '有冲突',
     untitled: '无标题',
     options: '笔记选项',
     moreOptions: '更多笔记选项',

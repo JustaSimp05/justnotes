@@ -20,6 +20,8 @@ export type FolderRailLabels = {
   lockNow: string
   // Said about a folder whose notes are hidden until its PIN is given.
   locked: string
+  // Said about a folder that was changed on two devices and waits for the user to decide.
+  conflict: string
   // Display name of each color, by color key (red, orange, ...).
   colors: Record<string, string>
 }
@@ -35,6 +37,8 @@ export type FolderRailProps = {
   onChangeColor: (folder: Folder, color: string) => void
   // The PIN of each folder that has one. A folder that is not here has no PIN.
   lockStates: Readonly<Record<string, FolderLockState>>
+  // The folders in conflict, marked in yellow.
+  conflictIds?: ReadonlySet<string>
   onSetPin: (folder: Folder) => void
   onChangePin: (folder: Folder) => void
   onRemovePin: (folder: Folder) => void
@@ -66,6 +70,7 @@ export function FolderRail({
   onDelete,
   onChangeColor,
   lockStates,
+  conflictIds,
   onSetPin,
   onChangePin,
   onRemovePin,
@@ -192,7 +197,9 @@ export function FolderRail({
       {folders.map((folder) => {
         const selected = folder.id === selectedId
         const locked = lockStates[folder.id] === 'locked'
-        const name = locked ? `${folder.name} (${labels.locked})` : folder.name
+        const inConflict = conflictIds?.has(folder.id) ?? false
+        const lockedName = locked ? `${folder.name} (${labels.locked})` : folder.name
+        const name = inConflict ? `${lockedName} (${labels.conflict})` : lockedName
         return (
           <button
             key={folder.id}
@@ -206,13 +213,23 @@ export function FolderRail({
             {...dropHandlers(folder.id, folder.id)}
             style={{ backgroundColor: getFolderColor(folder).hex }}
             className={`${tileStyles} relative ${
-              selected ? 'ring-2 ring-ink ring-offset-2 ring-offset-surface-raised' : ''
+              selected
+                ? 'ring-2 ring-ink ring-offset-2 ring-offset-surface-raised'
+                : inConflict
+                  ? 'ring-2 ring-conflict ring-offset-2 ring-offset-surface-raised'
+                  : ''
             } ${dropKey === folder.id ? 'scale-110 brightness-110' : ''}`}
           >
             <span aria-hidden="true" className="text-lg font-semibold text-white">
               {getFolderInitial(folder.name)}
             </span>
             {lockStates[folder.id] ? <LockBadge open={!locked} /> : null}
+            {inConflict ? (
+              <span
+                aria-hidden="true"
+                className="absolute -end-1 -top-1 size-3.5 rounded-full border-2 border-surface bg-conflict"
+              />
+            ) : null}
           </button>
         )
       })}

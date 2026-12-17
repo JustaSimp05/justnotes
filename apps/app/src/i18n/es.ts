@@ -135,6 +135,7 @@ export const es: NotesScreenLabels = {
   cancel: 'Cancelar',
   newFolderName: 'Carpeta nueva',
   rail: {
+    conflict: 'en conflicto',
     label: 'Carpetas',
     allNotes: 'Todas las notas',
     newFolder: 'Nueva carpeta',
@@ -420,7 +421,13 @@ export const es: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `Elementos con conflicto: ${count}. Se conservan las dos versiones.`,
+    editorNotice:
+      'Esta nota se cambió en otro dispositivo a la vez. Se conservan las dos versiones y no se pierde nada; poder compararlas llegará en una próxima versión.',
+  },
   noteList: {
+    conflict: 'En conflicto',
     untitled: 'Sin título',
     options: 'Opciones de la nota',
     moreOptions: 'Más opciones de la nota',

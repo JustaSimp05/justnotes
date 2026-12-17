@@ -148,6 +148,7 @@ export const ru: NotesScreenLabels = {
   cancel: 'Отмена',
   newFolderName: 'Новая папка',
   rail: {
+    conflict: 'конфликт',
     label: 'Папки',
     allNotes: 'Все заметки',
     newFolder: 'Новая папка',
@@ -437,7 +438,13 @@ export const ru: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `Элементов с конфликтом: ${count}. Обе версии сохранены.`,
+    editorNotice:
+      'Эту заметку одновременно изменили на другом устройстве. Обе версии сохранены, ничего не потеряно; возможность сравнить их появится в одной из следующих версий.',
+  },
   noteList: {
+    conflict: 'Конфликт',
     untitled: 'Без названия',
     options: 'Параметры заметки',
     moreOptions: 'Другие параметры заметки',

@@ -136,6 +136,7 @@ export const fr: NotesScreenLabels = {
   cancel: 'Annuler',
   newFolderName: 'Nouveau dossier',
   rail: {
+    conflict: 'en conflit',
     label: 'Dossiers',
     allNotes: 'Toutes les notes',
     newFolder: 'Nouveau dossier',
@@ -430,7 +431,13 @@ export const fr: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `Éléments en conflit : ${count}. Les deux versions sont conservées.`,
+    editorNotice:
+      'Cette note a été modifiée en même temps sur un autre appareil. Les deux versions sont conservées et rien n’est perdu ; pouvoir les comparer viendra dans une prochaine version.',
+  },
   noteList: {
+    conflict: 'En conflit',
     untitled: 'Sans titre',
     options: 'Options de la note',
     moreOptions: 'Plus d’options pour la note',

@@ -33,6 +33,10 @@ const labels: NotesScreenLabels = {
   deleteMessage: 'The note will leave your list.',
   confirmDelete: 'Delete',
   cancel: 'Cancel',
+  conflicts: {
+    banner: (count: number) => `Items in conflict: ${count}`,
+    editorNotice: 'Changed on another device',
+  },
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
@@ -49,6 +53,7 @@ const labels: NotesScreenLabels = {
     removePin: 'Remove PIN',
     lockNow: 'Lock now',
     locked: 'Locked',
+    conflict: 'In conflict',
     colors: { red: 'Red' },
   },
   noteList: {
@@ -58,6 +63,7 @@ const labels: NotesScreenLabels = {
     moveToFolder: 'Move to folder',
     noFolder: 'No folder',
     unnamedFolder: 'Unnamed folder',
+    conflict: 'In conflict',
     deleteNote: 'Remove note',
   },
   folderDialogs: {

@@ -18,6 +18,8 @@ export type NoteSidebarListLabels = {
   noFolder: string
   unnamedFolder: string
   deleteNote: string
+  // Said about a note that was changed on two devices and waits for the user to decide.
+  conflict: string
 }
 
 // Shows, under the title of each note, its date and the start of its text.
@@ -32,6 +34,8 @@ export type NoteSidebarListProps = {
   // The folders a note can be moved to.
   folders: Folder[]
   selectedId: string | null
+  // The notes in conflict, shown in yellow.
+  conflictIds?: ReadonlySet<string>
   labels: NoteSidebarListLabels
   // Without it, each note shows only its title.
   preview?: NoteListPreview
@@ -48,6 +52,7 @@ export function NoteSidebarList({
   notes,
   folders,
   selectedId,
+  conflictIds,
   labels,
   preview,
   onSelect,
@@ -150,6 +155,7 @@ export function NoteSidebarList({
       <ul className="flex flex-col gap-1">
         {notes.map((note) => {
           const selected = note.id === selectedId
+          const inConflict = conflictIds?.has(note.id) ?? false
           const title = note.title.trim() === '' ? labels.untitled : note.title
           return (
             <li
@@ -162,7 +168,11 @@ export function NoteSidebarList({
               onDrop={(event) => handleDrop(note, event)}
               onContextMenu={(event) => openAtPointer(note, event)}
               className={`flex items-center rounded-lg transition-colors ${
-                selected ? 'bg-accent-soft' : 'hover:bg-accent-soft/60'
+                inConflict
+                  ? 'border-s-4 border-conflict bg-conflict-soft'
+                  : selected
+                    ? 'bg-accent-soft'
+                    : 'hover:bg-accent-soft/60'
               } ${draggingId === note.id ? 'opacity-50' : ''} ${
                 dropTargetId === note.id ? 'outline-2 outline-accent' : ''
               }`}
@@ -188,6 +198,11 @@ export function NoteSidebarList({
                 ) : (
                   <span className="block truncate">{title}</span>
                 )}
+                {inConflict ? (
+                  <span className="mt-1 inline-block rounded border border-conflict bg-conflict-soft px-1.5 text-xs font-medium">
+                    {labels.conflict}
+                  </span>
+                ) : null}
               </button>
               <button
                 type="button"

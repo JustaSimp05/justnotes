@@ -134,6 +134,7 @@ export const pt: NotesScreenLabels = {
   cancel: 'Cancelar',
   newFolderName: 'Nova pasta',
   rail: {
+    conflict: 'em conflito',
     label: 'Pastas',
     allNotes: 'Todas as notas',
     newFolder: 'Nova pasta',
@@ -421,7 +422,13 @@ export const pt: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `Itens em conflito: ${count}. As duas versões são mantidas.`,
+    editorNotice:
+      'Esta nota foi alterada em outro dispositivo ao mesmo tempo. As duas versões são mantidas e nada se perde; poder compará-las virá em uma versão futura.',
+  },
   noteList: {
+    conflict: 'Em conflito',
     untitled: 'Sem título',
     options: 'Opções da nota',
     moreOptions: 'Mais opções da nota',

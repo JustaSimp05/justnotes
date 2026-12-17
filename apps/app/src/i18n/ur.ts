@@ -129,6 +129,7 @@ export const ur: NotesScreenLabels = {
   cancel: 'منسوخ کریں',
   newFolderName: 'نیا فولڈر',
   rail: {
+    conflict: 'ٹکراؤ',
     label: 'فولڈرز',
     allNotes: 'تمام نوٹ',
     newFolder: 'نیا فولڈر',
@@ -417,7 +418,13 @@ export const ur: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `ٹکراؤ والے آئٹمز: ${count}۔ دونوں ورژن محفوظ ہیں۔`,
+    editorNotice:
+      'یہ نوٹ اسی وقت دوسرے آلے پر بھی بدلا گیا۔ دونوں ورژن محفوظ ہیں اور کچھ ضائع نہیں ہوا؛ ان کا موازنہ کرنے کی سہولت آئندہ ورژن میں آئے گی۔',
+  },
   noteList: {
+    conflict: 'ٹکراؤ',
     untitled: 'بغیر عنوان',
     options: 'نوٹ کے اختیارات',
     moreOptions: 'نوٹ کے مزید اختیارات',

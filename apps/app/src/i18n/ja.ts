@@ -129,6 +129,7 @@ export const ja: NotesScreenLabels = {
   cancel: 'キャンセル',
   newFolderName: '新しいフォルダ',
   rail: {
+    conflict: '競合中',
     label: 'フォルダ',
     allNotes: 'すべてのノート',
     newFolder: '新しいフォルダ',
@@ -413,7 +414,13 @@ export const ja: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `競合している項目：${count}。両方のバージョンが保存されています。`,
+    editorNotice:
+      'このノートは別の端末でも同時に変更されました。両方のバージョンが保存されていて、何も失われません。比較する機能は今後のバージョンで追加されます。',
+  },
   noteList: {
+    conflict: '競合中',
     untitled: '無題',
     options: 'ノートのオプション',
     moreOptions: 'ノートのその他のオプション',

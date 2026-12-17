@@ -129,6 +129,7 @@ export const hi: NotesScreenLabels = {
   cancel: 'रद्द करें',
   newFolderName: 'नया फ़ोल्डर',
   rail: {
+    conflict: 'टकराव',
     label: 'फ़ोल्डर',
     allNotes: 'सभी नोट',
     newFolder: 'नया फ़ोल्डर',
@@ -408,7 +409,13 @@ export const hi: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `टकराव वाले आइटम: ${count}। दोनों संस्करण सुरक्षित हैं।`,
+    editorNotice:
+      'यह नोट एक ही समय में दूसरे डिवाइस पर भी बदला गया। दोनों संस्करण सुरक्षित हैं और कुछ नहीं खोया; उनकी तुलना करने की सुविधा आगे के संस्करण में आएगी।',
+  },
   noteList: {
+    conflict: 'टकराव',
     untitled: 'बिना शीर्षक',
     options: 'नोट के विकल्प',
     moreOptions: 'नोट के और विकल्प',

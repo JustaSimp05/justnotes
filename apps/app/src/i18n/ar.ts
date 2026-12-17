@@ -158,6 +158,7 @@ export const ar: NotesScreenLabels = {
   cancel: 'إلغاء',
   newFolderName: 'مجلد جديد',
   rail: {
+    conflict: 'يوجد تعارض',
     label: 'المجلدات',
     allNotes: 'كل الملاحظات',
     newFolder: 'مجلد جديد',
@@ -435,7 +436,13 @@ export const ar: NotesScreenLabels = {
       },
     },
   },
+  conflicts: {
+    banner: (count) => `عناصر بها تعارض: ${count}. يتم الاحتفاظ بالنسختين.`,
+    editorNotice:
+      'تم تعديل هذه الملاحظة على جهاز آخر في الوقت نفسه. يتم الاحتفاظ بالنسختين ولا يضيع شيء؛ ستتوفر إمكانية مقارنتهما في إصدار لاحق.',
+  },
   noteList: {
+    conflict: 'يوجد تعارض',
     untitled: 'بلا عنوان',
     options: 'خيارات الملاحظة',
     moreOptions: 'المزيد من خيارات الملاحظة',
