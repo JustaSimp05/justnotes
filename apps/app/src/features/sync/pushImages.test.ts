@@ -4,7 +4,7 @@ import { createFakeRemote } from '../../test/fakeRemote'
 import { addImage, deleteImage, undeleteImage } from '../images/operations'
 import { db } from '../notes/db'
 import { addNote } from '../notes/operations'
-import { linkAccount } from './link'
+import { linkAccount, queueExistingPictures } from './link'
 import { listPending } from './pending'
 import { pushPending } from './push'
 import { RemoteError } from './remote'
@@ -196,5 +196,61 @@ describe('linking an account', () => {
 
     expect(server.images.has(image.id)).toBe(true)
     expect(server.files.has(image.id)).toBe(true)
+  })
+})
+
+describe('pictures saved before they could sync', () => {
+  // What a device that was linked long ago has: pictures with nothing written down about them.
+  async function oldPicture() {
+    const note = await addNote({ title: 'Old note' })
+    const image = await addImage({ noteId: note.id, blob, width: 1, height: 1 })
+    await db.pending.clear()
+    await db.syncState.put({ key: 'linkedAccount', value: 'ana@example.com' })
+    return image
+  }
+
+  it('are written down once, and then sent', async () => {
+    const server = createFakeRemote()
+    const image = await oldPicture()
+
+    await queueExistingPictures()
+    expect((await listPending()).map((change) => change.id)).toEqual([image.id])
+
+    await pushPending(server.remote, device)
+    expect(server.files.has(image.id)).toBe(true)
+    expect(server.images.has(image.id)).toBe(true)
+  })
+
+  it('are not written down again, so a picture that was sent is not sent twice', async () => {
+    const server = createFakeRemote()
+    await oldPicture()
+    await queueExistingPictures()
+    await pushPending(server.remote, device)
+
+    await queueExistingPictures()
+
+    expect(await listPending()).toEqual([])
+  })
+
+  it('keeps the place of one that was already waiting', async () => {
+    const image = await oldPicture()
+    await db.pending.put({ kind: 'image', id: image.id, version: 4, queuedAt: 7 })
+
+    await queueExistingPictures()
+
+    expect(await db.pending.get(['image', image.id])).toMatchObject({ version: 4, queuedAt: 7 })
+  })
+
+  it('are not written down again after linking, which already wrote everything down', async () => {
+    const server = createFakeRemote()
+    const image = await oldPicture()
+    await db.syncState.clear()
+    await linkAccount('ana@example.com')
+    await pushPending(server.remote, device)
+    expect(server.images.has(image.id)).toBe(true)
+
+    await queueExistingPictures()
+
+    expect(await listPending()).toEqual([])
   })
 })
