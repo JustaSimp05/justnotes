@@ -1,8 +1,8 @@
 import { RemoteError } from '../features/sync/remote'
 import type { PushResult, RemoteStore } from '../features/sync/remote'
-import { parseFolderRow, parseNoteRow } from '../features/sync/rows'
-import type { RemoteFolder, RemoteNote } from '../features/sync/rows'
-import type { FolderUpload, NoteUpload } from '../features/sync/rows'
+import { parseFolderRow, parseImageRow, parseNoteRow } from '../features/sync/rows'
+import type { RemoteFolder, RemoteImage, RemoteNote } from '../features/sync/rows'
+import type { FolderUpload, ImageUpload, NoteUpload } from '../features/sync/rows'
 
 type Stored<T> = T & { user_id: string; revision: number; change_seq: number }
 
@@ -12,6 +12,9 @@ type Stored<T> = T & { user_id: string; revision: number; change_seq: number }
 export function createFakeRemote() {
   const notes = new Map<string, Stored<NoteUpload>>()
   const folders = new Map<string, Stored<FolderUpload>>()
+  const images = new Map<string, Stored<ImageUpload>>()
+  // The files of the pictures, by picture id.
+  const files = new Map<string, Blob>()
   let seq = 0
   const state = {
     // When set, every call fails with this error, as if the connection was lost.
@@ -102,6 +105,47 @@ export function createFakeRemote() {
     async pullFolders(afterSeq, limit): Promise<RemoteFolder[]> {
       return changesAfter(folders, afterSeq, limit, parseFolderRow)
     },
+    async uploadImage(id, file) {
+      check()
+      // A file that is already there is left as it is, like the real storage with no upsert.
+      if (!files.has(id)) files.set(id, file)
+    },
+    async downloadImage(id) {
+      check()
+      const file = files.get(id)
+      if (!file) throw new RemoteError('server', 'Object not found')
+      return file
+    },
+    // Follows sync_push_image: a new picture is written as it is; an existing one only changes
+    // "deleted or not", and only when the change is more recent.
+    async pushImage(row): Promise<RemoteImage> {
+      check()
+      const call = state.calls
+      const found = images.get(row.id)
+      let stored = found
+      if (!found) {
+        stored = { ...row, user_id: 'user-1', revision: 1, change_seq: ++seq }
+        images.set(row.id, stored)
+      } else if (row.updated_at > found.updated_at && row.deleted_at !== found.deleted_at) {
+        stored = {
+          ...found,
+          updated_at: row.updated_at,
+          deleted_at: row.deleted_at,
+          device_id: row.device_id,
+          device_name: row.device_name,
+          revision: found.revision + 1,
+          change_seq: ++seq,
+        }
+        images.set(row.id, stored)
+      }
+      if (state.loseAnswerOnCall === call) throw new RemoteError('offline', 'answer lost')
+      const remote = parseImageRow(stored)
+      if (remote === null) throw new RemoteError('server', 'bad row')
+      return remote
+    },
+    async pullImages(afterSeq, limit): Promise<RemoteImage[]> {
+      return changesAfter(images, afterSeq, limit, parseImageRow)
+    },
   }
 
   return {
@@ -109,10 +153,23 @@ export function createFakeRemote() {
     state,
     notes,
     folders,
+    images,
+    files,
     // Another device writes a note straight into the server, as the SQL would.
     writeNote(row: NoteUpload) {
       const found = notes.get(row.id)
       notes.set(row.id, {
+        ...row,
+        user_id: 'user-1',
+        revision: (found?.revision ?? 0) + 1,
+        change_seq: ++seq,
+      })
+    },
+    // Another device sends a picture: its file and its data.
+    writeImage(row: ImageUpload, file: Blob) {
+      const found = images.get(row.id)
+      files.set(row.id, file)
+      images.set(row.id, {
         ...row,
         user_id: 'user-1',
         revision: (found?.revision ?? 0) + 1,

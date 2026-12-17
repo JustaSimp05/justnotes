@@ -1,4 +1,11 @@
-import type { FolderUpload, NoteUpload, RemoteFolder, RemoteNote } from './rows'
+import type {
+  FolderUpload,
+  ImageUpload,
+  NoteUpload,
+  RemoteFolder,
+  RemoteImage,
+  RemoteNote,
+} from './rows'
 
 // The answer to sending a note or a folder.
 //   saved     it is on the server now; `remote` is how the server has it
@@ -15,11 +22,14 @@ export type RemoteErrorKind =
 
 export class RemoteError extends Error {
   readonly kind: RemoteErrorKind
+  // The server refused because what was sent is already there.
+  readonly duplicate: boolean
 
-  constructor(kind: RemoteErrorKind, message: string) {
+  constructor(kind: RemoteErrorKind, message: string, duplicate = false) {
     super(message)
     this.name = 'RemoteError'
     this.kind = kind
+    this.duplicate = duplicate
   }
 }
 
@@ -31,4 +41,13 @@ export type RemoteStore = {
   // `limit` rows. Rows that are not valid are left out.
   pullNotes: (afterSeq: number, limit: number) => Promise<RemoteNote[]>
   pullFolders: (afterSeq: number, limit: number) => Promise<RemoteFolder[]>
+  // Puts the file of a picture in the storage of the server. A file that is already there (a
+  // retry) counts as done: files never change, so there is nothing to overwrite.
+  uploadImage: (id: string, file: Blob) => Promise<void>
+  // The file of a picture. Fails with a 'server' error when it is not there.
+  downloadImage: (id: string) => Promise<Blob>
+  // Sends the data of a picture. It never conflicts: the server keeps the most recent change of
+  // "deleted or not" and answers with the picture as it is there after the call.
+  pushImage: (row: ImageUpload) => Promise<RemoteImage>
+  pullImages: (afterSeq: number, limit: number) => Promise<RemoteImage[]>
 }

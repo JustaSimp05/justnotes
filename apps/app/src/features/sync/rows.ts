@@ -1,4 +1,5 @@
 import type { Folder } from '../folders/types'
+import type { NoteImage } from '../images/types'
 import type { Note } from '../notes/types'
 
 // How a note and a folder look in the tables of Supabase (see supabase/migrations). The names
@@ -36,6 +37,21 @@ export type FolderUpload = {
   device_name: string
 }
 
+export type ImageUpload = {
+  id: string
+  note_id: string
+  mime_type: string
+  width: number
+  height: number
+  // Size of the file in bytes.
+  size: number
+  created_at: number
+  updated_at: number
+  deleted_at: number | null
+  device_id: string
+  device_name: string
+}
+
 // What is sent. The owner (user_id), the revision and the place in the order of changes are set
 // by the server, so they are not sent.
 export function toNoteRow(note: Note, device: DeviceInfo): NoteUpload {
@@ -64,6 +80,33 @@ export function toFolderRow(folder: Folder, device: DeviceInfo): FolderUpload {
     device_id: device.id,
     device_name: device.name,
   }
+}
+
+export function toImageRow(image: NoteImage, device: DeviceInfo): ImageUpload {
+  return {
+    id: image.id,
+    note_id: image.noteId,
+    mime_type: image.mimeType,
+    width: image.width,
+    height: image.height,
+    size: image.blob.size,
+    created_at: image.createdAt,
+    updated_at: image.updatedAt,
+    deleted_at: image.deletedAt,
+    device_id: device.id,
+    device_name: device.name,
+  }
+}
+
+// A picture without its file: the file is kept apart in the storage of the server.
+export type ImageInfo = Omit<NoteImage, 'blob'>
+
+export type RemoteImage = {
+  image: ImageInfo
+  // Size of the file in bytes, to check that what is downloaded is all of it.
+  size: number
+  meta: RemoteMeta
+  device: { id: string | null; name: string | null }
 }
 
 export type RemoteNote = {
@@ -131,6 +174,40 @@ export function parseNoteRow(value: unknown): RemoteNote | null {
       updatedAt: value.updated_at,
       deletedAt: value.deleted_at,
     },
+    meta,
+    device: readDevice(value),
+  }
+}
+
+export function parseImageRow(value: unknown): RemoteImage | null {
+  if (!isRow(value)) return null
+  const meta = readMeta(value)
+  if (
+    meta === null ||
+    !isText(value.id) ||
+    !isText(value.note_id) ||
+    !isText(value.mime_type) ||
+    !isNumber(value.width) ||
+    !isNumber(value.height) ||
+    !isNumber(value.size) ||
+    !isNumber(value.created_at) ||
+    !isNumber(value.updated_at) ||
+    !isNumberOrNull(value.deleted_at)
+  ) {
+    return null
+  }
+  return {
+    image: {
+      id: value.id,
+      noteId: value.note_id,
+      mimeType: value.mime_type,
+      width: value.width,
+      height: value.height,
+      createdAt: value.created_at,
+      updatedAt: value.updated_at,
+      deletedAt: value.deleted_at,
+    },
+    size: value.size,
     meta,
     device: readDevice(value),
   }
