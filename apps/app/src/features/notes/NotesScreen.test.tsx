@@ -11,6 +11,7 @@ import { colorPickerLabels } from '../../test/colorPickerLabels'
 import { searchLabels } from '../../test/searchLabels'
 import { tagFilterLabels } from '../../test/tagFilterLabels'
 import { tagLabels } from '../../test/tagLabels'
+import { tagManagerLabels } from '../../test/tagManagerLabels'
 import { trashLabels } from '../../test/trashLabels'
 import { SettingsProvider } from '../settings/SettingsProvider'
 import { createSettingsStore } from '../settings/settingsStore'
@@ -48,6 +49,7 @@ const labels: NotesScreenLabels = {
   search: searchLabels,
   tags: tagLabels,
   tagFilter: tagFilterLabels,
+  tagManager: tagManagerLabels,
   trash: trashLabels,
   profile: profileLabels,
   settings: settingsLabels,
@@ -196,6 +198,63 @@ describe('NotesScreen with tags', () => {
     const work = await findTagByName('Work')
     await deleteTag(work?.id ?? '')
     await waitFor(() => expect(titles()).toHaveLength(3))
+  })
+})
+
+describe('NotesScreen tag manager', () => {
+  async function openManager() {
+    const user = userEvent.setup()
+    await screen.findByRole('button', { name: 'Profile and account' })
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Tags' }))
+    return { user, dialog: await screen.findByRole('dialog', { name: 'Tags' }) }
+  }
+
+  it('opens from the profile menu and shows the tags with their notes', async () => {
+    const a = await addNote({ title: 'A' })
+    const b = await addNote({ title: 'B' })
+    await addTagNamedToNote(a.id, 'Travel')
+    await addTagNamedToNote(b.id, 'Travel')
+    render(<NotesScreen labels={labels} />)
+    const { dialog } = await openManager()
+    expect(await within(dialog).findByText('2 notes')).toBeInTheDocument()
+  })
+
+  it('renames a tag, and the list of notes shows the new name', async () => {
+    const note = await addNote({ title: 'A' })
+    await addTagNamedToNote(note.id, 'Travel')
+    render(<NotesScreen labels={labels} />)
+    const { user, dialog } = await openManager()
+    await user.click(await within(dialog).findByRole('button', { name: 'Rename: Travel' }))
+    await user.clear(within(dialog).getByRole('textbox'))
+    await user.type(within(dialog).getByRole('textbox'), 'Trips{Enter}')
+    expect(await within(dialog).findByText('Trips')).toBeInTheDocument()
+    expect((await findTagByName('Trips'))?.name).toBe('Trips')
+  })
+
+  it('refuses a name that another tag has', async () => {
+    const note = await addNote({ title: 'A' })
+    await addTagNamedToNote(note.id, 'Travel')
+    await addTagNamedToNote(note.id, 'Work')
+    render(<NotesScreen labels={labels} />)
+    const { user, dialog } = await openManager()
+    await user.click(await within(dialog).findByRole('button', { name: 'Rename: Travel' }))
+    await user.clear(within(dialog).getByRole('textbox'))
+    await user.type(within(dialog).getByRole('textbox'), 'work{Enter}')
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('already exists')
+  })
+
+  it('deletes a tag after asking, taking it off the notes but keeping them', async () => {
+    const note = await addNote({ title: 'A', content: 'text' })
+    await addTagNamedToNote(note.id, 'Travel')
+    render(<NotesScreen labels={labels} />)
+    const { user, dialog } = await openManager()
+    await user.click(await within(dialog).findByRole('button', { name: 'Delete: Travel' }))
+    const ask = await screen.findByRole('dialog', { name: 'Delete the tag?' })
+    expect(within(ask).getByText('"Travel" will be taken off 1 notes.')).toBeInTheDocument()
+    await user.click(within(ask).getByRole('button', { name: 'Delete tag' }))
+    await waitFor(async () => expect(await findTagByName('Travel')).toBeUndefined())
+    expect(await getNote(note.id)).toMatchObject({ tagIds: [], title: 'A', content: 'text' })
   })
 })
 

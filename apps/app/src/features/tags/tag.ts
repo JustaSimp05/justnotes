@@ -20,6 +20,15 @@ export function sameTagName(a: string, b: string): boolean {
   return first !== '' && first === fold(cleanTagName(b))
 }
 
+// How many of the notes have each tag (the ids of tags that no note has are not in it).
+export function countNotesPerTag(notes: readonly Note[]): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const note of notes) {
+    for (const id of new Set(note.tagIds)) counts.set(id, (counts.get(id) ?? 0) + 1)
+  }
+  return counts
+}
+
 export function createTag(
   input: TagInput = {},
   now: number = Date.now(),

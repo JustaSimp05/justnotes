@@ -238,6 +238,30 @@ export const ru: NotesScreenLabels = {
     remove: (name) => `Не фильтровать по ${name}`,
     noResults: 'Нет заметок со всеми этими тегами',
   },
+  tagManager: {
+    title: 'Теги',
+    hint: 'Измените название или цвет тега либо удалите его. Заметки не удаляются.',
+    empty: 'Тегов пока нет. Они создаются, когда вы добавляете их к заметке.',
+    notes: (n) => `Заметок: ${n}`,
+    rename: 'Переименовать',
+    renameField: (name) => `Новое название для ${name}`,
+    save: 'Сохранить',
+    cancel: 'Отмена',
+    delete: 'Удалить',
+    changeColor: (name) => `Изменить цвет тега ${name}`,
+    emptyName: 'Введите название',
+    duplicate: 'Тег с таким названием уже есть',
+    notFound: 'Такого тега больше нет',
+    deleteTitle: 'Удалить тег?',
+    deleteMessage: (name, n) =>
+      n === 0
+        ? `Ни в одной заметке нет тега «${name}». Он будет удалён.`
+        : `Тег «${name}» будет убран из заметок: ${n}. Сами заметки не удаляются.`,
+    deleteConfirm: 'Удалить тег',
+    colorTitle: 'Цвет тега',
+    colorDone: 'Готово',
+    close: 'Закрыть',
+  },
   search: {
     label: 'Поиск заметок',
     placeholder: 'Поиск',
@@ -270,6 +294,7 @@ export const ru: NotesScreenLabels = {
     menu: 'Меню профиля',
     settings: 'Настройки',
     syncNow: 'Синхронизировать сейчас',
+    tags: 'Теги',
     trash: 'Корзина',
   },
   settings: {

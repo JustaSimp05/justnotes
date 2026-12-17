@@ -219,6 +219,30 @@ export const ja: NotesScreenLabels = {
     remove: (name) => `${name} での絞り込みをやめる`,
     noResults: 'これらのタグをすべて持つノートはありません',
   },
+  tagManager: {
+    title: 'タグ',
+    hint: 'タグの名前や色を変えたり、削除したりできます。ノートは削除されません。',
+    empty: 'まだタグがありません。ノートにタグを付けると作られます。',
+    notes: (n) => `${n} 件のノート`,
+    rename: '名前を変更',
+    renameField: (name) => `${name} の新しい名前`,
+    save: '保存',
+    cancel: 'キャンセル',
+    delete: '削除',
+    changeColor: (name) => `${name} の色を変更`,
+    emptyName: '名前を入力してください',
+    duplicate: '同じ名前のタグがすでにあります',
+    notFound: 'このタグはもうありません',
+    deleteTitle: 'タグを削除しますか？',
+    deleteMessage: (name, n) =>
+      n === 0
+        ? `タグ「${name}」を持つノートはありません。このタグは削除されます。`
+        : `タグ「${name}」は ${n} 件のノートから外されます。ノートは削除されません。`,
+    deleteConfirm: 'タグを削除',
+    colorTitle: 'タグの色',
+    colorDone: '完了',
+    close: '閉じる',
+  },
   search: {
     label: 'ノートを検索',
     placeholder: '検索',
@@ -250,6 +274,7 @@ export const ja: NotesScreenLabels = {
     menu: 'プロフィールメニュー',
     settings: '設定',
     syncNow: '今すぐ同期',
+    tags: 'タグ',
     trash: 'ごみ箱',
   },
   settings: {

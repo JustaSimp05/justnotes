@@ -219,6 +219,30 @@ export const hi: NotesScreenLabels = {
     remove: (name) => `${name} से फ़िल्टर करना बंद करें`,
     noResults: 'किसी नोट में ये सभी टैग नहीं हैं',
   },
+  tagManager: {
+    title: 'टैग',
+    hint: 'टैग का नाम या रंग बदलें, या उसे हटाएँ। नोट नहीं हटते।',
+    empty: 'अभी कोई टैग नहीं है। नोट में टैग लगाने पर वे बनते हैं।',
+    notes: (n) => `नोट: ${n}`,
+    rename: 'नाम बदलें',
+    renameField: (name) => `${name} का नया नाम`,
+    save: 'सहेजें',
+    cancel: 'रद्द करें',
+    delete: 'हटाएँ',
+    changeColor: (name) => `${name} का रंग बदलें`,
+    emptyName: 'नाम लिखें',
+    duplicate: 'इस नाम का टैग पहले से है',
+    notFound: 'यह टैग अब मौजूद नहीं है',
+    deleteTitle: 'टैग हटाएँ?',
+    deleteMessage: (name, n) =>
+      n === 0
+        ? `किसी नोट में टैग “${name}” नहीं है। वह हटा दिया जाएगा।`
+        : `टैग “${name}” ${n} नोट से हटा दिया जाएगा। नोट नहीं हटेंगे।`,
+    deleteConfirm: 'टैग हटाएँ',
+    colorTitle: 'टैग का रंग',
+    colorDone: 'हो गया',
+    close: 'बंद करें',
+  },
   search: {
     label: 'नोट खोजें',
     placeholder: 'खोजें',
@@ -250,6 +274,7 @@ export const hi: NotesScreenLabels = {
     menu: 'प्रोफ़ाइल मेनू',
     settings: 'सेटिंग्स',
     syncNow: 'अभी सिंक करें',
+    tags: 'टैग',
     trash: 'ट्रैश',
   },
   settings: {

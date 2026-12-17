@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createNote } from '../notes/note'
 import {
   cleanTagName,
+  countNotesPerTag,
   createTag,
   markTagDeleted,
   MAX_TAG_NAME_LENGTH,
@@ -112,5 +113,28 @@ describe('the tags of a note', () => {
 
   it('does nothing when the note does not have the tag', () => {
     expect(withoutTag(note, 'missing', 5000)).toBe(note)
+  })
+})
+
+describe('countNotesPerTag', () => {
+  const noteWith = (id: string, tagIds: string[]) => ({ ...createNote({}, 1, id), tagIds })
+
+  it('counts the notes that have each tag', () => {
+    const counts = countNotesPerTag([
+      noteWith('a', ['t1', 't2']),
+      noteWith('b', ['t1']),
+      noteWith('c', []),
+    ])
+    expect(counts.get('t1')).toBe(2)
+    expect(counts.get('t2')).toBe(1)
+    expect(counts.has('t3')).toBe(false)
+  })
+
+  it('counts a note once even when the tag is repeated in it', () => {
+    expect(countNotesPerTag([noteWith('a', ['t1', 't1'])]).get('t1')).toBe(1)
+  })
+
+  it('is empty for no notes', () => {
+    expect(countNotesPerTag([]).size).toBe(0)
   })
 })

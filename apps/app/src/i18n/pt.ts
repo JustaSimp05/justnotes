@@ -224,6 +224,32 @@ export const pt: NotesScreenLabels = {
     remove: (name) => `Parar de filtrar por ${name}`,
     noResults: 'Nenhuma nota tem todas essas etiquetas',
   },
+  tagManager: {
+    title: 'Etiquetas',
+    hint: 'Mude o nome ou a cor de uma etiqueta, ou apague-a. As notas não são apagadas.',
+    empty: 'Ainda não há etiquetas. Elas são criadas quando você as coloca numa nota.',
+    notes: (n) => (n === 1 ? '1 nota' : `${n} notas`),
+    rename: 'Renomear',
+    renameField: (name) => `Novo nome de ${name}`,
+    save: 'Salvar',
+    cancel: 'Cancelar',
+    delete: 'Apagar',
+    changeColor: (name) => `Mudar a cor de ${name}`,
+    emptyName: 'Escreva um nome',
+    duplicate: 'Já existe uma etiqueta com esse nome',
+    notFound: 'A etiqueta não existe mais',
+    deleteTitle: 'Apagar a etiqueta?',
+    deleteMessage: (name, n) =>
+      n === 0
+        ? `Nenhuma nota tem a etiqueta “${name}”. Ela será apagada.`
+        : n === 1
+          ? `A etiqueta “${name}” será retirada de 1 nota. A nota não é apagada.`
+          : `A etiqueta “${name}” será retirada de ${n} notas. As notas não são apagadas.`,
+    deleteConfirm: 'Apagar etiqueta',
+    colorTitle: 'Cor da etiqueta',
+    colorDone: 'Concluído',
+    close: 'Fechar',
+  },
   search: {
     label: 'Pesquisar notas',
     placeholder: 'Pesquisar',
@@ -256,6 +282,7 @@ export const pt: NotesScreenLabels = {
     menu: 'Menu do perfil',
     settings: 'Configurações',
     syncNow: 'Sincronizar agora',
+    tags: 'Etiquetas',
     trash: 'Lixeira',
   },
   settings: {

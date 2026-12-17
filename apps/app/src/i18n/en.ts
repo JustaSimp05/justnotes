@@ -224,6 +224,32 @@ export const en: NotesScreenLabels = {
     remove: (name) => `Stop filtering by ${name}`,
     noResults: 'No note has all of those tags',
   },
+  tagManager: {
+    title: 'Tags',
+    hint: 'Change the name or the color of a tag, or delete it. Notes are not deleted.',
+    empty: 'There are no tags yet. They are made when you put them on a note.',
+    notes: (n) => (n === 1 ? '1 note' : `${n} notes`),
+    rename: 'Rename',
+    renameField: (name) => `New name for ${name}`,
+    save: 'Save',
+    cancel: 'Cancel',
+    delete: 'Delete',
+    changeColor: (name) => `Change the color of ${name}`,
+    emptyName: 'Write a name',
+    duplicate: 'A tag with that name already exists',
+    notFound: 'The tag does not exist any more',
+    deleteTitle: 'Delete the tag?',
+    deleteMessage: (name, n) =>
+      n === 0
+        ? `No note has the tag “${name}”. It will be deleted.`
+        : n === 1
+          ? `The tag “${name}” will be taken off 1 note. The note is not deleted.`
+          : `The tag “${name}” will be taken off ${n} notes. The notes are not deleted.`,
+    deleteConfirm: 'Delete tag',
+    colorTitle: 'Tag color',
+    colorDone: 'Done',
+    close: 'Close',
+  },
   search: {
     label: 'Search notes',
     placeholder: 'Search',
@@ -256,6 +282,7 @@ export const en: NotesScreenLabels = {
     menu: 'Profile menu',
     settings: 'Settings',
     syncNow: 'Sync now',
+    tags: 'Tags',
     trash: 'Trash',
   },
   settings: {

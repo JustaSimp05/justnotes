@@ -26,18 +26,20 @@ function setup(email: string | null, status: SyncSnapshot['status'] = 'idle') {
   }
   const onOpenSettings = vi.fn()
   const onOpenTrash = vi.fn()
+  const onOpenTags = vi.fn()
   render(
     <AccountProvider store={store}>
       <SyncContext.Provider value={engine}>
         <ProfileButton
           labels={profileLabels}
           onOpenSettings={onOpenSettings}
+          onOpenTags={onOpenTags}
           onOpenTrash={onOpenTrash}
         />
       </SyncContext.Provider>
     </AccountProvider>,
   )
-  return { engine, onOpenSettings, onOpenTrash, user: userEvent.setup() }
+  return { engine, onOpenSettings, onOpenTags, onOpenTrash, user: userEvent.setup() }
 }
 
 const button = () => screen.getByRole('button', { name: profileLabels.open })
@@ -78,6 +80,19 @@ describe('ProfileButton', () => {
     await user.click(button())
     await user.click(screen.getByRole('menuitem', { name: profileLabels.trash }))
     expect(onOpenTrash).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
+  it('opens the tags from the menu, between the settings and the trash', async () => {
+    const { user, onOpenTags } = setup(null, 'off')
+    await user.click(button())
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      profileLabels.settings,
+      profileLabels.tags,
+      profileLabels.trash,
+    ])
+    await user.click(screen.getByRole('menuitem', { name: profileLabels.tags }))
+    expect(onOpenTags).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 

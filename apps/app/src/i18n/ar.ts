@@ -248,6 +248,30 @@ export const ar: NotesScreenLabels = {
     remove: (name) => `إيقاف التصفية حسب ${name}`,
     noResults: 'لا توجد ملاحظة تحمل كل هذه الوسوم',
   },
+  tagManager: {
+    title: 'الوسوم',
+    hint: 'غيّر اسم الوسم أو لونه، أو احذفه. لا تُحذف الملاحظات.',
+    empty: 'لا توجد وسوم بعد. تُنشأ عند إضافتها إلى ملاحظة.',
+    notes: (n) => `الملاحظات: ${n}`,
+    rename: 'إعادة التسمية',
+    renameField: (name) => `اسم جديد للوسم ${name}`,
+    save: 'حفظ',
+    cancel: 'إلغاء',
+    delete: 'حذف',
+    changeColor: (name) => `تغيير لون ${name}`,
+    emptyName: 'اكتب اسمًا',
+    duplicate: 'يوجد وسم بهذا الاسم',
+    notFound: 'لم يعد الوسم موجودًا',
+    deleteTitle: 'حذف الوسم؟',
+    deleteMessage: (name, n) =>
+      n === 0
+        ? `لا توجد ملاحظة تحمل الوسم «${name}». سيُحذف.`
+        : `سيُزال الوسم «${name}» من ${n} من الملاحظات. لا تُحذف الملاحظات.`,
+    deleteConfirm: 'حذف الوسم',
+    colorTitle: 'لون الوسم',
+    colorDone: 'تم',
+    close: 'إغلاق',
+  },
   search: {
     label: 'البحث في الملاحظات',
     placeholder: 'بحث',
@@ -279,6 +303,7 @@ export const ar: NotesScreenLabels = {
     menu: 'قائمة الملف الشخصي',
     settings: 'الإعدادات',
     syncNow: 'المزامنة الآن',
+    tags: 'الوسوم',
     trash: 'سلة المحذوفات',
   },
   settings: {

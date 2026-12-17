@@ -219,6 +219,30 @@ export const ur: NotesScreenLabels = {
     remove: (name) => `${name} کے مطابق فلٹر کرنا بند کریں`,
     noResults: 'کسی نوٹ میں یہ تمام ٹیگز نہیں ہیں',
   },
+  tagManager: {
+    title: 'ٹیگز',
+    hint: 'ٹیگ کا نام یا رنگ بدلیں، یا اسے حذف کریں۔ نوٹس حذف نہیں ہوتے۔',
+    empty: 'ابھی کوئی ٹیگ نہیں ہے۔ نوٹ پر لگانے سے بنتے ہیں۔',
+    notes: (n) => `نوٹس: ${n}`,
+    rename: 'نام بدلیں',
+    renameField: (name) => `${name} کا نیا نام`,
+    save: 'محفوظ کریں',
+    cancel: 'منسوخ کریں',
+    delete: 'حذف کریں',
+    changeColor: (name) => `${name} کا رنگ تبدیل کریں`,
+    emptyName: 'نام لکھیں',
+    duplicate: 'اس نام کا ٹیگ پہلے سے موجود ہے',
+    notFound: 'یہ ٹیگ اب موجود نہیں',
+    deleteTitle: 'ٹیگ حذف کریں؟',
+    deleteMessage: (name, n) =>
+      n === 0
+        ? `کسی نوٹ میں ٹیگ “${name}” نہیں ہے۔ یہ حذف ہو جائے گا۔`
+        : `ٹیگ “${name}” ${n} نوٹس سے ہٹا دیا جائے گا۔ نوٹس حذف نہیں ہوں گے۔`,
+    deleteConfirm: 'ٹیگ حذف کریں',
+    colorTitle: 'ٹیگ کا رنگ',
+    colorDone: 'ہو گیا',
+    close: 'بند کریں',
+  },
   search: {
     label: 'نوٹس تلاش کریں',
     placeholder: 'تلاش',
@@ -251,6 +275,7 @@ export const ur: NotesScreenLabels = {
     menu: 'پروفائل مینو',
     settings: 'ترتیبات',
     syncNow: 'ابھی سنک کریں',
+    tags: 'ٹیگز',
     trash: 'ٹریش',
   },
   settings: {
