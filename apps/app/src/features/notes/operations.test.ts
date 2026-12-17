@@ -16,6 +16,7 @@ beforeEach(async () => {
   await db.pending.clear()
   await db.conflicts.clear()
   await db.serverRevisions.clear()
+  await db.purges.clear()
 })
 
 describe('addNote', () => {
@@ -228,5 +229,36 @@ describe('emptyTrash', () => {
   it('returns 0 when the trash is empty', async () => {
     await saveNote(createNote({}, 1000, 'live'))
     expect(await emptyTrash()).toBe(0)
+  })
+})
+
+describe('purgeNote and the server', () => {
+  it('writes down what the server has to be told', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    const image = await addImage({ noteId: 'a', blob: new Blob(['x']), width: 1, height: 1 })
+    await deleteNote('a', 3000)
+    await purgeNote('a', 8000)
+    expect(await db.purges.get('a')).toEqual({
+      id: 'a',
+      deletedAt: 3000,
+      purgedAt: 8000,
+      imageIds: [image.id],
+    })
+  })
+
+  it('writes nothing down for a note that is not in the trash', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    await purgeNote('a', 8000)
+    expect(await db.purges.count()).toBe(0)
+  })
+
+  it('writes down every note when the trash is emptied', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    await saveNote(createNote({}, 1000, 'b'))
+    await deleteNote('a', 3000)
+    await deleteNote('b', 4000)
+    await emptyTrash(9000)
+    expect((await db.purges.toArray()).map((entry) => entry.id).sort()).toEqual(['a', 'b'])
+    expect((await db.purges.get('b'))?.purgedAt).toBe(9000)
   })
 })

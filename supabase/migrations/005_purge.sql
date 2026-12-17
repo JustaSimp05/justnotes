@@ -4,8 +4,9 @@
 -- again: it only creates what is missing and replaces policies, triggers and functions.
 --
 -- Rules it sets up:
---   * Only a note that is already in the trash can be deleted for good. If it was brought back
---     from the trash on another device meanwhile, nothing is deleted.
+--   * Only a note that is in the trash can be deleted for good. The device says when the user put
+--     it there. If the server has a version of the note that is newer than that, and is not in the
+--     trash (it was brought back or edited on another device meanwhile), nothing is deleted.
 --   * Deleting a note for good removes its row and the data of all its pictures. What stays is a
 --     mark with nothing but the id of the note and the time, so the other devices learn that the
 --     note is gone and drop it, and so a device that was offline cannot bring it back by sending
@@ -77,13 +78,18 @@ grant select, delete on public.purged_files to authenticated;
 
 -- Deletes a note that is in the trash for good. It runs with the rights of its owner, because the
 -- apps cannot delete rows themselves, and it checks by itself that the note is the caller's.
+-- p_deleted_at is when the user put the note in the trash; the server may still have the note as
+-- it was before that (the move to the trash was not sent yet), and that is fine.
 -- The answer is one of:
 --   purged       the note and the data of its pictures are gone, and the mark was written (also
 --                when the note was never on the server, or was already deleted for good)
---   not-deleted  the note is on the server and is not in the trash (it was brought back from the
---                trash on another device): nothing is deleted and the note is returned
+--   not-deleted  the server has a version of the note that is not in the trash and is not older
+--                than the moment it was deleted: nothing is deleted and the note is returned
+drop function if exists public.sync_purge_note(uuid, bigint, text, text);
+
 create or replace function public.sync_purge_note(
   p_id uuid,
+  p_deleted_at bigint,
   p_purged_at bigint,
   p_device_id text,
   p_device_name text
@@ -104,7 +110,7 @@ begin
   select * into found_row from public.notes where id = p_id and user_id = caller for update;
 
   if found then
-    if found_row.deleted_at is null then
+    if found_row.deleted_at is null and found_row.updated_at >= p_deleted_at then
       return jsonb_build_object('status', 'not-deleted', 'row', to_jsonb(found_row));
     end if;
 
@@ -124,8 +130,8 @@ begin
 end;
 $$;
 
-revoke all on function public.sync_purge_note(uuid, bigint, text, text) from public, anon;
-grant execute on function public.sync_purge_note(uuid, bigint, text, text) to authenticated;
+revoke all on function public.sync_purge_note(uuid, bigint, bigint, text, text) from public, anon;
+grant execute on function public.sync_purge_note(uuid, bigint, bigint, text, text) to authenticated;
 
 -- A file of a picture can be removed from the bucket only while it is on the list of files to
 -- remove. For every other file the rule of 003 holds: nobody deletes it.

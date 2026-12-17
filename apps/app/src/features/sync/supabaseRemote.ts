@@ -1,5 +1,5 @@
 import { RemoteError } from './remote'
-import type { PushResult, RemoteStore } from './remote'
+import type { PurgeResult, PushResult, RemoteStore } from './remote'
 import { parseFolderRow, parseImageRow, parseNoteRow } from './rows'
 
 type RpcAnswer = {
@@ -74,6 +74,18 @@ function present<T>(value: T | null): value is T {
   return value !== null
 }
 
+function readPurge(data: unknown): PurgeResult {
+  if (typeof data === 'object' && data !== null) {
+    const { status, row } = data as { status?: unknown; row?: unknown }
+    if (status === 'purged') return { status }
+    if (status === 'not-deleted') {
+      const remote = parseNoteRow(row)
+      if (remote !== null) return { status, remote }
+    }
+  }
+  throw new RemoteError('server', 'The server answered something unexpected')
+}
+
 export function createSupabaseRemote(client: RpcClient): RemoteStore {
   async function pathOf(id: string): Promise<string> {
     let user: string | null
@@ -117,6 +129,18 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
     async pullImages(afterSeq, limit) {
       const data = await call(() => client.rows('images', afterSeq, limit))
       return readRows(data).map(parseImageRow).filter(present)
+    },
+    async purgeNote(id, deletedAt, purgedAt, device) {
+      const data = await call(() =>
+        client.rpc('sync_purge_note', {
+          p_id: id,
+          p_deleted_at: deletedAt,
+          p_purged_at: purgedAt,
+          p_device_id: device.id,
+          p_device_name: device.name,
+        }),
+      )
+      return readPurge(data)
     },
     async pushNote(row, baseRevision) {
       const data = await call(() =>

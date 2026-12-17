@@ -76,28 +76,39 @@ export async function restoreNote(id: string, now: number = Date.now()): Promise
 // the revisions of the server is kept, so the same version coming back from the server is not
 // taken as new.
 // Returns false when there was nothing to delete.
-export async function purgeNote(id: string): Promise<boolean> {
-  return db.transaction('rw', [db.notes, db.images, db.pending, db.conflicts], async () => {
-    const note = await getNote(id)
-    if (!note || note.deletedAt === null) return false
-    const images = await listAllNoteImages(id)
-    for (const image of images) {
-      await db.images.delete(image.id)
-      await db.pending.delete(['image', image.id])
-    }
-    await db.notes.delete(id)
-    await db.pending.delete(['note', id])
-    await db.conflicts.delete(['note', id])
-    return true
-  })
+export async function purgeNote(id: string, now: number = Date.now()): Promise<boolean> {
+  return db.transaction(
+    'rw',
+    [db.notes, db.images, db.pending, db.conflicts, db.purges],
+    async () => {
+      const note = await getNote(id)
+      if (!note || note.deletedAt === null) return false
+      const images = await listAllNoteImages(id)
+      // The server is told on the next sync.
+      await db.purges.put({
+        id,
+        deletedAt: note.deletedAt,
+        purgedAt: now,
+        imageIds: images.map((image) => image.id),
+      })
+      for (const image of images) {
+        await db.images.delete(image.id)
+        await db.pending.delete(['image', image.id])
+      }
+      await db.notes.delete(id)
+      await db.pending.delete(['note', id])
+      await db.conflicts.delete(['note', id])
+      return true
+    },
+  )
 }
 
 // Deletes for good every note that is in the trash. Returns how many there were.
-export async function emptyTrash(): Promise<number> {
+export async function emptyTrash(now: number = Date.now()): Promise<number> {
   const deleted = await listDeletedNotes()
   let count = 0
   for (const note of deleted) {
-    if (await purgeNote(note.id)) count += 1
+    if (await purgeNote(note.id, now)) count += 1
   }
   return count
 }

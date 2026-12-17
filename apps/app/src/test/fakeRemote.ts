@@ -1,5 +1,5 @@
 import { RemoteError } from '../features/sync/remote'
-import type { PushResult, RemoteStore } from '../features/sync/remote'
+import type { PurgeResult, PushResult, RemoteStore } from '../features/sync/remote'
 import { parseFolderRow, parseImageRow, parseNoteRow } from '../features/sync/rows'
 import type { RemoteFolder, RemoteImage, RemoteNote } from '../features/sync/rows'
 import type { FolderUpload, ImageUpload, NoteUpload } from '../features/sync/rows'
@@ -15,6 +15,9 @@ export function createFakeRemote() {
   const images = new Map<string, Stored<ImageUpload>>()
   // The files of the pictures, by picture id.
   const files = new Map<string, Blob>()
+  // The notes deleted for good, and the files of their pictures that are still to be removed.
+  const purgedNotes = new Set<string>()
+  const purgedFiles = new Set<string>()
   let seq = 0
   const state = {
     // When set, every call fails with this error, as if the connection was lost.
@@ -146,6 +149,29 @@ export function createFakeRemote() {
     async pullImages(afterSeq, limit): Promise<RemoteImage[]> {
       return changesAfter(images, afterSeq, limit, parseImageRow)
     },
+    // Follows sync_purge_note.
+    async purgeNote(id, deletedAt): Promise<PurgeResult> {
+      check()
+      const call = state.calls
+      const found = notes.get(id)
+      if (found) {
+        if (found.deleted_at === null && found.updated_at >= deletedAt) {
+          const remote = parseNoteRow(found)
+          if (remote === null) throw new RemoteError('server', 'bad row')
+          return { status: 'not-deleted', remote }
+        }
+        for (const [imageId, image] of images) {
+          if (image.note_id === id) {
+            images.delete(imageId)
+            purgedFiles.add(imageId)
+          }
+        }
+        notes.delete(id)
+      }
+      purgedNotes.add(id)
+      if (state.loseAnswerOnCall === call) throw new RemoteError('offline', 'answer lost')
+      return { status: 'purged' }
+    },
   }
 
   return {
@@ -155,6 +181,8 @@ export function createFakeRemote() {
     folders,
     images,
     files,
+    purgedNotes,
+    purgedFiles,
     // Another device writes a note straight into the server, as the SQL would.
     writeNote(row: NoteUpload) {
       const found = notes.get(row.id)

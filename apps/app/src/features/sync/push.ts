@@ -5,7 +5,8 @@ import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
 import { toFolderRow, toImageRow, toNoteRow } from './rows'
 import type { DeviceInfo } from './rows'
-import type { PendingChange } from './types'
+import { IMAGES_CURSOR_KEY } from './link'
+import type { PendingChange, PurgeEntry } from './types'
 
 export type PushStop =
   // No connection: it will be tried again later.
@@ -88,6 +89,27 @@ async function sendImage(
   return true
 }
 
+// Tells the server that a note was deleted for good. If the server says the note was brought back
+// from the trash on another device meanwhile, the note is brought back here too, with its pictures
+// (they are asked for again, because this device threw them away): the work of the other device
+// is never undone.
+async function sendPurge(remote: RemoteStore, device: DeviceInfo, entry: PurgeEntry) {
+  const result = await remote.purgeNote(entry.id, entry.deletedAt, entry.purgedAt, device)
+  await db.transaction('rw', [db.notes, db.serverRevisions, db.syncState, db.purges], async () => {
+    if (result.status === 'not-deleted' && !(await db.notes.get(entry.id))) {
+      await db.notes.put(result.remote.note)
+      await db.serverRevisions.put({
+        kind: 'note',
+        id: entry.id,
+        revision: result.remote.meta.revision,
+      })
+      for (const imageId of entry.imageIds) await db.serverRevisions.delete(['image', imageId])
+      await db.syncState.put({ key: IMAGES_CURSOR_KEY, value: '0' })
+    }
+    await db.purges.delete(entry.id)
+  })
+}
+
 type NoteOrFolderChange = PendingChange & { kind: 'note' | 'folder' }
 
 function isNoteOrFolder(change: PendingChange): change is NoteOrFolderChange {
@@ -140,6 +162,10 @@ export async function pushPending(remote: RemoteStore, device: DeviceInfo): Prom
     }
     for (const change of toSend.filter((candidate) => candidate.kind === 'image')) {
       if (await sendImage(remote, device, change)) summary.saved += 1
+    }
+    for (const entry of await db.purges.toArray()) {
+      await sendPurge(remote, device, entry)
+      summary.saved += 1
     }
   } catch (error) {
     // Nothing is lost: what was not sent is still on the list and goes next time.

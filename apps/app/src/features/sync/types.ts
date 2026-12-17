@@ -34,6 +34,19 @@ export type SyncStateEntry = {
   value: string
 }
 
+// A note that was deleted for good on this device, and the server has not been told yet. The note
+// is not here any more, so this keeps what is needed to tell the server and to undo it if the note
+// was brought back from the trash on another device meanwhile.
+export type PurgeEntry = {
+  // The id of the note.
+  id: string
+  // When the note was put in the trash, and when it was deleted for good, in milliseconds.
+  deletedAt: number
+  purgedAt: number
+  // The pictures the note had on this device.
+  imageIds: string[]
+}
+
 type ConflictBase = {
   id: string
   // The revision of the server that this is the copy of.

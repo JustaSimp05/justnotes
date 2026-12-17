@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createFakeRemote } from '../../test/fakeRemote'
 import { addFolder } from '../folders/operations'
 import { db } from '../notes/db'
-import { addNote, deleteNote, editNote } from '../notes/operations'
+import { addImage } from '../images/operations'
+import { addNote, deleteNote, editNote, purgeNote } from '../notes/operations'
+import { IMAGES_CURSOR_KEY } from './link'
 import { listPending } from './pending'
 import { pushPending } from './push'
 import { RemoteError } from './remote'
@@ -17,6 +19,8 @@ beforeEach(async () => {
   await db.images.clear()
   await db.pending.clear()
   await db.serverRevisions.clear()
+  await db.purges.clear()
+  await db.syncState.clear()
 })
 
 describe('pushPending', () => {
@@ -252,5 +256,114 @@ describe('edits made while sending', () => {
     })
     expect(await listPending()).toEqual([])
     expect(server.state.calls).toBe(0)
+  })
+})
+
+describe('pushPending with notes deleted for good', () => {
+  async function sendThenPurge() {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'A' })
+    await pushPending(server.remote, device)
+    await deleteNote(note.id)
+    await pushPending(server.remote, device)
+    return { server, note }
+  }
+
+  it('tells the server, which deletes the note, and forgets the order', async () => {
+    const { server, note } = await sendThenPurge()
+    await purgeNote(note.id)
+    const summary = await pushPending(server.remote, device)
+    expect(summary).toEqual({ saved: 1, conflicts: 0, stopped: null })
+    expect(server.notes.has(note.id)).toBe(false)
+    expect(server.purgedNotes.has(note.id)).toBe(true)
+    expect(await db.purges.count()).toBe(0)
+  })
+
+  it('removes the data of the pictures from the server', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'A' })
+    const image = await addImage({
+      noteId: note.id,
+      blob: { size: 5, type: 'image/png' } as unknown as Blob,
+      width: 1,
+      height: 1,
+    })
+    await pushPending(server.remote, device)
+    await deleteNote(note.id)
+    await pushPending(server.remote, device)
+    await purgeNote(note.id)
+    await pushPending(server.remote, device)
+    expect(server.images.has(image.id)).toBe(false)
+    expect(server.purgedFiles.has(image.id)).toBe(true)
+  })
+
+  it('works when the move to the trash never reached the server', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'A' })
+    await pushPending(server.remote, device)
+    // Deleted and deleted for good with no connection in between.
+    await deleteNote(note.id, Date.now() + 10)
+    await purgeNote(note.id)
+    await pushPending(server.remote, device)
+    expect(server.notes.has(note.id)).toBe(false)
+    expect(server.purgedNotes.has(note.id)).toBe(true)
+  })
+
+  it('keeps the order when there is no connection and sends it later', async () => {
+    const { server, note } = await sendThenPurge()
+    await purgeNote(note.id)
+    server.state.failWith = new RemoteError('offline', 'down')
+    const summary = await pushPending(server.remote, device)
+    expect(summary.stopped).toBe('offline')
+    expect(await db.purges.count()).toBe(1)
+    server.state.failWith = null
+    await pushPending(server.remote, device)
+    expect(await db.purges.count()).toBe(0)
+    expect(server.notes.has(note.id)).toBe(false)
+  })
+
+  it('is safe to repeat when the answer was lost', async () => {
+    const { server, note } = await sendThenPurge()
+    await purgeNote(note.id)
+    server.state.loseAnswerOnCall = server.state.calls + 1
+    expect((await pushPending(server.remote, device)).stopped).toBe('offline')
+    expect(await db.purges.count()).toBe(1)
+    await pushPending(server.remote, device)
+    expect(await db.purges.count()).toBe(0)
+    expect(server.purgedNotes.has(note.id)).toBe(true)
+  })
+
+  it('brings the note back when it was brought back from the trash on another device', async () => {
+    const { server, note } = await sendThenPurge()
+    const image = await addImage({
+      noteId: note.id,
+      blob: { size: 5, type: 'image/png' } as unknown as Blob,
+      width: 1,
+      height: 1,
+    })
+    await purgeNote(note.id, Date.now())
+    await db.serverRevisions.put({ kind: 'image', id: image.id, revision: 2 })
+    await db.syncState.put({ key: IMAGES_CURSOR_KEY, value: '42' })
+    // Another device brought the note back, after it was deleted here.
+    const stored = server.notes.get(note.id)
+    expect(stored).toBeDefined()
+    server.writeNote({
+      ...(stored as NonNullable<typeof stored>),
+      deleted_at: null,
+      updated_at: (stored?.updated_at ?? 0) + 1000,
+    })
+    // This device believes the note was deleted a moment ago.
+    await db.purges.update(note.id, { deletedAt: stored?.updated_at ?? 0 })
+
+    await pushPending(server.remote, device)
+
+    expect(server.notes.has(note.id)).toBe(true)
+    expect((await db.notes.get(note.id))?.deletedAt).toBeNull()
+    expect(await db.purges.count()).toBe(0)
+    expect(await db.serverRevisions.get(['image', image.id])).toBeUndefined()
+    expect((await db.syncState.get(IMAGES_CURSOR_KEY))?.value).toBe('0')
+    expect((await db.serverRevisions.get(['note', note.id]))?.revision).toBe(
+      server.notes.get(note.id)?.revision,
+    )
   })
 })

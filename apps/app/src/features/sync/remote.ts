@@ -1,4 +1,5 @@
 import type {
+  DeviceInfo,
   FolderUpload,
   ImageUpload,
   NoteUpload,
@@ -11,6 +12,12 @@ import type {
 //   saved     it is on the server now; `remote` is how the server has it
 //   conflict  the server has another version that this device did not know; nothing was written
 export type PushResult<T> = { status: 'saved'; remote: T } | { status: 'conflict'; remote: T }
+
+// The answer to deleting a note for good.
+//   purged       it is gone from the server (or it never was there), and the mark is written
+//   not-deleted  the server has a version that is not in the trash and is not older than the
+//                moment of the deletion (it was brought back elsewhere): nothing was deleted
+export type PurgeResult = { status: 'purged' } | { status: 'not-deleted'; remote: RemoteNote }
 
 export type RemoteErrorKind =
   // No internet, or the server cannot be reached. Try again later.
@@ -50,4 +57,11 @@ export type RemoteStore = {
   // "deleted or not" and answers with the picture as it is there after the call.
   pushImage: (row: ImageUpload) => Promise<RemoteImage>
   pullImages: (afterSeq: number, limit: number) => Promise<RemoteImage[]>
+  // Deletes a note of the trash for good, with the data of its pictures.
+  purgeNote: (
+    id: string,
+    deletedAt: number,
+    purgedAt: number,
+    device: DeviceInfo,
+  ) => Promise<PurgeResult>
 }

@@ -149,3 +149,41 @@ describe('createSupabaseRemote pulling', () => {
     expect(await pull({ data: { not: 'a list' }, error: null, status: 200 })).toBe('server')
   })
 })
+
+describe('createSupabaseRemote deleting for good', () => {
+  it('calls the function with the dates and the device and understands "purged"', async () => {
+    const rpc = client({ data: { status: 'purged' }, error: null, status: 200 })
+    const result = await createSupabaseRemote(rpc).purgeNote('n1', 100, 200, device)
+    expect(rpc.rpc).toHaveBeenCalledWith('sync_purge_note', {
+      p_id: 'n1',
+      p_deleted_at: 100,
+      p_purged_at: 200,
+      p_device_id: 'd1',
+      p_device_name: 'Windows',
+    })
+    expect(result).toEqual({ status: 'purged' })
+  })
+
+  it('returns the note when the server did not delete it', async () => {
+    const rpc = client({
+      data: { status: 'not-deleted', row: { ...toNoteRow(note, device), ...server } },
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(rpc).purgeNote('n1', 100, 200, device)
+    expect(result.status).toBe('not-deleted')
+    if (result.status === 'not-deleted') expect(result.remote.note.id).toBe('n1')
+  })
+
+  it('fails with a server error when the answer is not understood', async () => {
+    const rpc = client({ data: { status: 'maybe' }, error: null, status: 200 })
+    expect(await kindOf(createSupabaseRemote(rpc).purgeNote('n1', 1, 2, device))).toBe('server')
+    const noRow = client({ data: { status: 'not-deleted' }, error: null, status: 200 })
+    expect(await kindOf(createSupabaseRemote(noRow).purgeNote('n1', 1, 2, device))).toBe('server')
+  })
+
+  it('says offline when there is no connection', async () => {
+    const rpc = client(new Error('network'))
+    expect(await kindOf(createSupabaseRemote(rpc).purgeNote('n1', 1, 2, device))).toBe('offline')
+  })
+})
