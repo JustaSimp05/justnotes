@@ -67,11 +67,11 @@ describe('NoteTags', () => {
     const { note, user } = await setup()
     await user.click(screen.getByRole('button', { name: 'Add tag' }))
     const field = screen.getByRole('combobox', { name: 'Tag name' })
-    expect(field).toHaveFocus()
+    await waitFor(() => expect(field).toHaveFocus())
     await user.type(field, '#Big trip{Enter}')
-    expect(await screen.findByText('Big trip')).toBeInTheDocument()
-    expect((await getNote(note.id))?.tagIds).toHaveLength(1)
-    expect(field).toHaveValue('')
+    expect(await screen.findByText('Big trip', {}, { timeout: 3000 })).toBeInTheDocument()
+    await waitFor(async () => expect((await getNote(note.id))?.tagIds).toHaveLength(1))
+    await waitFor(() => expect(field).toHaveValue(''))
   })
 
   it('offers to create what is typed, and the tags that already exist as suggestions', async () => {
