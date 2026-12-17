@@ -374,3 +374,31 @@ describe('SettingsWindow', () => {
     })
   })
 })
+
+describe('SettingsWindow staying in place when an option is chosen', () => {
+  // jsdom has no layout, so this checks the two things that keep the window from sliding: the
+  // area that scrolls holds the hidden radio buttons of the options (they move with its scroll),
+  // and the window cannot be scrolled by the browser to show a focused control.
+  it('keeps the hidden radio buttons inside the area that scrolls', async () => {
+    setDevice('computer')
+    renderWindow()
+    const accent = screen.getAllByRole('radio', { name: 'Red' })[0]
+    const scroller = accent.closest('.overflow-y-auto')
+    expect(scroller).not.toBeNull()
+    expect(scroller).toHaveClass('relative')
+  })
+
+  it('does not let the window itself be scrolled', () => {
+    setDevice('computer')
+    renderWindow()
+    expect(screen.getByRole('dialog', { hidden: true })).toHaveClass('overflow-clip')
+  })
+
+  it('still changes the accent when an option is chosen', async () => {
+    const user = userEvent.setup()
+    setDevice('computer')
+    renderWindow()
+    await user.click(screen.getByRole('radio', { name: 'Blue' }))
+    expect(document.documentElement.getAttribute('data-accent')).toBe('blue')
+  })
+})

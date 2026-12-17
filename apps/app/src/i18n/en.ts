@@ -146,16 +146,7 @@ export const en: NotesScreenLabels = {
     removePin: 'Remove PIN',
     lockNow: 'Lock now',
     locked: 'Locked',
-    colors: {
-      red: 'Red',
-      orange: 'Orange',
-      green: 'Green',
-      teal: 'Teal',
-      blue: 'Blue',
-      violet: 'Violet',
-      pink: 'Pink',
-      gray: 'Gray',
-    },
+    changeColor: 'Change color',
   },
   lock: {
     title: 'JustNotes is locked',
@@ -200,6 +191,17 @@ export const en: NotesScreenLabels = {
       reason: 'Open this folder',
       cancel: 'Use PIN',
     },
+  },
+  colorPicker: {
+    label: 'Color picker',
+    area: 'Saturation and brightness',
+    areaValue: (s, v) => `Saturation ${s}%, brightness ${v}%`,
+    hue: 'Hue',
+    hueValue: (d) => `${d} degrees`,
+    hex: 'Hex color',
+    invalidHex: 'Type a color like #c580bb',
+    recent: 'Recent colors',
+    eyedropper: 'Pick a color from the screen',
   },
   search: {
     label: 'Search notes',
@@ -514,5 +516,7 @@ export const en: NotesScreenLabels = {
     deleteTitle: 'Delete this folder?',
     deleteConfirm: 'Delete',
     deleteMessage: folderDeleteMessage,
+    colorTitle: 'Folder color',
+    colorDone: 'Done',
   },
 }

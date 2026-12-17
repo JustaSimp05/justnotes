@@ -19,16 +19,7 @@ const labels: FolderRailLabels = {
   lockNow: 'Lock now',
   locked: 'Locked',
   conflict: 'In conflict',
-  colors: {
-    red: 'Red',
-    orange: 'Orange',
-    green: 'Green',
-    teal: 'Teal',
-    blue: 'Blue',
-    violet: 'Violet',
-    pink: 'Pink',
-    gray: 'Gray',
-  },
+  changeColor: 'Change color',
 }
 
 function makeFolder(id: string, name: string, color: string): Folder {
@@ -41,6 +32,7 @@ const ideas = makeFolder('ideas', 'Ideas', 'green')
 function renderRail(
   selectedId: string | null = null,
   lockStates: FolderRailProps['lockStates'] = {},
+  folders: Folder[] = [work, ideas],
 ) {
   const handlers = {
     onSelect: vi.fn(),
@@ -56,7 +48,7 @@ function renderRail(
   }
   render(
     <FolderRail
-      folders={[work, ideas]}
+      folders={folders}
       selectedId={selectedId}
       lockStates={lockStates}
       labels={labels}
@@ -140,7 +132,7 @@ describe('FolderRail', () => {
     const menu = await openMenu('Work')
     expect(within(menu).getByRole('menuitem', { name: 'Rename' })).toBeInTheDocument()
     expect(within(menu).getByRole('menuitem', { name: 'Delete' })).toBeInTheDocument()
-    expect(within(menu).getAllByRole('menuitemradio')).toHaveLength(8)
+    expect(within(menu).getByRole('menuitem', { name: 'Change color' })).toBeInTheDocument()
   })
 
   it('opens the folder menu with Shift+F10', async () => {
@@ -169,25 +161,30 @@ describe('FolderRail', () => {
     expect(onDelete).toHaveBeenCalledWith(ideas)
   })
 
-  it('changes the color from the menu', async () => {
+  it('asks to change the color from the menu', async () => {
     const user = userEvent.setup()
     const { onChangeColor } = renderRail()
     const menu = await openMenu('Work')
-    await user.click(within(menu).getByRole('menuitemradio', { name: 'Blue' }))
-    expect(onChangeColor).toHaveBeenCalledWith(work, 'blue')
+    await user.click(within(menu).getByRole('menuitem', { name: 'Change color' }))
+    expect(onChangeColor).toHaveBeenCalledWith(work)
   })
 
-  it('marks the current color in the menu', async () => {
+  it('has no list of colors in the menu any more', async () => {
     renderRail()
     const menu = await openMenu('Work')
-    expect(within(menu).getByRole('menuitemradio', { name: 'Red' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    )
-    expect(within(menu).getByRole('menuitemradio', { name: 'Blue' })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    )
+    expect(within(menu).queryAllByRole('menuitemradio')).toHaveLength(0)
+  })
+
+  it('paints the tile with any color, and the letter in the one that reads well', () => {
+    const light = makeFolder('light', 'Sun', '#fde047')
+    const dark = makeFolder('dark', 'Night', '#1e3a8a')
+    renderRail(null, {}, [light, dark])
+    const sun = screen.getByRole('button', { name: 'Sun' })
+    const night = screen.getByRole('button', { name: 'Night' })
+    expect(sun).toHaveStyle({ backgroundColor: '#fde047' })
+    expect(night).toHaveStyle({ backgroundColor: '#1e3a8a' })
+    expect(sun.querySelector('span')).toHaveStyle({ color: '#000000' })
+    expect(night.querySelector('span')).toHaveStyle({ color: '#ffffff' })
   })
 
   it('moves a dropped note into the folder', () => {

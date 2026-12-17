@@ -170,16 +170,7 @@ export const ar: NotesScreenLabels = {
     removePin: 'إزالة رمز PIN',
     lockNow: 'اقفل الآن',
     locked: 'مقفل',
-    colors: {
-      red: 'أحمر',
-      orange: 'برتقالي',
-      green: 'أخضر',
-      teal: 'فيروزي',
-      blue: 'أزرق',
-      violet: 'بنفسجي',
-      pink: 'وردي',
-      gray: 'رمادي',
-    },
+    changeColor: 'تغيير اللون',
   },
   lock: {
     title: 'JustNotes مقفل',
@@ -224,6 +215,17 @@ export const ar: NotesScreenLabels = {
       reason: 'فتح هذا المجلد',
       cancel: 'استخدم رمز PIN',
     },
+  },
+  colorPicker: {
+    label: 'منتقي الألوان',
+    area: 'التشبع والسطوع',
+    areaValue: (s, v) => `التشبع ${s}%، السطوع ${v}%`,
+    hue: 'درجة اللون',
+    hueValue: (d) => `${d} درجة`,
+    hex: 'اللون بالنظام السداسي عشري',
+    invalidHex: 'اكتب لونًا مثل #c580bb',
+    recent: 'الألوان الأخيرة',
+    eyedropper: 'التقاط لون من الشاشة',
   },
   search: {
     label: 'البحث في الملاحظات',
@@ -523,5 +525,7 @@ export const ar: NotesScreenLabels = {
     deleteTitle: 'حذف هذا المجلد؟',
     deleteConfirm: 'حذف',
     deleteMessage: folderDeleteMessage,
+    colorTitle: 'لون المجلد',
+    colorDone: 'تم',
   },
 }

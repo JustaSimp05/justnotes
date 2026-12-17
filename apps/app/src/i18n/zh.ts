@@ -140,16 +140,7 @@ export const zh: NotesScreenLabels = {
     removePin: '移除 PIN 码',
     lockNow: '立即锁定',
     locked: '已锁定',
-    colors: {
-      red: '红色',
-      orange: '橙色',
-      green: '绿色',
-      teal: '青色',
-      blue: '蓝色',
-      violet: '紫色',
-      pink: '粉色',
-      gray: '灰色',
-    },
+    changeColor: '更改颜色',
   },
   lock: {
     title: 'JustNotes 已锁定',
@@ -194,6 +185,17 @@ export const zh: NotesScreenLabels = {
       reason: '打开此文件夹',
       cancel: '使用 PIN 码',
     },
+  },
+  colorPicker: {
+    label: '颜色选择器',
+    area: '饱和度和亮度',
+    areaValue: (s, v) => `饱和度 ${s}%，亮度 ${v}%`,
+    hue: '色相',
+    hueValue: (d) => `${d} 度`,
+    hex: '十六进制颜色',
+    invalidHex: '请输入类似 #c580bb 的颜色',
+    recent: '最近使用的颜色',
+    eyedropper: '从屏幕取色',
   },
   search: {
     label: '搜索笔记',
@@ -486,5 +488,7 @@ export const zh: NotesScreenLabels = {
     deleteTitle: '删除此文件夹？',
     deleteConfirm: '删除',
     deleteMessage: folderDeleteMessage,
+    colorTitle: '文件夹颜色',
+    colorDone: '完成',
   },
 }

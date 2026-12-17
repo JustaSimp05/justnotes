@@ -7,6 +7,7 @@ import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
 import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
+import { colorPickerLabels } from '../../test/colorPickerLabels'
 import { searchLabels } from '../../test/searchLabels'
 import { trashLabels } from '../../test/trashLabels'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
@@ -41,6 +42,7 @@ const labels: NotesScreenLabels = {
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
+  colorPicker: colorPickerLabels,
   search: searchLabels,
   trash: trashLabels,
   profile: profileLabels,
@@ -58,7 +60,7 @@ const labels: NotesScreenLabels = {
     lockNow: 'Lock now',
     locked: 'Locked',
     conflict: 'In conflict',
-    colors: { red: 'Red' },
+    changeColor: 'Change color',
   },
   noteList: {
     untitled: 'Untitled',
@@ -80,6 +82,8 @@ const labels: NotesScreenLabels = {
     save: 'Save',
     deleteTitle: 'Delete folder?',
     deleteConfirm: 'Delete',
+    colorTitle: 'Folder color',
+    colorDone: 'Done',
     deleteMessage: (folder, contents) =>
       `${folder.name} has ${contents.notes} notes and ${contents.subfolders} folders.`,
   },

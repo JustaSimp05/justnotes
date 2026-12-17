@@ -37,6 +37,14 @@ describe('parseStoredSettings', () => {
     ['an unknown note order', JSON.stringify({ noteSort: { value: 'random', updatedAt: 1 } })],
     ['an unknown list layout', JSON.stringify({ noteListView: { value: 'grid', updatedAt: 1 } })],
     ['a theme that is not an object', JSON.stringify({ theme: 'dark' })],
+    [
+      'colors that are not a list',
+      JSON.stringify({ recentColors: { value: '#111111', updatedAt: 1 } }),
+    ],
+    [
+      'a list with something that is not a color',
+      JSON.stringify({ recentColors: { value: ['#111111', 'red'], updatedAt: 1 } }),
+    ],
   ])('ignores %s', (_name, text) => {
     expect(parseStoredSettings(text)).toEqual({})
   })
@@ -135,5 +143,20 @@ describe('language setting', () => {
     expect(parseStoredSettings(language)).toEqual({ language: { value: 'en', updatedAt: 3 } })
     const system = JSON.stringify({ language: { value: 'system', updatedAt: 4 } })
     expect(parseStoredSettings(system)).toEqual({ language: { value: 'system', updatedAt: 4 } })
+  })
+})
+
+describe('the recent colors', () => {
+  it('are empty until the user chooses one', () => {
+    expect(DEFAULT_SETTINGS.recentColors).toEqual([])
+    expect(resolveSettings({}).recentColors).toEqual([])
+  })
+
+  it('are read, and kept in the order they were saved', () => {
+    const text = JSON.stringify({ recentColors: { value: ['#222222', '#111111'], updatedAt: 4 } })
+    expect(parseStoredSettings(text)).toEqual({
+      recentColors: { value: ['#222222', '#111111'], updatedAt: 4 },
+    })
+    expect(resolveSettings(parseStoredSettings(text)).recentColors).toEqual(['#222222', '#111111'])
   })
 })

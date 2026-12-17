@@ -7,6 +7,7 @@ import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
 import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
+import { colorPickerLabels } from '../../test/colorPickerLabels'
 import { searchLabels } from '../../test/searchLabels'
 import { trashLabels } from '../../test/trashLabels'
 import { SettingsProvider } from '../settings/SettingsProvider'
@@ -39,6 +40,7 @@ const labels: NotesScreenLabels = {
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
+  colorPicker: colorPickerLabels,
   search: searchLabels,
   trash: trashLabels,
   profile: profileLabels,
@@ -56,16 +58,7 @@ const labels: NotesScreenLabels = {
     lockNow: 'Lock now',
     locked: 'Locked',
     conflict: 'In conflict',
-    colors: {
-      red: 'Red',
-      orange: 'Orange',
-      green: 'Green',
-      teal: 'Teal',
-      blue: 'Blue',
-      violet: 'Violet',
-      pink: 'Pink',
-      gray: 'Gray',
-    },
+    changeColor: 'Change color',
   },
   noteList: {
     untitled: 'Untitled',
@@ -87,6 +80,8 @@ const labels: NotesScreenLabels = {
     save: 'Save',
     deleteTitle: 'Delete folder?',
     deleteConfirm: 'Delete',
+    colorTitle: 'Folder color',
+    colorDone: 'Done',
     deleteMessage: (folder, contents) =>
       `${folder.name} has ${contents.notes} notes and ${contents.subfolders} folders.`,
   },
@@ -348,16 +343,6 @@ describe('NotesScreen', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     expect(await screen.findByRole('button', { name: 'Work' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Projects' })).not.toBeInTheDocument()
-  })
-
-  it('changes the color of a folder from its menu', async () => {
-    const user = userEvent.setup()
-    const folder = await addFolder({ name: 'Projects' })
-    render(<NotesScreen labels={labels} />)
-    fireEvent.contextMenu(await screen.findByRole('button', { name: 'Projects' }))
-    const menu = await screen.findByRole('menu', { name: 'Folder options' })
-    await user.click(within(menu).getByRole('menuitemradio', { name: 'Blue' }))
-    await waitFor(async () => expect((await getFolder(folder.id))?.color).toBe('blue'))
   })
 
   it('deletes a folder from its menu, keeps its notes and goes back to all notes', async () => {
@@ -701,5 +686,74 @@ describe('NotesScreen showing what was found', () => {
     await screen.findByRole('button', { name: /Ideas/ })
     fireEvent.keyDown(document, { key: 'f', ctrlKey: true })
     await waitFor(() => expect(screen.getByRole('searchbox')).toHaveFocus())
+  })
+})
+
+describe('NotesScreen choosing the color of a folder', () => {
+  // A store of its own, so the recent colors of one test are not in the next one.
+  function renderFresh() {
+    const data = new Map<string, string>()
+    const store = createSettingsStore({
+      getItem: (key) => data.get(key) ?? null,
+      setItem: (key, value) => void data.set(key, value),
+    })
+    render(
+      <SettingsProvider store={store}>
+        <NotesScreen labels={labels} />
+      </SettingsProvider>,
+    )
+  }
+
+  async function openColorDialog(name: string) {
+    fireEvent.contextMenu(await screen.findByRole('button', { name }), {
+      clientX: 100,
+      clientY: 50,
+    })
+    const menu = await screen.findByRole('menu', { name: 'Folder options' })
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Change color' }))
+    return screen.findByRole('dialog', { name: 'Folder color' })
+  }
+
+  it('saves any color typed in the window, and remembers it among the recent ones', async () => {
+    const work = await addFolder({ name: 'Work' })
+    renderFresh()
+    const dialog = await openColorDialog('Work')
+    const field = within(dialog).getByRole('textbox', { name: 'Hex color' })
+    await userEvent.clear(field)
+    await userEvent.type(field, 'c580bb{Enter}')
+    await waitFor(async () => expect((await getFolder(work.id))?.color).toBe('#c580bb'))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Done' }))
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Folder color' })).toBeNull())
+    expect(await screen.findByRole('button', { name: 'Work' })).toHaveStyle({
+      backgroundColor: '#c580bb',
+    })
+  })
+
+  it('shows the recent colors the next time, the last one first', async () => {
+    await addFolder({ name: 'Work' })
+    renderFresh()
+    let dialog = await openColorDialog('Work')
+    for (const hex of ['111111', '222222']) {
+      const field = within(dialog).getByRole('textbox', { name: 'Hex color' })
+      await userEvent.clear(field)
+      await userEvent.type(field, `${hex}{Enter}`)
+    }
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Done' }))
+    dialog = await openColorDialog('Work')
+    const recent = within(dialog).getByRole('group', { name: 'Recent colors' })
+    expect(
+      within(recent)
+        .getAllByRole('button')
+        .map((b) => b.getAttribute('aria-label')),
+    ).toEqual(['#222222', '#111111'])
+  })
+
+  it('keeps the old color when the window is closed without changing anything', async () => {
+    const work = await addFolder({ name: 'Work' })
+    await db.table('folders').update(work.id, { color: 'blue' })
+    renderFresh()
+    const dialog = await openColorDialog('Work')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Done' }))
+    expect((await getFolder(work.id))?.color).toBe('blue')
   })
 })

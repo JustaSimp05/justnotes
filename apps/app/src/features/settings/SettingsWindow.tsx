@@ -156,7 +156,10 @@ function SettingsContent({ onClose, labels }: { onClose: () => void; labels: Set
             ✕
           </button>
         </header>
-        <div className="flex-1 overflow-y-auto p-4 md:p-8">
+        {/* It is `relative` so the hidden radio buttons of the options stay inside it and move with
+            its scroll. Without it they sit in the window itself, and focusing one scrolls the whole
+            window out of place. */}
+        <div className="relative flex-1 overflow-y-auto p-4 md:p-8">
           <div className="mx-auto max-w-2xl">
             <SectionContent id={shown} labels={labels} />
           </div>
@@ -190,7 +193,7 @@ export function SettingsWindow({ open, onClose, labels }: SettingsWindowProps) {
       onClose={() => {
         if (open) onClose()
       }}
-      className="fixed inset-0 m-0 hidden h-dvh max-h-none w-dvw max-w-none overflow-hidden border-0 bg-surface p-0 text-ink backdrop:bg-black/60 open:flex md:m-auto md:h-[min(46rem,calc(100dvh-4rem))] md:w-[min(60rem,calc(100dvw-4rem))] md:rounded-2xl md:border md:border-line md:shadow-2xl"
+      className="fixed inset-0 m-0 hidden h-dvh max-h-none w-dvw max-w-none overflow-clip border-0 bg-surface p-0 text-ink backdrop:bg-black/60 open:flex md:m-auto md:h-[min(46rem,calc(100dvh-4rem))] md:w-[min(60rem,calc(100dvw-4rem))] md:rounded-2xl md:border md:border-line md:shadow-2xl"
     >
       {open ? <SettingsContent onClose={onClose} labels={labels} /> : null}
     </dialog>

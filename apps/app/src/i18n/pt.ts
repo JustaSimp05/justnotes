@@ -146,16 +146,7 @@ export const pt: NotesScreenLabels = {
     removePin: 'Remover PIN',
     lockNow: 'Bloquear agora',
     locked: 'Bloqueada',
-    colors: {
-      red: 'Vermelho',
-      orange: 'Laranja',
-      green: 'Verde',
-      teal: 'Turquesa',
-      blue: 'Azul',
-      violet: 'Violeta',
-      pink: 'Rosa',
-      gray: 'Cinza',
-    },
+    changeColor: 'Mudar a cor',
   },
   lock: {
     title: 'O JustNotes está bloqueado',
@@ -200,6 +191,17 @@ export const pt: NotesScreenLabels = {
       reason: 'Abrir esta pasta',
       cancel: 'Usar PIN',
     },
+  },
+  colorPicker: {
+    label: 'Seletor de cor',
+    area: 'Saturação e brilho',
+    areaValue: (s, v) => `Saturação ${s}%, brilho ${v}%`,
+    hue: 'Matiz',
+    hueValue: (d) => `${d} graus`,
+    hex: 'Cor em hexadecimal',
+    invalidHex: 'Digite uma cor como #c580bb',
+    recent: 'Cores recentes',
+    eyedropper: 'Capturar uma cor da tela',
   },
   search: {
     label: 'Pesquisar notas',
@@ -511,5 +513,7 @@ export const pt: NotesScreenLabels = {
     deleteTitle: 'Excluir esta pasta?',
     deleteConfirm: 'Excluir',
     deleteMessage: folderDeleteMessage,
+    colorTitle: 'Cor da pasta',
+    colorDone: 'Concluído',
   },
 }

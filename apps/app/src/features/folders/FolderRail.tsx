@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { DragEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { ContextMenu } from '../../components/ui/ContextMenu'
 import type { MenuItem } from '../../components/ui/ContextMenu'
-import { FOLDER_COLORS, getFolderColor, getFolderInitial } from './folderStyle'
+import { readableTextColor } from '../colors/colors'
+import { getFolderColor, getFolderInitial } from './folderStyle'
 import type { FolderLockState } from '../lock/folderLocked'
 import { getDraggedNoteId, isNoteDrag } from './noteDrag'
 import type { Folder } from './types'
@@ -22,8 +23,8 @@ export type FolderRailLabels = {
   locked: string
   // Said about a folder that was changed on two devices and waits for the user to decide.
   conflict: string
-  // Display name of each color, by color key (red, orange, ...).
-  colors: Record<string, string>
+  // The menu item that opens the window to choose the color of a folder.
+  changeColor: string
 }
 
 export type FolderRailProps = {
@@ -34,7 +35,8 @@ export type FolderRailProps = {
   onCreate: () => void
   onRename: (folder: Folder) => void
   onDelete: (folder: Folder) => void
-  onChangeColor: (folder: Folder, color: string) => void
+  // Asks for the window where the color of the folder is chosen.
+  onChangeColor: (folder: Folder) => void
   // The PIN of each folder that has one. A folder that is not here has no PIN.
   lockStates: Readonly<Record<string, FolderLockState>>
   // The folders in conflict, marked in yellow.
@@ -125,7 +127,6 @@ export function FolderRail({
   }
 
   function buildMenuItems(folder: Folder): MenuItem[] {
-    const currentColor = getFolderColor(folder).key
     const lock = lockStates[folder.id] ?? 'none'
     const lockItems: MenuItem[] =
       lock === 'none'
@@ -140,13 +141,12 @@ export function FolderRail({
     return [
       { id: 'rename', label: labels.rename, onSelect: () => onRename(folder) },
       ...lockItems.map((item, index) => ({ ...item, separatorBefore: index === 0 })),
-      ...FOLDER_COLORS.map((color, index) => ({
-        id: `color-${color.key}`,
-        label: labels.colors[color.key] ?? color.key,
-        checked: color.key === currentColor,
-        separatorBefore: index === 0,
-        onSelect: () => onChangeColor(folder, color.key),
-      })),
+      {
+        id: 'color',
+        label: labels.changeColor,
+        separatorBefore: true,
+        onSelect: () => onChangeColor(folder),
+      },
       {
         id: 'delete',
         label: labels.delete,
@@ -198,6 +198,7 @@ export function FolderRail({
         const selected = folder.id === selectedId
         const locked = lockStates[folder.id] === 'locked'
         const inConflict = conflictIds?.has(folder.id) ?? false
+        const color = getFolderColor(folder).hex
         const lockedName = locked ? `${folder.name} (${labels.locked})` : folder.name
         const name = inConflict ? `${lockedName} (${labels.conflict})` : lockedName
         return (
@@ -211,7 +212,7 @@ export function FolderRail({
             onContextMenu={(event) => handleContextMenu(event, folder)}
             onKeyDown={(event) => handleKeyDown(event, folder)}
             {...dropHandlers(folder.id, folder.id)}
-            style={{ backgroundColor: getFolderColor(folder).hex }}
+            style={{ backgroundColor: color }}
             className={`${tileStyles} relative ${
               selected
                 ? 'ring-2 ring-ink ring-offset-2 ring-offset-surface-raised'
@@ -220,7 +221,11 @@ export function FolderRail({
                   : ''
             } ${dropKey === folder.id ? 'scale-110 brightness-110' : ''}`}
           >
-            <span aria-hidden="true" className="text-lg font-semibold text-white">
+            <span
+              aria-hidden="true"
+              style={{ color: readableTextColor(color) }}
+              className="text-lg font-semibold"
+            >
               {getFolderInitial(folder.name)}
             </span>
             {lockStates[folder.id] ? <LockBadge open={!locked} /> : null}

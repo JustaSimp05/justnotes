@@ -147,16 +147,7 @@ export const es: NotesScreenLabels = {
     removePin: 'Quitar PIN',
     lockNow: 'Bloquear ahora',
     locked: 'Bloqueada',
-    colors: {
-      red: 'Rojo',
-      orange: 'Naranja',
-      green: 'Verde',
-      teal: 'Turquesa',
-      blue: 'Azul',
-      violet: 'Violeta',
-      pink: 'Rosa',
-      gray: 'Gris',
-    },
+    changeColor: 'Cambiar color',
   },
   lock: {
     title: 'JustNotes está bloqueado',
@@ -201,6 +192,17 @@ export const es: NotesScreenLabels = {
       reason: 'Abrir esta carpeta',
       cancel: 'Usar PIN',
     },
+  },
+  colorPicker: {
+    label: 'Selector de color',
+    area: 'Saturación y brillo',
+    areaValue: (s, v) => `Saturación ${s}%, brillo ${v}%`,
+    hue: 'Tono',
+    hueValue: (d) => `${d} grados`,
+    hex: 'Color en hexadecimal',
+    invalidHex: 'Escribe un color como #c580bb',
+    recent: 'Colores recientes',
+    eyedropper: 'Tomar un color de la pantalla',
   },
   search: {
     label: 'Buscar notas',
@@ -509,5 +511,7 @@ export const es: NotesScreenLabels = {
     deleteTitle: '¿Borrar esta carpeta?',
     deleteConfirm: 'Borrar',
     deleteMessage: folderDeleteMessage,
+    colorTitle: 'Color de la carpeta',
+    colorDone: 'Listo',
   },
 }

@@ -141,16 +141,7 @@ export const ja: NotesScreenLabels = {
     removePin: 'PIN を削除',
     lockNow: '今すぐロック',
     locked: 'ロック中',
-    colors: {
-      red: '赤',
-      orange: 'オレンジ',
-      green: '緑',
-      teal: 'ターコイズ',
-      blue: '青',
-      violet: '紫',
-      pink: 'ピンク',
-      gray: 'グレー',
-    },
+    changeColor: '色を変更',
   },
   lock: {
     title: 'JustNotes はロックされています',
@@ -195,6 +186,17 @@ export const ja: NotesScreenLabels = {
       reason: 'このフォルダーを開く',
       cancel: 'PIN を使う',
     },
+  },
+  colorPicker: {
+    label: 'カラーピッカー',
+    area: '彩度と明度',
+    areaValue: (s, v) => `彩度 ${s}%、明度 ${v}%`,
+    hue: '色相',
+    hueValue: (d) => `${d} 度`,
+    hex: '16進数のカラー',
+    invalidHex: '#c580bb のように色を入力してください',
+    recent: '最近使った色',
+    eyedropper: '画面から色を取得',
   },
   search: {
     label: 'ノートを検索',
@@ -502,5 +504,7 @@ export const ja: NotesScreenLabels = {
     deleteTitle: 'このフォルダを削除しますか？',
     deleteConfirm: '削除',
     deleteMessage: folderDeleteMessage,
+    colorTitle: 'フォルダーの色',
+    colorDone: '完了',
   },
 }

@@ -160,16 +160,7 @@ export const ru: NotesScreenLabels = {
     removePin: 'Удалить PIN-код',
     lockNow: 'Заблокировать сейчас',
     locked: 'Заблокирована',
-    colors: {
-      red: 'Красный',
-      orange: 'Оранжевый',
-      green: 'Зелёный',
-      teal: 'Бирюзовый',
-      blue: 'Синий',
-      violet: 'Фиолетовый',
-      pink: 'Розовый',
-      gray: 'Серый',
-    },
+    changeColor: 'Изменить цвет',
   },
   lock: {
     title: 'JustNotes заблокирован',
@@ -214,6 +205,17 @@ export const ru: NotesScreenLabels = {
       reason: 'Открыть эту папку',
       cancel: 'Ввести PIN-код',
     },
+  },
+  colorPicker: {
+    label: 'Выбор цвета',
+    area: 'Насыщенность и яркость',
+    areaValue: (s, v) => `Насыщенность ${s}%, яркость ${v}%`,
+    hue: 'Оттенок',
+    hueValue: (d) => `${d} градусов`,
+    hex: 'Цвет в шестнадцатеричном виде',
+    invalidHex: 'Введите цвет, например #c580bb',
+    recent: 'Недавние цвета',
+    eyedropper: 'Взять цвет с экрана',
   },
   search: {
     label: 'Поиск заметок',
@@ -527,5 +529,7 @@ export const ru: NotesScreenLabels = {
     deleteTitle: 'Удалить эту папку?',
     deleteConfirm: 'Удалить',
     deleteMessage: folderDeleteMessage,
+    colorTitle: 'Цвет папки',
+    colorDone: 'Готово',
   },
 }
