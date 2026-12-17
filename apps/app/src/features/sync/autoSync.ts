@@ -1,0 +1,73 @@
+import { liveQuery } from 'dexie'
+import type { AccountStore } from '../account/accountStore'
+import { db } from '../notes/db'
+import type { SyncEngine } from './engine'
+
+export const SYNC_INTERVAL_MS = 5 * 60 * 1000
+// A little wait after a change, so a note is not sent at every key.
+export const SYNC_DEBOUNCE_MS = 3000
+
+export type AutoSyncOptions = {
+  account: AccountStore
+  intervalMs?: number
+  debounceMs?: number
+  win?: Window
+  doc?: Document
+}
+
+// Starts the rounds of sync by themselves: when the app opens, when the user signs in, when the
+// internet comes back, when the app is shown again, every few minutes, and a moment after a
+// change on this device. Returns a function that stops all of it.
+export function startAutoSync(
+  engine: SyncEngine,
+  {
+    account,
+    intervalMs = SYNC_INTERVAL_MS,
+    debounceMs = SYNC_DEBOUNCE_MS,
+    win = window,
+    doc = document,
+  }: AutoSyncOptions,
+): () => void {
+  const run = () => void engine.syncNow()
+
+  const stopAccount = account.subscribe(() => {
+    if (account.getSnapshot().status === 'signedIn') run()
+  })
+
+  const onOnline = () => run()
+  win.addEventListener('online', onOnline)
+
+  const onVisible = () => {
+    if (doc.visibilityState === 'visible') run()
+  }
+  doc.addEventListener('visibilitychange', onVisible)
+
+  const interval = setInterval(() => {
+    if (doc.visibilityState !== 'hidden') run()
+  }, intervalMs)
+
+  // A change on this device is on the list of pending changes. Only what can be sent counts, so
+  // what is held back by a conflict does not start a round again and again.
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const subscription = liveQuery(() => db.pending.toArray()).subscribe({
+    next(pending) {
+      if (!pending.some((change) => !change.held)) return
+      clearTimeout(timer)
+      timer = setTimeout(run, debounceMs)
+    },
+    error() {
+      // Nothing to do: the rounds of the timer still run.
+    },
+  })
+
+  run()
+
+  return () => {
+    stopAccount()
+    win.removeEventListener('online', onOnline)
+    doc.removeEventListener('visibilitychange', onVisible)
+    clearInterval(interval)
+    clearTimeout(timer)
+    subscription.unsubscribe()
+  }
+}
