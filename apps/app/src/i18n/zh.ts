@@ -345,6 +345,8 @@ export const zh: NotesScreenLabels = {
       email: '邮箱',
       password: '密码',
       newPassword: '新密码',
+      showPassword: '显示密码',
+      hidePassword: '隐藏密码',
       passwordHint: '至少 8 个字符。',
       code: '验证码',
       codeHint: (email) => `我们已向 ${email} 发送了验证码。`,

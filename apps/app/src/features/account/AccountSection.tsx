@@ -34,6 +34,9 @@ export type AccountLabels = {
   email: string
   password: string
   newPassword: string
+  // Show what was typed in the password field, to check that the keyboard did not change it.
+  showPassword: string
+  hidePassword: string
   passwordHint: string
   code: string
   codeHint: (email: string) => string
@@ -135,6 +138,7 @@ function SignedOut({ labels }: { labels: AccountLabels }) {
   const [mode, setMode] = useState<Mode>('signIn')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [code, setCode] = useState('')
   const [error, setError] = useState<{ field: Field; reason: AccountError } | null>(null)
   const [resent, setResent] = useState(false)
@@ -251,14 +255,26 @@ function SignedOut({ labels }: { labels: AccountLabels }) {
       {needsPassword ? (
         <TextField
           label={mode === 'reset' ? labels.newPassword : labels.password}
-          type="password"
+          type={showPassword ? 'text' : 'password'}
           autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
+          // A password is typed as it is: no capital letter at the start, no correction and no
+          // space after a word, which some keyboards of phones add.
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           dir="ltr"
           hint={mode === 'signIn' ? undefined : labels.passwordHint}
           value={password}
           error={errorOf('password')}
           onChange={(event) => setPassword(event.target.value)}
         />
+      ) : null}
+      {needsPassword ? (
+        <div>
+          <LinkButton onClick={() => setShowPassword((shown) => !shown)}>
+            {showPassword ? labels.hidePassword : labels.showPassword}
+          </LinkButton>
+        </div>
       ) : null}
       {error?.field === 'form' ? (
         <p role="alert" className="text-sm text-accent">

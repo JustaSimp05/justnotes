@@ -361,6 +361,8 @@ export const ur: NotesScreenLabels = {
       email: 'ای میل',
       password: 'پاس ورڈ',
       newPassword: 'نیا پاس ورڈ',
+      showPassword: 'پاس ورڈ دکھائیں',
+      hidePassword: 'پاس ورڈ چھپائیں',
       passwordHint: 'کم از کم 8 حروف۔',
       code: 'کوڈ',
       codeHint: (email) => `ہم نے ${email} پر کوڈ بھیجا ہے۔`,

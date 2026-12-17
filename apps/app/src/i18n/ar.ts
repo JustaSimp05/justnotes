@@ -381,6 +381,8 @@ export const ar: NotesScreenLabels = {
       email: 'البريد الإلكتروني',
       password: 'كلمة المرور',
       newPassword: 'كلمة المرور الجديدة',
+      showPassword: 'إظهار كلمة المرور',
+      hidePassword: 'إخفاء كلمة المرور',
       passwordHint: '8 أحرف على الأقل.',
       code: 'الرمز',
       codeHint: (email) => `أرسلنا رمزًا إلى ${email}.`,
