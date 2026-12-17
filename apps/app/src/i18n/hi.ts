@@ -196,6 +196,12 @@ export const hi: NotesScreenLabels = {
       cancel: 'PIN इस्तेमाल करें',
     },
   },
+  profile: {
+    open: 'प्रोफ़ाइल और खाता',
+    menu: 'प्रोफ़ाइल मेनू',
+    settings: 'सेटिंग्स',
+    syncNow: 'अभी सिंक करें',
+  },
   settings: {
     open: 'सेटिंग',
     title: 'सेटिंग',

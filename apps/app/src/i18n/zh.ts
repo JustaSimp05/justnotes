@@ -195,6 +195,12 @@ export const zh: NotesScreenLabels = {
       cancel: '使用 PIN 码',
     },
   },
+  profile: {
+    open: '个人资料和账户',
+    menu: '个人资料菜单',
+    settings: '设置',
+    syncNow: '立即同步',
+  },
   settings: {
     open: '设置',
     title: '设置',

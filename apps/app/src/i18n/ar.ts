@@ -225,6 +225,12 @@ export const ar: NotesScreenLabels = {
       cancel: 'استخدم رمز PIN',
     },
   },
+  profile: {
+    open: 'الملف الشخصي والحساب',
+    menu: 'قائمة الملف الشخصي',
+    settings: 'الإعدادات',
+    syncNow: 'المزامنة الآن',
+  },
   settings: {
     open: 'الإعدادات',
     title: 'الإعدادات',

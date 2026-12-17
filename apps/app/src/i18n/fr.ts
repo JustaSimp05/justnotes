@@ -203,6 +203,12 @@ export const fr: NotesScreenLabels = {
       cancel: 'Utiliser le code PIN',
     },
   },
+  profile: {
+    open: 'Profil et compte',
+    menu: 'Menu du profil',
+    settings: 'Paramètres',
+    syncNow: 'Synchroniser maintenant',
+  },
   settings: {
     open: 'Paramètres',
     title: 'Paramètres',

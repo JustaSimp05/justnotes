@@ -196,6 +196,12 @@ export const ja: NotesScreenLabels = {
       cancel: 'PIN を使う',
     },
   },
+  profile: {
+    open: 'プロフィールとアカウント',
+    menu: 'プロフィールメニュー',
+    settings: '設定',
+    syncNow: '今すぐ同期',
+  },
   settings: {
     open: '設定',
     title: '設定',

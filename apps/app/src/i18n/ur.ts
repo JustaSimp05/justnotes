@@ -196,6 +196,12 @@ export const ur: NotesScreenLabels = {
       cancel: 'PIN استعمال کریں',
     },
   },
+  profile: {
+    open: 'پروفائل اور اکاؤنٹ',
+    menu: 'پروفائل مینو',
+    settings: 'ترتیبات',
+    syncNow: 'ابھی سنک کریں',
+  },
   settings: {
     open: 'ترتیبات',
     title: 'ترتیبات',
