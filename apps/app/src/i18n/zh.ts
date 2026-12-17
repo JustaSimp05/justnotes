@@ -195,6 +195,13 @@ export const zh: NotesScreenLabels = {
       cancel: '使用 PIN 码',
     },
   },
+  search: {
+    label: '搜索笔记',
+    placeholder: '搜索',
+    clear: '清除搜索',
+    results: '搜索结果',
+    noResults: '没有找到笔记',
+  },
   trash: {
     title: '回收站',
     hint: '已删除的笔记会在这里保留 30 天，可连同图片一起恢复。',

@@ -201,6 +201,13 @@ export const pt: NotesScreenLabels = {
       cancel: 'Usar PIN',
     },
   },
+  search: {
+    label: 'Pesquisar notas',
+    placeholder: 'Pesquisar',
+    clear: 'Limpar a pesquisa',
+    results: 'Resultados da pesquisa',
+    noResults: 'Nenhuma nota encontrada',
+  },
   trash: {
     title: 'Lixeira',
     hint: 'As notas apagadas ficam aqui por 30 dias. Você pode restaurá-las com as suas imagens.',

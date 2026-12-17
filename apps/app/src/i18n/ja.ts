@@ -196,6 +196,13 @@ export const ja: NotesScreenLabels = {
       cancel: 'PIN を使う',
     },
   },
+  search: {
+    label: 'ノートを検索',
+    placeholder: '検索',
+    clear: '検索をクリア',
+    results: '検索結果',
+    noResults: 'ノートが見つかりません',
+  },
   trash: {
     title: 'ごみ箱',
     hint: '削除したノートは30日間ここに残り、画像ごと元に戻せます。',

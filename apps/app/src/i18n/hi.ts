@@ -196,6 +196,13 @@ export const hi: NotesScreenLabels = {
       cancel: 'PIN इस्तेमाल करें',
     },
   },
+  search: {
+    label: 'नोट खोजें',
+    placeholder: 'खोजें',
+    clear: 'खोज साफ़ करें',
+    results: 'खोज के परिणाम',
+    noResults: 'कोई नोट नहीं मिला',
+  },
   trash: {
     title: 'ट्रैश',
     hint: 'हटाए गए नोट यहाँ 30 दिन तक रहते हैं। उन्हें तस्वीरों के साथ बहाल किया जा सकता है।',

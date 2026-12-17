@@ -4,6 +4,8 @@ import { Button } from './ui/Button'
 
 export type SidebarControls = {
   closeSidebar: () => void
+  // Opens the sidebar on small screens (on wide ones it is always open).
+  openSidebar: () => void
 }
 
 export type AppLayoutProps = {
@@ -17,6 +19,7 @@ export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
   const sidebarId = useId()
 
   const closeSidebar = () => setSidebarOpen(false)
+  const openSidebar = () => setSidebarOpen(true)
 
   useEffect(() => {
     if (!sidebarOpen) return
@@ -45,7 +48,7 @@ export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
           sidebarOpen ? 'translate-x-0' : 'invisible translate-x-[calc(var(--flip)*-100%)]'
         }`}
       >
-        {typeof sidebar === 'function' ? sidebar({ closeSidebar }) : sidebar}
+        {typeof sidebar === 'function' ? sidebar({ closeSidebar, openSidebar }) : sidebar}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
