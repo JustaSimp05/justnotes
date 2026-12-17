@@ -15,6 +15,7 @@ import { groupNotesIntoFolder } from '../folders/groupNotes'
 import { deleteFolder } from '../folders/operations'
 import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
+import type { ColorPickerLabels } from '../colors/ColorPicker'
 import { SearchBox } from '../search/SearchBox'
 import type { SearchLabels } from '../search/SearchBox'
 import { createSearchIndex, parseQuery } from '../search/search'
@@ -93,6 +94,7 @@ export type NotesScreenLabels = {
   lock: LockScreenLabels
   // The PIN of a folder: asking for it, and setting, changing and removing it.
   folderLock: FolderLockLabels
+  colorPicker: ColorPickerLabels
   search: SearchLabels
   trash: TrashLabels
   profile: ProfileLabels

@@ -195,6 +195,17 @@ export const zh: NotesScreenLabels = {
       cancel: '使用 PIN 码',
     },
   },
+  colorPicker: {
+    label: '颜色选择器',
+    area: '饱和度和亮度',
+    areaValue: (s, v) => `饱和度 ${s}%，亮度 ${v}%`,
+    hue: '色相',
+    hueValue: (d) => `${d} 度`,
+    hex: '十六进制颜色',
+    invalidHex: '请输入类似 #c580bb 的颜色',
+    recent: '最近使用的颜色',
+    eyedropper: '从屏幕取色',
+  },
   search: {
     label: '搜索笔记',
     placeholder: '搜索',

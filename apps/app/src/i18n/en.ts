@@ -201,6 +201,17 @@ export const en: NotesScreenLabels = {
       cancel: 'Use PIN',
     },
   },
+  colorPicker: {
+    label: 'Color picker',
+    area: 'Saturation and brightness',
+    areaValue: (s, v) => `Saturation ${s}%, brightness ${v}%`,
+    hue: 'Hue',
+    hueValue: (d) => `${d} degrees`,
+    hex: 'Hex color',
+    invalidHex: 'Type a color like #c580bb',
+    recent: 'Recent colors',
+    eyedropper: 'Pick a color from the screen',
+  },
   search: {
     label: 'Search notes',
     placeholder: 'Search',

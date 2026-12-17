@@ -196,6 +196,17 @@ export const ur: NotesScreenLabels = {
       cancel: 'PIN استعمال کریں',
     },
   },
+  colorPicker: {
+    label: 'رنگ منتخب کنندہ',
+    area: 'سیچوریشن اور چمک',
+    areaValue: (s, v) => `سیچوریشن ${s}%، چمک ${v}%`,
+    hue: 'رنگت',
+    hueValue: (d) => `${d} ڈگری`,
+    hex: 'ہیکس رنگ',
+    invalidHex: '#c580bb جیسا رنگ لکھیں',
+    recent: 'حالیہ رنگ',
+    eyedropper: 'اسکرین سے رنگ منتخب کریں',
+  },
   search: {
     label: 'نوٹس تلاش کریں',
     placeholder: 'تلاش',

@@ -7,6 +7,7 @@ import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
 import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
+import { colorPickerLabels } from '../../test/colorPickerLabels'
 import { searchLabels } from '../../test/searchLabels'
 import { trashLabels } from '../../test/trashLabels'
 import { SettingsProvider } from '../settings/SettingsProvider'
@@ -39,6 +40,7 @@ const labels: NotesScreenLabels = {
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
+  colorPicker: colorPickerLabels,
   search: searchLabels,
   trash: trashLabels,
   profile: profileLabels,

@@ -215,6 +215,17 @@ export const ru: NotesScreenLabels = {
       cancel: 'Ввести PIN-код',
     },
   },
+  colorPicker: {
+    label: 'Выбор цвета',
+    area: 'Насыщенность и яркость',
+    areaValue: (s, v) => `Насыщенность ${s}%, яркость ${v}%`,
+    hue: 'Оттенок',
+    hueValue: (d) => `${d} градусов`,
+    hex: 'Цвет в шестнадцатеричном виде',
+    invalidHex: 'Введите цвет, например #c580bb',
+    recent: 'Недавние цвета',
+    eyedropper: 'Взять цвет с экрана',
+  },
   search: {
     label: 'Поиск заметок',
     placeholder: 'Поиск',

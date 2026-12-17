@@ -225,6 +225,17 @@ export const ar: NotesScreenLabels = {
       cancel: 'استخدم رمز PIN',
     },
   },
+  colorPicker: {
+    label: 'منتقي الألوان',
+    area: 'التشبع والسطوع',
+    areaValue: (s, v) => `التشبع ${s}%، السطوع ${v}%`,
+    hue: 'درجة اللون',
+    hueValue: (d) => `${d} درجة`,
+    hex: 'اللون بالنظام السداسي عشري',
+    invalidHex: 'اكتب لونًا مثل #c580bb',
+    recent: 'الألوان الأخيرة',
+    eyedropper: 'التقاط لون من الشاشة',
+  },
   search: {
     label: 'البحث في الملاحظات',
     placeholder: 'بحث',

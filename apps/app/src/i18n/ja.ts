@@ -196,6 +196,17 @@ export const ja: NotesScreenLabels = {
       cancel: 'PIN を使う',
     },
   },
+  colorPicker: {
+    label: 'カラーピッカー',
+    area: '彩度と明度',
+    areaValue: (s, v) => `彩度 ${s}%、明度 ${v}%`,
+    hue: '色相',
+    hueValue: (d) => `${d} 度`,
+    hex: '16進数のカラー',
+    invalidHex: '#c580bb のように色を入力してください',
+    recent: '最近使った色',
+    eyedropper: '画面から色を取得',
+  },
   search: {
     label: 'ノートを検索',
     placeholder: '検索',

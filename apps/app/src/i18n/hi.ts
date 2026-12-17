@@ -196,6 +196,17 @@ export const hi: NotesScreenLabels = {
       cancel: 'PIN इस्तेमाल करें',
     },
   },
+  colorPicker: {
+    label: 'रंग चयनकर्ता',
+    area: 'संतृप्ति और चमक',
+    areaValue: (s, v) => `संतृप्ति ${s}%, चमक ${v}%`,
+    hue: 'रंगत',
+    hueValue: (d) => `${d} डिग्री`,
+    hex: 'हेक्स रंग',
+    invalidHex: '#c580bb जैसा रंग लिखें',
+    recent: 'हाल के रंग',
+    eyedropper: 'स्क्रीन से रंग चुनें',
+  },
   search: {
     label: 'नोट खोजें',
     placeholder: 'खोजें',

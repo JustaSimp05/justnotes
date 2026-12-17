@@ -203,6 +203,17 @@ export const fr: NotesScreenLabels = {
       cancel: 'Utiliser le code PIN',
     },
   },
+  colorPicker: {
+    label: 'Sélecteur de couleur',
+    area: 'Saturation et luminosité',
+    areaValue: (s, v) => `Saturation ${s} %, luminosité ${v} %`,
+    hue: 'Teinte',
+    hueValue: (d) => `${d} degrés`,
+    hex: 'Couleur en hexadécimal',
+    invalidHex: 'Saisissez une couleur comme #c580bb',
+    recent: 'Couleurs récentes',
+    eyedropper: 'Prélever une couleur à l’écran',
+  },
   search: {
     label: 'Rechercher des notes',
     placeholder: 'Rechercher',
