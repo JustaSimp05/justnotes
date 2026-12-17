@@ -204,11 +204,12 @@ export const es: NotesScreenLabels = {
   },
   trash: {
     title: 'Papelera',
-    hint: 'Las notas borradas se pueden restaurar con sus imágenes.',
+    hint: 'Las notas borradas se quedan aquí 30 días. Puedes restaurarlas con sus imágenes.',
     empty: 'La papelera está vacía',
     untitled: 'Sin título',
     lockedNote: 'Nota de una carpeta bloqueada',
     deletedOn: (date) => `Borrada el ${date}`,
+    expires: (when) => `Se borrará para siempre ${when}`,
     restore: 'Restaurar',
     close: 'Cerrar',
     deleteForever: 'Borrar definitivamente',

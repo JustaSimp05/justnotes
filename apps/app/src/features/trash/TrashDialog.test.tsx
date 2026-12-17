@@ -6,6 +6,10 @@ import { createNote, markNoteDeleted } from '../notes/note'
 import type { Note } from '../notes/types'
 import { TrashDialog } from './TrashDialog'
 
+// The trash is looked at on this day.
+const NOW = Date.UTC(2026, 11, 20, 12, 0)
+const DAY = 24 * 60 * 60 * 1000
+
 function deleted(title: string, id: string, deletedAt: number, folderId: string | null = null) {
   return markNoteDeleted(createNote({ title, folderId }, 1000, id), deletedAt)
 }
@@ -23,6 +27,7 @@ function setup(notes: Note[] | undefined, hidden: string[] = [], open = true) {
       hiddenFolderIds={new Set(hidden)}
       labels={trashLabels}
       language="en"
+      now={NOW}
       onRestore={onRestore}
       onDeleteForever={onDeleteForever}
       onEmpty={onEmpty}
@@ -146,5 +151,23 @@ describe('TrashDialog deleting for good', () => {
   it('has no button to empty an empty trash', () => {
     setup([])
     expect(screen.queryByRole('button', { name: trashLabels.emptyTrash })).not.toBeInTheDocument()
+  })
+})
+
+describe('TrashDialog days left', () => {
+  it('says when each note goes for good', () => {
+    setup([
+      deleted('Fresh', 'a', NOW - 1 * DAY),
+      deleted('Middle', 'b', NOW - 20 * DAY),
+      deleted('Last day', 'c', NOW - 29.5 * DAY),
+    ])
+    expect(screen.getByText('Deleted for good in 29 days')).toBeInTheDocument()
+    expect(screen.getByText('Deleted for good in 10 days')).toBeInTheDocument()
+    expect(screen.getByText('Deleted for good tomorrow')).toBeInTheDocument()
+  })
+
+  it('says today when it goes today, and never a negative number', () => {
+    setup([deleted('Old', 'a', NOW - 31 * DAY)])
+    expect(screen.getByText('Deleted for good today')).toBeInTheDocument()
   })
 })

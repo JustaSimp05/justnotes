@@ -198,11 +198,12 @@ export const ja: NotesScreenLabels = {
   },
   trash: {
     title: 'ごみ箱',
-    hint: '削除したノートは画像ごと元に戻せます。',
+    hint: '削除したノートは30日間ここに残り、画像ごと元に戻せます。',
     empty: 'ごみ箱は空です',
     untitled: '無題',
     lockedNote: 'ロックされたフォルダのノート',
     deletedOn: (date) => `${date} に削除`,
+    expires: (when) => `${when}に完全に削除されます`,
     restore: '元に戻す',
     close: '閉じる',
     deleteForever: '完全に削除',

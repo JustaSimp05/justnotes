@@ -198,11 +198,12 @@ export const ur: NotesScreenLabels = {
   },
   trash: {
     title: 'ٹریش',
-    hint: 'حذف شدہ نوٹس کو ان کی تصاویر کے ساتھ بحال کیا جا سکتا ہے۔',
+    hint: 'حذف شدہ نوٹس یہاں 30 دن تک رہتے ہیں۔ انہیں تصاویر کے ساتھ بحال کیا جا سکتا ہے۔',
     empty: 'ٹریش خالی ہے',
     untitled: 'بغیر عنوان',
     lockedNote: 'مقفل فولڈر کا نوٹ',
     deletedOn: (date) => `حذف کیا گیا: ${date}`,
+    expires: (when) => `${when} ہمیشہ کے لیے حذف ہو جائے گا`,
     restore: 'بحال کریں',
     close: 'بند کریں',
     deleteForever: 'ہمیشہ کے لیے حذف کریں',

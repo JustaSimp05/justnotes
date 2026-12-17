@@ -197,11 +197,12 @@ export const zh: NotesScreenLabels = {
   },
   trash: {
     title: '回收站',
-    hint: '已删除的笔记可以连同图片一起恢复。',
+    hint: '已删除的笔记会在这里保留 30 天，可连同图片一起恢复。',
     empty: '回收站是空的',
     untitled: '无标题',
     lockedNote: '已锁定文件夹中的笔记',
     deletedOn: (date) => `删除于 ${date}`,
+    expires: (when) => `${when}将被永久删除`,
     restore: '恢复',
     close: '关闭',
     deleteForever: '永久删除',

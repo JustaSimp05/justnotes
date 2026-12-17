@@ -3,6 +3,7 @@ import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import type { LanguageCode } from '../../i18n/languages'
 import type { Note } from '../notes/types'
+import { daysLeft } from './retention'
 
 export type TrashLabels = {
   title: string
@@ -12,6 +13,9 @@ export type TrashLabels = {
   // Shown instead of the title of a note that is in a folder that is locked.
   lockedNote: string
   deletedOn: (date: string) => string
+  // Says when it goes for good. `when` is a phrase like "in 5 days" or "tomorrow", already in the
+  // language of the app.
+  expires: (when: string) => string
   restore: string
   close: string
   deleteForever: string
@@ -33,6 +37,8 @@ export type TrashDialogProps = {
   labels: TrashLabels
   language: LanguageCode
   onRestore: (noteId: string) => void
+  // The moment taken as now, to count the days left (the clock of the device).
+  now: number
   // Delete for good. Both are asked about first.
   onDeleteForever: (noteId: string) => void
   onEmpty: () => void
@@ -43,6 +49,7 @@ function TrashRow({
   hidden,
   labels,
   language,
+  now,
   onRestore,
   onDeleteForever,
 }: {
@@ -50,6 +57,7 @@ function TrashRow({
   hidden: boolean
   labels: TrashLabels
   language: LanguageCode
+  now: number
   onRestore: (noteId: string) => void
   onDeleteForever: (noteId: string) => void
 }) {
@@ -59,6 +67,10 @@ function TrashRow({
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(note.deletedAt ?? note.updatedAt))
+  const when = new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(
+    daysLeft(note.deletedAt ?? note.updatedAt, now),
+    'day',
+  )
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-raised p-3">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -69,6 +81,7 @@ function TrashRow({
           {title}
         </p>
         <p className="text-xs text-ink-muted">{labels.deletedOn(date)}</p>
+        <p className="text-xs text-ink-muted">{labels.expires(when)}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" aria-describedby={titleId} onClick={() => onRestore(note.id)}>
@@ -96,6 +109,7 @@ export function TrashDialog({
   hiddenFolderIds,
   labels,
   language,
+  now,
   onRestore,
   onDeleteForever,
   onEmpty,
@@ -145,6 +159,7 @@ export function TrashDialog({
                   hidden={note.folderId !== null && hiddenFolderIds.has(note.folderId)}
                   labels={labels}
                   language={language}
+                  now={now}
                   onRestore={onRestore}
                   onDeleteForever={(noteId) => setAsking({ noteId })}
                 />

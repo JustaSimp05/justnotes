@@ -205,11 +205,12 @@ export const fr: NotesScreenLabels = {
   },
   trash: {
     title: 'Corbeille',
-    hint: 'Les notes supprimées peuvent être restaurées avec leurs images.',
+    hint: 'Les notes supprimées restent ici 30 jours. Vous pouvez les restaurer avec leurs images.',
     empty: 'La corbeille est vide',
     untitled: 'Sans titre',
     lockedNote: "Note d'un dossier verrouillé",
     deletedOn: (date) => `Supprimée le ${date}`,
+    expires: (when) => `Suppression définitive ${when}`,
     restore: 'Restaurer',
     close: 'Fermer',
     deleteForever: 'Supprimer définitivement',

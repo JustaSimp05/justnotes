@@ -227,11 +227,12 @@ export const ar: NotesScreenLabels = {
   },
   trash: {
     title: 'سلة المحذوفات',
-    hint: 'يمكن استعادة الملاحظات المحذوفة مع صورها.',
+    hint: 'تبقى الملاحظات المحذوفة هنا 30 يومًا ويمكنك استعادتها مع صورها.',
     empty: 'سلة المحذوفات فارغة',
     untitled: 'بدون عنوان',
     lockedNote: 'ملاحظة في مجلد مقفل',
     deletedOn: (date) => `حُذفت في ${date}`,
+    expires: (when) => `سيُحذف نهائيًا ${when}`,
     restore: 'استعادة',
     close: 'إغلاق',
     deleteForever: 'حذف نهائي',

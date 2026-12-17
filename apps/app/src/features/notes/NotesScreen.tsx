@@ -125,6 +125,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [resolving, setResolving] = useState<ConflictTarget | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
+  // When the trash was opened, to count the days left of each note.
+  const [trashOpenedAt, setTrashOpenedAt] = useState(0)
 
   // The sidebar only shows the top-level folders, like the servers of Discord.
   const railFolders = (folders ?? []).filter((folder) => folder.parentId === null)
@@ -252,7 +254,10 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 <ProfileButton
                   labels={labels.profile}
                   onOpenSettings={() => setSettingsOpen(true)}
-                  onOpenTrash={() => setTrashOpen(true)}
+                  onOpenTrash={() => {
+                    setTrashOpenedAt(Date.now())
+                    setTrashOpen(true)
+                  }}
                 />
               }
               labels={labels.rail}
@@ -426,6 +431,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
         hiddenFolderIds={hiddenFolders}
         labels={labels.trash}
         language={language}
+        now={trashOpenedAt}
         onRestore={(noteId) => void restoreNote(noteId)}
         onDeleteForever={(noteId) => void purgeNote(noteId)}
         onEmpty={() => void emptyTrash()}

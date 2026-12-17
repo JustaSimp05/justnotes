@@ -1,6 +1,7 @@
 import { deleteNoteImages, restoreNoteImages } from '../images/operations'
 import { listAllNoteImages } from '../images/storage'
 import { getFolder } from '../folders/storage'
+import { expiresAt } from '../trash/retention'
 import { db } from './db'
 import { createNote, markNoteDeleted, markNoteRestored, moveNote, updateNote } from './note'
 import { getNote, listDeletedNotes, saveNote } from './storage'
@@ -109,6 +110,22 @@ export async function emptyTrash(now: number = Date.now()): Promise<number> {
   let count = 0
   for (const note of deleted) {
     if (await purgeNote(note.id, now)) count += 1
+  }
+  return count
+}
+
+// Deletes for good the notes that have been in the trash for too long (see TRASH_DAYS). Returns how
+// many there were.
+export async function purgeExpiredNotes(now: number = Date.now()): Promise<number> {
+  let count = 0
+  for (const note of await listDeletedNotes()) {
+    if (
+      note.deletedAt !== null &&
+      expiresAt(note.deletedAt) <= now &&
+      (await purgeNote(note.id, now))
+    ) {
+      count += 1
+    }
   }
   return count
 }

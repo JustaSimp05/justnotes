@@ -6,7 +6,15 @@ import { addImage } from '../images/operations'
 import { getImage } from '../images/storage'
 import { db } from './db'
 import { createNote, markNoteDeleted } from './note'
-import { addNote, deleteNote, editNote, emptyTrash, purgeNote, restoreNote } from './operations'
+import {
+  addNote,
+  deleteNote,
+  editNote,
+  emptyTrash,
+  purgeExpiredNotes,
+  purgeNote,
+  restoreNote,
+} from './operations'
 import { getNote, listNotes, saveNote } from './storage'
 
 beforeEach(async () => {
@@ -260,5 +268,40 @@ describe('purgeNote and the server', () => {
     await emptyTrash(9000)
     expect((await db.purges.toArray()).map((entry) => entry.id).sort()).toEqual(['a', 'b'])
     expect((await db.purges.get('b'))?.purgedAt).toBe(9000)
+  })
+})
+
+describe('purgeExpiredNotes', () => {
+  const DAY = 24 * 60 * 60 * 1000
+
+  it('deletes for good the notes that were in the trash for 30 days, and no other', async () => {
+    const now = 100 * DAY
+    await saveNote(createNote({}, 1000, 'live'))
+    await saveNote(markNoteDeleted(createNote({}, 1000, 'old'), now - 31 * DAY))
+    await saveNote(markNoteDeleted(createNote({}, 1000, 'edge'), now - 30 * DAY))
+    await saveNote(markNoteDeleted(createNote({}, 1000, 'recent'), now - 29 * DAY))
+    expect(await purgeExpiredNotes(now)).toBe(2)
+    expect(await getNote('old')).toBeUndefined()
+    expect(await getNote('edge')).toBeUndefined()
+    expect(await getNote('recent')).toBeDefined()
+    expect(await getNote('live')).toBeDefined()
+  })
+
+  it('also deletes their pictures and tells the server on the next sync', async () => {
+    const now = 100 * DAY
+    await saveNote(createNote({}, 1000, 'a'))
+    const image = await addImage({ noteId: 'a', blob: new Blob(['x']), width: 1, height: 1 })
+    await deleteNote('a', now - 40 * DAY)
+    await purgeExpiredNotes(now)
+    expect(await getImage(image.id)).toBeUndefined()
+    expect(await db.purges.get('a')).toMatchObject({ id: 'a', purgedAt: now })
+  })
+
+  it('does nothing when no note is old enough', async () => {
+    await saveNote(createNote({}, 1000, 'a'))
+    await deleteNote('a', 50 * DAY)
+    expect(await purgeExpiredNotes(60 * DAY)).toBe(0)
+    expect(await getNote('a')).toBeDefined()
+    expect(await db.purges.count()).toBe(0)
   })
 })

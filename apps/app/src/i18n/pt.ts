@@ -203,11 +203,12 @@ export const pt: NotesScreenLabels = {
   },
   trash: {
     title: 'Lixeira',
-    hint: 'As notas apagadas podem ser restauradas com as suas imagens.',
+    hint: 'As notas apagadas ficam aqui por 30 dias. Você pode restaurá-las com as suas imagens.',
     empty: 'A lixeira está vazia',
     untitled: 'Sem título',
     lockedNote: 'Nota de uma pasta bloqueada',
     deletedOn: (date) => `Apagada em ${date}`,
+    expires: (when) => `Será apagada para sempre ${when}`,
     restore: 'Restaurar',
     close: 'Fechar',
     deleteForever: 'Apagar definitivamente',
