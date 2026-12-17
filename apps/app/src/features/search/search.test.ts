@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { serializeContent } from '../editor/content'
 import { createNote } from '../notes/note'
 import type { Note } from '../notes/types'
-import { createSearchIndex, fold, parseQuery } from './search'
+import { createSearchIndex, fold, highlightSegments, matchSnippet, parseQuery } from './search'
 
 function doc(...paragraphs: string[]) {
   return serializeContent({
@@ -164,5 +164,77 @@ describe('search', () => {
   it('finds a note with no text', () => {
     const empty = createNote({ title: '' }, 1000, 'e')
     expect(createSearchIndex().search([empty], 'anything')).toEqual([])
+  })
+})
+
+describe('highlightSegments', () => {
+  const text = (segments: { text: string; match: boolean }[]) =>
+    segments.map((s) => (s.match ? `[${s.text}]` : s.text)).join('')
+
+  it('marks the words found, keeping the original letters', () => {
+    expect(text(highlightSegments('Canción de Cuna', ['cancion', 'cuna']))).toBe(
+      '[Canción] de [Cuna]',
+    )
+  })
+
+  it('marks every time, and joins words that touch', () => {
+    expect(text(highlightSegments('go go gone', ['go']))).toBe('[go] [go] [go]ne')
+    expect(text(highlightSegments('abcd', ['ab', 'bc']))).toBe('[abc]d')
+  })
+
+  it('returns the text as it is when nothing is found', () => {
+    expect(highlightSegments('hello', ['zzz'])).toEqual([{ text: 'hello', match: false }])
+    expect(highlightSegments('hello', [])).toEqual([{ text: 'hello', match: false }])
+    expect(highlightSegments('', ['a'])).toEqual([])
+  })
+
+  it('marks the right place when a letter has its accent apart', () => {
+    const decomposed = 'café con leche'
+    expect(text(highlightSegments(decomposed, ['leche']))).toBe('café con [leche]')
+  })
+
+  it('does not treat the words as patterns', () => {
+    expect(text(highlightSegments('a.b a+b', ['.']))).toBe('a[.]b a+b')
+  })
+})
+
+describe('matchSnippet', () => {
+  const text = (segments: { text: string; match: boolean }[] | null) =>
+    (segments ?? []).map((s) => (s.match ? `[${s.text}]` : s.text)).join('')
+
+  it('is null when the text has none of the words', () => {
+    expect(matchSnippet('nothing here', ['milk'])).toBeNull()
+  })
+
+  it('shows a short text whole, with the word marked', () => {
+    expect(text(matchSnippet('Buy milk today', ['milk']))).toBe('Buy [milk] today')
+  })
+
+  it('joins the lines of the note with a space', () => {
+    expect(text(matchSnippet('first line\n\n  second   line', ['second']))).toBe(
+      'first line [second] line',
+    )
+  })
+
+  it('cuts a long text around the first word found, with "…" on the cut sides', () => {
+    const long = `${'lorem ipsum '.repeat(30)}needle ${'dolor sit '.repeat(30)}`
+    const result = matchSnippet(long, ['needle'])
+    const shown = text(result)
+    expect(shown.startsWith('…')).toBe(true)
+    expect(shown.endsWith('…')).toBe(true)
+    expect(shown).toContain('[needle]')
+    expect(shown.length).toBeLessThanOrEqual(125)
+  })
+
+  it('does not start with "…" when the word is at the start', () => {
+    const shown = text(matchSnippet(`needle ${'x '.repeat(200)}`, ['needle']))
+    expect(shown.startsWith('[needle]')).toBe(true)
+    expect(shown.endsWith('…')).toBe(true)
+  })
+
+  it('does not start in the middle of a word', () => {
+    const shown = text(matchSnippet(`${'abcdefghij '.repeat(10)}needle end`, ['needle']))
+    expect(shown.startsWith('… ')).toBe(false)
+    expect(shown.slice(1)).toMatch(/^abcdefghij /)
   })
 })

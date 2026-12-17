@@ -243,7 +243,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   return (
     <AppLayout
       menuLabel={labels.menu}
-      sidebar={({ closeSidebar }) => (
+      sidebar={({ closeSidebar, openSidebar }) => (
         <div className="flex min-h-full">
           <div className="flex w-16 shrink-0 border-e border-line">
             <FolderRail
@@ -283,7 +283,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                   : labels.rail.allNotes}
             </p>
             <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
-            <SearchBox value={query} labels={labels.search} onChange={setQuery} />
+            <SearchBox
+              value={query}
+              labels={labels.search}
+              onChange={setQuery}
+              onShortcut={openSidebar}
+            />
             {conflictCount > 0 ? (
               <p
                 role="status"
@@ -302,6 +307,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 notes={visibleNotes}
                 folders={openFolders}
                 showFolder={searching}
+                highlight={searching ? parseQuery(query) : undefined}
                 selectedId={selectedId}
                 conflictIds={conflictIds.notes}
                 preview={

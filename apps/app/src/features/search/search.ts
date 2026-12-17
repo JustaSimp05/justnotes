@@ -116,3 +116,95 @@ export function createSearchIndex(): SearchIndex {
     },
   }
 }
+
+// ---- Showing what was found ----
+
+export type Segment = { text: string; match: boolean }
+
+type Folded = { folded: string; start: number[]; end: number[] }
+
+// The folded text, and for each letter of it where it came from in the original text, so what is
+// found can be marked there even when folding changes the length (accents are taken apart).
+function foldWithPositions(text: string): Folded {
+  let folded = ''
+  const start: number[] = []
+  const end: number[] = []
+  let at = 0
+  for (const character of text) {
+    const piece = fold(character)
+    for (let i = 0; i < piece.length; i += 1) {
+      start.push(at)
+      end.push(at + character.length)
+    }
+    folded += piece
+    at += character.length
+  }
+  return { folded, start, end }
+}
+
+// The places of the original text where any of the words is, joined when they touch.
+function matchRanges(text: string, terms: readonly string[]): [number, number][] {
+  const { folded, start, end } = foldWithPositions(text)
+  const ranges: [number, number][] = []
+  for (const term of terms) {
+    if (term === '') continue
+    let from = 0
+    for (;;) {
+      const at = folded.indexOf(term, from)
+      if (at === -1) break
+      ranges.push([start[at] ?? 0, end[at + term.length - 1] ?? text.length])
+      from = at + 1
+    }
+  }
+  ranges.sort((a, b) => a[0] - b[0])
+  const joined: [number, number][] = []
+  for (const range of ranges) {
+    const last = joined[joined.length - 1]
+    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1])
+    else joined.push([range[0], range[1]])
+  }
+  return joined
+}
+
+// The text cut in pieces, marking the ones that are the words that were searched for. `terms` are
+// the words as parseQuery gives them.
+export function highlightSegments(text: string, terms: readonly string[]): Segment[] {
+  const segments: Segment[] = []
+  let position = 0
+  for (const [from, to] of matchRanges(text, terms)) {
+    if (from > position) segments.push({ text: text.slice(position, from), match: false })
+    segments.push({ text: text.slice(from, to), match: true })
+    position = to
+  }
+  if (position < text.length) segments.push({ text: text.slice(position), match: false })
+  return segments
+}
+
+const SNIPPET_LENGTH = 120
+// How much of the text is shown before the first word found.
+const SNIPPET_LEAD = 30
+
+// The part of the text of a note where the words are found, on one line, cut with "…" when it is
+// not the whole text, and with the words marked. It is null when the text has none of them (the
+// note was found by its title, or it was not found).
+export function matchSnippet(
+  plainText: string,
+  terms: readonly string[],
+  length: number = SNIPPET_LENGTH,
+): Segment[] | null {
+  const text = plainText.replace(/\s+/g, ' ').trim()
+  const first = matchRanges(text, terms)[0]
+  if (!first) return null
+  let from = Math.max(0, first[0] - SNIPPET_LEAD)
+  // Do not start in the middle of a word.
+  if (from > 0) {
+    const space = text.indexOf(' ', from)
+    if (space !== -1 && space < first[0]) from = space + 1
+  }
+  const to = Math.min(text.length, from + length)
+  const window = text.slice(from, to).trim()
+  const segments = highlightSegments(window, terms)
+  if (from > 0) segments.unshift({ text: '…', match: false })
+  if (to < text.length) segments.push({ text: '…', match: false })
+  return segments
+}

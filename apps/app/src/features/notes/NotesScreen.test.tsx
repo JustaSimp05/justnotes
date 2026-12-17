@@ -566,7 +566,12 @@ describe('NotesScreen searching', () => {
     render(<NotesScreen labels={labels} />)
     await screen.findByRole('button', { name: /Trip/ })
     await user.type(screen.getByRole('searchbox', { name: 'Search notes' }), 'MILK')
-    await waitFor(() => expect(titles().sort()).toEqual(['Milk recipes', 'Shopping']))
+    await waitFor(() =>
+      expect(titles().sort()).toEqual([
+        expect.stringMatching(/^Milk recipes/),
+        expect.stringMatching(/^Shopping/),
+      ]),
+    )
     expect(screen.getByText('Search results')).toBeInTheDocument()
   })
 
@@ -638,5 +643,63 @@ describe('NotesScreen searching', () => {
     await user.type(screen.getByRole('searchbox'), 'milk')
     await user.click(await screen.findByRole('button', { name: /Ideas/ }))
     expect(await screen.findByLabelText('Title')).toHaveValue('Ideas')
+  })
+})
+
+describe('NotesScreen showing what was found', () => {
+  it('shows the part of the text where the word is, with the word marked', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas', content: `${'lorem ipsum '.repeat(20)}needle in a haystack` })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Ideas/ })
+    await user.type(screen.getByRole('searchbox'), 'needle')
+    const note = await screen.findByRole('button', { name: /Ideas/ })
+    expect(note).toHaveTextContent(/….*needle in a haystack/)
+    expect(within(note).getByText('needle').tagName).toBe('MARK')
+  })
+
+  it('marks the word in the title too', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Garden plans' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Garden/ })
+    await user.type(screen.getByRole('searchbox'), 'gard')
+    const note = await screen.findByRole('button', { name: /Garden/ })
+    expect(within(note).getByText('Gard').tagName).toBe('MARK')
+  })
+
+  it('shows no marks and no snippet when there is no search', async () => {
+    await addNote({ title: 'Ideas', content: 'Buy milk' })
+    render(<NotesScreen labels={labels} />)
+    const note = await screen.findByRole('button', { name: /Ideas/ })
+    expect(note.querySelector('mark')).toBeNull()
+    expect(note).not.toHaveTextContent('Buy milk')
+  })
+
+  it('falls back to the start of the text when the note was found only by its title', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas', content: 'Buy bread' })
+    const data = new Map<string, string>()
+    const store = createSettingsStore({
+      getItem: (key) => data.get(key) ?? null,
+      setItem: (key, value) => void data.set(key, value),
+    })
+    store.set('noteListView', 'preview')
+    render(
+      <SettingsProvider store={store}>
+        <NotesScreen labels={labels} />
+      </SettingsProvider>,
+    )
+    await screen.findByRole('button', { name: /Ideas/ })
+    await user.type(screen.getByRole('searchbox'), 'ideas')
+    expect(await screen.findByRole('button', { name: /Ideas/ })).toHaveTextContent('Buy bread')
+  })
+
+  it('goes to the box with Ctrl+F', async () => {
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: /Ideas/ })
+    fireEvent.keyDown(document, { key: 'f', ctrlKey: true })
+    await waitFor(() => expect(screen.getByRole('searchbox')).toHaveFocus())
   })
 })

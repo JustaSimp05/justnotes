@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 
 export type SearchLabels = {
@@ -16,10 +17,46 @@ export type SearchBoxProps = {
   value: string
   labels: SearchLabels
   onChange: (value: string) => void
+  // Called when the shortcut is used, before the box takes the focus: on a small screen the box is
+  // in a sidebar that has to be opened first.
+  onShortcut?: () => void
 }
 
+export const SEARCH_SHORTCUT = 'Ctrl+F'
+
 // The box to search the notes. Escape and the button empty it.
-export function SearchBox({ value, labels, onChange }: SearchBoxProps) {
+export function SearchBox({ value, labels, onChange, onShortcut }: SearchBoxProps) {
+  const input = useRef<HTMLInputElement>(null)
+  const shortcut = useRef(onShortcut)
+  useEffect(() => {
+    shortcut.current = onShortcut
+  })
+
+  // Ctrl+F (Cmd+F on a Mac) goes to the box, instead of the search of the browser.
+  useEffect(() => {
+    let frame = 0
+    function handleKeyDown(event: globalThis.KeyboardEvent) {
+      const plain = !event.altKey && !event.shiftKey
+      if (event.defaultPrevented || !plain || !(event.ctrlKey || event.metaKey)) return
+      if (event.key.toLowerCase() !== 'f') return
+      // A dialog that is open has the focus: the box behind it is not for now.
+      if (document.querySelector('[role="dialog"], dialog[open]')) return
+      event.preventDefault()
+      shortcut.current?.()
+      // The sidebar needs a moment to show up before the box can take the focus.
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        input.current?.focus()
+        input.current?.select()
+      })
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Escape' && value !== '') {
       event.preventDefault()
@@ -30,9 +67,12 @@ export function SearchBox({ value, labels, onChange }: SearchBoxProps) {
   return (
     <div className="relative">
       <input
+        ref={input}
         type="search"
         role="searchbox"
         aria-label={labels.label}
+        aria-keyshortcuts="Control+F Meta+F"
+        title={`${labels.label} (${SEARCH_SHORTCUT})`}
         placeholder={labels.placeholder}
         value={value}
         autoComplete="off"
