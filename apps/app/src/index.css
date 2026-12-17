@@ -85,6 +85,28 @@
 }
 
 /*
+ * Conflicts are yellow. When a color the user chose looks like that yellow, the app sets a hue on
+ * the page (data-conflict-hue and --conflict-hue, from features/colors/conflictColor.ts) and
+ * conflicts are painted with that hue instead, with a shade for each theme.
+ */
+:root[data-conflict-hue] {
+  --conflict: hsl(var(--conflict-hue) 80% 40%);
+  --conflict-soft: hsl(var(--conflict-hue) 90% 93%);
+}
+
+:root[data-conflict-hue][data-theme='dark'] {
+  --conflict: hsl(var(--conflict-hue) 85% 62%);
+  --conflict-soft: hsl(var(--conflict-hue) 85% 62% / 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-conflict-hue]:not([data-theme]) {
+    --conflict: hsl(var(--conflict-hue) 85% 62%);
+    --conflict-soft: hsl(var(--conflict-hue) 85% 62% / 0.16);
+  }
+}
+
+/*
  * Accent colors. Red is the default and is set with the theme colors above. The others change
  * the four accent tokens, with a shade for the light theme and another for the dark theme.
  * The same attribute on any element paints that element with the accent (the picker uses it).
