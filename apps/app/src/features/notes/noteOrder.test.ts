@@ -4,7 +4,16 @@ import { formatNoteDate, notePreview, sortNotes } from './noteOrder'
 import type { Note } from './types'
 
 function note(id: string, title: string, createdAt: number, updatedAt: number): Note {
-  return { id, title, content: '', folderId: null, createdAt, updatedAt, deletedAt: null }
+  return {
+    id,
+    title,
+    content: '',
+    folderId: null,
+    tagIds: [],
+    createdAt,
+    updatedAt,
+    deletedAt: null,
+  }
 }
 
 const notes = [

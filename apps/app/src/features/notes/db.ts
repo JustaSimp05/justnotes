@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Folder } from '../folders/types'
+import type { Tag } from '../tags/types'
 import type { NoteImage } from '../images/types'
 import type {
   ChangeKind,
@@ -33,6 +34,7 @@ export class JustNotesDatabase extends Dexie {
   serverRevisions!: Table<ServerRevision, [ChangeKind, string]>
   conflicts!: Table<ConflictRecord, [ChangeKind, string]>
   purges!: EntityTable<PurgeEntry, 'id'>
+  tags!: EntityTable<Tag, 'id'>
 
   constructor(name = 'justnotes') {
     super(name)
@@ -87,6 +89,20 @@ export class JustNotesDatabase extends Dexie {
           .modify((folder) => {
             const hex = COLORS_BEFORE_VERSION_9[folder.color]
             if (hex !== undefined) folder.color = hex
+          }),
+      )
+    // Tags, and the tags of each note (an index on every id, to find the notes of a tag).
+    this.version(10)
+      .stores({
+        notes: 'id, updatedAt, *tagIds',
+        tags: 'id, updatedAt',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('notes')
+          .toCollection()
+          .modify((note) => {
+            if (note.tagIds === undefined) note.tagIds = []
           }),
       )
   }

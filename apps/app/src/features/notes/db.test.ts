@@ -26,6 +26,7 @@ describe('database upgrade', () => {
       title: 'Old',
       content: 'Text',
       folderId: null,
+      tagIds: [],
       createdAt: 1000,
       updatedAt: 1000,
       deletedAt: null,
@@ -229,5 +230,73 @@ describe('database version 9', () => {
     expect((await upgraded.folders.get('f'))?.color).toBe('#c580bb')
     expect((await upgraded.folders.get('a'))?.name).toBe('Red one')
     await upgraded.delete()
+  })
+})
+
+describe('database version 10', () => {
+  it('gives every note an empty list of tags and adds the tags table, keeping the rest', async () => {
+    const legacy = new Dexie('legacy-before-tags')
+    legacy.version(9).stores({
+      notes: 'id, updatedAt',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+      serverRevisions: '[kind+id]',
+      conflicts: '[kind+id]',
+      purges: 'id',
+    })
+    await legacy.table('notes').bulkPut([
+      {
+        id: 'a',
+        title: 'One',
+        content: 'x',
+        folderId: null,
+        createdAt: 1,
+        updatedAt: 1,
+        deletedAt: null,
+      },
+      {
+        id: 'b',
+        title: 'Two',
+        content: 'y',
+        folderId: 'f',
+        createdAt: 2,
+        updatedAt: 2,
+        deletedAt: 5,
+      },
+    ])
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-tags')
+    expect(await upgraded.notes.get('a')).toEqual({
+      id: 'a',
+      title: 'One',
+      content: 'x',
+      folderId: null,
+      tagIds: [],
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    })
+    expect((await upgraded.notes.get('b'))?.tagIds).toEqual([])
+    expect(await upgraded.tags.count()).toBe(0)
+    await upgraded.delete()
+  })
+
+  it('finds the notes of a tag by its index', async () => {
+    const fresh = new JustNotesDatabase('tag-index')
+    const base = { content: '', folderId: null, createdAt: 1, updatedAt: 1, deletedAt: null }
+    await fresh.notes.bulkPut([
+      { id: 'a', title: 'A', tagIds: ['t1', 't2'], ...base },
+      { id: 'b', title: 'B', tagIds: ['t2'], ...base },
+      { id: 'c', title: 'C', tagIds: [], ...base },
+    ])
+    expect((await fresh.notes.where('tagIds').equals('t2').primaryKeys()).sort()).toEqual([
+      'a',
+      'b',
+    ])
+    expect(await fresh.notes.where('tagIds').equals('t1').primaryKeys()).toEqual(['a'])
+    await fresh.delete()
   })
 })

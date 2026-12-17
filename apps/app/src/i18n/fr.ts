@@ -205,6 +205,53 @@ export const fr: NotesScreenLabels = {
     recent: 'Couleurs récentes',
     eyedropper: 'Prélever une couleur à l’écran',
   },
+  tags: {
+    region: 'Étiquettes',
+    add: 'Ajouter une étiquette',
+    nameField: 'Nom de l’étiquette',
+    confirm: 'Ajouter',
+    cancel: 'Annuler',
+    suggestions: 'Étiquettes existantes',
+    create: (name) => `Créer « ${name} »`,
+    remove: (name) => `Retirer l’étiquette ${name}`,
+    changeColor: (name) => `Changer la couleur de ${name}`,
+    tooMany: (max) => `Une note peut avoir jusqu’à ${max} étiquettes`,
+    colorTitle: 'Couleur de l’étiquette',
+    colorDone: 'Terminé',
+  },
+  tagFilter: {
+    filter: 'Filtrer par étiquette',
+    list: 'Étiquettes pour filtrer',
+    clear: 'Supprimer le filtre',
+    remove: (name) => `Ne plus filtrer par ${name}`,
+    noResults: 'Aucune note n’a toutes ces étiquettes',
+  },
+  tagManager: {
+    title: 'Étiquettes',
+    hint: 'Changez le nom ou la couleur d’une étiquette, ou supprimez-la. Les notes ne sont pas supprimées.',
+    empty: 'Il n’y a pas encore d’étiquettes. Elles se créent quand vous en mettez sur une note.',
+    notes: (n) => (n === 1 ? '1 note' : `${n} notes`),
+    rename: 'Renommer',
+    renameField: (name) => `Nouveau nom de ${name}`,
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    delete: 'Supprimer',
+    changeColor: (name) => `Changer la couleur de ${name}`,
+    emptyName: 'Écrivez un nom',
+    duplicate: 'Une étiquette porte déjà ce nom',
+    notFound: 'L’étiquette n’existe plus',
+    deleteTitle: 'Supprimer l’étiquette ?',
+    deleteMessage: (name, n) =>
+      n === 0
+        ? `Aucune note n’a l’étiquette « ${name} ». Elle sera supprimée.`
+        : n === 1
+          ? `L’étiquette « ${name} » sera retirée de 1 note. La note n’est pas supprimée.`
+          : `L’étiquette « ${name} » sera retirée de ${n} notes. Les notes ne sont pas supprimées.`,
+    deleteConfirm: 'Supprimer l’étiquette',
+    colorTitle: 'Couleur de l’étiquette',
+    colorDone: 'Terminé',
+    close: 'Fermer',
+  },
   search: {
     label: 'Rechercher des notes',
     placeholder: 'Rechercher',
@@ -237,6 +284,7 @@ export const fr: NotesScreenLabels = {
     menu: 'Menu du profil',
     settings: 'Paramètres',
     syncNow: 'Synchroniser maintenant',
+    tags: 'Étiquettes',
     trash: 'Corbeille',
   },
   settings: {

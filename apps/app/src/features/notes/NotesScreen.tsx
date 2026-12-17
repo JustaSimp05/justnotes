@@ -17,6 +17,22 @@ import { deleteFolder } from '../folders/operations'
 import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
 import type { ColorPickerLabels } from '../colors/ColorPicker'
+import { NoteTags } from '../tags/NoteTags'
+import type { TagLabels } from '../tags/NoteTags'
+import {
+  addTagNamedToNote,
+  changeTagColor,
+  deleteTag,
+  removeTagFromNote,
+  renameTagNamed,
+} from '../tags/operations'
+import { useTags } from '../tags/useTags'
+import { TagFilter } from '../tags/TagFilter'
+import { TagManagerDialog } from '../tags/TagManagerDialog'
+import type { TagManagerLabels } from '../tags/TagManagerDialog'
+import { countNotesPerTag } from '../tags/tag'
+import type { TagFilterLabels } from '../tags/TagFilter'
+import { existingTagIds, filterByTags, toggleTagId } from '../tags/filterByTags'
 import { SearchBox } from '../search/SearchBox'
 import type { SearchLabels } from '../search/SearchBox'
 import { createSearchIndex, parseQuery } from '../search/search'
@@ -99,6 +115,9 @@ export type NotesScreenLabels = {
   // The PIN of a folder: asking for it, and setting, changing and removing it.
   folderLock: FolderLockLabels
   colorPicker: ColorPickerLabels
+  tags: TagLabels
+  tagFilter: TagFilterLabels
+  tagManager: TagManagerLabels
   search: SearchLabels
   trash: TrashLabels
   profile: ProfileLabels
@@ -127,6 +146,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [noteSort] = useSetting('noteSort')
   const [noteListView] = useSetting('noteListView')
   const [recentColors, setRecentColors] = useSetting('recentColors')
+  const tags = useTags()
   const folders = useFolders()
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
@@ -137,7 +157,10 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [resolving, setResolving] = useState<ConflictTarget | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
+  const [tagsOpen, setTagsOpen] = useState(false)
   const [query, setQuery] = useState('')
+  // The tags the list is filtered by.
+  const [filterTagIds, setFilterTagIds] = useState<string[]>([])
   // What was read from the notes is kept between letters typed.
   const [searchIndex] = useState(createSearchIndex)
   // When the trash was opened, to count the days left of each note.
@@ -166,12 +189,20 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     (note) => note.folderId === null || !hiddenFolders.has(note.folderId),
   )
   const searching = parseQuery(query).length > 0
+  const activeTagIds = existingTagIds(filterTagIds, tags ?? [])
+  const tagFiltering = activeTagIds.length > 0
+  // Only the notes that have every chosen tag, in a folder or in a search.
+  const filteredNotes = shownNotes ? filterByTags(shownNotes, activeTagIds) : undefined
   // A search looks in every note that can be seen, whatever folder is open.
-  const visibleNotes = shownNotes
+  const visibleNotes = filteredNotes
     ? searching
-      ? searchIndex.search(sortNotes(shownNotes, noteSort, language), query).map((hit) => hit.note)
+      ? searchIndex
+          .search(sortNotes(filteredNotes, noteSort, language), query)
+          .map((hit) => hit.note)
       : sortNotes(
-          shownNotes.filter((note) => activeFolderId === null || note.folderId === activeFolderId),
+          filteredNotes.filter(
+            (note) => activeFolderId === null || note.folderId === activeFolderId,
+          ),
           noteSort,
           language,
         )
@@ -274,6 +305,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 <ProfileButton
                   labels={labels.profile}
                   onOpenSettings={() => setSettingsOpen(true)}
+                  onOpenTags={() => setTagsOpen(true)}
                   onOpenTrash={() => {
                     setTrashOpenedAt(Date.now())
                     setTrashOpen(true)
@@ -298,6 +330,13 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               onChange={setQuery}
               onShortcut={openSidebar}
             />
+            <TagFilter
+              tags={tags ?? []}
+              selected={activeTagIds}
+              labels={labels.tagFilter}
+              onToggle={(id) => setFilterTagIds(toggleTagId(activeTagIds, id))}
+              onClear={() => setFilterTagIds([])}
+            />
             {conflictCount > 0 ? (
               <p
                 role="status"
@@ -317,6 +356,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 folders={openFolders}
                 showFolder={searching}
                 highlight={searching ? parseQuery(query) : undefined}
+                tags={tags ?? []}
                 selectedId={selectedId}
                 conflictIds={conflictIds.notes}
                 preview={
@@ -326,11 +366,14 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 }
                 labels={{
                   ...labels.noteList,
-                  empty: searching
-                    ? labels.search.noResults
-                    : activeFolderId === null
-                      ? labels.emptyList
-                      : labels.emptyFolder,
+                  empty:
+                    searching || tagFiltering
+                      ? tagFiltering && !searching
+                        ? labels.tagFilter.noResults
+                        : labels.search.noResults
+                      : activeFolderId === null
+                        ? labels.emptyList
+                        : labels.emptyFolder,
                 }}
                 onSelect={(id) => {
                   setSelectedId(id)
@@ -361,6 +404,21 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           }
           resolveLabel={labels.conflicts.resolve}
           onResolve={() => setResolving({ kind: 'note', id: selectedNote.id })}
+          tags={
+            <NoteTags
+              tagIds={selectedNote.tagIds}
+              tags={tags ?? []}
+              labels={labels.tags}
+              pickerLabels={labels.colorPicker}
+              recentColors={recentColors}
+              onAdd={(name) => addTagNamedToNote(selectedNote.id, name)}
+              onRemove={(tagId) => void removeTagFromNote(selectedNote.id, tagId)}
+              onChooseColor={(tagId, hex) => {
+                void changeTagColor(tagId, hex)
+                setRecentColors(addRecentColor(recentColors, hex))
+              }}
+            />
+          }
         />
       ) : (
         <p className="text-ink-muted">{labels.noNoteSelected}</p>
@@ -485,6 +543,23 @@ export function NotesScreen({ labels }: NotesScreenProps) {
         onRestore={(noteId) => void restoreNote(noteId)}
         onDeleteForever={(noteId) => void purgeNote(noteId)}
         onEmpty={() => void emptyTrash()}
+      />
+
+      <TagManagerDialog
+        open={tagsOpen}
+        onClose={() => setTagsOpen(false)}
+        tags={tags}
+        // Only the notes that can be seen are counted, so a locked folder does not give itself away.
+        counts={countNotesPerTag(shownNotes ?? [])}
+        labels={labels.tagManager}
+        pickerLabels={labels.colorPicker}
+        recentColors={recentColors}
+        onRename={(tagId, name) => renameTagNamed(tagId, name)}
+        onChooseColor={(tagId, hex) => {
+          void changeTagColor(tagId, hex)
+          setRecentColors(addRecentColor(recentColors, hex))
+        }}
+        onDelete={(tagId) => void deleteTag(tagId)}
       />
 
       <SettingsWindow

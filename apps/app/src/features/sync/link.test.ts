@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { addFolder } from '../folders/operations'
 import { db } from '../notes/db'
 import { addNote, deleteNote } from '../notes/operations'
+import { createTagNamed } from '../tags/operations'
 import {
   FOLDERS_CURSOR_KEY,
   NOTES_CURSOR_KEY,
@@ -15,6 +16,7 @@ import { holdChange, listPending } from './pending'
 beforeEach(async () => {
   await db.notes.clear()
   await db.folders.clear()
+  await db.tags.clear()
   await db.images.clear()
   await db.pending.clear()
   await db.serverRevisions.clear()
@@ -63,6 +65,16 @@ describe('linkAccount', () => {
     expect(await ids()).toEqual(
       [`note:${live.id}`, `note:${gone.id}`, `folder:${folder.id}`].sort(),
     )
+  })
+
+  it('writes down the tags too, the deleted ones included', async () => {
+    const created = await createTagNamed('Travel')
+    if (!created.ok) throw new Error(created.reason)
+    await db.pending.clear()
+
+    await linkAccount('ana@example.com')
+
+    expect(await ids()).toEqual([`tag:${created.tag.id}`])
   })
 
   it('does not delete or change anything on the device', async () => {

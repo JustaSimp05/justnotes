@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { RemoteError } from './remote'
 import { createSupabaseRemote } from './supabaseRemote'
 import type { RpcClient } from './supabaseRemote'
-import { toFolderRow, toImageRow, toNoteRow } from './rows'
+import { toFolderRow, toImageRow, toNoteRow, toTagRow } from './rows'
 
 const device = { id: 'd1', name: 'Windows' }
 const note = {
@@ -10,6 +10,7 @@ const note = {
   title: 'T',
   content: 'C',
   folderId: null,
+  tagIds: [],
   createdAt: 1,
   updatedAt: 2,
   deletedAt: null,
@@ -60,6 +61,31 @@ describe('createSupabaseRemote', () => {
     expect(result.status).toBe('saved')
     if (result.status !== 'saved') throw new Error('not saved')
     expect(result.remote.meta).toEqual({ revision: 4, changeSeq: 9 })
+  })
+
+  it('calls the function of the tag and reads the tag the server keeps', async () => {
+    const tag = { id: 't1', name: 'Travel', createdAt: 1, updatedAt: 2, deletedAt: null }
+    const rpc = client({
+      data: { row: { ...toTagRow(tag, device), ...server } },
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(rpc).pushTag(toTagRow(tag, device))
+    expect(rpc.rpc).toHaveBeenCalledWith('sync_push_tag', { p_row: toTagRow(tag, device) })
+    expect(result.tag.name).toBe('Travel')
+    expect(result.meta).toEqual({ revision: 4, changeSeq: 9 })
+  })
+
+  it('refuses a tag answer that is not valid, and says it is the server', async () => {
+    const tag = { id: 't1', name: 'Travel', createdAt: 1, updatedAt: 2, deletedAt: null }
+    const rpc = client({ data: { row: { id: 5 } }, error: null, status: 200 })
+    expect(await kindOf(createSupabaseRemote(rpc).pushTag(toTagRow(tag, device)))).toBe('server')
+  })
+
+  it('says it is the server when the function of tags does not exist yet', async () => {
+    const tag = { id: 't1', name: 'Travel', createdAt: 1, updatedAt: 2, deletedAt: null }
+    const rpc = client({ data: null, error: { message: 'not found' }, status: 404 })
+    expect(await kindOf(createSupabaseRemote(rpc).pushTag(toTagRow(tag, device)))).toBe('server')
   })
 
   it('calls the function of the folder', async () => {
@@ -150,6 +176,18 @@ describe('createSupabaseRemote pulling', () => {
     const result = await createSupabaseRemote(client).pullFolders(0, 10)
     expect(client.rows).toHaveBeenCalledWith('folders', 0, 10)
     expect(result[0].folder.id).toBe('f1')
+  })
+
+  it('asks for the changes of the tags table and reads them', async () => {
+    const tag = { id: 't1', name: 'Travel', createdAt: 1, updatedAt: 2, deletedAt: null }
+    const client = rowsClient({
+      data: [{ ...toTagRow(tag, device), ...server }, { id: 5 }],
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(client).pullTags(7, 10)
+    expect(client.rows).toHaveBeenCalledWith('tags', 7, 10)
+    expect(result.map((row) => row.tag.id)).toEqual(['t1'])
   })
 
   it('leaves out the rows that are not valid instead of stopping', async () => {

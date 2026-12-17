@@ -204,6 +204,53 @@ export const es: NotesScreenLabels = {
     recent: 'Colores recientes',
     eyedropper: 'Tomar un color de la pantalla',
   },
+  tags: {
+    region: 'Etiquetas',
+    add: 'Añadir etiqueta',
+    nameField: 'Nombre de la etiqueta',
+    confirm: 'Añadir',
+    cancel: 'Cancelar',
+    suggestions: 'Etiquetas que ya existen',
+    create: (name) => `Crear «${name}»`,
+    remove: (name) => `Quitar la etiqueta ${name}`,
+    changeColor: (name) => `Cambiar el color de ${name}`,
+    tooMany: (max) => `Una nota puede tener hasta ${max} etiquetas`,
+    colorTitle: 'Color de la etiqueta',
+    colorDone: 'Listo',
+  },
+  tagFilter: {
+    filter: 'Filtrar por etiqueta',
+    list: 'Etiquetas para filtrar',
+    clear: 'Quitar el filtro',
+    remove: (name) => `Dejar de filtrar por ${name}`,
+    noResults: 'Ninguna nota tiene todas esas etiquetas',
+  },
+  tagManager: {
+    title: 'Etiquetas',
+    hint: 'Cambia el nombre o el color de una etiqueta, o bórrala. Las notas no se borran.',
+    empty: 'Todavía no hay etiquetas. Se crean al ponerlas en una nota.',
+    notes: (n) => (n === 1 ? '1 nota' : `${n} notas`),
+    rename: 'Renombrar',
+    renameField: (name) => `Nuevo nombre de ${name}`,
+    save: 'Guardar',
+    cancel: 'Cancelar',
+    delete: 'Borrar',
+    changeColor: (name) => `Cambiar el color de ${name}`,
+    emptyName: 'Escribe un nombre',
+    duplicate: 'Ya existe una etiqueta con ese nombre',
+    notFound: 'La etiqueta ya no existe',
+    deleteTitle: '¿Borrar la etiqueta?',
+    deleteMessage: (name, n) =>
+      n === 0
+        ? `Ninguna nota tiene la etiqueta «${name}». Se borrará.`
+        : n === 1
+          ? `La etiqueta «${name}» se quitará de 1 nota. La nota no se borra.`
+          : `La etiqueta «${name}» se quitará de ${n} notas. Las notas no se borran.`,
+    deleteConfirm: 'Borrar etiqueta',
+    colorTitle: 'Color de la etiqueta',
+    colorDone: 'Listo',
+    close: 'Cerrar',
+  },
   search: {
     label: 'Buscar notas',
     placeholder: 'Buscar',
@@ -235,6 +282,7 @@ export const es: NotesScreenLabels = {
     menu: 'Menú del perfil',
     settings: 'Ajustes',
     syncNow: 'Sincronizar ahora',
+    tags: 'Etiquetas',
     trash: 'Papelera',
   },
   settings: {

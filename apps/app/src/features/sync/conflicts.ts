@@ -9,11 +9,15 @@ import type { ConflictKind, ConflictRecord } from './types'
 // Keeps the version of the server next to the one of this device, and holds the change so it is
 // not sent. If a record already exists it is replaced by the newer version of the server.
 export async function recordNoteConflict(remote: RemoteNote, now: number = Date.now()) {
+  // A server that does not know about tags says nothing of them: the version kept has the tags
+  // this device has, so choosing it later does not take them away.
+  const local = remote.hasTags ? undefined : await db.notes.get(remote.note.id)
+  const note = remote.hasTags ? remote.note : { ...remote.note, tagIds: local?.tagIds ?? [] }
   await db.transaction('rw', db.conflicts, db.pending, async () => {
     await db.conflicts.put({
       kind: 'note',
       id: remote.note.id,
-      remote: remote.note,
+      remote: note,
       remoteRevision: remote.meta.revision,
       remoteDevice: remote.device,
       detectedAt: now,
@@ -102,6 +106,7 @@ export async function keepBoth(
           { title: copyTitle, content: theirs.content, folderId: theirs.folderId },
           now,
         ),
+        tagIds: theirs.tagIds,
         createdAt: theirs.createdAt,
         updatedAt: now,
         deletedAt: theirs.deletedAt,

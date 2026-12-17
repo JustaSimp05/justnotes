@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { createEchoTracker } from '../editor/echoTracker'
@@ -21,6 +22,8 @@ export type NoteEditorProps = {
   // Opens the window that resolves it; it comes with the notice.
   resolveLabel?: string
   onResolve?: () => void
+  // The tags of the note, shown under the title.
+  tags?: ReactNode
 }
 
 // The editor keeps its own copy of the text while the user types.
@@ -37,6 +40,7 @@ export function NoteEditor({
   conflictNotice,
   resolveLabel,
   onResolve,
+  tags,
 }: NoteEditorProps) {
   const [title, setTitle] = useState(note.title)
   const [content, setContent] = useState(note.content)
@@ -85,6 +89,7 @@ export function NoteEditor({
         value={title}
         onChange={(event) => handleTitleChange(event.target.value)}
       />
+      {tags}
       <RichTextEditor
         content={note.content}
         onChange={handleContentChange}

@@ -8,6 +8,7 @@ describe('createNote', () => {
       title: '',
       content: '',
       folderId: null,
+      tagIds: [],
       createdAt: 1000,
       updatedAt: 1000,
       deletedAt: null,
