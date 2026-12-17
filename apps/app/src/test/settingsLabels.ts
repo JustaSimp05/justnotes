@@ -164,6 +164,8 @@ export const settingsLabels: SettingsLabels = {
     email: 'Email',
     password: 'Password',
     newPassword: 'New password',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     passwordHint: 'At least 8 characters.',
     code: 'Code',
     codeHint: (email) => `We sent a code to ${email}.`,

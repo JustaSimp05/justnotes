@@ -261,3 +261,45 @@ describe('AccountSection signed in', () => {
     expect(screen.queryByLabelText(labels.deviceName)).not.toBeInTheDocument()
   })
 })
+
+describe('AccountSection password field', () => {
+  it('tells the keyboard not to change what is typed', () => {
+    setup()
+    const field = screen.getByLabelText(labels.password)
+    expect(field).toHaveAttribute('type', 'password')
+    expect(field).toHaveAttribute('autocapitalize', 'none')
+    expect(field).toHaveAttribute('autocorrect', 'off')
+    expect(field).toHaveAttribute('spellcheck', 'false')
+  })
+
+  it('shows what was typed, and hides it again', async () => {
+    const { user } = setup()
+    await user.type(screen.getByLabelText(labels.password), 'Secret pass')
+
+    await user.click(screen.getByRole('button', { name: labels.showPassword }))
+    expect(screen.getByLabelText(labels.password)).toHaveAttribute('type', 'text')
+    expect(screen.getByLabelText(labels.password)).toHaveValue('Secret pass')
+
+    await user.click(screen.getByRole('button', { name: labels.hidePassword }))
+    expect(screen.getByLabelText(labels.password)).toHaveAttribute('type', 'password')
+    expect(screen.queryByRole('button', { name: labels.hidePassword })).not.toBeInTheDocument()
+  })
+
+  it('does not change the password that is sent', async () => {
+    const { api, user } = setup()
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.password), ' Secret pass ')
+    await user.click(screen.getByRole('button', { name: labels.showPassword }))
+    await user.click(screen.getByRole('button', { name: labels.signIn }))
+    expect(api.signIn).toHaveBeenCalledWith('ana@example.com', ' Secret pass ')
+  })
+
+  it('has the button in the form to change a forgotten password', async () => {
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: labels.forgot }))
+    await user.type(screen.getByLabelText(labels.email), 'ana@example.com')
+    await user.click(screen.getByRole('button', { name: labels.sendCode }))
+    expect(await screen.findByLabelText(labels.newPassword)).toHaveAttribute('type', 'password')
+    expect(screen.getByRole('button', { name: labels.showPassword })).toBeInTheDocument()
+  })
+})

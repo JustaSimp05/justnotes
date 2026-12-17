@@ -370,6 +370,8 @@ export const fr: NotesScreenLabels = {
       email: 'E-mail',
       password: 'Mot de passe',
       newPassword: 'Nouveau mot de passe',
+      showPassword: 'Afficher le mot de passe',
+      hidePassword: 'Masquer le mot de passe',
       passwordHint: 'Au moins 8 caractères.',
       code: 'Code',
       codeHint: (email) => `Nous avons envoyé un code à ${email}.`,

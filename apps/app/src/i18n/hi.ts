@@ -354,6 +354,8 @@ export const hi: NotesScreenLabels = {
       email: 'ईमेल',
       password: 'पासवर्ड',
       newPassword: 'नया पासवर्ड',
+      showPassword: 'पासवर्ड दिखाएँ',
+      hidePassword: 'पासवर्ड छिपाएँ',
       passwordHint: 'कम से कम 8 अक्षर।',
       code: 'कोड',
       codeHint: (email) => `हमने ${email} पर कोड भेजा है।`,

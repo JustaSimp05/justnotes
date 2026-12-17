@@ -366,6 +366,8 @@ export const pt: NotesScreenLabels = {
       email: 'E-mail',
       password: 'Senha',
       newPassword: 'Nova senha',
+      showPassword: 'Mostrar senha',
+      hidePassword: 'Ocultar senha',
       passwordHint: 'Pelo menos 8 caracteres.',
       code: 'Código',
       codeHint: (email) => `Enviamos um código para ${email}.`,

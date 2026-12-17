@@ -358,6 +358,8 @@ export const ja: NotesScreenLabels = {
       email: 'メールアドレス',
       password: 'パスワード',
       newPassword: '新しいパスワード',
+      showPassword: 'パスワードを表示',
+      hidePassword: 'パスワードを非表示',
       passwordHint: '8文字以上。',
       code: 'コード',
       codeHint: (email) => `${email} にコードを送信しました。`,

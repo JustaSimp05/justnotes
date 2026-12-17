@@ -380,6 +380,8 @@ export const ru: NotesScreenLabels = {
       email: 'Электронная почта',
       password: 'Пароль',
       newPassword: 'Новый пароль',
+      showPassword: 'Показать пароль',
+      hidePassword: 'Скрыть пароль',
       passwordHint: 'Не менее 8 символов.',
       code: 'Код',
       codeHint: (email) => `Мы отправили код на ${email}.`,
