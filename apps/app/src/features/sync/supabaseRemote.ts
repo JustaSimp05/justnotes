@@ -22,6 +22,12 @@ export type RpcClient = {
   // Files of pictures. The path is "<user id>/<picture id>".
   upload: (path: string, file: Blob) => Promise<RpcAnswer>
   download: (path: string) => Promise<RpcAnswer>
+  // The ids of the pictures whose files are waiting to be removed (the server limits the list).
+  purgedFiles: () => Promise<RpcAnswer>
+  // Removes files from the storage. A file that is not there is not an error.
+  remove: (paths: string[]) => Promise<RpcAnswer>
+  // Takes pictures off the list of files to remove.
+  clearPurgedFiles: (ids: string[]) => Promise<RpcAnswer>
 }
 
 // What the storage says when the file was already there.
@@ -86,6 +92,17 @@ function readPurge(data: unknown): PurgeResult {
   throw new RemoteError('server', 'The server answered something unexpected')
 }
 
+// Files are removed in groups; this many groups at most per call, so a round always ends.
+const REMOVE_GROUPS = 20
+
+function readIds(data: unknown): string[] {
+  return readRows(data)
+    .map((row) =>
+      typeof row === 'object' && row !== null ? (row as { image_id?: unknown }).image_id : null,
+    )
+    .filter((id): id is string => typeof id === 'string')
+}
+
 export function createSupabaseRemote(client: RpcClient): RemoteStore {
   async function pathOf(id: string): Promise<string> {
     let user: string | null
@@ -129,6 +146,18 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
     async pullImages(afterSeq, limit) {
       const data = await call(() => client.rows('images', afterSeq, limit))
       return readRows(data).map(parseImageRow).filter(present)
+    },
+    async removePurgedFiles() {
+      for (let group = 0; group < REMOVE_GROUPS; group += 1) {
+        const ids = readIds(await call(() => client.purgedFiles()))
+        if (ids.length === 0) return 0
+        const paths = await Promise.all(ids.map(pathOf))
+        await call(() => client.remove(paths))
+        // The list is only cleared after the files are gone, so a failure tries again.
+        await call(() => client.clearPurgedFiles(ids))
+      }
+      // There may be more: the next round goes on.
+      return 1
     },
     async purgeNote(id, deletedAt, purgedAt, device) {
       const data = await call(() =>

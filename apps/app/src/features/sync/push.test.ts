@@ -5,7 +5,7 @@ import { addFolder } from '../folders/operations'
 import { db } from '../notes/db'
 import { addImage } from '../images/operations'
 import { addNote, deleteNote, editNote, purgeNote } from '../notes/operations'
-import { IMAGES_CURSOR_KEY } from './link'
+import { FILES_TO_REMOVE_KEY, IMAGES_CURSOR_KEY } from './link'
 import { listPending } from './pending'
 import { pushPending } from './push'
 import { RemoteError } from './remote'
@@ -294,7 +294,43 @@ describe('pushPending with notes deleted for good', () => {
     await purgeNote(note.id)
     await pushPending(server.remote, device)
     expect(server.images.has(image.id)).toBe(false)
-    expect(server.purgedFiles.has(image.id)).toBe(true)
+    // The file goes too, and there is nothing left to do.
+    expect(server.files.has(image.id)).toBe(false)
+    expect(server.purgedFiles.size).toBe(0)
+    expect(await db.syncState.get(FILES_TO_REMOVE_KEY)).toBeUndefined()
+  })
+
+  it('tries again to remove the files when the connection fails in the middle', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'A' })
+    const image = await addImage({
+      noteId: note.id,
+      blob: { size: 5, type: 'image/png' } as unknown as Blob,
+      width: 1,
+      height: 1,
+    })
+    await pushPending(server.remote, device)
+    await deleteNote(note.id)
+    await pushPending(server.remote, device)
+    await purgeNote(note.id)
+    // The order reaches the server, and the connection is lost when removing the files.
+    server.state.failOnCall = server.state.calls + 2
+    const summary = await pushPending(server.remote, device)
+    expect(summary.stopped).toBe('offline')
+    expect(server.files.has(image.id)).toBe(true)
+    expect((await db.syncState.get(FILES_TO_REMOVE_KEY))?.value).toBe('1')
+    expect(await db.purges.count()).toBe(0)
+
+    await pushPending(server.remote, device)
+    expect(server.files.has(image.id)).toBe(false)
+    expect(await db.syncState.get(FILES_TO_REMOVE_KEY)).toBeUndefined()
+  })
+
+  it('does not ask the server about files when no note was deleted for good', async () => {
+    const server = createFakeRemote()
+    await addNote({ title: 'A' })
+    await pushPending(server.remote, device)
+    expect(server.state.calls).toBe(1)
   })
 
   it('works when the move to the trash never reached the server', async () => {

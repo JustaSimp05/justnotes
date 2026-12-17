@@ -187,3 +187,66 @@ describe('createSupabaseRemote deleting for good', () => {
     expect(await kindOf(createSupabaseRemote(rpc).purgeNote('n1', 1, 2, device))).toBe('offline')
   })
 })
+
+describe('createSupabaseRemote removing the files of deleted pictures', () => {
+  const ok = (data: unknown) => ({ data, error: null, status: 200 })
+
+  function filesClient(lists: unknown[][]) {
+    const purgedFiles = vi.fn(async () => {
+      const next = lists.shift() ?? []
+      return ok(next.map((id) => ({ image_id: id })))
+    })
+    const remove = vi.fn(async () => ok([]))
+    const clearPurgedFiles = vi.fn(async () => ok(null))
+    const userId = vi.fn(async () => 'u1')
+    return { purgedFiles, remove, clearPurgedFiles, userId } as unknown as RpcClient & {
+      purgedFiles: ReturnType<typeof vi.fn>
+      remove: ReturnType<typeof vi.fn>
+      clearPurgedFiles: ReturnType<typeof vi.fn>
+      userId: ReturnType<typeof vi.fn>
+    }
+  }
+
+  it('removes the files of the list with the path of the user, and then clears the list', async () => {
+    const rpc = filesClient([['i1', 'i2'], []])
+    const left = await createSupabaseRemote(rpc).removePurgedFiles()
+    expect(left).toBe(0)
+    expect(rpc.remove).toHaveBeenCalledWith(['u1/i1', 'u1/i2'])
+    expect(rpc.clearPurgedFiles).toHaveBeenCalledWith(['i1', 'i2'])
+  })
+
+  it('does nothing when the list is empty', async () => {
+    const rpc = filesClient([[]])
+    expect(await createSupabaseRemote(rpc).removePurgedFiles()).toBe(0)
+    expect(rpc.remove).not.toHaveBeenCalled()
+    expect(rpc.clearPurgedFiles).not.toHaveBeenCalled()
+  })
+
+  it('goes through several groups of files', async () => {
+    const rpc = filesClient([['i1'], ['i2'], []])
+    await createSupabaseRemote(rpc).removePurgedFiles()
+    expect(rpc.remove).toHaveBeenCalledTimes(2)
+    expect(rpc.clearPurgedFiles).toHaveBeenCalledTimes(2)
+  })
+
+  it('says there is more to do when the list never ends', async () => {
+    const lists = Array.from({ length: 50 }, (_, index) => [`i${index}`])
+    const rpc = filesClient(lists)
+    expect(await createSupabaseRemote(rpc).removePurgedFiles()).toBe(1)
+    expect(rpc.remove.mock.calls.length).toBeLessThanOrEqual(20)
+  })
+
+  it('keeps the list when the files could not be removed', async () => {
+    const rpc = filesClient([['i1']])
+    rpc.remove.mockResolvedValue({ data: null, error: { message: 'down' }, status: 0 })
+    expect(await kindOf(createSupabaseRemote(rpc).removePurgedFiles())).toBe('offline')
+    expect(rpc.clearPurgedFiles).not.toHaveBeenCalled()
+  })
+
+  it('says the user must sign in when nobody is signed in', async () => {
+    const rpc = filesClient([['i1']])
+    rpc.userId.mockResolvedValue(null)
+    expect(await kindOf(createSupabaseRemote(rpc).removePurgedFiles())).toBe('auth')
+    expect(rpc.remove).not.toHaveBeenCalled()
+  })
+})

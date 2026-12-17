@@ -149,6 +149,12 @@ export function createFakeRemote() {
     async pullImages(afterSeq, limit): Promise<RemoteImage[]> {
       return changesAfter(images, afterSeq, limit, parseImageRow)
     },
+    async removePurgedFiles() {
+      check()
+      for (const id of purgedFiles) files.delete(id)
+      purgedFiles.clear()
+      return 0
+    },
     // Follows sync_purge_note.
     async purgeNote(id, deletedAt): Promise<PurgeResult> {
       check()

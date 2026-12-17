@@ -5,7 +5,7 @@ import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
 import { toFolderRow, toImageRow, toNoteRow } from './rows'
 import type { DeviceInfo } from './rows'
-import { IMAGES_CURSOR_KEY } from './link'
+import { FILES_TO_REMOVE_KEY, IMAGES_CURSOR_KEY } from './link'
 import type { PendingChange, PurgeEntry } from './types'
 
 export type PushStop =
@@ -106,8 +106,18 @@ async function sendPurge(remote: RemoteStore, device: DeviceInfo, entry: PurgeEn
       for (const imageId of entry.imageIds) await db.serverRevisions.delete(['image', imageId])
       await db.syncState.put({ key: IMAGES_CURSOR_KEY, value: '0' })
     }
+    if (result.status === 'purged') {
+      await db.syncState.put({ key: FILES_TO_REMOVE_KEY, value: '1' })
+    }
     await db.purges.delete(entry.id)
   })
+}
+
+// Removes the files of the pictures of the notes deleted for good, when the server has some to
+// remove. Until none is left it is tried again on each round.
+async function removeFiles(remote: RemoteStore) {
+  if (!(await db.syncState.get(FILES_TO_REMOVE_KEY))) return
+  if ((await remote.removePurgedFiles()) === 0) await db.syncState.delete(FILES_TO_REMOVE_KEY)
 }
 
 type NoteOrFolderChange = PendingChange & { kind: 'note' | 'folder' }
@@ -167,6 +177,7 @@ export async function pushPending(remote: RemoteStore, device: DeviceInfo): Prom
       await sendPurge(remote, device, entry)
       summary.saved += 1
     }
+    await removeFiles(remote)
   } catch (error) {
     // Nothing is lost: what was not sent is still on the list and goes next time.
     summary.stopped = stopFor(error)
