@@ -404,6 +404,32 @@ export const zh: NotesScreenLabels = {
     banner: (count) => `有冲突的项目：${count}。两个版本都已保留。`,
     editorNotice:
       '这条笔记在另一台设备上被同时修改了。两个版本都会保留，不会丢失任何内容；比较它们的功能将在后续版本推出。',
+    resolve: '解决',
+    dialog: {
+      noteTitle: '解决笔记冲突',
+      folderTitle: '解决文件夹冲突',
+      noteIntro:
+        '这条笔记在两台设备上都被修改过。请比较两个版本并选择如何处理；在你决定之前不会删除任何内容。',
+      folderIntro: '这个文件夹在两台设备上都被修改过。请比较两个版本并选择保留哪一个。',
+      mine: '此版本（本设备）',
+      theirs: (device) => `另一个版本（${device}）`,
+      unknownDevice: '另一台设备',
+      edited: (when) => `编辑于：${when}`,
+      untitled: '无标题',
+      noText: '没有文字',
+      unnamedFolder: '未命名文件夹',
+      deleted: '已删除',
+      keepMine: '保留此版本',
+      keepMineHint: '此版本会同步到账户，另一个版本将被舍弃。',
+      keepTheirs: '保留另一个版本',
+      keepTheirsHint: '此版本会被另一个版本替换。',
+      keepBoth: '两个都保留',
+      keepBothHint: '另一个版本会保存为一条新笔记，此版本保持不变。',
+      copyTitle: (title) => `${title}（副本）`,
+      editHint:
+        '你可以选择并复制任一版本中的文字。要编辑你的版本，请关闭此窗口，在笔记中修改后再点击“解决”。',
+      close: '关闭',
+    },
   },
   noteList: {
     conflict: '有冲突',

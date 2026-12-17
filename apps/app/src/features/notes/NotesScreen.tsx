@@ -29,6 +29,8 @@ import { SettingsButton } from '../settings/SettingsButton'
 import { SettingsWindow } from '../settings/SettingsWindow'
 import type { SettingsLabels } from '../settings/SettingsWindow'
 import { addNote, deleteNote, editNote, moveNoteToFolder } from './operations'
+import { ConflictDialog } from '../sync/ConflictDialog'
+import type { ConflictDialogLabels, ConflictTarget } from '../sync/ConflictDialog'
 import { useConflictIds } from '../sync/useConflicts'
 import { useNotes } from './useNotes'
 
@@ -66,6 +68,8 @@ export type NotesScreenLabels = {
   conflicts: {
     banner: (count: number) => string
     editorNotice: string
+    resolve: string
+    dialog: ConflictDialogLabels
   }
   // Name suggested for the folder that is created when two notes are grouped
   // and the note it is dropped on has no title.
@@ -104,6 +108,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [folderDialog, setFolderDialog] = useState<FolderDialog | null>(null)
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null)
+  const [resolving, setResolving] = useState<ConflictTarget | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
 
   // The sidebar only shows the top-level folders, like the servers of Discord.
@@ -137,9 +142,15 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     : undefined
   const selectedNote = shownNotes?.find((note) => note.id === selectedId)
   // Only what the user can see is counted, so a locked folder does not give itself away.
-  const conflictCount =
-    (shownNotes ?? []).filter((note) => conflictIds.notes.has(note.id)).length +
-    openFolders.filter((folder) => conflictIds.folders.has(folder.id)).length
+  const noteConflicts = (shownNotes ?? []).filter((note) => conflictIds.notes.has(note.id))
+  const folderConflicts = openFolders.filter((folder) => conflictIds.folders.has(folder.id))
+  const conflictCount = noteConflicts.length + folderConflicts.length
+  // What the "resolve" button of the warning opens: the next one that can be seen.
+  const nextConflict: ConflictTarget | null = noteConflicts[0]
+    ? { kind: 'note', id: noteConflicts[0].id }
+    : folderConflicts[0]
+      ? { kind: 'folder', id: folderConflicts[0].id }
+      : null
 
   const creatingFolder = folderDialog?.kind === 'create'
   const renamingFolder = folderDialog?.kind === 'rename' ? folderDialog.folder : null
@@ -246,6 +257,11 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 {labels.conflicts.banner(conflictCount)}
               </p>
             ) : null}
+            {nextConflict ? (
+              <Button variant="secondary" onClick={() => setResolving(nextConflict)}>
+                {labels.conflicts.resolve}
+              </Button>
+            ) : null}
             {visibleNotes ? (
               <NoteSidebarList
                 notes={visibleNotes}
@@ -288,10 +304,19 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           conflictNotice={
             conflictIds.notes.has(selectedNote.id) ? labels.conflicts.editorNotice : undefined
           }
+          resolveLabel={labels.conflicts.resolve}
+          onResolve={() => setResolving({ kind: 'note', id: selectedNote.id })}
         />
       ) : (
         <p className="text-ink-muted">{labels.noNoteSelected}</p>
       )}
+
+      <ConflictDialog
+        target={resolving}
+        onClose={() => setResolving(null)}
+        labels={labels.conflicts.dialog}
+        language={language}
+      />
 
       <Modal
         open={deletingNoteId !== null}

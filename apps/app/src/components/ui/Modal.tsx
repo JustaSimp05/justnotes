@@ -7,9 +7,11 @@ export type ModalProps = {
   title: string
   children?: ReactNode
   footer?: ReactNode
+  // A large window for content that needs room (it is the whole screen on a phone).
+  wide?: boolean
 }
 
-export function Modal({ open, onClose, title, children, footer }: ModalProps) {
+export function Modal({ open, onClose, title, children, footer, wide }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -37,7 +39,9 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
       aria-labelledby={titleId}
       onClick={handleClick}
       onClose={handleNativeClose}
-      className="m-auto w-[calc(100%_-_2rem)] max-w-md rounded-2xl border border-line bg-surface-raised p-0 text-ink shadow-xl backdrop:bg-black/50"
+      className={`m-auto w-[calc(100%_-_2rem)] rounded-2xl ${
+        wide ? 'max-h-[calc(100%_-_2rem)] max-w-4xl overflow-y-auto' : 'max-w-md'
+      } border border-line bg-surface-raised p-0 text-ink shadow-xl backdrop:bg-black/50`}
     >
       {open ? (
         <div className="flex flex-col gap-4 p-6">

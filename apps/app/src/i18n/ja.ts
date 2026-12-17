@@ -418,6 +418,33 @@ export const ja: NotesScreenLabels = {
     banner: (count) => `競合している項目：${count}。両方のバージョンが保存されています。`,
     editorNotice:
       'このノートは別の端末でも同時に変更されました。両方のバージョンが保存されていて、何も失われません。比較する機能は今後のバージョンで追加されます。',
+    resolve: '解決',
+    dialog: {
+      noteTitle: 'ノートの競合を解決',
+      folderTitle: 'フォルダの競合を解決',
+      noteIntro:
+        'このノートは2つの端末で変更されました。2つのバージョンを比べて、どうするか選んでください。あなたが決めるまで何も削除されません。',
+      folderIntro:
+        'このフォルダは2つの端末で変更されました。2つのバージョンを比べて、残す方を選んでください。',
+      mine: 'このバージョン（この端末）',
+      theirs: (device) => `もう一方のバージョン（${device}）`,
+      unknownDevice: '別の端末',
+      edited: (when) => `編集日時：${when}`,
+      untitled: '無題',
+      noText: 'テキストなし',
+      unnamedFolder: '名前のないフォルダ',
+      deleted: '削除済み',
+      keepMine: 'こちらを残す',
+      keepMineHint: 'このバージョンがアカウントに送られ、もう一方は破棄されます。',
+      keepTheirs: 'もう一方を残す',
+      keepTheirsHint: 'このバージョンはもう一方に置き換えられます。',
+      keepBoth: '両方残す',
+      keepBothHint: 'もう一方のバージョンは新しいノートとして保存され、こちらはそのまま残ります。',
+      copyTitle: (title) => `${title}（コピー）`,
+      editHint:
+        'どちらのバージョンのテキストも選択してコピーできます。自分のバージョンを編集するには、このウィンドウを閉じてノートで変更し、もう一度「解決」を押してください。',
+      close: '閉じる',
+    },
   },
   noteList: {
     conflict: '競合中',

@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { conflictLabels } from '../../test/conflictLabels'
 import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
 import { settingsLabels } from '../../test/settingsLabels'
@@ -31,10 +32,7 @@ const labels: NotesScreenLabels = {
   deleteMessage: 'The note will leave your list.',
   confirmDelete: 'Delete',
   cancel: 'Cancel',
-  conflicts: {
-    banner: (count: number) => `Items in conflict: ${count}`,
-    editorNotice: 'Changed on another device',
-  },
+  conflicts: conflictLabels,
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
@@ -413,5 +411,67 @@ describe('NotesScreen with conflicts', () => {
     await db.conflicts.clear()
 
     await waitFor(() => expect(screen.queryByText(/Items in conflict/)).not.toBeInTheDocument())
+  })
+})
+
+describe('NotesScreen resolving conflicts', () => {
+  async function conflicted(title: string, theirTitle: string) {
+    const note = await addNote({ title })
+    await db.conflicts.put({
+      kind: 'note',
+      id: note.id,
+      remote: { ...note, title: theirTitle, updatedAt: note.updatedAt + 1 },
+      remoteRevision: 2,
+      remoteDevice: { id: 'd2', name: 'Android' },
+      detectedAt: 1,
+    })
+    await db.pending.put({
+      kind: 'note',
+      id: note.id,
+      version: 1,
+      queuedAt: 1,
+      held: true,
+    })
+    return note
+  }
+
+  it('opens the window from the warning and closes the conflict when the user decides', async () => {
+    await conflicted('Mine', 'Theirs')
+    const user = userEvent.setup()
+    render(<NotesScreen labels={labels} />)
+
+    await user.click(await screen.findByRole('button', { name: labels.conflicts.resolve }))
+    const dialog = await screen.findByRole('dialog', { name: labels.conflicts.dialog.noteTitle })
+    await user.click(
+      within(dialog).getByRole('button', { name: labels.conflicts.dialog.keepTheirs }),
+    )
+
+    await waitFor(() => expect(screen.queryByText(/Items in conflict/)).not.toBeInTheDocument())
+    expect(await screen.findByRole('button', { name: 'Theirs' })).toBeInTheDocument()
+  })
+
+  it('opens it from the notice of the open note', async () => {
+    await conflicted('Mine', 'Theirs')
+    const user = userEvent.setup()
+    render(<NotesScreen labels={labels} />)
+
+    await user.click(await screen.findByRole('button', { name: /Mine/ }))
+    const notice = await screen.findByText('Changed on another device')
+    await user.click(
+      within(notice.closest('p') as HTMLElement).getByRole('button', {
+        name: labels.conflicts.resolve,
+      }),
+    )
+
+    expect(
+      await screen.findByRole('dialog', { name: labels.conflicts.dialog.noteTitle }),
+    ).toBeInTheDocument()
+  })
+
+  it('has no resolve button when there is nothing to resolve', async () => {
+    await addNote({ title: 'Plain' })
+    render(<NotesScreen labels={labels} />)
+    await screen.findByRole('button', { name: 'Plain' })
+    expect(screen.queryByRole('button', { name: labels.conflicts.resolve })).not.toBeInTheDocument()
   })
 })

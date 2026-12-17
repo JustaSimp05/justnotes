@@ -426,6 +426,33 @@ export const pt: NotesScreenLabels = {
     banner: (count) => `Itens em conflito: ${count}. As duas versões são mantidas.`,
     editorNotice:
       'Esta nota foi alterada em outro dispositivo ao mesmo tempo. As duas versões são mantidas e nada se perde; poder compará-las virá em uma versão futura.',
+    resolve: 'Resolver',
+    dialog: {
+      noteTitle: 'Resolver o conflito da nota',
+      folderTitle: 'Resolver o conflito da pasta',
+      noteIntro:
+        'Esta nota foi alterada em dois dispositivos. Compare as duas versões e escolha o que fazer; nada é apagado até você decidir.',
+      folderIntro:
+        'Esta pasta foi alterada em dois dispositivos. Compare as duas versões e escolha qual manter.',
+      mine: 'Esta versão (este dispositivo)',
+      theirs: (device) => `A outra versão (${device})`,
+      unknownDevice: 'outro dispositivo',
+      edited: (when) => `Editada: ${when}`,
+      untitled: 'Sem título',
+      noText: 'Sem texto',
+      unnamedFolder: 'Pasta sem nome',
+      deleted: 'Apagada',
+      keepMine: 'Ficar com esta',
+      keepMineHint: 'Esta versão vai para a conta e a outra é descartada.',
+      keepTheirs: 'Ficar com a outra',
+      keepTheirsHint: 'Esta versão é substituída pela outra.',
+      keepBoth: 'Manter as duas',
+      keepBothHint: 'A outra versão é salva como uma nota nova e esta continua como está.',
+      copyTitle: (title) => `${title} (cópia)`,
+      editHint:
+        'Você pode selecionar e copiar texto de qualquer uma das versões. Para editar a sua, feche esta janela, altere-a na nota e toque em Resolver de novo.',
+      close: 'Fechar',
+    },
   },
   noteList: {
     conflict: 'Em conflito',

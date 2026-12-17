@@ -429,6 +429,33 @@ export const en: NotesScreenLabels = {
     banner: (count) => `Items in conflict: ${count}. Both versions are kept.`,
     editorNotice:
       'This note was changed on another device at the same time. Both versions are kept and nothing is lost; being able to compare them will come in a later version.',
+    resolve: 'Resolve',
+    dialog: {
+      noteTitle: 'Resolve the note conflict',
+      folderTitle: 'Resolve the folder conflict',
+      noteIntro:
+        'This note was changed on two devices. Compare both versions and choose what to do; nothing is deleted until you decide.',
+      folderIntro:
+        'This folder was changed on two devices. Compare both versions and choose which one to keep.',
+      mine: 'This version (this device)',
+      theirs: (device) => `The other version (${device})`,
+      unknownDevice: 'another device',
+      edited: (when) => `Edited: ${when}`,
+      untitled: 'Untitled',
+      noText: 'No text',
+      unnamedFolder: 'Unnamed folder',
+      deleted: 'Deleted',
+      keepMine: 'Keep this one',
+      keepMineHint: 'This version goes to the account and the other one is discarded.',
+      keepTheirs: 'Keep the other one',
+      keepTheirsHint: 'This version is replaced by the other one.',
+      keepBoth: 'Keep both',
+      keepBothHint: 'The other version is saved as a new note and this one stays as it is.',
+      copyTitle: (title) => `${title} (copy)`,
+      editHint:
+        'You can select and copy text from either version. To edit yours, close this window, change it in the note and press Resolve again.',
+      close: 'Close',
+    },
   },
   noteList: {
     conflict: 'In conflict',

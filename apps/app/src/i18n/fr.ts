@@ -435,6 +435,34 @@ export const fr: NotesScreenLabels = {
     banner: (count) => `Éléments en conflit : ${count}. Les deux versions sont conservées.`,
     editorNotice:
       'Cette note a été modifiée en même temps sur un autre appareil. Les deux versions sont conservées et rien n’est perdu ; pouvoir les comparer viendra dans une prochaine version.',
+    resolve: 'Résoudre',
+    dialog: {
+      noteTitle: 'Résoudre le conflit de la note',
+      folderTitle: 'Résoudre le conflit du dossier',
+      noteIntro:
+        'Cette note a été modifiée sur deux appareils. Comparez les deux versions et choisissez quoi faire ; rien n’est supprimé tant que vous ne l’avez pas décidé.',
+      folderIntro:
+        'Ce dossier a été modifié sur deux appareils. Comparez les deux versions et choisissez laquelle garder.',
+      mine: 'Cette version (cet appareil)',
+      theirs: (device) => `L’autre version (${device})`,
+      unknownDevice: 'un autre appareil',
+      edited: (when) => `Modifiée : ${when}`,
+      untitled: 'Sans titre',
+      noText: 'Aucun texte',
+      unnamedFolder: 'Dossier sans nom',
+      deleted: 'Supprimée',
+      keepMine: 'Garder celle-ci',
+      keepMineHint: 'Cette version est envoyée au compte et l’autre est abandonnée.',
+      keepTheirs: 'Garder l’autre',
+      keepTheirsHint: 'Cette version est remplacée par l’autre.',
+      keepBoth: 'Garder les deux',
+      keepBothHint:
+        'L’autre version est enregistrée comme nouvelle note et celle-ci reste telle quelle.',
+      copyTitle: (title) => `${title} (copie)`,
+      editHint:
+        'Vous pouvez sélectionner et copier le texte de l’une ou l’autre version. Pour modifier la vôtre, fermez cette fenêtre, changez-la dans la note et appuyez de nouveau sur Résoudre.',
+      close: 'Fermer',
+    },
   },
   noteList: {
     conflict: 'En conflit',

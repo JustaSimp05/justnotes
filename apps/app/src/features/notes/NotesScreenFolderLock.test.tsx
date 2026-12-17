@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { conflictLabels } from '../../test/conflictLabels'
 import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
 import { settingsLabels } from '../../test/settingsLabels'
@@ -33,10 +34,7 @@ const labels: NotesScreenLabels = {
   deleteMessage: 'The note will leave your list.',
   confirmDelete: 'Delete',
   cancel: 'Cancel',
-  conflicts: {
-    banner: (count: number) => `Items in conflict: ${count}`,
-    editorNotice: 'Changed on another device',
-  },
+  conflicts: conflictLabels,
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,

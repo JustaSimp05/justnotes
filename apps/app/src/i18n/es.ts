@@ -425,6 +425,33 @@ export const es: NotesScreenLabels = {
     banner: (count) => `Elementos con conflicto: ${count}. Se conservan las dos versiones.`,
     editorNotice:
       'Esta nota se cambió en otro dispositivo a la vez. Se conservan las dos versiones y no se pierde nada; poder compararlas llegará en una próxima versión.',
+    resolve: 'Resolver',
+    dialog: {
+      noteTitle: 'Resolver el conflicto de la nota',
+      folderTitle: 'Resolver el conflicto de la carpeta',
+      noteIntro:
+        'Esta nota se cambió en dos dispositivos. Compara las dos versiones y elige qué hacer; no se borra nada hasta que tú lo decidas.',
+      folderIntro:
+        'Esta carpeta se cambió en dos dispositivos. Compara las dos versiones y elige cuál conservar.',
+      mine: 'Esta versión (este dispositivo)',
+      theirs: (device) => `La otra versión (${device})`,
+      unknownDevice: 'otro dispositivo',
+      edited: (when) => `Editada: ${when}`,
+      untitled: 'Sin título',
+      noText: 'Sin texto',
+      unnamedFolder: 'Carpeta sin nombre',
+      deleted: 'Borrada',
+      keepMine: 'Quedarme con esta',
+      keepMineHint: 'Esta versión pasa a la cuenta y la otra se descarta.',
+      keepTheirs: 'Quedarme con la otra',
+      keepTheirsHint: 'Esta versión se sustituye por la otra.',
+      keepBoth: 'Conservar las dos',
+      keepBothHint: 'La otra versión se guarda como una nota nueva y esta se queda como está.',
+      copyTitle: (title) => `${title} (copia)`,
+      editHint:
+        'Puedes seleccionar y copiar texto de cualquiera de las dos versiones. Para editar la tuya, cierra esta ventana, cámbiala en la nota y vuelve a pulsar Resolver.',
+      close: 'Cerrar',
+    },
   },
   noteList: {
     conflict: 'En conflicto',
