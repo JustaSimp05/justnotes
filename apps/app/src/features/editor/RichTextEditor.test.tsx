@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import 'fake-indexeddb/auto'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
@@ -99,5 +100,78 @@ describe('RichTextEditor', () => {
     renderEditor('one\ntwo')
     expect(screen.getByLabelText('Content')).toHaveTextContent('onetwo')
     expect(screen.getByLabelText('Content').querySelectorAll('p')).toHaveLength(2)
+  })
+})
+
+describe('RichTextEditor with changes that come from outside', () => {
+  function paragraph(value: string) {
+    return serializeContent({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: value }] }],
+    })
+  }
+
+  function mount(content: string) {
+    const onChange = vi.fn()
+    const view = render(
+      <RichTextEditor
+        content={content}
+        onChange={onChange}
+        label="Content"
+        toolbarLabels={toolbarLabels}
+        mathLabels={mathLabels}
+      />,
+    )
+    const again = (next: string) =>
+      view.rerender(
+        <RichTextEditor
+          content={next}
+          onChange={onChange}
+          label="Content"
+          toolbarLabels={toolbarLabels}
+          mathLabels={mathLabels}
+        />,
+      )
+    return { onChange, again }
+  }
+
+  it('shows a new content that came from another place, without writing it back', async () => {
+    const { onChange, again } = mount(paragraph('Old text'))
+    expect(screen.getByLabelText('Content')).toHaveTextContent('Old text')
+
+    again(paragraph('Written on the phone'))
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Content')).toHaveTextContent('Written on the phone'),
+    )
+    expect(screen.getByLabelText('Content')).not.toHaveTextContent('Old text')
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('does not erase what was typed when a late copy of it arrives', async () => {
+    const user = userEvent.setup()
+    const { onChange, again } = mount(paragraph(''))
+    await user.type(screen.getByLabelText('Content'), 'abc')
+    const written = onChange.mock.calls.map((call) => call[0] as string)
+    expect(written.length).toBeGreaterThanOrEqual(3)
+
+    // The note arrives one step behind the editor, as it does while somebody types.
+    again(written[0] ?? '')
+    again(written[1] ?? '')
+
+    expect(screen.getByLabelText('Content')).toHaveTextContent('abc')
+  })
+
+  it('shows a picture that arrives in the content', async () => {
+    const { again } = mount(paragraph('Only text'))
+    again(
+      serializeContent({
+        type: 'doc',
+        content: [{ type: 'image', attrs: { imageId: 'not-here', width: null, caption: '' } }],
+      }),
+    )
+    expect(
+      await screen.findByRole('img', { name: toolbarLabels.image.missing }),
+    ).toBeInTheDocument()
   })
 })

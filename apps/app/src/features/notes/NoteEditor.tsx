@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
+import { createEchoTracker } from '../editor/echoTracker'
 import type { EditorToolbarLabels } from '../editor/EditorToolbar'
 import type { MathLabels } from '../editor/RichTextEditor'
 import { RichTextEditor } from '../editor/RichTextEditor'
@@ -39,14 +40,28 @@ export function NoteEditor({
 }: NoteEditorProps) {
   const [title, setTitle] = useState(note.title)
   const [content, setContent] = useState(note.content)
+  // A note that arrives with something the fields did not write was changed on another device:
+  // the fields follow it, so the next edit does not bring back the old text and overwrite it.
+  const [titleEchoes] = useState(() => createEchoTracker(note.title))
+  const [contentEchoes] = useState(() => createEchoTracker(note.content))
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a change that came from outside
+    if (titleEchoes.isExternal(note.title)) setTitle(note.title)
+  }, [note.title, titleEchoes])
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a change that came from outside
+    if (contentEchoes.isExternal(note.content)) setContent(note.content)
+  }, [note.content, contentEchoes])
 
   function handleTitleChange(value: string) {
     setTitle(value)
+    titleEchoes.wrote(value)
     onChange({ title: value, content })
   }
 
   function handleContentChange(value: string) {
     setContent(value)
+    contentEchoes.wrote(value)
     onChange({ title, content: value })
   }
 
