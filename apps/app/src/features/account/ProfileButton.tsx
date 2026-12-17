@@ -10,20 +10,22 @@ export type ProfileLabels = {
   // The name of the menu it opens.
   menu: string
   settings: string
+  trash: string
   syncNow: string
 }
 
 export type ProfileButtonProps = {
   labels: ProfileLabels
   onOpenSettings: () => void
+  onOpenTrash: () => void
 }
 
 // Only when the app is talking to the account, so "Sync now" has something to do.
 const SYNCABLE = new Set(['idle', 'syncing', 'offline', 'auth', 'error'])
 
 // The picture of the account, at the bottom of the folder column. It opens a small menu with the
-// settings and a quick sync. With no account it shows a generic person.
-export function ProfileButton({ labels, onOpenSettings }: ProfileButtonProps) {
+// settings, the trash and a quick sync. With no account it shows a generic person.
+export function ProfileButton({ labels, onOpenSettings, onOpenTrash }: ProfileButtonProps) {
   const { snapshot: account } = useAccount()
   const { snapshot: sync, engine } = useSync()
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -41,7 +43,10 @@ export function ProfileButton({ labels, onOpenSettings }: ProfileButtonProps) {
     setMenu({ x: rtl ? rect.left - 8 - 192 : rect.right + 8, y: rect.bottom })
   }
 
-  const items: MenuItem[] = [{ id: 'settings', label: labels.settings, onSelect: onOpenSettings }]
+  const items: MenuItem[] = [
+    { id: 'settings', label: labels.settings, onSelect: onOpenSettings },
+    { id: 'trash', label: labels.trash, onSelect: onOpenTrash },
+  ]
   if (email !== null && SYNCABLE.has(sync.status)) {
     items.push({
       id: 'sync-now',

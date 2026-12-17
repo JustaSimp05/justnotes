@@ -7,6 +7,7 @@ import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
 import { profileLabels } from '../../test/profileLabels'
 import { settingsLabels } from '../../test/settingsLabels'
+import { trashLabels } from '../../test/trashLabels'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
 import { addFolder } from '../folders/operations'
 import { getFolder } from '../folders/storage'
@@ -17,7 +18,7 @@ import type { LockStorage } from '../lock/lockStorage'
 import { db } from './db'
 import { NotesScreen } from './NotesScreen'
 import type { NotesScreenLabels } from './NotesScreen'
-import { addNote } from './operations'
+import { addNote, deleteNote } from './operations'
 import { getNote } from './storage'
 
 const labels: NotesScreenLabels = {
@@ -39,6 +40,7 @@ const labels: NotesScreenLabels = {
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
+  trash: trashLabels,
   profile: profileLabels,
   settings: settingsLabels,
   rail: {
@@ -119,6 +121,30 @@ async function typePin(pin: string) {
 beforeEach(async () => {
   await db.notes.clear()
   await db.table('folders').clear()
+})
+
+describe('NotesScreen trash with a folder that has a PIN', () => {
+  it('does not show the title of a deleted note of a locked folder', async () => {
+    const user = userEvent.setup()
+    const storage = memoryStorage()
+    const options = { iterations: 1000 }
+    const secret = await addFolder({ name: 'Secret' })
+    await createFolderLockStore(storage, options).setPin(secret.id, '4821')
+    const store = createFolderLockStore(storage, options)
+    const diary = await addNote({ title: 'Diary', folderId: secret.id })
+    await addNote({ title: 'Loose' })
+    await deleteNote(diary.id)
+    render(
+      <FolderLockProvider store={store}>
+        <NotesScreen labels={labels} />
+      </FolderLockProvider>,
+    )
+    await screen.findByRole('button', { name: 'Loose' })
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    expect(within(trash).queryByText('Diary')).not.toBeInTheDocument()
+  })
 })
 
 describe('NotesScreen with a folder that has a PIN', () => {

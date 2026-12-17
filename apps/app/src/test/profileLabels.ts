@@ -5,5 +5,6 @@ export const profileLabels: ProfileLabels = {
   open: 'Profile and account',
   menu: 'Profile menu',
   settings: 'Settings',
+  trash: 'Trash',
   syncNow: 'Sync now',
 }
