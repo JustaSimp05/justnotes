@@ -60,7 +60,7 @@ const labels: NotesScreenLabels = {
     lockNow: 'Lock now',
     locked: 'Locked',
     conflict: 'In conflict',
-    colors: { red: 'Red' },
+    changeColor: 'Change color',
   },
   noteList: {
     untitled: 'Untitled',
@@ -82,6 +82,8 @@ const labels: NotesScreenLabels = {
     save: 'Save',
     deleteTitle: 'Delete folder?',
     deleteConfirm: 'Delete',
+    colorTitle: 'Folder color',
+    colorDone: 'Done',
     deleteMessage: (folder, contents) =>
       `${folder.name} has ${contents.notes} notes and ${contents.subfolders} folders.`,
   },

@@ -148,16 +148,7 @@ export const fr: NotesScreenLabels = {
     removePin: 'Supprimer le code PIN',
     lockNow: 'Verrouiller maintenant',
     locked: 'Verrouillé',
-    colors: {
-      red: 'Rouge',
-      orange: 'Orange',
-      green: 'Vert',
-      teal: 'Turquoise',
-      blue: 'Bleu',
-      violet: 'Violet',
-      pink: 'Rose',
-      gray: 'Gris',
-    },
+    changeColor: 'Changer la couleur',
   },
   lock: {
     title: 'JustNotes est verrouillé',
@@ -532,5 +523,7 @@ export const fr: NotesScreenLabels = {
     deleteTitle: 'Supprimer ce dossier\u00a0?',
     deleteConfirm: 'Supprimer',
     deleteMessage: folderDeleteMessage,
+    colorTitle: 'Couleur du dossier',
+    colorDone: 'Terminé',
   },
 }

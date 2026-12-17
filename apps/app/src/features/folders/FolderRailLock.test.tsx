@@ -18,7 +18,7 @@ const labels: FolderRailLabels = {
   lockNow: 'Lock now',
   locked: 'Locked',
   conflict: 'In conflict',
-  colors: {},
+  changeColor: 'Change color',
 }
 
 function makeFolder(id: string, name: string): Folder {

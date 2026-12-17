@@ -1,3 +1,4 @@
+import { isHexColor } from '../colors/colors'
 import type { Folder } from './types'
 
 export type FolderColor = {
@@ -7,6 +8,8 @@ export type FolderColor = {
 
 const GRAY: FolderColor = { key: 'gray', hex: '#6b7280' }
 
+// The colors a folder gets by itself when none was chosen, and the names that the folders had
+// before the user could choose any color (those are still read, and shown as the same color).
 // Yellow is left out on purpose: it is reserved for sync conflicts.
 export const FOLDER_COLORS: FolderColor[] = [
   { key: 'red', hex: '#dc2626' },
@@ -27,8 +30,10 @@ function hashText(text: string): number {
   return hash
 }
 
-// The chosen color, or a stable one picked from the folder id when none was chosen.
+// The chosen color (any hex, or one of the old names), or a stable one picked from the folder id
+// when none was chosen. For a hex the key is the hex itself.
 export function getFolderColor(folder: Pick<Folder, 'id' | 'color'>): FolderColor {
+  if (isHexColor(folder.color)) return { key: folder.color, hex: folder.color }
   const chosen = FOLDER_COLORS.find((option) => option.key === folder.color)
   if (chosen) return chosen
   return FOLDER_COLORS[hashText(folder.id) % FOLDER_COLORS.length] ?? GRAY

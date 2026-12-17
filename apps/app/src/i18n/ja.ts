@@ -141,16 +141,7 @@ export const ja: NotesScreenLabels = {
     removePin: 'PIN を削除',
     lockNow: '今すぐロック',
     locked: 'ロック中',
-    colors: {
-      red: '赤',
-      orange: 'オレンジ',
-      green: '緑',
-      teal: 'ターコイズ',
-      blue: '青',
-      violet: '紫',
-      pink: 'ピンク',
-      gray: 'グレー',
-    },
+    changeColor: '色を変更',
   },
   lock: {
     title: 'JustNotes はロックされています',
@@ -513,5 +504,7 @@ export const ja: NotesScreenLabels = {
     deleteTitle: 'このフォルダを削除しますか？',
     deleteConfirm: '削除',
     deleteMessage: folderDeleteMessage,
+    colorTitle: 'フォルダーの色',
+    colorDone: '完了',
   },
 }

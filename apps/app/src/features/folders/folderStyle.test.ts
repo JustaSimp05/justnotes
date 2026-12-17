@@ -56,3 +56,22 @@ describe('getFolderInitial', () => {
     expect(getFolderInitial('   ')).toBe('•')
   })
 })
+
+describe('getFolderColor with any color', () => {
+  it('uses a hex as it is, with the hex as its key', () => {
+    expect(getFolderColor({ id: 'a', color: '#c580bb' })).toEqual({
+      key: '#c580bb',
+      hex: '#c580bb',
+    })
+  })
+
+  it('does not take a hex that is not in the form that is stored', () => {
+    const automatic = getFolderColor({ id: 'a' })
+    expect(getFolderColor({ id: 'a', color: '#ABC' })).toEqual(automatic)
+    expect(getFolderColor({ id: 'a', color: 'c580bb' })).toEqual(automatic)
+  })
+
+  it('still understands the names of the colors that folders had before', () => {
+    expect(getFolderColor({ id: 'a', color: 'blue' })).toEqual({ key: 'blue', hex: '#2563eb' })
+  })
+})

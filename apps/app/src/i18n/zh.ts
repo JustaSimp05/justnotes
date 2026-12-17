@@ -140,16 +140,7 @@ export const zh: NotesScreenLabels = {
     removePin: '移除 PIN 码',
     lockNow: '立即锁定',
     locked: '已锁定',
-    colors: {
-      red: '红色',
-      orange: '橙色',
-      green: '绿色',
-      teal: '青色',
-      blue: '蓝色',
-      violet: '紫色',
-      pink: '粉色',
-      gray: '灰色',
-    },
+    changeColor: '更改颜色',
   },
   lock: {
     title: 'JustNotes 已锁定',
@@ -497,5 +488,7 @@ export const zh: NotesScreenLabels = {
     deleteTitle: '删除此文件夹？',
     deleteConfirm: '删除',
     deleteMessage: folderDeleteMessage,
+    colorTitle: '文件夹颜色',
+    colorDone: '完成',
   },
 }

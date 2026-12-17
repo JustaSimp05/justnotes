@@ -195,3 +195,39 @@ describe('database version 8', () => {
     await upgraded.delete()
   })
 })
+
+describe('database version 9', () => {
+  it('changes the name of the color of a folder into its hex and keeps the rest', async () => {
+    const legacy = new Dexie('legacy-folder-colors')
+    legacy.version(8).stores({
+      notes: 'id, updatedAt',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+      serverRevisions: '[kind+id]',
+      conflicts: '[kind+id]',
+      purges: 'id',
+    })
+    const base = { parentId: null, createdAt: 1000, updatedAt: 1000, deletedAt: null }
+    await legacy.table('folders').bulkPut([
+      { id: 'a', name: 'Red one', color: 'red', ...base },
+      { id: 'b', name: 'Blue one', color: 'blue', ...base },
+      { id: 'c', name: 'Gray one', color: 'gray', ...base },
+      { id: 'd', name: 'No color', ...base },
+      { id: 'e', name: 'Odd', color: 'mauve', ...base },
+      { id: 'f', name: 'Already', color: '#c580bb', ...base },
+    ])
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-folder-colors')
+    expect((await upgraded.folders.get('a'))?.color).toBe('#dc2626')
+    expect((await upgraded.folders.get('b'))?.color).toBe('#2563eb')
+    expect((await upgraded.folders.get('c'))?.color).toBe('#6b7280')
+    expect(await upgraded.folders.get('d')).toEqual({ id: 'd', name: 'No color', ...base })
+    expect((await upgraded.folders.get('e'))?.color).toBe('mauve')
+    expect((await upgraded.folders.get('f'))?.color).toBe('#c580bb')
+    expect((await upgraded.folders.get('a'))?.name).toBe('Red one')
+    await upgraded.delete()
+  })
+})

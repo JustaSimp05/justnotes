@@ -141,16 +141,7 @@ export const hi: NotesScreenLabels = {
     removePin: 'PIN हटाएँ',
     lockNow: 'अभी लॉक करें',
     locked: 'लॉक है',
-    colors: {
-      red: 'लाल',
-      orange: 'नारंगी',
-      green: 'हरा',
-      teal: 'फ़िरोज़ी',
-      blue: 'नीला',
-      violet: 'बैंगनी',
-      pink: 'गुलाबी',
-      gray: 'स्लेटी',
-    },
+    changeColor: 'रंग बदलें',
   },
   lock: {
     title: 'JustNotes लॉक है',
@@ -507,5 +498,7 @@ export const hi: NotesScreenLabels = {
     deleteTitle: 'यह फ़ोल्डर हटाएँ?',
     deleteConfirm: 'हटाएँ',
     deleteMessage: folderDeleteMessage,
+    colorTitle: 'फ़ोल्डर का रंग',
+    colorDone: 'हो गया',
   },
 }

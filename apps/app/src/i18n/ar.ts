@@ -170,16 +170,7 @@ export const ar: NotesScreenLabels = {
     removePin: 'إزالة رمز PIN',
     lockNow: 'اقفل الآن',
     locked: 'مقفل',
-    colors: {
-      red: 'أحمر',
-      orange: 'برتقالي',
-      green: 'أخضر',
-      teal: 'فيروزي',
-      blue: 'أزرق',
-      violet: 'بنفسجي',
-      pink: 'وردي',
-      gray: 'رمادي',
-    },
+    changeColor: 'تغيير اللون',
   },
   lock: {
     title: 'JustNotes مقفل',
@@ -534,5 +525,7 @@ export const ar: NotesScreenLabels = {
     deleteTitle: 'حذف هذا المجلد؟',
     deleteConfirm: 'حذف',
     deleteMessage: folderDeleteMessage,
+    colorTitle: 'لون المجلد',
+    colorDone: 'تم',
   },
 }

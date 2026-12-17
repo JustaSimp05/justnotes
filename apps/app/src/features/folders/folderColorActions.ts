@@ -1,4 +1,4 @@
-import { FOLDER_COLORS } from './folderStyle'
+import { normalizeHex } from '../colors/colors'
 import { getFolder, saveFolder } from './storage'
 import type { Folder } from './types'
 
@@ -7,10 +7,12 @@ export async function changeFolderColor(
   color: string,
   now: number = Date.now(),
 ): Promise<Folder | undefined> {
-  if (!FOLDER_COLORS.some((option) => option.key === color)) return undefined
+  // Any color is accepted, written as hex, and it is saved in the same way: "#rrggbb".
+  const hex = normalizeHex(color)
+  if (hex === null) return undefined
   const folder = await getFolder(id)
   if (!folder || folder.deletedAt !== null) return undefined
-  const updated = { ...folder, color, updatedAt: now }
+  const updated = { ...folder, color: hex, updatedAt: now }
   await saveFolder(updated)
   return updated
 }
