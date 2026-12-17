@@ -120,15 +120,40 @@ export const settingsLabels: SettingsLabels = {
   },
   account: {
     title: 'Account',
-    description: 'Sign in to be able to sync your notes between devices later.',
+    description: 'Sign in to sync your notes between your devices.',
     offlineNotice:
       'You do not need an account to use the app: everything works without internet. The account will only be for syncing.',
     signedInAs: (email) => `Signed in as ${email}`,
-    signedInNotice: 'Your notes are still stored only on this device. Syncing will come later.',
+    signedInNotice:
+      'Your notes are saved on this device first and work without internet. With your account they sync with your other devices.',
     signOut: 'Sign out',
     deviceName: 'Name of this device',
     deviceNameHint: 'Shown if a note has a conflict between devices.',
     deviceNameSave: 'Save name',
+    sync: {
+      title: 'Sync',
+      syncNow: 'Sync now',
+      status: {
+        idle: 'Up to date',
+        syncing: 'Syncing…',
+        offline: 'No connection. It will sync by itself when it is back.',
+        auth: 'Your session is no longer valid. Sign out and sign in again.',
+        error: 'Could not sync. It will try again by itself.',
+      },
+      lastSync: (time) => `Last sync: ${time}`,
+      held: (count) => `Notes or folders with a conflict: ${count}`,
+      heldHint:
+        'They were changed on two devices. Both versions are kept and nothing is lost; being able to resolve them will come in a later version.',
+      choose: {
+        title: 'This device has notes from another account',
+        description: (email) =>
+          `Do you want to upload the notes of this device to ${email}? If not, they stay only here and sync is paused.`,
+        accept: 'Upload the notes to this account',
+        decline: 'Do not upload them',
+      },
+      declinedHint: (email) =>
+        `Sync is paused: the notes of this device are not uploaded to ${email}.`,
+    },
     modes: {
       signIn: 'Sign in',
       signUp: 'Create account',

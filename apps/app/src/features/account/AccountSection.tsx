@@ -4,6 +4,8 @@ import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { cleanDeviceName, MAX_DEVICE_NAME_LENGTH, setDeviceName } from '../sync/device'
 import { useDeviceName } from '../sync/useDeviceName'
+import { SyncPanel } from '../sync/SyncPanel'
+import type { SyncLabels } from '../sync/SyncPanel'
 import { useAccount } from './useAccount'
 import { MAX_CODE_LENGTH } from './validate'
 import type { AccountError } from './types'
@@ -17,6 +19,7 @@ export type AccountLabels = {
   // What the account does for now.
   signedInNotice: string
   signOut: string
+  sync: SyncLabels
   // The name of this device, shown when a note has a conflict between devices.
   deviceName: string
   deviceNameHint: string
@@ -108,6 +111,7 @@ function SignedIn({ labels }: { labels: AccountLabels }) {
     <div className="flex flex-col gap-3">
       <p className="text-sm font-medium break-all">{labels.signedInAs(snapshot.email ?? '')}</p>
       <p className="text-sm text-ink-muted">{labels.signedInNotice}</p>
+      <SyncPanel labels={labels.sync} email={snapshot.email ?? ''} />
       <DeviceNameForm labels={labels} />
       <div>
         <Button

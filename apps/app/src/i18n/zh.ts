@@ -302,14 +302,38 @@ export const zh: NotesScreenLabels = {
     },
     account: {
       title: '账户',
-      description: '登录后，以后可以在多台设备之间同步笔记。',
+      description: '登录后即可在你的多台设备之间同步笔记。',
       offlineNotice: '使用本应用不需要账户：一切都可以离线使用。账户只用于同步。',
       signedInAs: (email) => `已登录：${email}`,
-      signedInNotice: '你的笔记仍然只保存在这台设备上。同步功能将在以后推出。',
+      signedInNotice:
+        '笔记会先保存在此设备上，无需联网即可使用。登录账户后，它们会与你的其他设备同步。',
       signOut: '退出登录',
       deviceName: '此设备的名称',
       deviceNameHint: '当笔记在设备之间发生冲突时会显示。',
       deviceNameSave: '保存名称',
+      sync: {
+        title: '同步',
+        syncNow: '立即同步',
+        status: {
+          idle: '已是最新',
+          syncing: '正在同步…',
+          offline: '没有网络连接。恢复后会自动同步。',
+          auth: '你的登录已失效。请退出后重新登录。',
+          error: '同步失败。稍后会自动重试。',
+        },
+        lastSync: (time) => `上次同步：${time}`,
+        held: (count) => `有冲突的笔记或文件夹：${count}`,
+        heldHint:
+          '它们在两台设备上都被修改过。两个版本都会保留，不会丢失任何内容；解决冲突的功能将在后续版本推出。',
+        choose: {
+          title: '此设备上有来自其他账户的笔记',
+          description: (email) =>
+            `要将此设备上的笔记上传到 ${email} 吗？如果不上传，它们只会保留在这里，同步将暂停。`,
+          accept: '将笔记上传到此账户',
+          decline: '不上传',
+        },
+        declinedHint: (email) => `同步已暂停：此设备上的笔记不会上传到 ${email}。`,
+      },
       modes: {
         signIn: '登录',
         signUp: '创建账户',

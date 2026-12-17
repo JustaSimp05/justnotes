@@ -321,16 +321,40 @@ export const pt: NotesScreenLabels = {
     },
     account: {
       title: 'Conta',
-      description: 'Entre para poder sincronizar suas notas entre dispositivos mais tarde.',
+      description: 'Entre para sincronizar suas notas entre seus dispositivos.',
       offlineNotice:
         'Você não precisa de uma conta para usar o aplicativo: tudo funciona sem internet. A conta servirá apenas para sincronizar.',
       signedInAs: (email) => `Você entrou como ${email}`,
       signedInNotice:
-        'Suas notas continuam guardadas apenas neste dispositivo. A sincronização virá mais tarde.',
+        'Suas notas são salvas primeiro neste dispositivo e funcionam sem internet. Com sua conta, elas são sincronizadas com seus outros dispositivos.',
       signOut: 'Sair',
       deviceName: 'Nome deste dispositivo',
       deviceNameHint: 'Aparece se uma nota entrar em conflito entre dispositivos.',
       deviceNameSave: 'Salvar nome',
+      sync: {
+        title: 'Sincronização',
+        syncNow: 'Sincronizar agora',
+        status: {
+          idle: 'Em dia',
+          syncing: 'Sincronizando…',
+          offline: 'Sem conexão. Vai sincronizar sozinho quando voltar.',
+          auth: 'Sua sessão não é mais válida. Saia e entre de novo.',
+          error: 'Não foi possível sincronizar. Vai tentar de novo sozinho.',
+        },
+        lastSync: (time) => `Última sincronização: ${time}`,
+        held: (count) => `Notas ou pastas com conflito: ${count}`,
+        heldHint:
+          'Foram alteradas em dois dispositivos. As duas versões são mantidas e nada se perde; poder resolvê-las virá em uma versão futura.',
+        choose: {
+          title: 'Este dispositivo tem notas de outra conta',
+          description: (email) =>
+            `Quer enviar as notas deste dispositivo para ${email}? Se não, elas ficam só aqui e a sincronização fica em pausa.`,
+          accept: 'Enviar as notas para esta conta',
+          decline: 'Não enviar',
+        },
+        declinedHint: (email) =>
+          `Sincronização em pausa: as notas deste dispositivo não são enviadas para ${email}.`,
+      },
       modes: {
         signIn: 'Entrar',
         signUp: 'Criar conta',
