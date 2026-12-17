@@ -11,6 +11,7 @@ const DECLINED_KEY = 'declinedAccount'
 // Where this device got to in the changes of each table of the account.
 export const NOTES_CURSOR_KEY = 'cursor.notes'
 export const FOLDERS_CURSOR_KEY = 'cursor.folders'
+export const IMAGES_CURSOR_KEY = 'cursor.images'
 
 export type LinkGate =
   // This device is already linked to this account: changes go and come as usual.
@@ -43,6 +44,9 @@ async function enqueueEverything(now: number): Promise<void> {
   for (const id of await db.folders.toCollection().primaryKeys()) {
     await recordChange('folder', id, now)
   }
+  for (const id of await db.images.toCollection().primaryKeys()) {
+    await recordChange('image', id, now)
+  }
 }
 
 // Links this device to the account and sends everything that is here. Nothing is deleted: the
@@ -52,13 +56,13 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
   const account = accountKey(email)
   await db.transaction(
     'rw',
-    [db.notes, db.folders, db.pending, db.serverRevisions, db.syncState, db.conflicts],
+    [db.notes, db.folders, db.images, db.pending, db.serverRevisions, db.syncState, db.conflicts],
     async () => {
       const linked = await db.syncState.get(LINKED_KEY)
       if (linked?.value === account) return
       // What this device knew of the server belonged to the other account.
       await db.serverRevisions.clear()
-      await db.syncState.bulkDelete([NOTES_CURSOR_KEY, FOLDERS_CURSOR_KEY])
+      await db.syncState.bulkDelete([NOTES_CURSOR_KEY, FOLDERS_CURSOR_KEY, IMAGES_CURSOR_KEY])
       await db.pending.clear()
       // The versions kept for conflicts belonged to the other account too.
       await db.conflicts.clear()

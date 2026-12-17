@@ -1,10 +1,8 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { createFakeRemote } from '../../test/fakeRemote'
 import { db } from '../notes/db'
 import { addNote, deleteNote } from '../notes/operations'
 import { listPending } from '../sync/pending'
-import { pushPending } from '../sync/push'
 import { addImage, deleteImage, undeleteImage } from './operations'
 
 const blob = new Blob(['x'], { type: 'image/png' })
@@ -49,17 +47,5 @@ describe('pictures in the list of changes to send', () => {
   it('does not write down anything when the picture was not saved', async () => {
     expect(await deleteImage('missing')).toBeUndefined()
     expect(await imageChanges()).toEqual([])
-  })
-
-  it('keeps them waiting while pictures cannot be sent yet, and sends the rest', async () => {
-    const server = createFakeRemote()
-    const note = await addNote({ title: 'Note' })
-    const image = await addImage({ noteId: note.id, blob, width: 2, height: 2 })
-
-    const summary = await pushPending(server.remote, { id: 'device-1', name: 'Windows' })
-
-    expect(summary).toEqual({ saved: 1, conflicts: 0, stopped: null })
-    expect(server.notes.has(note.id)).toBe(true)
-    expect(await imageChanges()).toEqual([expect.objectContaining({ id: image.id })])
   })
 })
