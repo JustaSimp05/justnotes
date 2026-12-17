@@ -298,6 +298,7 @@ export const en: NotesScreenLabels = {
       security: 'Security',
       language: 'Language',
       shortcuts: 'Keyboard shortcuts',
+      versions: 'What’s new',
       about: 'About',
     },
     appearance: {
@@ -485,6 +486,23 @@ export const en: NotesScreenLabels = {
       title: 'Language',
       description: 'The language of the whole app.',
       system: 'Like the device',
+    },
+    versions: {
+      whatsNewTitle: (version) => `What’s new in ${version}`,
+      close: 'Got it',
+      historyHint: 'What changed in each version this device has run, newest first.',
+      noNotes: 'There are no notes for this version.',
+      current: 'Current',
+      installedOn: (date) => `Installed on ${date}`,
+      groups: {
+        added: 'Added',
+        changed: 'Changed',
+        fixed: 'Fixed',
+        removed: 'Removed',
+        deprecated: 'Deprecated',
+        security: 'Security',
+        notes: 'Notes',
+      },
     },
     about: {
       name: 'JustNotes',

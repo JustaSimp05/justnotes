@@ -17,6 +17,8 @@ import type { LanguageLabels } from './LanguageSection'
 import type { AppearanceLabels } from './AppearanceSection'
 import { ShortcutsSection } from './ShortcutsSection'
 import type { ShortcutsLabels } from './ShortcutsSection'
+import { VersionsSection } from '../updates/VersionsSection'
+import type { VersionsLabels } from '../updates/WhatsNew'
 import { useIsDesktop } from './useIsDesktop'
 
 // The sections of the window, in the order of the list.
@@ -28,6 +30,7 @@ export type SettingsSectionId =
   | 'security'
   | 'language'
   | 'shortcuts'
+  | 'versions'
   | 'about'
 const SECTIONS: SettingsSectionId[] = [
   'appearance',
@@ -37,6 +40,7 @@ const SECTIONS: SettingsSectionId[] = [
   'security',
   'language',
   'shortcuts',
+  'versions',
   'about',
 ]
 
@@ -59,6 +63,7 @@ export type SettingsLabels = {
   security: SecurityLabels
   language: LanguageLabels
   shortcuts: ShortcutsLabels
+  versions: VersionsLabels
   about: AboutLabels
 }
 
@@ -84,6 +89,8 @@ function SectionContent({ id, labels }: { id: SettingsSectionId; labels: Setting
       return <LanguageSection labels={labels.language} />
     case 'shortcuts':
       return <ShortcutsSection labels={labels.shortcuts} />
+    case 'versions':
+      return <VersionsSection labels={labels.versions} />
     case 'about':
       return <AboutSection labels={labels.about} version={APP_VERSION} />
   }

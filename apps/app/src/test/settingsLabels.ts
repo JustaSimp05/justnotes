@@ -15,6 +15,7 @@ export const settingsLabels: SettingsLabels = {
     security: 'Security',
     language: 'Language',
     shortcuts: 'Keyboard shortcuts',
+    versions: 'What’s new',
     about: 'About',
   },
   appearance: {
@@ -196,6 +197,15 @@ export const settingsLabels: SettingsLabels = {
     title: 'Language',
     description: 'The language of the app.',
     system: 'Like the device',
+  },
+  versions: {
+    whatsNewTitle: (version) => `What’s new in ${version}`,
+    close: 'Got it',
+    historyHint: 'What changed in each version.',
+    noNotes: 'There are no notes for this version.',
+    current: 'Current',
+    installedOn: (date) => `Installed on ${date}`,
+    groups: { added: 'Added', changed: 'Changed', fixed: 'Fixed' },
   },
   about: {
     name: 'JustNotes',

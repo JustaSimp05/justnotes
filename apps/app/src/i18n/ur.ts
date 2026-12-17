@@ -291,6 +291,7 @@ export const ur: NotesScreenLabels = {
       security: 'سیکیورٹی',
       language: 'زبان',
       shortcuts: 'کی بورڈ شارٹ کٹس',
+      versions: 'نیا کیا ہے',
       about: 'ایپ کے بارے میں',
     },
     appearance: {
@@ -475,6 +476,23 @@ export const ur: NotesScreenLabels = {
       title: 'زبان',
       description: 'پوری ایپ کی زبان۔',
       system: 'ڈیوائس کے مطابق',
+    },
+    versions: {
+      whatsNewTitle: (version) => `ورژن ${version} میں نیا کیا ہے`,
+      close: 'سمجھ گیا',
+      historyHint: 'اس ڈیوائس پر چلنے والے ہر ورژن میں کیا بدلا، نئے سے پرانے کی ترتیب میں۔',
+      noNotes: 'اس ورژن کے لیے کوئی نوٹ نہیں ہے۔',
+      current: 'موجودہ',
+      installedOn: (date) => `${date} کو انسٹال ہوا`,
+      groups: {
+        added: 'شامل کیا گیا',
+        changed: 'تبدیل کیا گیا',
+        fixed: 'درست کیا گیا',
+        removed: 'ہٹایا گیا',
+        deprecated: 'متروک',
+        security: 'سیکیورٹی',
+        notes: 'نوٹس',
+      },
     },
     about: {
       name: 'JustNotes',

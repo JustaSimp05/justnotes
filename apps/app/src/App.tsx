@@ -5,6 +5,7 @@ import { useApplyAppearance, useLanguage } from './features/settings/useSettings
 import { ConflictColor } from './features/sync/ConflictColor'
 import { SyncRunner } from './features/sync/SyncRunner'
 import { TrashSweeper } from './features/trash/TrashSweeper'
+import { WhatsNew } from './features/updates/WhatsNew'
 
 export default function App() {
   useApplyAppearance()
@@ -14,6 +15,7 @@ export default function App() {
       <SyncRunner />
       <ConflictColor />
       <TrashSweeper />
+      <WhatsNew labels={labels.settings.versions} />
       <NotesScreen labels={labels} />
     </AppLockGate>
   )

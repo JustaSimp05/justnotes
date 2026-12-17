@@ -1,0 +1,48 @@
+import { useEffect } from 'react'
+import { Button } from '../../components/ui/Button'
+import { Modal } from '../../components/ui/Modal'
+import { APP_VERSION } from '../../appVersion'
+import { notesFor } from './changelog'
+import { BUNDLED_RELEASES } from './changelogSource'
+import { markAnnounced, registerCurrentVersion } from './operations'
+import { ReleaseNotesView } from './ReleaseNotesView'
+import type { ReleaseNotesLabels } from './ReleaseNotesView'
+import { useVersionHistory } from './useVersionHistory'
+
+export type VersionsLabels = ReleaseNotesLabels & {
+  whatsNewTitle: (version: string) => string
+  close: string
+  // Under the title of the list of versions in the settings.
+  historyHint: string
+  current: string
+  installedOn: (date: string) => string
+}
+
+// Writes down the version that is running and, the first time after an update, tells the user what
+// is new in it. Shows nothing on a fresh install. Put it once, inside the app.
+export function WhatsNew({
+  labels,
+  version = APP_VERSION,
+}: {
+  labels: VersionsLabels
+  version?: string
+}) {
+  const history = useVersionHistory()
+
+  useEffect(() => {
+    void registerCurrentVersion(version, notesFor(BUNDLED_RELEASES, version))
+  }, [version])
+
+  const pending = history?.find((entry) => entry.version === version && !entry.announced)
+
+  return (
+    <Modal
+      open={pending !== undefined}
+      onClose={() => void markAnnounced(version)}
+      title={labels.whatsNewTitle(version)}
+      footer={<Button onClick={() => void markAnnounced(version)}>{labels.close}</Button>}
+    >
+      <ReleaseNotesView notes={pending?.notes ?? null} labels={labels} />
+    </Modal>
+  )
+}

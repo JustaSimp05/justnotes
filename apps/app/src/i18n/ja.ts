@@ -290,6 +290,7 @@ export const ja: NotesScreenLabels = {
       security: 'セキュリティ',
       language: '言語',
       shortcuts: 'キーボードショートカット',
+      versions: '新機能',
       about: 'このアプリについて',
     },
     appearance: {
@@ -471,6 +472,23 @@ export const ja: NotesScreenLabels = {
       title: '言語',
       description: 'アプリ全体の言語。',
       system: 'デバイスに合わせる',
+    },
+    versions: {
+      whatsNewTitle: (version) => `バージョン ${version} の新機能`,
+      close: 'わかりました',
+      historyHint: 'この端末で使ったバージョンごとの変更内容です。新しい順に表示します。',
+      noNotes: 'このバージョンの説明はありません。',
+      current: '現在',
+      installedOn: (date) => `${date} にインストール`,
+      groups: {
+        added: '追加',
+        changed: '変更',
+        fixed: '修正',
+        removed: '削除',
+        deprecated: '非推奨',
+        security: 'セキュリティ',
+        notes: '備考',
+      },
     },
     about: {
       name: 'JustNotes',

@@ -319,6 +319,7 @@ export const ar: NotesScreenLabels = {
       security: 'الأمان',
       language: 'اللغة',
       shortcuts: 'اختصارات لوحة المفاتيح',
+      versions: 'الجديد',
       about: 'حول التطبيق',
     },
     appearance: {
@@ -494,6 +495,23 @@ export const ar: NotesScreenLabels = {
       title: 'اللغة',
       description: 'لغة التطبيق بالكامل.',
       system: 'مثل الجهاز',
+    },
+    versions: {
+      whatsNewTitle: (version) => `الجديد في الإصدار ${version}`,
+      close: 'حسنًا',
+      historyHint: 'ما الذي تغيّر في كل إصدار شُغّل على هذا الجهاز، من الأحدث إلى الأقدم.',
+      noNotes: 'لا توجد ملاحظات لهذا الإصدار.',
+      current: 'الحالي',
+      installedOn: (date) => `ثُبّت في ${date}`,
+      groups: {
+        added: 'إضافات',
+        changed: 'تغييرات',
+        fixed: 'إصلاحات',
+        removed: 'إزالات',
+        deprecated: 'مهمل',
+        security: 'الأمان',
+        notes: 'ملاحظات',
+      },
     },
     about: {
       name: 'JustNotes',

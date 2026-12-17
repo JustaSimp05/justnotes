@@ -290,6 +290,7 @@ export const hi: NotesScreenLabels = {
       security: 'सुरक्षा',
       language: 'भाषा',
       shortcuts: 'कीबोर्ड शॉर्टकट',
+      versions: 'नया क्या है',
       about: 'इसके बारे में',
     },
     appearance: {
@@ -467,6 +468,23 @@ export const hi: NotesScreenLabels = {
       title: 'भाषा',
       description: 'पूरे ऐप की भाषा।',
       system: 'डिवाइस के अनुसार',
+    },
+    versions: {
+      whatsNewTitle: (version) => `संस्करण ${version} में नया क्या है`,
+      close: 'समझ गया',
+      historyHint: 'इस डिवाइस पर चले हर संस्करण में क्या बदला, नए से पुराने क्रम में।',
+      noNotes: 'इस संस्करण के लिए कोई नोट नहीं है।',
+      current: 'वर्तमान',
+      installedOn: (date) => `${date} को इंस्टॉल हुआ`,
+      groups: {
+        added: 'जोड़ा गया',
+        changed: 'बदला गया',
+        fixed: 'ठीक किया गया',
+        removed: 'हटाया गया',
+        deprecated: 'अप्रचलित',
+        security: 'सुरक्षा',
+        notes: 'टिप्पणियाँ',
+      },
     },
     about: {
       name: 'JustNotes',

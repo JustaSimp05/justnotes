@@ -288,6 +288,7 @@ export const zh: NotesScreenLabels = {
       security: '安全',
       language: '语言',
       shortcuts: '键盘快捷键',
+      versions: '新功能',
       about: '关于',
     },
     appearance: {
@@ -457,6 +458,23 @@ export const zh: NotesScreenLabels = {
       title: '语言',
       description: '整个应用的语言。',
       system: '跟随设备',
+    },
+    versions: {
+      whatsNewTitle: (version) => `版本 ${version} 的新功能`,
+      close: '知道了',
+      historyHint: '此设备上运行过的每个版本的更改内容，从新到旧。',
+      noNotes: '此版本没有说明。',
+      current: '当前',
+      installedOn: (date) => `安装于 ${date}`,
+      groups: {
+        added: '新增',
+        changed: '更改',
+        fixed: '修复',
+        removed: '移除',
+        deprecated: '弃用',
+        security: '安全',
+        notes: '说明',
+      },
     },
     about: {
       name: 'JustNotes',

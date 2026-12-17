@@ -310,6 +310,7 @@ export const ru: NotesScreenLabels = {
       security: 'Безопасность',
       language: 'Язык',
       shortcuts: 'Сочетания клавиш',
+      versions: 'Что нового',
       about: 'О приложении',
     },
     appearance: {
@@ -494,6 +495,24 @@ export const ru: NotesScreenLabels = {
       title: 'Язык',
       description: 'Язык всего приложения.',
       system: 'Как на устройстве',
+    },
+    versions: {
+      whatsNewTitle: (version) => `Что нового в версии ${version}`,
+      close: 'Понятно',
+      historyHint:
+        'Что изменилось в каждой версии, которая работала на этом устройстве, от новых к старым.',
+      noNotes: 'Для этой версии нет заметок.',
+      current: 'Текущая',
+      installedOn: (date) => `Установлена ${date}`,
+      groups: {
+        added: 'Добавлено',
+        changed: 'Изменено',
+        fixed: 'Исправлено',
+        removed: 'Удалено',
+        deprecated: 'Устарело',
+        security: 'Безопасность',
+        notes: 'Примечания',
+      },
     },
     about: {
       name: 'JustNotes',

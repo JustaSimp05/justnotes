@@ -300,6 +300,7 @@ export const fr: NotesScreenLabels = {
       security: 'Sécurité',
       language: 'Langue',
       shortcuts: 'Raccourcis clavier',
+      versions: 'Nouveautés',
       about: 'À propos',
     },
     appearance: {
@@ -487,6 +488,24 @@ export const fr: NotesScreenLabels = {
       title: 'Langue',
       description: 'La langue de toute l’application.',
       system: 'Comme l’appareil',
+    },
+    versions: {
+      whatsNewTitle: (version) => `Nouveautés de la version ${version}`,
+      close: 'Compris',
+      historyHint:
+        'Ce qui a changé dans chaque version utilisée sur cet appareil, de la plus récente à la plus ancienne.',
+      noNotes: 'Aucune note pour cette version.',
+      current: 'Actuelle',
+      installedOn: (date) => `Installée le ${date}`,
+      groups: {
+        added: 'Ajouté',
+        changed: 'Modifié',
+        fixed: 'Corrigé',
+        removed: 'Supprimé',
+        deprecated: 'Obsolète',
+        security: 'Sécurité',
+        notes: 'Notes',
+      },
     },
     about: {
       name: 'JustNotes',
