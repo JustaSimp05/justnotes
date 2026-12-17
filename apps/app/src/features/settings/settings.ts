@@ -4,6 +4,7 @@
 
 import { isLanguageChoice } from '../../i18n/languages'
 import type { LanguageChoice } from '../../i18n/languages'
+import { isHexColor } from '../colors/colors'
 import type { ShortcutOverrides } from '../editor/shortcuts'
 
 export type ThemeChoice = 'system' | 'light' | 'dark'
@@ -47,6 +48,8 @@ export type SettingsValues = {
   language: LanguageChoice
   // The shortcuts the user changed, by action. An action that is not here has its default.
   shortcuts: ShortcutOverrides
+  // The colors the user chose lately for folders, the last one first.
+  recentColors: string[]
 }
 
 export type SettingKey = keyof SettingsValues
@@ -63,6 +66,7 @@ export const DEFAULT_SETTINGS: SettingsValues = {
   noteListView: 'title',
   language: 'es',
   shortcuts: {},
+  recentColors: [],
 }
 
 // What is kept on the device: only the settings the user changed.
@@ -89,6 +93,7 @@ const ACCEPTED_VALUES: { [K in SettingKey]: (value: unknown) => value is Setting
   language: isLanguageChoice,
   shortcuts: (value): value is ShortcutOverrides =>
     isRecord(value) && Object.values(value).every((shortcut) => typeof shortcut === 'string'),
+  recentColors: (value): value is string[] => Array.isArray(value) && value.every(isHexColor),
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -139,6 +144,8 @@ export function parseStoredSettings(text: string | null): StoredSettings {
   if (language) stored.language = language
   const shortcuts = readSetting('shortcuts', raw)
   if (shortcuts) stored.shortcuts = shortcuts
+  const recentColors = readSetting('recentColors', raw)
+  if (recentColors) stored.recentColors = recentColors
   return stored
 }
 
@@ -156,6 +163,7 @@ export function resolveSettings(stored: StoredSettings): SettingsValues {
     noteListView: stored.noteListView?.value ?? DEFAULT_SETTINGS.noteListView,
     language: stored.language?.value ?? DEFAULT_SETTINGS.language,
     shortcuts: stored.shortcuts?.value ?? DEFAULT_SETTINGS.shortcuts,
+    recentColors: stored.recentColors?.value ?? DEFAULT_SETTINGS.recentColors,
   }
 }
 

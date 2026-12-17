@@ -1,6 +1,6 @@
 import { RemoteError } from './remote'
 import type { PurgedAnswer, PurgeResult, PushResult, RemoteStore } from './remote'
-import { parseFolderRow, parseImageRow, parseNoteRow, parsePurgeRow } from './rows'
+import { parseFolderRow, parseImageRow, parseNoteRow, parsePurgeRow, parseTagRow } from './rows'
 
 type RpcAnswer = {
   data: unknown
@@ -13,7 +13,7 @@ export type RpcClient = {
   rpc: (name: string, args: Record<string, unknown>) => Promise<RpcAnswer>
   // The rows of a table whose place in the order of changes is after `afterSeq`, oldest first.
   rows: (
-    table: 'notes' | 'folders' | 'images' | 'purged_notes',
+    table: 'notes' | 'folders' | 'images' | 'purged_notes' | 'tags',
     afterSeq: number,
     limit: number,
   ) => Promise<RpcAnswer>
@@ -206,6 +206,20 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
     async pullPurges(afterSeq, limit) {
       const data = await call(() => client.rows('purged_notes', afterSeq, limit))
       return readRows(data).map(parsePurgeRow).filter(present)
+    },
+    async pushTag(row) {
+      const data = await call(() => client.rpc('sync_push_tag', { p_row: row }))
+      const saved =
+        typeof data === 'object' && data !== null ? (data as { row?: unknown }).row : undefined
+      const remote = parseTagRow(saved)
+      if (remote === null) {
+        throw new RemoteError('server', 'The server sent a row that is not valid')
+      }
+      return remote
+    },
+    async pullTags(afterSeq, limit) {
+      const data = await call(() => client.rows('tags', afterSeq, limit))
+      return readRows(data).map(parseTagRow).filter(present)
     },
     async pullFolders(afterSeq, limit) {
       const data = await call(() => client.rows('folders', afterSeq, limit))

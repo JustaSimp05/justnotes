@@ -3,6 +3,8 @@ export type Note = {
   title: string
   content: string
   folderId: string | null
+  // The ids of the tags of the note, in the order they were put on it.
+  tagIds: string[]
   createdAt: number
   updatedAt: number
   deletedAt: number | null

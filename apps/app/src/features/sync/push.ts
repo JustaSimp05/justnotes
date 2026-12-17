@@ -4,7 +4,7 @@ import { dropPurgedNote, keepAsNewNote } from './purged'
 import { clearSent, listPending } from './pending'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
-import { toFolderRow, toImageRow, toNoteRow } from './rows'
+import { toFolderRow, toImageRow, toNoteRow, toTagRow } from './rows'
 import type { DeviceInfo } from './rows'
 import { FILES_TO_REMOVE_KEY, IMAGES_CURSOR_KEY } from './link'
 import type { PendingChange, PurgeEntry } from './types'
@@ -133,7 +133,51 @@ async function removeFiles(remote: RemoteStore) {
 type NoteOrFolderChange = PendingChange & { kind: 'note' | 'folder' }
 
 function isNoteOrFolder(change: PendingChange): change is NoteOrFolderChange {
-  return change.kind !== 'image'
+  return change.kind === 'note' || change.kind === 'folder'
+}
+
+// Sends a tag. The server keeps the most recent change, so there is nothing to fight about: if its
+// tag is more recent than this one, this device follows it, unless the tag changed here again in
+// the meantime. Returns false when there was nothing to send.
+async function sendTag(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  change: PendingChange,
+): Promise<boolean> {
+  const tag = await db.tags.get(change.id)
+  if (!tag) {
+    await clearSent([change])
+    return false
+  }
+  const saved = await remote.pushTag(toTagRow(tag, device))
+  await db.transaction('rw', db.tags, db.serverRevisions, db.pending, async () => {
+    await db.serverRevisions.put({ kind: 'tag', id: change.id, revision: saved.meta.revision })
+    const current = await db.pending.get(['tag', change.id])
+    // Written straight to the table: what the server decided is not a change to send back.
+    if (current?.version === change.version && saved.tag.updatedAt > tag.updatedAt) {
+      await db.tags.put(saved.tag)
+    }
+    await clearSent([change])
+  })
+  return true
+}
+
+// Tags go first, so a note never arrives before the tags it has. A server that was not updated yet
+// (it has no tags) refuses them: that is not an error of the round, the tags wait on the list.
+async function sendTags(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  changes: PendingChange[],
+  summary: PushSummary,
+): Promise<void> {
+  for (const change of changes.filter((candidate) => candidate.kind === 'tag')) {
+    try {
+      if (await sendTag(remote, device, change)) summary.saved += 1
+    } catch (error) {
+      if (error instanceof RemoteError && error.kind === 'server') return
+      throw error
+    }
+  }
 }
 
 // Sends one note or folder. A conflict is counted and the thing is held back.
@@ -185,6 +229,7 @@ export async function pushPending(remote: RemoteStore, device: DeviceInfo): Prom
   const summary: PushSummary = { saved: 0, conflicts: 0, stopped: null }
   const toSend = await listToSend()
   try {
+    await sendTags(remote, device, toSend, summary)
     for (const change of toSend.filter(isNoteOrFolder)) {
       await pushNoteOrFolder(remote, device, change, summary)
     }

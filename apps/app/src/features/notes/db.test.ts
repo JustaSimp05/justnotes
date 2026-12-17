@@ -26,6 +26,7 @@ describe('database upgrade', () => {
       title: 'Old',
       content: 'Text',
       folderId: null,
+      tagIds: [],
       createdAt: 1000,
       updatedAt: 1000,
       deletedAt: null,
@@ -193,5 +194,109 @@ describe('database version 8', () => {
     await upgraded.purges.put({ id: 'a', deletedAt: 5, purgedAt: 9, imageIds: ['i'] })
     expect(await upgraded.purges.get('a')).toMatchObject({ purgedAt: 9, imageIds: ['i'] })
     await upgraded.delete()
+  })
+})
+
+describe('database version 9', () => {
+  it('changes the name of the color of a folder into its hex and keeps the rest', async () => {
+    const legacy = new Dexie('legacy-folder-colors')
+    legacy.version(8).stores({
+      notes: 'id, updatedAt',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+      serverRevisions: '[kind+id]',
+      conflicts: '[kind+id]',
+      purges: 'id',
+    })
+    const base = { parentId: null, createdAt: 1000, updatedAt: 1000, deletedAt: null }
+    await legacy.table('folders').bulkPut([
+      { id: 'a', name: 'Red one', color: 'red', ...base },
+      { id: 'b', name: 'Blue one', color: 'blue', ...base },
+      { id: 'c', name: 'Gray one', color: 'gray', ...base },
+      { id: 'd', name: 'No color', ...base },
+      { id: 'e', name: 'Odd', color: 'mauve', ...base },
+      { id: 'f', name: 'Already', color: '#c580bb', ...base },
+    ])
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-folder-colors')
+    expect((await upgraded.folders.get('a'))?.color).toBe('#dc2626')
+    expect((await upgraded.folders.get('b'))?.color).toBe('#2563eb')
+    expect((await upgraded.folders.get('c'))?.color).toBe('#6b7280')
+    expect(await upgraded.folders.get('d')).toEqual({ id: 'd', name: 'No color', ...base })
+    expect((await upgraded.folders.get('e'))?.color).toBe('mauve')
+    expect((await upgraded.folders.get('f'))?.color).toBe('#c580bb')
+    expect((await upgraded.folders.get('a'))?.name).toBe('Red one')
+    await upgraded.delete()
+  })
+})
+
+describe('database version 10', () => {
+  it('gives every note an empty list of tags and adds the tags table, keeping the rest', async () => {
+    const legacy = new Dexie('legacy-before-tags')
+    legacy.version(9).stores({
+      notes: 'id, updatedAt',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+      serverRevisions: '[kind+id]',
+      conflicts: '[kind+id]',
+      purges: 'id',
+    })
+    await legacy.table('notes').bulkPut([
+      {
+        id: 'a',
+        title: 'One',
+        content: 'x',
+        folderId: null,
+        createdAt: 1,
+        updatedAt: 1,
+        deletedAt: null,
+      },
+      {
+        id: 'b',
+        title: 'Two',
+        content: 'y',
+        folderId: 'f',
+        createdAt: 2,
+        updatedAt: 2,
+        deletedAt: 5,
+      },
+    ])
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-tags')
+    expect(await upgraded.notes.get('a')).toEqual({
+      id: 'a',
+      title: 'One',
+      content: 'x',
+      folderId: null,
+      tagIds: [],
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    })
+    expect((await upgraded.notes.get('b'))?.tagIds).toEqual([])
+    expect(await upgraded.tags.count()).toBe(0)
+    await upgraded.delete()
+  })
+
+  it('finds the notes of a tag by its index', async () => {
+    const fresh = new JustNotesDatabase('tag-index')
+    const base = { content: '', folderId: null, createdAt: 1, updatedAt: 1, deletedAt: null }
+    await fresh.notes.bulkPut([
+      { id: 'a', title: 'A', tagIds: ['t1', 't2'], ...base },
+      { id: 'b', title: 'B', tagIds: ['t2'], ...base },
+      { id: 'c', title: 'C', tagIds: [], ...base },
+    ])
+    expect((await fresh.notes.where('tagIds').equals('t2').primaryKeys()).sort()).toEqual([
+      'a',
+      'b',
+    ])
+    expect(await fresh.notes.where('tagIds').equals('t1').primaryKeys()).toEqual(['a'])
+    await fresh.delete()
   })
 })

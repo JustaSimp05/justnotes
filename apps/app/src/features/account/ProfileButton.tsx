@@ -10,6 +10,8 @@ export type ProfileLabels = {
   // The name of the menu it opens.
   menu: string
   settings: string
+  // Opens the window to look after the tags.
+  tags: string
   trash: string
   syncNow: string
 }
@@ -17,6 +19,7 @@ export type ProfileLabels = {
 export type ProfileButtonProps = {
   labels: ProfileLabels
   onOpenSettings: () => void
+  onOpenTags: () => void
   onOpenTrash: () => void
 }
 
@@ -24,8 +27,13 @@ export type ProfileButtonProps = {
 const SYNCABLE = new Set(['idle', 'syncing', 'offline', 'auth', 'error'])
 
 // The picture of the account, at the bottom of the folder column. It opens a small menu with the
-// settings, the trash and a quick sync. With no account it shows a generic person.
-export function ProfileButton({ labels, onOpenSettings, onOpenTrash }: ProfileButtonProps) {
+// settings, the tags, the trash and a quick sync. With no account it shows a generic person.
+export function ProfileButton({
+  labels,
+  onOpenSettings,
+  onOpenTags,
+  onOpenTrash,
+}: ProfileButtonProps) {
   const { snapshot: account } = useAccount()
   const { snapshot: sync, engine } = useSync()
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -45,6 +53,7 @@ export function ProfileButton({ labels, onOpenSettings, onOpenTrash }: ProfileBu
 
   const items: MenuItem[] = [
     { id: 'settings', label: labels.settings, onSelect: onOpenSettings },
+    { id: 'tags', label: labels.tags, onSelect: onOpenTags },
     { id: 'trash', label: labels.trash, onSelect: onOpenTrash },
   ]
   if (email !== null && SYNCABLE.has(sync.status)) {

@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.0-alpha.1] - 2026-12-17
+
+### Added
+
+- Tags: a note can have several tags, with free names. They are shown as chips under the title, where tags are added by typing (with suggestions of the ones that exist, and a comma to add several at once) and taken off with a button. A name is kept without spaces around it or a leading #, and two tags cannot have the same name, whatever the capital letters or accents. A note has up to 20 tags.
+- The list of notes shows the tags of each note (three at most, and how many more).
+- Filter by tag, under the search box: the list keeps the notes that have every chosen tag, in a folder or together with a search.
+- Tags window, from the profile menu: every tag with how many notes have it, to rename it, change its color or delete it. Deleting asks first and says how many notes lose the tag; the notes are kept. A tag deleted this way is also taken off the notes in the trash.
+- Sync of the tags with the account. A note that is in conflict keeps the tags of both versions. For a tag itself the most recent change wins.
+- Any color for the folders, chosen with a color picker (a square for saturation and brightness, a hue bar, a hex field, recent colors and the eyedropper where the system has one), also for the tags. The names of colors are gone from the menu of a folder, which now has "Change color".
+- The yellow of the conflicts changes by itself to another color when the folders or the tags have one that looks like it, so a conflict is never mistaken for a color of the user.
+
+### Changed
+
+- The database moves to version 9 (the colors of the folders become hex colors, the old names are converted) and to version 10 (tags, and the list of tags of each note). Existing notes, folders and pictures are kept.
+- The profile menu has a new entry, Tags, between Settings and Trash.
+
+### Fixed
+
+- Choosing an accent color in the settings no longer moves the window out of place.
+
+### Notes
+
+- Run `supabase/migrations/006_tags.sql` once in the SQL editor of the Supabase project (after 001 to 005). It is safe to run again. Until it is run, the tags stay on each device and wait to be sent, and everything else keeps syncing.
+- An older version of the app that sends a note without tags does not take away the tags the note has on the server.
+- Two tags with the same name made on two devices while offline stay as two tags.
+- Changes to the name or the color of a tag reach the other devices on the next round of sync, not right away.
+- The trash, the search, the colors and the tags have not been tested on Android yet.
+
 ## [0.7.0-alpha.1] - 2026-12-17
 
 ### Added

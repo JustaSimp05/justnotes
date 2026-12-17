@@ -8,6 +8,7 @@ import type { MathLabels } from '../editor/RichTextEditor'
 import { createFolderNamed, renameFolderNamed } from '../folders/folderActions'
 import type { FolderContents } from '../folders/folderActions'
 import { changeFolderColor } from '../folders/folderColorActions'
+import { FolderColorDialog } from '../folders/FolderColorDialog'
 import { FolderDeleteDialog } from '../folders/FolderDeleteDialog'
 import { FolderNameDialog } from '../folders/FolderNameDialog'
 import { FolderRail } from '../folders/FolderRail'
@@ -15,9 +16,27 @@ import { groupNotesIntoFolder } from '../folders/groupNotes'
 import { deleteFolder } from '../folders/operations'
 import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
+import type { ColorPickerLabels } from '../colors/ColorPicker'
+import { NoteTags } from '../tags/NoteTags'
+import type { TagLabels } from '../tags/NoteTags'
+import {
+  addTagNamedToNote,
+  changeTagColor,
+  deleteTag,
+  removeTagFromNote,
+  renameTagNamed,
+} from '../tags/operations'
+import { useTags } from '../tags/useTags'
+import { TagFilter } from '../tags/TagFilter'
+import { TagManagerDialog } from '../tags/TagManagerDialog'
+import type { TagManagerLabels } from '../tags/TagManagerDialog'
+import { countNotesPerTag } from '../tags/tag'
+import type { TagFilterLabels } from '../tags/TagFilter'
+import { existingTagIds, filterByTags, toggleTagId } from '../tags/filterByTags'
 import { SearchBox } from '../search/SearchBox'
 import type { SearchLabels } from '../search/SearchBox'
 import { createSearchIndex, parseQuery } from '../search/search'
+import { addRecentColor } from '../colors/recentColors'
 import { NoteEditor } from './NoteEditor'
 import { NoteSidebarList } from './NoteSidebarList'
 import { sortNotes } from './noteOrder'
@@ -62,6 +81,8 @@ export type FolderDialogLabels = {
   deleteTitle: string
   deleteConfirm: string
   deleteMessage: (folder: Folder, contents: FolderContents) => string
+  colorTitle: string
+  colorDone: string
 }
 
 export type NotesScreenLabels = {
@@ -93,6 +114,10 @@ export type NotesScreenLabels = {
   lock: LockScreenLabels
   // The PIN of a folder: asking for it, and setting, changing and removing it.
   folderLock: FolderLockLabels
+  colorPicker: ColorPickerLabels
+  tags: TagLabels
+  tagFilter: TagFilterLabels
+  tagManager: TagManagerLabels
   search: SearchLabels
   trash: TrashLabels
   profile: ProfileLabels
@@ -109,6 +134,7 @@ type FolderDialog =
   | { kind: 'create' }
   | { kind: 'rename'; folder: Folder }
   | { kind: 'delete'; folder: Folder }
+  | { kind: 'color'; folder: Folder }
   | { kind: 'pin'; folder: Folder; mode: FolderPinMode }
   // The PIN of a locked folder, asked before doing `then` with it.
   | { kind: 'unlock'; folder: Folder; then: 'open' | 'delete' }
@@ -119,6 +145,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const language = useLanguage()
   const [noteSort] = useSetting('noteSort')
   const [noteListView] = useSetting('noteListView')
+  const [recentColors, setRecentColors] = useSetting('recentColors')
+  const tags = useTags()
   const folders = useFolders()
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
@@ -129,7 +157,10 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [resolving, setResolving] = useState<ConflictTarget | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
+  const [tagsOpen, setTagsOpen] = useState(false)
   const [query, setQuery] = useState('')
+  // The tags the list is filtered by.
+  const [filterTagIds, setFilterTagIds] = useState<string[]>([])
   // What was read from the notes is kept between letters typed.
   const [searchIndex] = useState(createSearchIndex)
   // When the trash was opened, to count the days left of each note.
@@ -158,12 +189,20 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     (note) => note.folderId === null || !hiddenFolders.has(note.folderId),
   )
   const searching = parseQuery(query).length > 0
+  const activeTagIds = existingTagIds(filterTagIds, tags ?? [])
+  const tagFiltering = activeTagIds.length > 0
+  // Only the notes that have every chosen tag, in a folder or in a search.
+  const filteredNotes = shownNotes ? filterByTags(shownNotes, activeTagIds) : undefined
   // A search looks in every note that can be seen, whatever folder is open.
-  const visibleNotes = shownNotes
+  const visibleNotes = filteredNotes
     ? searching
-      ? searchIndex.search(sortNotes(shownNotes, noteSort, language), query).map((hit) => hit.note)
+      ? searchIndex
+          .search(sortNotes(filteredNotes, noteSort, language), query)
+          .map((hit) => hit.note)
       : sortNotes(
-          shownNotes.filter((note) => activeFolderId === null || note.folderId === activeFolderId),
+          filteredNotes.filter(
+            (note) => activeFolderId === null || note.folderId === activeFolderId,
+          ),
           noteSort,
           language,
         )
@@ -183,6 +222,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const creatingFolder = folderDialog?.kind === 'create'
   const renamingFolder = folderDialog?.kind === 'rename' ? folderDialog.folder : null
   const deletingFolder = folderDialog?.kind === 'delete' ? folderDialog.folder : null
+  const coloringFolder = folderDialog?.kind === 'color' ? folderDialog.folder : null
   const pinDialog = folderDialog?.kind === 'pin' ? folderDialog : null
   const unlockDialog = folderDialog?.kind === 'unlock' ? folderDialog : null
   const closeFolderDialog = () => setFolderDialog(null)
@@ -253,7 +293,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               onCreate={() => setFolderDialog({ kind: 'create' })}
               onRename={(folder) => setFolderDialog({ kind: 'rename', folder })}
               onDelete={handleDeleteFolder}
-              onChangeColor={(folder, colorKey) => changeFolderColor(folder.id, colorKey)}
+              onChangeColor={(folder) => setFolderDialog({ kind: 'color', folder })}
               lockStates={lockStates}
               conflictIds={conflictIds.folders}
               onSetPin={(folder) => setFolderDialog({ kind: 'pin', folder, mode: 'set' })}
@@ -265,6 +305,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 <ProfileButton
                   labels={labels.profile}
                   onOpenSettings={() => setSettingsOpen(true)}
+                  onOpenTags={() => setTagsOpen(true)}
                   onOpenTrash={() => {
                     setTrashOpenedAt(Date.now())
                     setTrashOpen(true)
@@ -289,6 +330,13 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               onChange={setQuery}
               onShortcut={openSidebar}
             />
+            <TagFilter
+              tags={tags ?? []}
+              selected={activeTagIds}
+              labels={labels.tagFilter}
+              onToggle={(id) => setFilterTagIds(toggleTagId(activeTagIds, id))}
+              onClear={() => setFilterTagIds([])}
+            />
             {conflictCount > 0 ? (
               <p
                 role="status"
@@ -308,6 +356,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 folders={openFolders}
                 showFolder={searching}
                 highlight={searching ? parseQuery(query) : undefined}
+                tags={tags ?? []}
                 selectedId={selectedId}
                 conflictIds={conflictIds.notes}
                 preview={
@@ -317,11 +366,14 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 }
                 labels={{
                   ...labels.noteList,
-                  empty: searching
-                    ? labels.search.noResults
-                    : activeFolderId === null
-                      ? labels.emptyList
-                      : labels.emptyFolder,
+                  empty:
+                    searching || tagFiltering
+                      ? tagFiltering && !searching
+                        ? labels.tagFilter.noResults
+                        : labels.search.noResults
+                      : activeFolderId === null
+                        ? labels.emptyList
+                        : labels.emptyFolder,
                 }}
                 onSelect={(id) => {
                   setSelectedId(id)
@@ -352,6 +404,21 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           }
           resolveLabel={labels.conflicts.resolve}
           onResolve={() => setResolving({ kind: 'note', id: selectedNote.id })}
+          tags={
+            <NoteTags
+              tagIds={selectedNote.tagIds}
+              tags={tags ?? []}
+              labels={labels.tags}
+              pickerLabels={labels.colorPicker}
+              recentColors={recentColors}
+              onAdd={(name) => addTagNamedToNote(selectedNote.id, name)}
+              onRemove={(tagId) => void removeTagFromNote(selectedNote.id, tagId)}
+              onChooseColor={(tagId, hex) => {
+                void changeTagColor(tagId, hex)
+                setRecentColors(addRecentColor(recentColors, hex))
+              }}
+            />
+          }
         />
       ) : (
         <p className="text-ink-muted">{labels.noNoteSelected}</p>
@@ -409,6 +476,22 @@ export function NotesScreen({ labels }: NotesScreenProps) {
         />
       ) : null}
 
+      {coloringFolder ? (
+        <FolderColorDialog
+          key={coloringFolder.id}
+          folder={coloringFolder}
+          title={labels.folderDialogs.colorTitle}
+          doneLabel={labels.folderDialogs.colorDone}
+          pickerLabels={labels.colorPicker}
+          recent={recentColors}
+          onChoose={(hex) => {
+            void changeFolderColor(coloringFolder.id, hex)
+            setRecentColors(addRecentColor(recentColors, hex))
+          }}
+          onClose={closeFolderDialog}
+        />
+      ) : null}
+
       {deletingFolder ? (
         <FolderDeleteDialog
           open
@@ -460,6 +543,23 @@ export function NotesScreen({ labels }: NotesScreenProps) {
         onRestore={(noteId) => void restoreNote(noteId)}
         onDeleteForever={(noteId) => void purgeNote(noteId)}
         onEmpty={() => void emptyTrash()}
+      />
+
+      <TagManagerDialog
+        open={tagsOpen}
+        onClose={() => setTagsOpen(false)}
+        tags={tags}
+        // Only the notes that can be seen are counted, so a locked folder does not give itself away.
+        counts={countNotesPerTag(shownNotes ?? [])}
+        labels={labels.tagManager}
+        pickerLabels={labels.colorPicker}
+        recentColors={recentColors}
+        onRename={(tagId, name) => renameTagNamed(tagId, name)}
+        onChooseColor={(tagId, hex) => {
+          void changeTagColor(tagId, hex)
+          setRecentColors(addRecentColor(recentColors, hex))
+        }}
+        onDelete={(tagId) => void deleteTag(tagId)}
       />
 
       <SettingsWindow

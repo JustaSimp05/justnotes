@@ -10,12 +10,14 @@ import { listPending } from './pending'
 import { pushPending } from './push'
 import { RemoteError } from './remote'
 import { toNoteRow } from './rows'
+import { addTagNamedToNote, changeTagColor, createTagNamed } from '../tags/operations'
 
 const device = { id: 'device-1', name: 'Windows' }
 
 beforeEach(async () => {
   await db.notes.clear()
   await db.folders.clear()
+  await db.tags.clear()
   await db.images.clear()
   await db.pending.clear()
   await db.serverRevisions.clear()
@@ -508,5 +510,145 @@ describe('pushPending when the server says the note was deleted for good', () =>
     expect(notes).toHaveLength(1)
     expect(notes[0]?.id).not.toBe(note.id)
     expect((await db.images.toArray())[0]?.noteId).toBe(notes[0]?.id)
+  })
+})
+
+describe('tags', () => {
+  async function tagOf(name: string) {
+    const result = await createTagNamed(name)
+    if (!result.ok) throw new Error(result.reason)
+    return result.tag
+  }
+
+  it('sends a new tag and forgets it once the server has it', async () => {
+    const server = createFakeRemote()
+    const tag = await tagOf('Travel')
+
+    const summary = await pushPending(server.remote, device)
+
+    expect(summary).toEqual({ saved: 1, conflicts: 0, stopped: null })
+    expect(server.tags.get(tag.id)).toMatchObject({ name: 'Travel', color: null, revision: 1 })
+    expect(await listPending()).toEqual([])
+    expect(await db.serverRevisions.get(['tag', tag.id])).toMatchObject({ revision: 1 })
+  })
+
+  it('sends the ids of the tags of a note, after the tags themselves', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'A' })
+    const added = await addTagNamedToNote(note.id, 'Travel')
+    const id = added.ok ? added.tag.id : ''
+
+    await pushPending(server.remote, device)
+
+    expect(server.tags.has(id)).toBe(true)
+    expect(server.notes.get(note.id)?.tag_ids).toEqual([id])
+  })
+
+  it('sends the change of a color', async () => {
+    const server = createFakeRemote()
+    const tag = await tagOf('Travel')
+    await pushPending(server.remote, device)
+    await changeTagColor(tag.id, '#22c55e', Date.now() + 1000)
+
+    await pushPending(server.remote, device)
+
+    expect(server.tags.get(tag.id)).toMatchObject({ color: '#22c55e', revision: 2 })
+  })
+
+  it('follows the server when it has a more recent change of the tag', async () => {
+    const server = createFakeRemote()
+    const tag = await tagOf('Travel')
+    server.writeTag({
+      id: tag.id,
+      name: 'Theirs',
+      color: '#22c55e',
+      created_at: tag.createdAt,
+      updated_at: tag.updatedAt + 5000,
+      deleted_at: null,
+      device_id: 'device-2',
+      device_name: 'Android',
+    })
+
+    await pushPending(server.remote, device)
+
+    expect(await db.tags.get(tag.id)).toMatchObject({ name: 'Theirs', color: '#22c55e' })
+    expect(await listPending()).toEqual([])
+  })
+
+  it('does not overwrite a more recent tag of the server with an older one', async () => {
+    const server = createFakeRemote()
+    const tag = await tagOf('Travel')
+    server.writeTag({
+      id: tag.id,
+      name: 'Theirs',
+      color: null,
+      created_at: tag.createdAt,
+      updated_at: tag.updatedAt + 5000,
+      deleted_at: null,
+      device_id: 'device-2',
+      device_name: 'Android',
+    })
+    await pushPending(server.remote, device)
+    expect(server.tags.get(tag.id)?.name).toBe('Theirs')
+  })
+
+  it('does not follow the server if the tag changed here while it was being sent', async () => {
+    const server = createFakeRemote()
+    const tag = await tagOf('Travel')
+    server.writeTag({
+      id: tag.id,
+      name: 'Theirs',
+      color: null,
+      created_at: tag.createdAt,
+      updated_at: tag.updatedAt + 5000,
+      deleted_at: null,
+      device_id: 'device-2',
+      device_name: 'Android',
+    })
+    const originalPush = server.remote.pushTag
+    server.remote.pushTag = async (row) => {
+      const answer = await originalPush(row)
+      await changeTagColor(tag.id, '#112233', Date.now() + 9000)
+      return answer
+    }
+
+    await pushPending(server.remote, device)
+
+    expect((await db.tags.get(tag.id))?.color).toBe('#112233')
+    expect((await listPending()).map((change) => change.kind)).toEqual(['tag'])
+  })
+
+  it('sends a deleted tag as deleted', async () => {
+    const server = createFakeRemote()
+    const tag = await tagOf('Travel')
+    await pushPending(server.remote, device)
+    const { deleteTag } = await import('../tags/operations')
+    await deleteTag(tag.id, Date.now() + 1000)
+
+    await pushPending(server.remote, device)
+
+    expect(server.tags.get(tag.id)?.deleted_at).not.toBeNull()
+  })
+
+  it('keeps the tags on the list, and sends the notes, when the server has no tags yet', async () => {
+    const server = createFakeRemote()
+    server.state.withoutTags = true
+    const note = await addNote({ title: 'A' })
+    await addTagNamedToNote(note.id, 'Travel')
+
+    const summary = await pushPending(server.remote, device)
+
+    expect(summary.stopped).toBeNull()
+    expect(server.notes.has(note.id)).toBe(true)
+    expect((await listPending()).map((change) => change.kind)).toEqual(['tag'])
+    expect((await db.notes.get(note.id))?.tagIds).toHaveLength(1)
+  })
+
+  it('stops and keeps the tags on the list when there is no connection', async () => {
+    const server = createFakeRemote()
+    await tagOf('Travel')
+    server.state.failWith = new RemoteError('offline', 'lost')
+    expect((await pushPending(server.remote, device)).stopped).toBe('offline')
+    expect(await listPending()).toHaveLength(1)
   })
 })

@@ -26,3 +26,22 @@ describe('index.css', () => {
     expect(css).toMatch(/transition-duration: 0\.01ms/)
   })
 })
+
+describe('index.css and the color of conflicts', () => {
+  it('paints conflicts with the hue the app sets, with a shade for each theme', () => {
+    expect(css).toMatch(
+      /:root\[data-conflict-hue\]\s*\{[^}]*--conflict: hsl\(var\(--conflict-hue\)/,
+    )
+    expect(css).toMatch(
+      /:root\[data-conflict-hue\]\[data-theme='dark'\]\s*\{[^}]*--conflict-soft: hsl\(var\(--conflict-hue\)/,
+    )
+    expect(css).toMatch(
+      /prefers-color-scheme: dark\)\s*\{\s*:root\[data-conflict-hue\]:not\(\[data-theme\]\)/,
+    )
+  })
+
+  it('keeps the yellow when no hue is set', () => {
+    expect(css).toMatch(/--conflict: #eab308/)
+    expect(css).toMatch(/--conflict: #facc15/)
+  })
+})

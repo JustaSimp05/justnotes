@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Folder } from '../folders/types'
+import type { Tag } from '../tags/types'
 import type { NoteImage } from '../images/types'
 import type {
   ChangeKind,
@@ -11,6 +12,19 @@ import type {
 } from '../sync/types'
 import type { Note } from './types'
 
+// The colors the folders could have before any color could be chosen, as they were then. It is
+// copied here on purpose: a migration must not change when the palette of the app does.
+const COLORS_BEFORE_VERSION_9: Record<string, string> = {
+  red: '#dc2626',
+  orange: '#ea580c',
+  green: '#16a34a',
+  teal: '#0d9488',
+  blue: '#2563eb',
+  violet: '#7c3aed',
+  pink: '#db2777',
+  gray: '#6b7280',
+}
+
 export class JustNotesDatabase extends Dexie {
   notes!: EntityTable<Note, 'id'>
   folders!: EntityTable<Folder, 'id'>
@@ -20,6 +34,7 @@ export class JustNotesDatabase extends Dexie {
   serverRevisions!: Table<ServerRevision, [ChangeKind, string]>
   conflicts!: Table<ConflictRecord, [ChangeKind, string]>
   purges!: EntityTable<PurgeEntry, 'id'>
+  tags!: EntityTable<Tag, 'id'>
 
   constructor(name = 'justnotes') {
     super(name)
@@ -62,6 +77,34 @@ export class JustNotesDatabase extends Dexie {
     this.version(8).stores({
       purges: 'id',
     })
+    // The color of a folder is a hex (any color can be chosen), not the name of a color.
+    this.version(9)
+      .stores({
+        folders: 'id, updatedAt',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('folders')
+          .toCollection()
+          .modify((folder) => {
+            const hex = COLORS_BEFORE_VERSION_9[folder.color]
+            if (hex !== undefined) folder.color = hex
+          }),
+      )
+    // Tags, and the tags of each note (an index on every id, to find the notes of a tag).
+    this.version(10)
+      .stores({
+        notes: 'id, updatedAt, *tagIds',
+        tags: 'id, updatedAt',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('notes')
+          .toCollection()
+          .modify((note) => {
+            if (note.tagIds === undefined) note.tagIds = []
+          }),
+      )
   }
 }
 

@@ -248,6 +248,64 @@ describe('keepBoth', () => {
   })
 })
 
+describe('the tags of a note in conflict', () => {
+  it('keeps the tags of the other version too, and takes them when it is chosen', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Original' })
+    await db.notes.update(note.id, { tagIds: ['t1'] })
+    await pushPending(server.remote, device)
+    server.writeNote({
+      ...toNoteRow(note, other),
+      tag_ids: ['t2'],
+      title: 'Theirs',
+      updated_at: note.updatedAt + 5000,
+    })
+    await editNote(note.id, { title: 'Mine', content: 'x' }, note.updatedAt + 3000)
+    await pushPending(server.remote, device)
+
+    expect((await getConflict('note', note.id))?.remote).toMatchObject({ tagIds: ['t2'] })
+    await keepTheirs('note', note.id)
+    expect(await db.notes.get(note.id)).toMatchObject({ title: 'Theirs', tagIds: ['t2'] })
+  })
+
+  it('keeps the tags of this device when the server does not know about tags', async () => {
+    const server = createFakeRemote()
+    server.state.withoutTags = true
+    const note = await addNote({ title: 'Original' })
+    await db.notes.update(note.id, { tagIds: ['t1'] })
+    await pushPending(server.remote, device)
+    server.writeNote({
+      ...toNoteRow(note, other),
+      title: 'Theirs',
+      updated_at: note.updatedAt + 5000,
+    })
+    await editNote(note.id, { title: 'Mine', content: 'x' }, note.updatedAt + 3000)
+    await pushPending(server.remote, device)
+
+    await keepTheirs('note', note.id)
+
+    expect(await db.notes.get(note.id)).toMatchObject({ title: 'Theirs', tagIds: ['t1'] })
+  })
+
+  it('gives the copy made by "keep both" the tags of the other version', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Original' })
+    await pushPending(server.remote, device)
+    server.writeNote({
+      ...toNoteRow(note, other),
+      tag_ids: ['t2'],
+      title: 'Theirs',
+      updated_at: note.updatedAt + 5000,
+    })
+    await editNote(note.id, { title: 'Mine', content: 'x' }, note.updatedAt + 3000)
+    await pushPending(server.remote, device)
+
+    const copy = await keepBoth(note.id, 'Theirs (copy)', 50000)
+
+    expect(copy?.tagIds).toEqual(['t2'])
+  })
+})
+
 describe('changing account', () => {
   it('forgets the versions kept for the other account', async () => {
     const { server, note } = await conflictedNote()

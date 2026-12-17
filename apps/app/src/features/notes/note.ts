@@ -10,6 +10,7 @@ export function createNote(
     title: input.title ?? '',
     content: input.content ?? '',
     folderId: input.folderId ?? null,
+    tagIds: [],
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
