@@ -1,0 +1,151 @@
+import { describe, expect, it, vi } from 'vitest'
+import { RemoteError } from './remote'
+import { createSupabaseRemote } from './supabaseRemote'
+import type { RpcClient } from './supabaseRemote'
+import { toFolderRow, toNoteRow } from './rows'
+
+const device = { id: 'd1', name: 'Windows' }
+const note = {
+  id: 'n1',
+  title: 'T',
+  content: 'C',
+  folderId: null,
+  createdAt: 1,
+  updatedAt: 2,
+  deletedAt: null,
+}
+const folder = { id: 'f1', name: 'F', parentId: null, createdAt: 1, updatedAt: 2, deletedAt: null }
+const server = { user_id: 'u', revision: 4, change_seq: 9 }
+
+function client(answer: Awaited<ReturnType<RpcClient['rpc']>> | Error) {
+  const rpc = vi.fn(async () => {
+    if (answer instanceof Error) throw answer
+    return answer
+  })
+  return { rpc } as unknown as RpcClient & { rpc: ReturnType<typeof vi.fn> }
+}
+
+async function kindOf(promise: Promise<unknown>) {
+  try {
+    await promise
+  } catch (error) {
+    return error instanceof RemoteError ? error.kind : 'other'
+  }
+  return 'none'
+}
+
+describe('createSupabaseRemote', () => {
+  it('calls the function of the note with the row and the revision it knew', async () => {
+    const rpc = client({
+      data: { status: 'saved', row: { ...toNoteRow(note, device), ...server } },
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(rpc).pushNote(toNoteRow(note, device), 3)
+    expect(rpc.rpc).toHaveBeenCalledWith('sync_push_note', {
+      p_row: toNoteRow(note, device),
+      p_base_revision: 3,
+    })
+    expect(result.status).toBe('saved')
+    expect(result.remote.meta).toEqual({ revision: 4, changeSeq: 9 })
+  })
+
+  it('calls the function of the folder', async () => {
+    const rpc = client({
+      data: { status: 'conflict', row: { ...toFolderRow(folder, device), ...server } },
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(rpc).pushFolder(toFolderRow(folder, device), 0)
+    expect(rpc.rpc).toHaveBeenCalledWith('sync_push_folder', expect.any(Object))
+    expect(result.status).toBe('conflict')
+  })
+
+  it('says offline when the request fails or does not reach the server', async () => {
+    const remote = (answer: Parameters<typeof client>[0]) => createSupabaseRemote(client(answer))
+    const row = toNoteRow(note, device)
+    expect(await kindOf(remote(new TypeError('Failed to fetch')).pushNote(row, 0))).toBe('offline')
+    expect(
+      await kindOf(remote({ data: null, error: { message: 'x' }, status: 0 }).pushNote(row, 0)),
+    ).toBe('offline')
+  })
+
+  it('says auth when the session is not valid', async () => {
+    const row = toNoteRow(note, device)
+    for (const status of [401, 403]) {
+      const remote = createSupabaseRemote(client({ data: null, error: { message: 'x' }, status }))
+      expect(await kindOf(remote.pushNote(row, 0))).toBe('auth')
+    }
+  })
+
+  it('says server for any other refusal or an answer it does not understand', async () => {
+    const row = toNoteRow(note, device)
+    const cases = [
+      { data: null, error: { message: 'boom' }, status: 500 },
+      { data: null, error: null, status: 200 },
+      { data: { status: 'maybe', row: {} }, error: null, status: 200 },
+      { data: { status: 'saved', row: { id: 5 } }, error: null, status: 200 },
+    ]
+    for (const answer of cases) {
+      expect(await kindOf(createSupabaseRemote(client(answer)).pushNote(row, 0))).toBe('server')
+    }
+  })
+})
+
+describe('createSupabaseRemote pulling', () => {
+  function rowsClient(answer: Awaited<ReturnType<RpcClient['rows']>> | Error) {
+    const rows = vi.fn(async () => {
+      if (answer instanceof Error) throw answer
+      return answer
+    })
+    return { rows } as unknown as RpcClient & { rows: ReturnType<typeof vi.fn> }
+  }
+
+  it('asks for the notes after a place in the order and parses them', async () => {
+    const client = rowsClient({
+      data: [{ ...toNoteRow(note, device), ...server }],
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(client).pullNotes(7, 200)
+    expect(client.rows).toHaveBeenCalledWith('notes', 7, 200)
+    expect(result).toHaveLength(1)
+    expect(result[0].note.id).toBe('n1')
+    expect(result[0].meta).toEqual({ revision: 4, changeSeq: 9 })
+  })
+
+  it('asks for the folders', async () => {
+    const client = rowsClient({
+      data: [{ ...toFolderRow(folder, device), ...server }],
+      error: null,
+      status: 200,
+    })
+    const result = await createSupabaseRemote(client).pullFolders(0, 10)
+    expect(client.rows).toHaveBeenCalledWith('folders', 0, 10)
+    expect(result[0].folder.id).toBe('f1')
+  })
+
+  it('leaves out the rows that are not valid instead of stopping', async () => {
+    const client = rowsClient({
+      data: [{ id: 5 }, { ...toNoteRow(note, device), ...server }, 'junk', null],
+      error: null,
+      status: 200,
+    })
+    expect(await createSupabaseRemote(client).pullNotes(0, 10)).toHaveLength(1)
+  })
+
+  it('gives an empty list when there is nothing new', async () => {
+    const client = rowsClient({ data: [], error: null, status: 200 })
+    expect(await createSupabaseRemote(client).pullNotes(0, 10)).toEqual([])
+  })
+
+  it('says offline, auth or server like the sending does', async () => {
+    const pull = (answer: Parameters<typeof rowsClient>[0]) =>
+      kindOf(createSupabaseRemote(rowsClient(answer)).pullNotes(0, 10))
+    expect(await pull(new TypeError('Failed to fetch'))).toBe('offline')
+    expect(await pull({ data: null, error: { message: 'x' }, status: 0 })).toBe('offline')
+    expect(await pull({ data: null, error: { message: 'x' }, status: 401 })).toBe('auth')
+    expect(await pull({ data: null, error: { message: 'x' }, status: 500 })).toBe('server')
+    expect(await pull({ data: { not: 'a list' }, error: null, status: 200 })).toBe('server')
+  })
+})

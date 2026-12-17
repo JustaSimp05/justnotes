@@ -8,6 +8,7 @@ import { ImageError } from '../images/prepare'
 import { addImageFromFile } from '../images/operations'
 import { useSetting } from '../settings/useSettings'
 import { parseContent, serializeContent } from './content'
+import { createEchoTracker } from './echoTracker'
 import { EditorToolbar } from './EditorToolbar'
 import { BlockMathWithDollars } from './blockMathExtension'
 import { insertImage } from './imageActions'
@@ -50,7 +51,8 @@ export type RichTextEditorProps = {
 // edited. Without it, it is a new formula that will be inserted at the cursor.
 type MathEdit = { kind: MathKind; pos: number | null; latex: string }
 
-// The editor keeps its own document while the user types.
+// The editor keeps its own document while the user types. When `content` changes to something
+// the editor did not write (the note was changed on another device), the editor shows it too.
 // Use key={note.id} so a different note starts with a fresh editor.
 export function RichTextEditor({
   content,
@@ -62,6 +64,9 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
   const labelId = useId()
   const [initialDocument] = useState(() => parseContent(content))
+  // Tells the copies of what this editor wrote, which arrive late, from changes that really came
+  // from outside.
+  const [echoes] = useState(() => createEchoTracker(content))
   const [mathEdit, setMathEdit] = useState<MathEdit | null>(null)
   const [linkEdit, setLinkEdit] = useState<LinkEdit | null>(null)
   // What went wrong when a picture could not be added. It goes away with the next try.
@@ -139,8 +144,24 @@ export function RichTextEditor({
         class: 'rich-text flex-1 p-3 text-ink outline-none',
       },
     },
-    onUpdate: ({ editor: updated }) => onChange(serializeContent(updated.getJSON())),
+    onUpdate: ({ editor: updated }) => {
+      const next = serializeContent(updated.getJSON())
+      echoes.wrote(next)
+      onChange(next)
+    },
   })
+
+  // A change that came from outside is shown as it is, without being written back as if the user
+  // had made it. The cursor stays where it was, so someone reading or typing is not moved.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || !echoes.isExternal(content)) return
+    const { from, to } = editor.state.selection
+    editor.commands.setContent(parseContent(content), { emitUpdate: false })
+    if (editor.isFocused) {
+      const end = editor.state.doc.content.size
+      editor.commands.setTextSelection({ from: Math.min(from, end), to: Math.min(to, end) })
+    }
+  }, [content, editor, echoes])
 
   useEffect(() => {
     editorRef.current = editor

@@ -17,6 +17,7 @@ const labels: FolderRailLabels = {
   removePin: 'Remove PIN',
   lockNow: 'Lock now',
   locked: 'Locked',
+  conflict: 'In conflict',
   colors: {},
 }
 

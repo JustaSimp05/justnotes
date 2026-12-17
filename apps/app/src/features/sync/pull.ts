@@ -1,0 +1,247 @@
+import { db } from '../notes/db'
+import type { Folder } from '../folders/types'
+import type { Note } from '../notes/types'
+import { FOLDERS_CURSOR_KEY, IMAGES_CURSOR_KEY, NOTES_CURSOR_KEY } from './link'
+import { recordFolderConflict, recordNoteConflict } from './conflicts'
+import { RemoteError } from './remote'
+import type { RemoteStore } from './remote'
+import type { RemoteFolder, RemoteImage, RemoteNote } from './rows'
+import type { ChangeKind } from './types'
+
+// How many rows are asked for at a time.
+export const PULL_PAGE_SIZE = 200
+// The server numbers changes when they are written, but a change can become visible a moment after
+// a later one. So each round asks again for a little before where it got to. Asking again is
+// harmless: a change that is already known is recognised by its revision and skipped.
+export const PULL_OVERLAP = 1000
+
+export type PullStop = 'offline' | 'auth' | 'error'
+
+export type PullSummary = {
+  // Notes and folders written on this device because they are new or changed on the server.
+  applied: number
+  // Things that changed here and on the server: this device keeps its own and holds it back.
+  conflicts: number
+  stopped: PullStop | null
+}
+
+function stopFor(error: unknown): PullStop {
+  if (error instanceof RemoteError) return error.kind === 'server' ? 'error' : error.kind
+  return 'error'
+}
+
+function sameNote(a: Note, b: Note): boolean {
+  return (
+    a.title === b.title &&
+    a.content === b.content &&
+    a.folderId === b.folderId &&
+    a.createdAt === b.createdAt &&
+    a.updatedAt === b.updatedAt &&
+    a.deletedAt === b.deletedAt
+  )
+}
+
+function sameFolder(a: Folder, b: Folder): boolean {
+  return (
+    a.name === b.name &&
+    a.parentId === b.parentId &&
+    (a.color ?? null) === (b.color ?? null) &&
+    a.createdAt === b.createdAt &&
+    a.updatedAt === b.updatedAt &&
+    a.deletedAt === b.deletedAt
+  )
+}
+
+type Outcome = 'applied' | 'conflict' | 'skipped'
+
+// What to do with one thing that came from the server. It runs inside a transaction. Nothing it
+// does is written down as a change to send, because the server already has it.
+async function applyOne<T extends Note | Folder>(
+  kind: ChangeKind,
+  remote: RemoteNote | RemoteFolder,
+  incoming: T,
+  read: (id: string) => Promise<T | undefined>,
+  write: (item: T) => Promise<unknown>,
+  same: (a: T, b: T) => boolean,
+): Promise<Outcome> {
+  const meta = remote.meta
+  const known = await db.serverRevisions.get([kind, incoming.id])
+  // Already seen: it is what this device sent, or an old repeat.
+  if (known && meta.revision <= known.revision) return 'skipped'
+
+  const local = await read(incoming.id)
+  const waiting = await db.pending.get([kind, incoming.id])
+  const remember = () => db.serverRevisions.put({ kind, id: incoming.id, revision: meta.revision })
+
+  if (!local || !waiting) {
+    // Nothing of this device is waiting to be sent, so the version of the server is the newest.
+    await write(incoming)
+    await remember()
+    return 'applied'
+  }
+  if (same(local, incoming)) {
+    // Both have the same content: there is nothing to send any more.
+    await remember()
+    await db.pending.delete([kind, incoming.id])
+    await db.conflicts.delete([kind, incoming.id])
+    return 'skipped'
+  }
+  // This device has unsent changes and the server has others. Neither is overwritten: this
+  // device keeps its own, and the change is held until the conflict is solved.
+  // The version of the server is kept, replacing an older copy of it if there was one.
+  if ('note' in remote) await recordNoteConflict(remote)
+  else await recordFolderConflict(remote)
+  return 'conflict'
+}
+
+async function pullTable<T extends RemoteNote | RemoteFolder>(
+  cursorKey: string,
+  fetchPage: (afterSeq: number, limit: number) => Promise<T[]>,
+  apply: (row: T) => Promise<Outcome>,
+  summary: PullSummary,
+): Promise<void> {
+  const saved = await db.syncState.get(cursorKey)
+  let cursor = Number(saved?.value ?? 0)
+  // Only the first page looks back a little; the others go on from the last row.
+  let after = Math.max(0, cursor - PULL_OVERLAP)
+  for (;;) {
+    const page = await fetchPage(after, PULL_PAGE_SIZE)
+    if (page.length === 0) return
+    // A page is applied whole or not at all, together with the place where it ended.
+    const last = Math.max(...page.map((row) => row.meta.changeSeq))
+    await db.transaction(
+      'rw',
+      [db.notes, db.folders, db.pending, db.serverRevisions, db.syncState, db.conflicts],
+      async () => {
+        for (const row of page) {
+          const outcome = await apply(row)
+          if (outcome === 'applied') summary.applied += 1
+          if (outcome === 'conflict') summary.conflicts += 1
+        }
+        cursor = Math.max(cursor, last)
+        await db.syncState.put({ key: cursorKey, value: String(cursor) })
+      },
+    )
+    after = last
+    if (page.length < PULL_PAGE_SIZE) return
+  }
+}
+
+// The files of the new pictures of a page, downloaded before anything is written: a transaction
+// of the database cannot wait for the network. A picture is only written together with its file,
+// so there is never a picture without it. A file that does not have the size the server says it
+// has (it came incomplete) is not used.
+async function downloadNewImages(
+  remote: RemoteStore,
+  page: RemoteImage[],
+): Promise<Map<string, Blob>> {
+  const files = new Map<string, Blob>()
+  for (const row of page) {
+    const known = await db.serverRevisions.get(['image', row.image.id])
+    if (known && row.meta.revision <= known.revision) continue
+    if (await db.images.get(row.image.id)) continue
+    const file = await remote.downloadImage(row.image.id)
+    if (file.size !== row.size) {
+      throw new RemoteError('server', 'The file of a picture came incomplete')
+    }
+    files.set(row.image.id, file)
+  }
+  return files
+}
+
+// What to do with one picture that came from the server. A picture never changes, so there are no
+// conflicts: only "deleted or not" can differ, and the most recent change wins. If this device has
+// a change that was not sent yet, it is left alone and goes up later, where the same rule decides.
+async function applyImage(row: RemoteImage, files: Map<string, Blob>): Promise<Outcome> {
+  const id = row.image.id
+  const known = await db.serverRevisions.get(['image', id])
+  if (known && row.meta.revision <= known.revision) return 'skipped'
+  const local = await db.images.get(id)
+  const remember = () => db.serverRevisions.put({ kind: 'image', id, revision: row.meta.revision })
+  if (!local) {
+    const blob = files.get(id)
+    // Without its file it is not written, and it is not marked as seen, so it is tried again.
+    if (!blob) return 'skipped'
+    await db.images.put({ ...row.image, blob })
+    await remember()
+    return 'applied'
+  }
+  const waiting = await db.pending.get(['image', id])
+  let outcome: Outcome = 'skipped'
+  if (!waiting && row.image.updatedAt > local.updatedAt) {
+    await db.images.update(id, {
+      deletedAt: row.image.deletedAt,
+      updatedAt: row.image.updatedAt,
+    })
+    outcome = 'applied'
+  }
+  await remember()
+  return outcome
+}
+
+async function pullImageTable(remote: RemoteStore, summary: PullSummary): Promise<void> {
+  const saved = await db.syncState.get(IMAGES_CURSOR_KEY)
+  let cursor = Number(saved?.value ?? 0)
+  let after = Math.max(0, cursor - PULL_OVERLAP)
+  for (;;) {
+    const page = await remote.pullImages(after, PULL_PAGE_SIZE)
+    if (page.length === 0) return
+    const files = await downloadNewImages(remote, page)
+    const last = Math.max(...page.map((row) => row.meta.changeSeq))
+    await db.transaction(
+      'rw',
+      [db.images, db.pending, db.serverRevisions, db.syncState],
+      async () => {
+        for (const row of page) {
+          if ((await applyImage(row, files)) === 'applied') summary.applied += 1
+        }
+        cursor = Math.max(cursor, last)
+        await db.syncState.put({ key: IMAGES_CURSOR_KEY, value: String(cursor) })
+      },
+    )
+    after = last
+    if (page.length < PULL_PAGE_SIZE) return
+  }
+}
+
+// Brings to this device what changed in the account. A thing that changed here and there is never
+// overwritten: it is held back (see applyOne). If the connection fails in the middle, what was
+// applied stays, the place it got to is saved, and the next time goes on from there.
+export async function pullChanges(remote: RemoteStore): Promise<PullSummary> {
+  const summary: PullSummary = { applied: 0, conflicts: 0, stopped: null }
+  try {
+    await pullTable(
+      FOLDERS_CURSOR_KEY,
+      (after, limit) => remote.pullFolders(after, limit),
+      (row) =>
+        applyOne(
+          'folder',
+          row,
+          row.folder,
+          (id) => db.folders.get(id),
+          (folder) => db.folders.put(folder),
+          sameFolder,
+        ),
+      summary,
+    )
+    await pullTable(
+      NOTES_CURSOR_KEY,
+      (after, limit) => remote.pullNotes(after, limit),
+      (row) =>
+        applyOne(
+          'note',
+          row,
+          row.note,
+          (id) => db.notes.get(id),
+          (note) => db.notes.put(note),
+          sameNote,
+        ),
+      summary,
+    )
+    // Pictures last, so the notes that show them are already here.
+    await pullImageTable(remote, summary)
+  } catch (error) {
+    summary.stopped = stopFor(error)
+  }
+  return summary
+}

@@ -42,7 +42,7 @@ export async function moveNoteToFolder(
 
 export async function deleteNote(id: string, now: number = Date.now()): Promise<Note | undefined> {
   // The pictures of the note go to the trash with it.
-  return db.transaction('rw', db.notes, db.images, async () => {
+  return db.transaction('rw', db.notes, db.images, db.pending, async () => {
     const note = await getNote(id)
     if (!note || note.deletedAt !== null) return undefined
     const deleted = markNoteDeleted(note, now)

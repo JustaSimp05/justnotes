@@ -1,8 +1,12 @@
+import { recordChange } from '../sync/pending'
 import { db } from './db'
 import type { Note } from './types'
 
 export async function saveNote(note: Note): Promise<void> {
-  await db.notes.put(note)
+  await db.transaction('rw', db.notes, db.pending, async () => {
+    await db.notes.put(note)
+    await recordChange('note', note.id)
+  })
 }
 
 export async function getNote(id: string): Promise<Note | undefined> {

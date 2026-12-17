@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { conflictLabels } from '../../test/conflictLabels'
 import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
 import { settingsLabels } from '../../test/settingsLabels'
@@ -33,6 +34,7 @@ const labels: NotesScreenLabels = {
   deleteMessage: 'The note will leave your list.',
   confirmDelete: 'Delete',
   cancel: 'Cancel',
+  conflicts: conflictLabels,
   newFolderName: 'Grouped notes',
   lock: lockLabels,
   folderLock: folderLockLabels,
@@ -49,6 +51,7 @@ const labels: NotesScreenLabels = {
     removePin: 'Remove PIN',
     lockNow: 'Lock now',
     locked: 'Locked',
+    conflict: 'In conflict',
     colors: { red: 'Red' },
   },
   noteList: {
@@ -58,6 +61,7 @@ const labels: NotesScreenLabels = {
     moveToFolder: 'Move to folder',
     noFolder: 'No folder',
     unnamedFolder: 'Unnamed folder',
+    conflict: 'In conflict',
     deleteNote: 'Remove note',
   },
   folderDialogs: {

@@ -1,0 +1,53 @@
+import type {
+  FolderUpload,
+  ImageUpload,
+  NoteUpload,
+  RemoteFolder,
+  RemoteImage,
+  RemoteNote,
+} from './rows'
+
+// The answer to sending a note or a folder.
+//   saved     it is on the server now; `remote` is how the server has it
+//   conflict  the server has another version that this device did not know; nothing was written
+export type PushResult<T> = { status: 'saved'; remote: T } | { status: 'conflict'; remote: T }
+
+export type RemoteErrorKind =
+  // No internet, or the server cannot be reached. Try again later.
+  | 'offline'
+  // Nobody is signed in, or the session is not valid any more.
+  | 'auth'
+  // The server answered something that was not expected.
+  | 'server'
+
+export class RemoteError extends Error {
+  readonly kind: RemoteErrorKind
+  // The server refused because what was sent is already there.
+  readonly duplicate: boolean
+
+  constructor(kind: RemoteErrorKind, message: string, duplicate = false) {
+    super(message)
+    this.name = 'RemoteError'
+    this.kind = kind
+    this.duplicate = duplicate
+  }
+}
+
+// What the sync needs from the server. The app uses Supabase; tests use a fake one.
+export type RemoteStore = {
+  pushNote: (row: NoteUpload, baseRevision: number) => Promise<PushResult<RemoteNote>>
+  pushFolder: (row: FolderUpload, baseRevision: number) => Promise<PushResult<RemoteFolder>>
+  // What changed on the server after that place in the order of changes, oldest first, at most
+  // `limit` rows. Rows that are not valid are left out.
+  pullNotes: (afterSeq: number, limit: number) => Promise<RemoteNote[]>
+  pullFolders: (afterSeq: number, limit: number) => Promise<RemoteFolder[]>
+  // Puts the file of a picture in the storage of the server. A file that is already there (a
+  // retry) counts as done: files never change, so there is nothing to overwrite.
+  uploadImage: (id: string, file: Blob) => Promise<void>
+  // The file of a picture. Fails with a 'server' error when it is not there.
+  downloadImage: (id: string) => Promise<Blob>
+  // Sends the data of a picture. It never conflicts: the server keeps the most recent change of
+  // "deleted or not" and answers with the picture as it is there after the call.
+  pushImage: (row: ImageUpload) => Promise<RemoteImage>
+  pullImages: (afterSeq: number, limit: number) => Promise<RemoteImage[]>
+}
