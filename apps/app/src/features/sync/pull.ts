@@ -1,11 +1,11 @@
 import { db } from '../notes/db'
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
-import { FOLDERS_CURSOR_KEY, NOTES_CURSOR_KEY } from './link'
+import { FOLDERS_CURSOR_KEY, IMAGES_CURSOR_KEY, NOTES_CURSOR_KEY } from './link'
 import { recordFolderConflict, recordNoteConflict } from './conflicts'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
-import type { RemoteFolder, RemoteNote } from './rows'
+import type { RemoteFolder, RemoteImage, RemoteNote } from './rows'
 import type { ChangeKind } from './types'
 
 // How many rows are asked for at a time.
@@ -127,6 +127,83 @@ async function pullTable<T extends RemoteNote | RemoteFolder>(
   }
 }
 
+// The files of the new pictures of a page, downloaded before anything is written: a transaction
+// of the database cannot wait for the network. A picture is only written together with its file,
+// so there is never a picture without it. A file that does not have the size the server says it
+// has (it came incomplete) is not used.
+async function downloadNewImages(
+  remote: RemoteStore,
+  page: RemoteImage[],
+): Promise<Map<string, Blob>> {
+  const files = new Map<string, Blob>()
+  for (const row of page) {
+    const known = await db.serverRevisions.get(['image', row.image.id])
+    if (known && row.meta.revision <= known.revision) continue
+    if (await db.images.get(row.image.id)) continue
+    const file = await remote.downloadImage(row.image.id)
+    if (file.size !== row.size) {
+      throw new RemoteError('server', 'The file of a picture came incomplete')
+    }
+    files.set(row.image.id, file)
+  }
+  return files
+}
+
+// What to do with one picture that came from the server. A picture never changes, so there are no
+// conflicts: only "deleted or not" can differ, and the most recent change wins. If this device has
+// a change that was not sent yet, it is left alone and goes up later, where the same rule decides.
+async function applyImage(row: RemoteImage, files: Map<string, Blob>): Promise<Outcome> {
+  const id = row.image.id
+  const known = await db.serverRevisions.get(['image', id])
+  if (known && row.meta.revision <= known.revision) return 'skipped'
+  const local = await db.images.get(id)
+  const remember = () => db.serverRevisions.put({ kind: 'image', id, revision: row.meta.revision })
+  if (!local) {
+    const blob = files.get(id)
+    // Without its file it is not written, and it is not marked as seen, so it is tried again.
+    if (!blob) return 'skipped'
+    await db.images.put({ ...row.image, blob })
+    await remember()
+    return 'applied'
+  }
+  const waiting = await db.pending.get(['image', id])
+  let outcome: Outcome = 'skipped'
+  if (!waiting && row.image.updatedAt > local.updatedAt) {
+    await db.images.update(id, {
+      deletedAt: row.image.deletedAt,
+      updatedAt: row.image.updatedAt,
+    })
+    outcome = 'applied'
+  }
+  await remember()
+  return outcome
+}
+
+async function pullImageTable(remote: RemoteStore, summary: PullSummary): Promise<void> {
+  const saved = await db.syncState.get(IMAGES_CURSOR_KEY)
+  let cursor = Number(saved?.value ?? 0)
+  let after = Math.max(0, cursor - PULL_OVERLAP)
+  for (;;) {
+    const page = await remote.pullImages(after, PULL_PAGE_SIZE)
+    if (page.length === 0) return
+    const files = await downloadNewImages(remote, page)
+    const last = Math.max(...page.map((row) => row.meta.changeSeq))
+    await db.transaction(
+      'rw',
+      [db.images, db.pending, db.serverRevisions, db.syncState],
+      async () => {
+        for (const row of page) {
+          if ((await applyImage(row, files)) === 'applied') summary.applied += 1
+        }
+        cursor = Math.max(cursor, last)
+        await db.syncState.put({ key: IMAGES_CURSOR_KEY, value: String(cursor) })
+      },
+    )
+    after = last
+    if (page.length < PULL_PAGE_SIZE) return
+  }
+}
+
 // Brings to this device what changed in the account. A thing that changed here and there is never
 // overwritten: it is held back (see applyOne). If the connection fails in the middle, what was
 // applied stays, the place it got to is saved, and the next time goes on from there.
@@ -161,6 +238,8 @@ export async function pullChanges(remote: RemoteStore): Promise<PullSummary> {
         ),
       summary,
     )
+    // Pictures last, so the notes that show them are already here.
+    await pullImageTable(remote, summary)
   } catch (error) {
     summary.stopped = stopFor(error)
   }
