@@ -403,3 +403,110 @@ describe('pushPending with notes deleted for good', () => {
     )
   })
 })
+
+describe('pushPending when the server says the note was deleted for good', () => {
+  const standIn = { size: 5, type: 'image/png' } as unknown as Blob
+
+  function purgedOnServer(server: ReturnType<typeof createFakeRemote>, id: string) {
+    server.purgedNotes.set(id, { change_seq: 1 })
+  }
+
+  it('drops a note that is in the trash here, with its pictures and what waited about them', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'A' })
+    const image = await addImage({ noteId: note.id, blob: standIn, width: 1, height: 1 })
+    await deleteNote(note.id)
+    purgedOnServer(server, note.id)
+
+    const summary = await pushPending(server.remote, device)
+
+    expect(summary.stopped).toBeNull()
+    expect(await db.notes.get(note.id)).toBeUndefined()
+    expect(await db.images.get(image.id)).toBeUndefined()
+    expect(await listPending()).toEqual([])
+  })
+
+  it('keeps a note that is alive here as a new note, with all its text', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Mine', content: 'Written offline' })
+    purgedOnServer(server, note.id)
+
+    await pushPending(server.remote, device)
+
+    expect(await db.notes.get(note.id)).toBeUndefined()
+    const notes = await db.notes.toArray()
+    expect(notes).toHaveLength(1)
+    expect(notes[0]).toMatchObject({ title: 'Mine', content: 'Written offline', deletedAt: null })
+    expect(notes[0]?.id).not.toBe(note.id)
+    expect(await listPending()).toEqual([
+      expect.objectContaining({ kind: 'note', id: notes[0]?.id }),
+    ])
+  })
+
+  it('sends the new note on the next round, and nothing about the old one', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Mine' })
+    purgedOnServer(server, note.id)
+    await pushPending(server.remote, device)
+    const copy = (await db.notes.toArray())[0]
+
+    const summary = await pushPending(server.remote, device)
+
+    expect(summary).toEqual({ saved: 1, conflicts: 0, stopped: null })
+    expect(server.notes.has(note.id)).toBe(false)
+    expect(server.notes.get(copy?.id ?? '')?.title).toBe('Mine')
+    expect(await listPending()).toEqual([])
+  })
+
+  it('gives the pictures of the kept note new ids and points the text at them', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Mine' })
+    const image = await addImage({ noteId: note.id, blob: standIn, width: 1, height: 1 })
+    const removed = await addImage({ noteId: note.id, blob: standIn, width: 1, height: 1 })
+    await db.images.update(removed.id, { deletedAt: 1500 })
+    await db.notes.update(note.id, { content: `{"image":"${image.id}"}` })
+    purgedOnServer(server, note.id)
+
+    await pushPending(server.remote, device)
+
+    const copy = (await db.notes.toArray())[0]
+    const pictures = await db.images.toArray()
+    expect(pictures).toHaveLength(1)
+    expect(pictures[0]?.id).not.toBe(image.id)
+    expect(pictures[0]?.noteId).toBe(copy?.id)
+    expect(copy?.content).toBe(`{"image":"${pictures[0]?.id}"}`)
+    expect(await db.images.get(image.id)).toBeUndefined()
+    expect(await db.images.get(removed.id)).toBeUndefined()
+
+    await pushPending(server.remote, device)
+    expect(server.images.has(pictures[0]?.id ?? '')).toBe(true)
+    expect(server.files.has(pictures[0]?.id ?? '')).toBe(true)
+  })
+
+  it('drops a picture whose note is in the trash here', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'A' })
+    await pushPending(server.remote, device)
+    await deleteNote(note.id)
+    await pushPending(server.remote, device)
+    const image = await addImage({ noteId: note.id, blob: standIn, width: 1, height: 1 })
+    purgedOnServer(server, note.id)
+    // The note itself has nothing waiting: only the picture is sent.
+    await pushPending(server.remote, device)
+    expect(await db.images.get(image.id)).toBeUndefined()
+    expect(await listPending()).toEqual([])
+  })
+
+  it('keeps a note as a new one when only its picture is refused', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'Mine' })
+    await pushPending(server.remote, device)
+    await addImage({ noteId: note.id, blob: standIn, width: 1, height: 1 })
+    purgedOnServer(server, note.id)
+    await pushPending(server.remote, device)
+    const notes = await db.notes.toArray()
+    expect(notes).toHaveLength(1)
+    expect(notes[0]?.id).not.toBe(note.id)
+    expect((await db.images.toArray())[0]?.noteId).toBe(notes[0]?.id)
+  })
+})

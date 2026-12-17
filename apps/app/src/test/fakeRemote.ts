@@ -1,5 +1,5 @@
 import { RemoteError } from '../features/sync/remote'
-import type { PurgeResult, PushResult, RemoteStore } from '../features/sync/remote'
+import type { PurgedAnswer, PurgeResult, PushResult, RemoteStore } from '../features/sync/remote'
 import { parseFolderRow, parseImageRow, parseNoteRow } from '../features/sync/rows'
 import type { RemoteFolder, RemoteImage, RemoteNote, RemotePurge } from '../features/sync/rows'
 import type { FolderUpload, ImageUpload, NoteUpload } from '../features/sync/rows'
@@ -95,6 +95,7 @@ export function createFakeRemote() {
     async pushNote(row, base) {
       check()
       const call = state.calls
+      if (purgedNotes.has(row.id)) return { status: 'purged' }
       return answer(call, push(notes, row, base, noteKeys), parseNoteRow)
     },
     async pushFolder(row, base) {
@@ -121,9 +122,10 @@ export function createFakeRemote() {
     },
     // Follows sync_push_image: a new picture is written as it is; an existing one only changes
     // "deleted or not", and only when the change is more recent.
-    async pushImage(row): Promise<RemoteImage> {
+    async pushImage(row): Promise<RemoteImage | PurgedAnswer> {
       check()
       const call = state.calls
+      if (purgedNotes.has(row.note_id)) return { status: 'purged' }
       const found = images.get(row.id)
       let stored = found
       if (!found) {

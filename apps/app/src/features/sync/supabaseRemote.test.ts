@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { RemoteError } from './remote'
 import { createSupabaseRemote } from './supabaseRemote'
 import type { RpcClient } from './supabaseRemote'
-import { toFolderRow, toNoteRow } from './rows'
+import { toFolderRow, toImageRow, toNoteRow } from './rows'
 
 const device = { id: 'd1', name: 'Windows' }
 const note = {
@@ -16,6 +16,17 @@ const note = {
 }
 const folder = { id: 'f1', name: 'F', parentId: null, createdAt: 1, updatedAt: 2, deletedAt: null }
 const server = { user_id: 'u', revision: 4, change_seq: 9 }
+const imageInfo = {
+  id: 'i1',
+  noteId: 'n1',
+  mimeType: 'image/png',
+  width: 1,
+  height: 1,
+  createdAt: 1,
+  updatedAt: 2,
+  deletedAt: null,
+  blob: new Blob(['x']),
+}
 
 function client(answer: Awaited<ReturnType<RpcClient['rpc']>> | Error) {
   const rpc = vi.fn(async () => {
@@ -47,6 +58,7 @@ describe('createSupabaseRemote', () => {
       p_base_revision: 3,
     })
     expect(result.status).toBe('saved')
+    if (result.status !== 'saved') throw new Error('not saved')
     expect(result.remote.meta).toEqual({ revision: 4, changeSeq: 9 })
   })
 
@@ -263,5 +275,27 @@ describe('createSupabaseRemote removing the files of deleted pictures', () => {
     rpc.userId.mockResolvedValue(null)
     expect(await kindOf(createSupabaseRemote(rpc).removePurgedFiles())).toBe('auth')
     expect(rpc.remove).not.toHaveBeenCalled()
+  })
+})
+
+describe('createSupabaseRemote with notes deleted for good', () => {
+  it('understands that a note was deleted for good', async () => {
+    const rpc = client({ data: { status: 'purged' }, error: null, status: 200 })
+    expect(await createSupabaseRemote(rpc).pushNote(toNoteRow(note, device), 1)).toEqual({
+      status: 'purged',
+    })
+  })
+
+  it('understands that the note of a picture was deleted for good', async () => {
+    const rpc = client({ data: { purged: true }, error: null, status: 200 })
+    const row = { ...toImageRow(imageInfo, device) }
+    expect(await createSupabaseRemote(rpc).pushImage(row)).toEqual({ status: 'purged' })
+  })
+
+  it('never takes that answer for a folder', async () => {
+    const rpc = client({ data: { status: 'purged' }, error: null, status: 200 })
+    expect(await kindOf(createSupabaseRemote(rpc).pushFolder(toFolderRow(folder, device), 0))).toBe(
+      'server',
+    )
   })
 })

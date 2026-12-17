@@ -1,5 +1,5 @@
 import { RemoteError } from './remote'
-import type { PurgeResult, PushResult, RemoteStore } from './remote'
+import type { PurgedAnswer, PurgeResult, PushResult, RemoteStore } from './remote'
 import { parseFolderRow, parseImageRow, parseNoteRow, parsePurgeRow } from './rows'
 
 type RpcAnswer = {
@@ -57,10 +57,10 @@ async function call(request: () => Promise<RpcAnswer>): Promise<unknown> {
   return answer.data
 }
 
-function readStatus(data: unknown): { status: 'saved' | 'conflict'; row: unknown } {
+function readStatus(data: unknown): { status: 'saved' | 'conflict' | 'purged'; row: unknown } {
   if (typeof data === 'object' && data !== null) {
     const { status, row } = data as { status?: unknown; row?: unknown }
-    if (status === 'saved' || status === 'conflict') return { status, row }
+    if (status === 'saved' || status === 'conflict' || status === 'purged') return { status, row }
   }
   throw new RemoteError('server', 'The server answered something unexpected')
 }
@@ -94,6 +94,8 @@ function readPurge(data: unknown): PurgeResult {
 
 // Files are removed in groups; this many groups at most per call, so a round always ends.
 const REMOVE_GROUPS = 20
+
+const purgedAnswer: PurgedAnswer = { status: 'purged' }
 
 function readIds(data: unknown): string[] {
   return readRows(data)
@@ -136,6 +138,13 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
     },
     async pushImage(row) {
       const data = await call(() => client.rpc('sync_push_image', { p_row: row }))
+      if (
+        typeof data === 'object' &&
+        data !== null &&
+        (data as { purged?: unknown }).purged === true
+      ) {
+        return purgedAnswer
+      }
       const saved =
         typeof data === 'object' && data !== null ? (data as { row?: unknown }).row : undefined
       const remote = parseImageRow(saved)
@@ -176,6 +185,7 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
         client.rpc('sync_push_note', { p_row: row, p_base_revision: baseRevision }),
       )
       const { status, row: saved } = readStatus(data)
+      if (status === 'purged') return purgedAnswer
       return withRemote(status, parseNoteRow(saved))
     },
     async pushFolder(row, baseRevision) {
@@ -183,6 +193,9 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
         client.rpc('sync_push_folder', { p_row: row, p_base_revision: baseRevision }),
       )
       const { status, row: saved } = readStatus(data)
+      // Only notes are deleted for good: a folder is never answered with that.
+      if (status === 'purged')
+        throw new RemoteError('server', 'The server answered something unexpected')
       return withRemote(status, parseFolderRow(saved))
     },
     async pullNotes(afterSeq, limit) {

@@ -1,5 +1,6 @@
 import { db } from '../notes/db'
 import { recordFolderConflict, recordNoteConflict } from './conflicts'
+import { dropPurgedNote, keepAsNewNote } from './purged'
 import { clearSent, listPending } from './pending'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
@@ -73,6 +74,15 @@ async function sendImage(
   const known = await db.serverRevisions.get(['image', change.id])
   if (!known) await remote.uploadImage(image.id, image.blob)
   const saved = await remote.pushImage(toImageRow(image, device))
+  if ('status' in saved) {
+    // The note of the picture was deleted for good. A picture of a note in the trash goes with it;
+    // one of a note that is alive means the note has to be kept as a new one.
+    const note = await db.notes.get(image.noteId)
+    if (note && note.deletedAt === null) await keepAsNewNote(note.id)
+    else await db.images.delete(image.id)
+    await clearSent([change])
+    return false
+  }
   await db.transaction('rw', db.images, db.serverRevisions, db.pending, async () => {
     await db.serverRevisions.put({ kind: 'image', id: change.id, revision: saved.meta.revision })
     const current = await db.pending.get(['image', change.id])
@@ -137,6 +147,14 @@ async function pushNoteOrFolder(
   if (result === null) {
     // The note or folder is not on this device any more, so there is nothing to send.
     await clearSent([change])
+    return
+  }
+  if (result.status === 'purged') {
+    // The note was deleted for good on another device. A note in the trash is dropped here too; a
+    // note that is alive is kept as a new note, so nothing the user wrote is lost.
+    const note = await db.notes.get(change.id)
+    if (note && note.deletedAt === null) await keepAsNewNote(change.id)
+    else await dropPurgedNote(change.id)
     return
   }
   if (result.status === 'conflict') {

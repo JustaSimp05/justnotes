@@ -20,6 +20,10 @@ export type PushResult<T> = { status: 'saved'; remote: T } | { status: 'conflict
 //                moment of the deletion (it was brought back elsewhere): nothing was deleted
 export type PurgeResult = { status: 'purged' } | { status: 'not-deleted'; remote: RemoteNote }
 
+// The answer when the note (or the note of the picture) was deleted for good: it is not accepted
+// again, even by a device that still has it.
+export type PurgedAnswer = { status: 'purged' }
+
 export type RemoteErrorKind =
   // No internet, or the server cannot be reached. Try again later.
   | 'offline'
@@ -43,7 +47,10 @@ export class RemoteError extends Error {
 
 // What the sync needs from the server. The app uses Supabase; tests use a fake one.
 export type RemoteStore = {
-  pushNote: (row: NoteUpload, baseRevision: number) => Promise<PushResult<RemoteNote>>
+  pushNote: (
+    row: NoteUpload,
+    baseRevision: number,
+  ) => Promise<PushResult<RemoteNote> | PurgedAnswer>
   pushFolder: (row: FolderUpload, baseRevision: number) => Promise<PushResult<RemoteFolder>>
   // What changed on the server after that place in the order of changes, oldest first, at most
   // `limit` rows. Rows that are not valid are left out.
@@ -56,7 +63,7 @@ export type RemoteStore = {
   downloadImage: (id: string) => Promise<Blob>
   // Sends the data of a picture. It never conflicts: the server keeps the most recent change of
   // "deleted or not" and answers with the picture as it is there after the call.
-  pushImage: (row: ImageUpload) => Promise<RemoteImage>
+  pushImage: (row: ImageUpload) => Promise<RemoteImage | PurgedAnswer>
   pullImages: (afterSeq: number, limit: number) => Promise<RemoteImage[]>
   // The notes that were deleted for good on some device after that place in the order of
   // changes, oldest first, at most `limit`.
