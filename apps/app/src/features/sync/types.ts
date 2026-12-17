@@ -1,7 +1,10 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
 
-export type ChangeKind = 'note' | 'folder'
+export type ChangeKind = 'note' | 'folder' | 'image'
+
+// What can be in conflict: a picture never changes, so it has no versions to keep.
+export type ConflictKind = 'note' | 'folder'
 
 // A note or a folder that changed on this device and has not been sent yet. There is one per
 // thing, however many times it changed: what is sent is its latest state, read when it is sent.

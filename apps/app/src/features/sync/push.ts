@@ -44,7 +44,9 @@ async function sendOne(remote: RemoteStore, device: DeviceInfo, change: PendingC
 async function listToSend(): Promise<PendingChange[]> {
   const kept = new Set((await db.conflicts.toArray()).map((c) => `${c.kind}:${c.id}`))
   return (await listPending()).filter(
-    (change) => !change.held || !kept.has(`${change.kind}:${change.id}`),
+    // Pictures wait on the list until their own way of being sent exists.
+    (change) =>
+      change.kind !== 'image' && (!change.held || !kept.has(`${change.kind}:${change.id}`)),
   )
 }
 

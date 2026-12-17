@@ -4,7 +4,7 @@ import { saveNote } from '../notes/storage'
 import type { Note } from '../notes/types'
 import { holdChange, recordChange } from './pending'
 import type { RemoteFolder, RemoteNote } from './rows'
-import type { ChangeKind, ConflictRecord } from './types'
+import type { ConflictKind, ConflictRecord } from './types'
 
 // Keeps the version of the server next to the one of this device, and holds the change so it is
 // not sent. If a record already exists it is replaced by the newer version of the server.
@@ -37,7 +37,7 @@ export async function recordFolderConflict(remote: RemoteFolder, now: number = D
 }
 
 export async function getConflict(
-  kind: ChangeKind,
+  kind: ConflictKind,
   id: string,
 ): Promise<ConflictRecord | undefined> {
   return db.conflicts.get([kind, id])
@@ -49,7 +49,7 @@ export async function listConflicts(): Promise<ConflictRecord[]> {
 
 // The version of this device is the one that stays. It goes to the server on top of the version
 // the server has now, so the user's decision is what ends up there.
-export async function keepMine(kind: ChangeKind, id: string): Promise<void> {
+export async function keepMine(kind: ConflictKind, id: string): Promise<void> {
   await db.transaction('rw', [db.conflicts, db.pending, db.serverRevisions], async () => {
     const conflict = await db.conflicts.get([kind, id])
     if (!conflict) return
@@ -67,7 +67,7 @@ export async function keepMine(kind: ChangeKind, id: string): Promise<void> {
 
 // The version of the server replaces the one of this device. The user asked for it, so it is not
 // sent back: the server already has it.
-export async function keepTheirs(kind: ChangeKind, id: string): Promise<void> {
+export async function keepTheirs(kind: ConflictKind, id: string): Promise<void> {
   await db.transaction(
     'rw',
     [db.notes, db.folders, db.conflicts, db.pending, db.serverRevisions],

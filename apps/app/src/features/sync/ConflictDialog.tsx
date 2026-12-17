@@ -11,7 +11,7 @@ import type { Folder } from '../folders/types'
 import { getNote } from '../notes/storage'
 import type { Note } from '../notes/types'
 import { getConflict, keepBoth, keepMine, keepTheirs } from './conflicts'
-import type { ChangeKind, ConflictRecord } from './types'
+import type { ConflictKind, ConflictRecord } from './types'
 
 export type ConflictDialogLabels = {
   noteTitle: string
@@ -40,7 +40,7 @@ export type ConflictDialogLabels = {
   close: string
 }
 
-export type ConflictTarget = { kind: ChangeKind; id: string }
+export type ConflictTarget = { kind: ConflictKind; id: string }
 
 type View = {
   conflict: ConflictRecord
