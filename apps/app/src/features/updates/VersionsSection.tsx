@@ -2,6 +2,8 @@ import { APP_VERSION } from '../../appVersion'
 import { useLanguage } from '../settings/useSettings'
 import { ReleaseNotesView } from './ReleaseNotesView'
 import type { VersionsLabels } from './WhatsNew'
+import { Button } from '../../components/ui/Button'
+import { useUpdate } from './updateContext'
 import { useVersionHistory } from './useVersionHistory'
 
 // The history of the versions that ran on this device, with what changed in each. It starts with
@@ -15,11 +17,30 @@ export function VersionsSection({
 }) {
   const history = useVersionHistory()
   const language = useLanguage()
+  const { store, state, release } = useUpdate()
+  const status = state.checking
+    ? labels.checking
+    : release !== null
+      ? labels.updateAvailable(release.version)
+      : state.result?.status === 'current'
+        ? labels.upToDate
+        : state.result?.status === 'unavailable'
+          ? labels.unavailable
+          : null
   const date = (time: number) =>
     new Intl.DateTimeFormat(language, { dateStyle: 'medium' }).format(new Date(time))
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="secondary" disabled={state.checking} onClick={() => void store.refresh()}>
+          {labels.checkNow}
+        </Button>
+        {release !== null ? <Button onClick={store.openDialog}>{labels.update}</Button> : null}
+        <p role="status" className="text-sm text-ink-muted">
+          {status}
+        </p>
+      </div>
       <p className="text-sm text-ink-muted">{labels.historyHint}</p>
       <ul className="flex flex-col gap-2">
         {(history ?? []).map((entry) => (

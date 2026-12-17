@@ -50,6 +50,8 @@ import { useFolderLocks } from '../lock/useFolderLocks'
 import { ProfileButton } from '../account/ProfileButton'
 import type { ProfileLabels } from '../account/ProfileButton'
 import { SettingsWindow } from '../settings/SettingsWindow'
+import { UpdateBanner } from '../updates/UpdateBanner'
+import { UpdateIconButton } from '../updates/UpdateIconButton'
 import type { SettingsLabels } from '../settings/SettingsWindow'
 import { TrashDialog } from '../trash/TrashDialog'
 import type { TrashLabels } from '../trash/TrashDialog'
@@ -283,6 +285,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   return (
     <AppLayout
       menuLabel={labels.menu}
+      banner={<UpdateBanner labels={labels.settings.versions} />}
+      headerAction={<UpdateIconButton labels={labels.settings.versions} />}
       sidebar={({ closeSidebar, openSidebar }) => (
         <div className="flex min-h-full">
           <div className="flex w-16 shrink-0 border-e border-line">

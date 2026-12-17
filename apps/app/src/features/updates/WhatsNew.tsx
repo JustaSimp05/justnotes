@@ -16,6 +16,16 @@ export type VersionsLabels = ReleaseNotesLabels & {
   historyHint: string
   current: string
   installedOn: (date: string) => string
+  // The bar, the icon and the window of a newer version.
+  updateAvailable: (version: string) => string
+  updateTitle: (version: string) => string
+  update: string
+  later: string
+  // The button of the settings that looks for a newer version, and what it says after.
+  checkNow: string
+  checking: string
+  upToDate: string
+  unavailable: string
 }
 
 // Writes down the version that is running and, the first time after an update, tells the user what
