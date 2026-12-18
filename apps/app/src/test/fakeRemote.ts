@@ -1,14 +1,27 @@
 import { RemoteError } from '../features/sync/remote'
 import type { PurgedAnswer, PurgeResult, PushResult, RemoteStore } from '../features/sync/remote'
-import { parseFolderRow, parseImageRow, parseNoteRow, parseTagRow } from '../features/sync/rows'
+import {
+  parseFolderRow,
+  parseImageRow,
+  parseNoteRow,
+  parsePinRow,
+  parseTagRow,
+} from '../features/sync/rows'
 import type {
   RemoteFolder,
   RemoteImage,
   RemoteNote,
+  RemotePin,
   RemotePurge,
   RemoteTag,
 } from '../features/sync/rows'
-import type { FolderUpload, ImageUpload, NoteUpload, TagUpload } from '../features/sync/rows'
+import type {
+  FolderUpload,
+  ImageUpload,
+  NoteUpload,
+  PinUpload,
+  TagUpload,
+} from '../features/sync/rows'
 
 type Stored<T> = T & { user_id: string; revision: number; change_seq: number }
 
@@ -20,6 +33,7 @@ export function createFakeRemote() {
   const folders = new Map<string, Stored<FolderUpload>>()
   const images = new Map<string, Stored<ImageUpload>>()
   const tags = new Map<string, Stored<TagUpload>>()
+  const pins = new Map<string, Stored<PinUpload>>()
   // The files of the pictures, by picture id.
   const files = new Map<string, Blob>()
   // The notes deleted for good, and the files of their pictures that are still to be removed.
@@ -37,6 +51,8 @@ export function createFakeRemote() {
     // Acts like a server that was not updated for tags yet: the notes have no tag list and the
     // tags are refused.
     withoutTags: false,
+    // Acts like a server that was not updated for pins yet: they are refused.
+    withoutPins: false,
   }
 
   function check(): void {
@@ -154,6 +170,41 @@ export function createFakeRemote() {
       if (remote === null) throw new RemoteError('server', 'bad row')
       return remote
     },
+    // Follows sync_push_pin, like the tags.
+    async pushPin(row): Promise<RemotePin> {
+      check()
+      const call = state.calls
+      if (state.withoutPins) throw new RemoteError('server', 'function not found')
+      const found = pins.get(row.id)
+      let stored = found
+      if (!found) {
+        stored = { ...row, user_id: 'user-1', revision: 1, change_seq: ++seq }
+        pins.set(row.id, stored)
+      } else if (row.updated_at > found.updated_at) {
+        stored = {
+          ...found,
+          pin_rank: row.pin_rank,
+          updated_at: row.updated_at,
+          deleted_at: row.deleted_at,
+          device_id: row.device_id,
+          device_name: row.device_name,
+          revision: found.revision + 1,
+          change_seq: ++seq,
+        }
+        pins.set(row.id, stored)
+      }
+      if (state.loseAnswerOnCall === call) throw new RemoteError('offline', 'answer lost')
+      const remote = parsePinRow(stored)
+      if (remote === null) throw new RemoteError('server', 'bad row')
+      return remote
+    },
+    async pullPins(afterSeq, limit): Promise<RemotePin[]> {
+      if (state.withoutPins) {
+        check()
+        throw new RemoteError('server', 'relation does not exist')
+      }
+      return changesAfter(pins, afterSeq, limit, parsePinRow)
+    },
     async pullTags(afterSeq, limit): Promise<RemoteTag[]> {
       if (state.withoutTags) {
         check()
@@ -262,6 +313,7 @@ export function createFakeRemote() {
     folders,
     images,
     tags,
+    pins,
     files,
     purgedNotes,
     purgedFiles,
@@ -280,6 +332,15 @@ export function createFakeRemote() {
       const found = images.get(row.id)
       files.set(row.id, file)
       images.set(row.id, {
+        ...row,
+        user_id: 'user-1',
+        revision: (found?.revision ?? 0) + 1,
+        change_seq: ++seq,
+      })
+    },
+    writePin(row: PinUpload) {
+      const found = pins.get(row.id)
+      pins.set(row.id, {
         ...row,
         user_id: 'user-1',
         revision: (found?.revision ?? 0) + 1,

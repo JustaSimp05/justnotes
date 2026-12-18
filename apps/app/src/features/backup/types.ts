@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
+import type { Pin } from '../pins/types'
 import type { Tag } from '../tags/types'
 
 // A picture of a note, with its file as bytes (the app keeps it as a Blob).
@@ -15,13 +16,16 @@ export type BackupImage = {
   bytes: Uint8Array
 }
 
-// Everything a backup holds. Notes and pictures in the trash are part of it; the settings, the
-// PINs and the account are not (a PIN belongs to one device, the account signs in again).
+// Everything a backup holds. Notes and pictures in the trash are part of it, and so are the pinned
+// notes with their order; the settings, the PINs of the folders and the account are not (a PIN
+// belongs to one device, the account signs in again). A backup made before notes could be pinned
+// has no pins, and is read the same.
 export type BackupData = {
   notes: Note[]
   folders: Folder[]
   tags: Tag[]
   images: BackupImage[]
+  pins: Pin[]
 }
 
 // What the backup says about itself, apart from its data.

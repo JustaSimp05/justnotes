@@ -142,6 +142,12 @@ export const ru: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Удалить заметку',
+  exportMarkdown: {
+    button: 'Экспорт в Markdown',
+    working: 'Экспорт…',
+    done: 'Заметка экспортирована',
+    failed: 'Не удалось экспортировать заметку.',
+  },
   deleteTitle: 'Удалить эту заметку?',
   deleteMessage: 'Заметка попадёт в корзину, откуда её можно восстановить.',
   confirmDelete: 'Удалить',
@@ -258,6 +264,12 @@ export const ru: NotesScreenLabels = {
         ? `Ни в одной заметке нет тега «${name}». Он будет удалён.`
         : `Тег «${name}» будет убран из заметок: ${n}. Сами заметки не удаляются.`,
     deleteConfirm: 'Удалить тег',
+    merge: 'Объединить',
+    mergeTitle: (name) => `Объединить «${name}»`,
+    mergeChoose: 'Объединить с этим тегом',
+    mergeMessage: (name, n) =>
+      `Заметки с тегом «${name}» (${n}) получат выбранный тег вместо него, а «${name}» будет удалён. Выбранный тег сохранит имя и цвет. Ни одна заметка не удаляется.`,
+    mergeConfirm: 'Объединить теги',
     colorTitle: 'Цвет тега',
     colorDone: 'Готово',
     close: 'Закрыть',
@@ -509,7 +521,13 @@ export const ru: NotesScreenLabels = {
       importButton: 'Импортировать копию',
       working: 'Работаем…',
       previewTitle: (madeOn) => `Копия сделана ${madeOn}. Вот что сделает импорт:`,
-      kinds: { notes: 'Заметки', folders: 'Папки', tags: 'Теги', images: 'Изображения' },
+      kinds: {
+        notes: 'Заметки',
+        folders: 'Папки',
+        tags: 'Теги',
+        images: 'Изображения',
+        pins: 'Закреплённые заметки',
+      },
       counts: (counts) =>
         `новых — ${counts.added}, обновлено — ${counts.updated}, уже есть — ${counts.unchanged}${counts.skipped > 0 ? `, пропущено — ${counts.skipped}` : ''}`,
       previewNothing: 'В этой копии нет ничего нового. Всё из неё уже есть здесь.',
@@ -631,6 +649,11 @@ export const ru: NotesScreenLabels = {
     noFolder: 'Без папки',
     unnamedFolder: 'Папка без названия',
     deleteNote: 'Удалить заметку',
+    pin: 'Закрепить заметку',
+    unpin: 'Открепить заметку',
+    pinned: 'Заметка закреплена',
+    moveUp: 'Выше',
+    moveDown: 'Ниже',
   },
   folderDialogs: {
     nameField: 'Название',

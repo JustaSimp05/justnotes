@@ -67,3 +67,19 @@ export function withoutTag(note: Note, tagId: string, now: number = Date.now()):
   if (!note.tagIds.includes(tagId)) return note
   return { ...note, tagIds: note.tagIds.filter((id) => id !== tagId), updatedAt: now }
 }
+
+// The note with one tag changed for another, in the same place of its list. A note that already
+// has the new tag just loses the old one, so no tag is on a note twice. A note without the old
+// tag comes back as it was.
+export function withTagReplaced(
+  note: Note,
+  fromId: string,
+  toId: string,
+  now: number = Date.now(),
+): Note {
+  if (!note.tagIds.includes(fromId)) return note
+  const tagIds = note.tagIds
+    .map((id) => (id === fromId ? toId : id))
+    .filter((id, index, all) => all.indexOf(id) === index)
+  return { ...note, tagIds, updatedAt: now }
+}

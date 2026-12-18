@@ -123,6 +123,12 @@ export const ur: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'نوٹ حذف کریں',
+  exportMarkdown: {
+    button: 'Markdown میں برآمد کریں',
+    working: 'برآمد ہو رہا ہے…',
+    done: 'نوٹ برآمد ہو گیا',
+    failed: 'نوٹ برآمد نہیں ہو سکا۔',
+  },
   deleteTitle: 'یہ نوٹ حذف کریں؟',
   deleteMessage: 'نوٹ ٹریش میں جائے گا، جہاں سے آپ اسے بحال کر سکتے ہیں۔',
   confirmDelete: 'حذف کریں',
@@ -239,6 +245,12 @@ export const ur: NotesScreenLabels = {
         ? `کسی نوٹ میں ٹیگ “${name}” نہیں ہے۔ یہ حذف ہو جائے گا۔`
         : `ٹیگ “${name}” ${n} نوٹس سے ہٹا دیا جائے گا۔ نوٹس حذف نہیں ہوں گے۔`,
     deleteConfirm: 'ٹیگ حذف کریں',
+    merge: 'ضم کریں',
+    mergeTitle: (name) => `«${name}» کو ضم کریں`,
+    mergeChoose: 'اس ٹیگ میں ضم کریں',
+    mergeMessage: (name, n) =>
+      `«${name}» والے نوٹس (${n}) پر اس کی جگہ آپ کا منتخب ٹیگ لگے گا اور «${name}» حذف ہو جائے گا۔ منتخب ٹیگ اپنا نام اور رنگ برقرار رکھتا ہے۔ کوئی نوٹ حذف نہیں ہوتا۔`,
+    mergeConfirm: 'ٹیگز ضم کریں',
     colorTitle: 'ٹیگ کا رنگ',
     colorDone: 'ہو گیا',
     close: 'بند کریں',
@@ -490,7 +502,13 @@ export const ur: NotesScreenLabels = {
       importButton: 'بیک اپ درآمد کریں',
       working: 'کام جاری ہے…',
       previewTitle: (madeOn) => `کاپی ${madeOn} کو بنی تھی۔ درآمد کرنے پر یہ ہوگا:`,
-      kinds: { notes: 'نوٹس', folders: 'فولڈر', tags: 'ٹیگ', images: 'تصاویر' },
+      kinds: {
+        notes: 'نوٹس',
+        folders: 'فولڈر',
+        tags: 'ٹیگ',
+        images: 'تصاویر',
+        pins: 'پن کیے ہوئے نوٹس',
+      },
       counts: (counts) =>
         `${counts.added} نئے، ${counts.updated} اپ ڈیٹ، ${counts.unchanged} پہلے سے موجود${counts.skipped > 0 ? `، ${counts.skipped} چھوڑے گئے` : ''}`,
       previewNothing: 'اس کاپی میں کچھ نیا نہیں۔ اس میں جو ہے وہ پہلے سے یہاں ہے۔',
@@ -609,6 +627,11 @@ export const ur: NotesScreenLabels = {
     noFolder: 'کوئی فولڈر نہیں',
     unnamedFolder: 'بے نام فولڈر',
     deleteNote: 'نوٹ حذف کریں',
+    pin: 'نوٹ پن کریں',
+    unpin: 'نوٹ ان پن کریں',
+    pinned: 'پن کیا ہوا نوٹ',
+    moveUp: 'اوپر لے جائیں',
+    moveDown: 'نیچے لے جائیں',
   },
   folderDialogs: {
     nameField: 'نام',

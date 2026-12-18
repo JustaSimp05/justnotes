@@ -130,6 +130,12 @@ export const fr: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Supprimer la note',
+  exportMarkdown: {
+    button: 'Exporter en Markdown',
+    working: 'Exportation…',
+    done: 'Note exportée',
+    failed: "La note n'a pas pu être exportée.",
+  },
   deleteTitle: 'Supprimer cette note\u00a0?',
   deleteMessage: 'La note ira dans la corbeille, où vous pourrez la restaurer.',
   confirmDelete: 'Supprimer',
@@ -248,6 +254,12 @@ export const fr: NotesScreenLabels = {
           ? `L’étiquette « ${name} » sera retirée de 1 note. La note n’est pas supprimée.`
           : `L’étiquette « ${name} » sera retirée de ${n} notes. Les notes ne sont pas supprimées.`,
     deleteConfirm: 'Supprimer l’étiquette',
+    merge: 'Fusionner',
+    mergeTitle: (name) => `Fusionner « ${name} »`,
+    mergeChoose: 'Fusionner avec cette étiquette',
+    mergeMessage: (name, n) =>
+      `Les notes avec « ${name} » (${n}) recevront l'étiquette choisie à la place, et « ${name} » sera supprimée. L'étiquette choisie garde son nom et sa couleur. Aucune note n'est supprimée.`,
+    mergeConfirm: 'Fusionner les étiquettes',
     colorTitle: 'Couleur de l’étiquette',
     colorDone: 'Terminé',
     close: 'Fermer',
@@ -502,7 +514,13 @@ export const fr: NotesScreenLabels = {
       importButton: 'Importer une sauvegarde',
       working: 'En cours…',
       previewTitle: (madeOn) => `Copie faite le ${madeOn}. Voici ce que l’importation ferait :`,
-      kinds: { notes: 'Notes', folders: 'Dossiers', tags: 'Étiquettes', images: 'Images' },
+      kinds: {
+        notes: 'Notes',
+        folders: 'Dossiers',
+        tags: 'Étiquettes',
+        images: 'Images',
+        pins: 'Notes épinglées',
+      },
       counts: (counts) =>
         `${counts.added} nouvelles, ${counts.updated} mises à jour, ${counts.unchanged} déjà présentes${counts.skipped > 0 ? `, ${counts.skipped} ignorées` : ''}`,
       previewNothing: 'Cette copie n’apporte rien de nouveau. Tout y est déjà présent.',
@@ -629,6 +647,11 @@ export const fr: NotesScreenLabels = {
     noFolder: 'Sans dossier',
     unnamedFolder: 'Dossier sans nom',
     deleteNote: 'Supprimer la note',
+    pin: 'Épingler la note',
+    unpin: 'Désépingler la note',
+    pinned: 'Note épinglée',
+    moveUp: 'Monter',
+    moveDown: 'Descendre',
   },
   folderDialogs: {
     nameField: 'Nom',

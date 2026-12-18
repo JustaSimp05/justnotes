@@ -123,6 +123,12 @@ export const hi: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'नोट हटाएँ',
+  exportMarkdown: {
+    button: 'Markdown में निर्यात करें',
+    working: 'निर्यात हो रहा है…',
+    done: 'नोट निर्यात हो गया',
+    failed: 'नोट निर्यात नहीं हो सका।',
+  },
   deleteTitle: 'यह नोट हटाएँ?',
   deleteMessage: 'नोट ट्रैश में जाएगा, जहाँ से आप उसे बहाल कर सकते हैं।',
   confirmDelete: 'हटाएँ',
@@ -239,6 +245,12 @@ export const hi: NotesScreenLabels = {
         ? `किसी नोट में टैग “${name}” नहीं है। वह हटा दिया जाएगा।`
         : `टैग “${name}” ${n} नोट से हटा दिया जाएगा। नोट नहीं हटेंगे।`,
     deleteConfirm: 'टैग हटाएँ',
+    merge: 'मर्ज करें',
+    mergeTitle: (name) => `“${name}” मर्ज करें`,
+    mergeChoose: 'इस टैग में मर्ज करें',
+    mergeMessage: (name, n) =>
+      `“${name}” वाले नोट (${n}) की जगह आपका चुना हुआ टैग लगेगा और “${name}” हटा दिया जाएगा। चुना हुआ टैग अपना नाम और रंग रखता है। कोई नोट नहीं हटता।`,
+    mergeConfirm: 'टैग मर्ज करें',
     colorTitle: 'टैग का रंग',
     colorDone: 'हो गया',
     close: 'बंद करें',
@@ -481,7 +493,13 @@ export const hi: NotesScreenLabels = {
       importButton: 'बैकअप आयात करें',
       working: 'काम हो रहा है…',
       previewTitle: (madeOn) => `कॉपी ${madeOn} को बनी थी। आयात करने पर यह होगा:`,
-      kinds: { notes: 'नोट्स', folders: 'फ़ोल्डर', tags: 'टैग', images: 'चित्र' },
+      kinds: {
+        notes: 'नोट्स',
+        folders: 'फ़ोल्डर',
+        tags: 'टैग',
+        images: 'चित्र',
+        pins: 'पिन किए गए नोट',
+      },
       counts: (counts) =>
         `${counts.added} नए, ${counts.updated} अपडेट, ${counts.unchanged} पहले से मौजूद${counts.skipped > 0 ? `, ${counts.skipped} छोड़े गए` : ''}`,
       previewNothing: 'इस कॉपी में कुछ नया नहीं है। इसमें जो है वह पहले से यहाँ है।',
@@ -597,6 +615,11 @@ export const hi: NotesScreenLabels = {
     noFolder: 'कोई फ़ोल्डर नहीं',
     unnamedFolder: 'बिना नाम का फ़ोल्डर',
     deleteNote: 'नोट हटाएँ',
+    pin: 'नोट पिन करें',
+    unpin: 'नोट अनपिन करें',
+    pinned: 'पिन किया हुआ नोट',
+    moveUp: 'ऊपर ले जाएँ',
+    moveDown: 'नीचे ले जाएँ',
   },
   folderDialogs: {
     nameField: 'नाम',

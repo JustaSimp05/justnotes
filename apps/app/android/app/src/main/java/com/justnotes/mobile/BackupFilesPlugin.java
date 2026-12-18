@@ -46,7 +46,12 @@ public class BackupFilesPlugin extends Plugin {
     closeSaving();
     Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
     intent.addCategory(Intent.CATEGORY_OPENABLE);
-    intent.setType("application/zip");
+    // A zip unless the app says another kind (a note exported as markdown).
+    String mimeType = call.getString("mimeType");
+    if (mimeType == null || !mimeType.matches("[a-z]+/[a-z0-9.+-]+")) {
+      mimeType = "application/zip";
+    }
+    intent.setType(mimeType);
     intent.putExtra(Intent.EXTRA_TITLE, name);
     startActivityForResult(call, intent, "saveChosen");
   }

@@ -152,6 +152,12 @@ export const ar: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'حذف الملاحظة',
+  exportMarkdown: {
+    button: 'تصدير إلى Markdown',
+    working: 'جارٍ التصدير…',
+    done: 'تم تصدير الملاحظة',
+    failed: 'تعذّر تصدير الملاحظة.',
+  },
   deleteTitle: 'حذف هذه الملاحظة؟',
   deleteMessage: 'ستنتقل الملاحظة إلى سلة المحذوفات ويمكنك استعادتها منها.',
   confirmDelete: 'حذف',
@@ -268,6 +274,12 @@ export const ar: NotesScreenLabels = {
         ? `لا توجد ملاحظة تحمل الوسم «${name}». سيُحذف.`
         : `سيُزال الوسم «${name}» من ${n} من الملاحظات. لا تُحذف الملاحظات.`,
     deleteConfirm: 'حذف الوسم',
+    merge: 'دمج',
+    mergeTitle: (name) => `دمج «${name}»`,
+    mergeChoose: 'الدمج مع هذا الوسم',
+    mergeMessage: (name, n) =>
+      `ستحصل الملاحظات التي تحمل «${name}» (${n}) على الوسم الذي تختاره بدلاً منه، وسيتم حذف «${name}». يحتفظ الوسم المختار باسمه ولونه. لا تُحذف أي ملاحظة.`,
+    mergeConfirm: 'دمج الوسوم',
     colorTitle: 'لون الوسم',
     colorDone: 'تم',
     close: 'إغلاق',
@@ -509,7 +521,13 @@ export const ar: NotesScreenLabels = {
       importButton: 'استيراد نسخة احتياطية',
       working: 'جارٍ العمل…',
       previewTitle: (madeOn) => `النسخة أُنشئت في ${madeOn}. هذا ما سيفعله الاستيراد:`,
-      kinds: { notes: 'الملاحظات', folders: 'المجلدات', tags: 'الوسوم', images: 'الصور' },
+      kinds: {
+        notes: 'الملاحظات',
+        folders: 'المجلدات',
+        tags: 'الوسوم',
+        images: 'الصور',
+        pins: 'الملاحظات المثبتة',
+      },
       counts: (counts) =>
         `${counts.added} جديدة، ${counts.updated} محدّثة، ${counts.unchanged} موجودة مسبقًا${counts.skipped > 0 ? `، ${counts.skipped} متجاهلة` : ''}`,
       previewNothing: 'لا جديد في هذه النسخة. كل ما فيها موجود هنا بالفعل.',
@@ -625,6 +643,11 @@ export const ar: NotesScreenLabels = {
     noFolder: 'بلا مجلد',
     unnamedFolder: 'مجلد بلا اسم',
     deleteNote: 'حذف الملاحظة',
+    pin: 'تثبيت الملاحظة',
+    unpin: 'إلغاء تثبيت الملاحظة',
+    pinned: 'ملاحظة مثبتة',
+    moveUp: 'نقل لأعلى',
+    moveDown: 'نقل لأسفل',
   },
   folderDialogs: {
     nameField: 'الاسم',

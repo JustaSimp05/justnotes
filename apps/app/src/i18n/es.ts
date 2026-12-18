@@ -129,6 +129,12 @@ export const es: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Borrar nota',
+  exportMarkdown: {
+    button: 'Exportar a Markdown',
+    working: 'Exportando…',
+    done: 'Nota exportada',
+    failed: 'No se pudo exportar la nota.',
+  },
   deleteTitle: '¿Borrar esta nota?',
   deleteMessage: 'La nota irá a la papelera, donde podrás restaurarla.',
   confirmDelete: 'Borrar',
@@ -247,6 +253,14 @@ export const es: NotesScreenLabels = {
           ? `La etiqueta «${name}» se quitará de 1 nota. La nota no se borra.`
           : `La etiqueta «${name}» se quitará de ${n} notas. Las notas no se borran.`,
     deleteConfirm: 'Borrar etiqueta',
+    merge: 'Fusionar',
+    mergeTitle: (name) => `Fusionar «${name}»`,
+    mergeChoose: 'Fusionar con esta etiqueta',
+    mergeMessage: (name, n) =>
+      n === 1
+        ? `La nota con «${name}» tendrá la etiqueta que elijas en su lugar y «${name}» se borrará. La etiqueta elegida conserva su nombre y su color. Ninguna nota se borra.`
+        : `Las ${n} notas con «${name}» tendrán la etiqueta que elijas en su lugar y «${name}» se borrará. La etiqueta elegida conserva su nombre y su color. Ninguna nota se borra.`,
+    mergeConfirm: 'Fusionar etiquetas',
     colorTitle: 'Color de la etiqueta',
     colorDone: 'Listo',
     close: 'Cerrar',
@@ -495,7 +509,13 @@ export const es: NotesScreenLabels = {
       importButton: 'Importar copia',
       working: 'Trabajando…',
       previewTitle: (madeOn) => `Copia hecha el ${madeOn}. Esto es lo que haría al importarla:`,
-      kinds: { notes: 'Notas', folders: 'Carpetas', tags: 'Etiquetas', images: 'Imágenes' },
+      kinds: {
+        notes: 'Notas',
+        folders: 'Carpetas',
+        tags: 'Etiquetas',
+        images: 'Imágenes',
+        pins: 'Notas fijadas',
+      },
       counts: (counts) =>
         `${counts.added} nuevas, ${counts.updated} actualizadas, ${counts.unchanged} ya estaban${counts.skipped > 0 ? `, ${counts.skipped} omitidas` : ''}`,
       previewNothing: 'Esta copia no trae nada nuevo. Todo lo que tiene ya está aquí.',
@@ -617,6 +637,11 @@ export const es: NotesScreenLabels = {
     noFolder: 'Sin carpeta',
     unnamedFolder: 'Carpeta sin nombre',
     deleteNote: 'Borrar nota',
+    pin: 'Fijar nota',
+    unpin: 'Quitar fijado',
+    pinned: 'Nota fijada',
+    moveUp: 'Subir',
+    moveDown: 'Bajar',
   },
   folderDialogs: {
     nameField: 'Nombre',

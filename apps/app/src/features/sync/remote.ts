@@ -6,6 +6,8 @@ import type {
   RemoteFolder,
   RemoteImage,
   RemoteNote,
+  PinUpload,
+  RemotePin,
   RemotePurge,
   RemoteTag,
   TagUpload,
@@ -58,6 +60,10 @@ export type RemoteStore = {
   // tag as it is there after the call.
   pushTag: (row: TagUpload) => Promise<RemoteTag>
   pullTags: (afterSeq: number, limit: number) => Promise<RemoteTag[]>
+  // Sends a pinned note. Like a tag, it never conflicts: the most recent change wins and the
+  // answer is the pin as it is on the server after the call.
+  pushPin: (row: PinUpload) => Promise<RemotePin>
+  pullPins: (afterSeq: number, limit: number) => Promise<RemotePin[]>
   // What changed on the server after that place in the order of changes, oldest first, at most
   // `limit` rows. Rows that are not valid are left out.
   pullNotes: (afterSeq: number, limit: number) => Promise<RemoteNote[]>

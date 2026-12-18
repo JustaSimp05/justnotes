@@ -25,7 +25,7 @@ export type BackupLabels = {
   working: string
   // The title of what the file would do, with the day it was made.
   previewTitle: (madeOn: string) => string
-  kinds: { notes: string; folders: string; tags: string; images: string }
+  kinds: { notes: string; folders: string; tags: string; images: string; pins: string }
   counts: (counts: MergeCounts) => string
   previewNothing: string
   previewSafe: string
@@ -43,7 +43,7 @@ type Step =
   | { name: 'imported' }
   | { name: 'failed'; code: BackupErrorCode | 'unknown' }
 
-const KINDS = ['notes', 'folders', 'tags', 'images'] as const
+const KINDS = ['notes', 'folders', 'tags', 'images', 'pins'] as const
 
 function hasChanges(counts: MergeCounts): boolean {
   return counts.added + counts.updated > 0

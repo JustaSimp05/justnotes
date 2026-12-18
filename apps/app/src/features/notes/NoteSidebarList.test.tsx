@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createFolder } from '../folders/folder'
 import { NOTE_DRAG_TYPE } from '../folders/noteDrag'
 import { createNote } from './note'
 import { NoteSidebarList } from './NoteSidebarList'
+import { HOLD_MS } from './useHoldToReorder'
 import type { NoteSidebarListLabels, NoteSidebarListProps } from './NoteSidebarList'
 
 const labels: NoteSidebarListLabels = {
@@ -17,6 +18,11 @@ const labels: NoteSidebarListLabels = {
   unnamedFolder: 'Unnamed folder',
   conflict: 'In conflict',
   deleteNote: 'Delete note',
+  pin: 'Pin note',
+  unpin: 'Unpin note',
+  pinned: 'Pinned note',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
 }
 
 const ideas = createNote({ title: 'Ideas' }, 3000, 'ideas')
@@ -213,5 +219,194 @@ describe('NoteSidebarList notes in conflict', () => {
   it('shows nothing special when no note is in conflict', () => {
     renderList()
     expect(screen.queryByText('In conflict')).not.toBeInTheDocument()
+  })
+})
+
+describe('NoteSidebarList pins', () => {
+  it('marks the pinned notes and offers to take the pin off', async () => {
+    const onTogglePin = vi.fn()
+    renderList({ pinnedIds: new Set(['plan']), onTogglePin })
+    expect(screen.getAllByRole('img', { name: 'Pinned note' })).toHaveLength(1)
+    const user = userEvent.setup()
+    const buttons = screen.getAllByRole('button', { name: 'More options' })
+    await user.click(buttons[1])
+    await user.click(await screen.findByRole('menuitem', { name: 'Unpin note' }))
+    expect(onTogglePin).toHaveBeenCalledWith('plan', true)
+  })
+
+  it('offers to pin a note that is not pinned', async () => {
+    const onTogglePin = vi.fn()
+    renderList({ pinnedIds: new Set(), onTogglePin })
+    const user = userEvent.setup()
+    await user.click(screen.getAllByRole('button', { name: 'More options' })[0])
+    await user.click(await screen.findByRole('menuitem', { name: 'Pin note' }))
+    expect(onTogglePin).toHaveBeenCalledWith('ideas', false)
+  })
+
+  it('has no pin entry nor marks when pins do not apply', async () => {
+    renderList()
+    expect(screen.queryByRole('img', { name: 'Pinned note' })).not.toBeInTheDocument()
+    await userEvent.setup().click(screen.getAllByRole('button', { name: 'More options' })[0])
+    await screen.findByRole('menuitem', { name: 'Move to folder' })
+    expect(screen.queryByRole('menuitem', { name: 'Pin note' })).not.toBeInTheDocument()
+  })
+})
+
+describe('NoteSidebarList moving pinned notes', () => {
+  const a = createNote({ title: 'First pinned', folderId: 'work' }, 3000, 'a')
+  const b = createNote({ title: 'Second pinned', folderId: 'work' }, 2000, 'b')
+  const c = createNote({ title: 'Third pinned', folderId: 'work' }, 1500, 'c')
+  const other = createNote({ title: 'Not pinned', folderId: 'work' }, 1000, 'other')
+  const pinned = new Set(['a', 'b', 'c'])
+
+  function renderPinned(onReorderPinned = vi.fn()) {
+    renderList({
+      notes: [a, b, c, other],
+      pinnedIds: pinned,
+      onTogglePin: vi.fn(),
+      onReorderPinned,
+    })
+    return onReorderPinned
+  }
+
+  // The rows are stacked 40px tall, since jsdom does not lay anything out.
+  function layOut() {
+    screen.getAllByRole('listitem').forEach((row, index) => {
+      row.getBoundingClientRect = () =>
+        ({
+          top: index * 40,
+          bottom: index * 40 + 40,
+          left: 0,
+          right: 200,
+          width: 200,
+          height: 40,
+        }) as DOMRect
+    })
+  }
+
+  async function menuOf(title: RegExp) {
+    const row = screen.getByRole('button', { name: title }).closest('li') as HTMLElement
+    await userEvent.setup().click(within(row).getByRole('button', { name: 'More options' }))
+  }
+
+  it('offers to move a pinned note up and down, only where it can go', async () => {
+    const onReorder = renderPinned()
+    await menuOf(/Second pinned/)
+    await userEvent.setup().click(await screen.findByRole('menuitem', { name: 'Move up' }))
+    expect(onReorder).toHaveBeenCalledWith('b', 0)
+  })
+
+  it('has no "up" for the first pinned note, no "down" for the last, and none for the others', async () => {
+    renderPinned()
+    await menuOf(/First pinned/)
+    expect(await screen.findByRole('menuitem', { name: 'Move down' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Move up' })).not.toBeInTheDocument()
+  })
+
+  it('has no move entries for a note that is not pinned', async () => {
+    renderPinned()
+    await menuOf(/Not pinned/)
+    await screen.findByRole('menuitem', { name: 'Move to folder' })
+    expect(screen.queryByRole('menuitem', { name: /Move (up|down)/ })).not.toBeInTheDocument()
+  })
+
+  describe('by holding', () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    const row = (title: RegExp) =>
+      screen.getByRole('button', { name: title }).closest('li') as HTMLElement
+
+    it('moves a note to the place where it is let go after holding it', () => {
+      const onReorder = renderPinned()
+      layOut()
+      const first = row(/First pinned/)
+      fireEvent.pointerDown(first, { button: 0, clientX: 10, clientY: 10, pointerId: 1 })
+      act(() => void vi.advanceTimersByTime(HOLD_MS + 10))
+      fireEvent.pointerMove(first, { clientX: 10, clientY: 90, pointerId: 1 })
+      fireEvent.pointerUp(first, { clientX: 10, clientY: 90, pointerId: 1 })
+      expect(onReorder).toHaveBeenCalledWith('a', 2)
+    })
+
+    it('does not move anything when it is let go where it was', () => {
+      const onReorder = renderPinned()
+      layOut()
+      const first = row(/First pinned/)
+      fireEvent.pointerDown(first, { button: 0, clientX: 10, clientY: 10, pointerId: 1 })
+      act(() => void vi.advanceTimersByTime(HOLD_MS + 10))
+      fireEvent.pointerUp(first, { clientX: 10, clientY: 12, pointerId: 1 })
+      expect(onReorder).not.toHaveBeenCalled()
+    })
+
+    it('does not start when the pointer moves before the hold time (a scroll or a click)', () => {
+      const onReorder = renderPinned()
+      layOut()
+      const first = row(/First pinned/)
+      fireEvent.pointerDown(first, { button: 0, clientX: 10, clientY: 10, pointerId: 1 })
+      fireEvent.pointerMove(first, { clientX: 10, clientY: 60, pointerId: 1 })
+      act(() => void vi.advanceTimersByTime(HOLD_MS + 10))
+      fireEvent.pointerMove(first, { clientX: 10, clientY: 90, pointerId: 1 })
+      fireEvent.pointerUp(first, { clientX: 10, clientY: 90, pointerId: 1 })
+      expect(onReorder).not.toHaveBeenCalled()
+    })
+
+    it('does not start with a quick press, so a normal click still opens the note', () => {
+      const onSelect = vi.fn()
+      renderList({
+        notes: [a, b, c, other],
+        pinnedIds: pinned,
+        onTogglePin: vi.fn(),
+        onReorderPinned: vi.fn(),
+        onSelect,
+      })
+      const first = row(/First pinned/)
+      fireEvent.pointerDown(first, { button: 0, clientX: 10, clientY: 10, pointerId: 1 })
+      fireEvent.pointerUp(first, { clientX: 10, clientY: 10, pointerId: 1 })
+      fireEvent.click(screen.getByRole('button', { name: /First pinned/ }))
+      expect(onSelect).toHaveBeenCalledWith('a')
+    })
+
+    it('does not open the note with the click that ends a hold', () => {
+      const onSelect = vi.fn()
+      renderList({
+        notes: [a, b, c, other],
+        pinnedIds: pinned,
+        onTogglePin: vi.fn(),
+        onReorderPinned: vi.fn(),
+        onSelect,
+      })
+      layOut()
+      const first = row(/First pinned/)
+      fireEvent.pointerDown(first, { button: 0, clientX: 10, clientY: 10, pointerId: 1 })
+      act(() => void vi.advanceTimersByTime(HOLD_MS + 10))
+      fireEvent.pointerUp(first, { clientX: 10, clientY: 10, pointerId: 1 })
+      fireEvent.click(screen.getByRole('button', { name: /First pinned/ }))
+      expect(onSelect).not.toHaveBeenCalled()
+    })
+
+    it('does not open the menu with the long press that starts a move', () => {
+      renderPinned()
+      layOut()
+      const first = row(/First pinned/)
+      fireEvent.pointerDown(first, { button: 0, clientX: 10, clientY: 10, pointerId: 1 })
+      act(() => void vi.advanceTimersByTime(HOLD_MS + 10))
+      fireEvent.contextMenu(first, { clientX: 10, clientY: 10 })
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    })
+
+    it('does not move a note that is not pinned', () => {
+      const onReorder = renderPinned()
+      layOut()
+      const free = row(/Not pinned/)
+      fireEvent.pointerDown(free, { button: 0, clientX: 10, clientY: 130, pointerId: 1 })
+      act(() => void vi.advanceTimersByTime(HOLD_MS + 10))
+      fireEvent.pointerMove(free, { clientX: 10, clientY: 10, pointerId: 1 })
+      fireEvent.pointerUp(free, { clientX: 10, clientY: 10, pointerId: 1 })
+      expect(onReorder).not.toHaveBeenCalled()
+    })
   })
 })

@@ -128,6 +128,12 @@ export const en: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Delete note',
+  exportMarkdown: {
+    button: 'Export to Markdown',
+    working: 'Exporting…',
+    done: 'Note exported',
+    failed: 'The note could not be exported.',
+  },
   deleteTitle: 'Delete this note?',
   deleteMessage: 'The note will go to the trash, where you can restore it.',
   confirmDelete: 'Delete',
@@ -246,6 +252,12 @@ export const en: NotesScreenLabels = {
           ? `The tag “${name}” will be taken off 1 note. The note is not deleted.`
           : `The tag “${name}” will be taken off ${n} notes. The notes are not deleted.`,
     deleteConfirm: 'Delete tag',
+    merge: 'Merge',
+    mergeTitle: (name) => `Merge "${name}"`,
+    mergeChoose: 'Merge into this tag',
+    mergeMessage: (name, n) =>
+      `The notes with "${name}" (${n}) will get the tag you choose instead, and "${name}" will be deleted. The tag you choose keeps its name and color. No note is deleted.`,
+    mergeConfirm: 'Merge tags',
     colorTitle: 'Tag color',
     colorDone: 'Done',
     close: 'Close',
@@ -500,7 +512,13 @@ export const en: NotesScreenLabels = {
       importButton: 'Import backup',
       working: 'Working…',
       previewTitle: (madeOn) => `Copy made on ${madeOn}. This is what importing it would do:`,
-      kinds: { notes: 'Notes', folders: 'Folders', tags: 'Tags', images: 'Pictures' },
+      kinds: {
+        notes: 'Notes',
+        folders: 'Folders',
+        tags: 'Tags',
+        images: 'Pictures',
+        pins: 'Pinned notes',
+      },
       counts: (counts) =>
         `${counts.added} new, ${counts.updated} updated, ${counts.unchanged} already here${counts.skipped > 0 ? `, ${counts.skipped} skipped` : ''}`,
       previewNothing: 'There is nothing new in this copy. Everything in it is already here.',
@@ -619,6 +637,11 @@ export const en: NotesScreenLabels = {
     noFolder: 'No folder',
     unnamedFolder: 'Unnamed folder',
     deleteNote: 'Delete note',
+    pin: 'Pin note',
+    unpin: 'Unpin note',
+    pinned: 'Pinned note',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
   },
   folderDialogs: {
     nameField: 'Name',

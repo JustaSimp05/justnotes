@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { addFolder } from '../folders/operations'
 import { db } from '../notes/db'
 import { addNote, deleteNote } from '../notes/operations'
+import { pinNote, unpinNote } from '../pins/operations'
 import { createTagNamed } from '../tags/operations'
 import {
   FOLDERS_CURSOR_KEY,
@@ -17,6 +18,7 @@ beforeEach(async () => {
   await db.notes.clear()
   await db.folders.clear()
   await db.tags.clear()
+  await db.pins.clear()
   await db.images.clear()
   await db.pending.clear()
   await db.serverRevisions.clear()
@@ -75,6 +77,21 @@ describe('linkAccount', () => {
     await linkAccount('ana@example.com')
 
     expect(await ids()).toEqual([`tag:${created.tag.id}`])
+  })
+
+  it('writes down the pins too, the ones taken off included', async () => {
+    const a = await addNote({ title: 'A' })
+    const b = await addNote({ title: 'B' })
+    await pinNote(a.id)
+    await pinNote(b.id)
+    await unpinNote(b.id)
+    await db.pending.clear()
+
+    await linkAccount('ana@example.com')
+
+    expect((await ids()).filter((entry) => entry.startsWith('pin:'))).toEqual(
+      [`pin:${a.id}`, `pin:${b.id}`].sort(),
+    )
   })
 
   it('does not delete or change anything on the device', async () => {

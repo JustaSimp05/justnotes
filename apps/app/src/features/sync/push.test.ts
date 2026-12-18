@@ -10,6 +10,7 @@ import { listPending } from './pending'
 import { pushPending } from './push'
 import { RemoteError } from './remote'
 import { toNoteRow } from './rows'
+import { movePinnedNote, pinNote, unpinNote } from '../pins/operations'
 import { addTagNamedToNote, changeTagColor, createTagNamed } from '../tags/operations'
 
 const device = { id: 'device-1', name: 'Windows' }
@@ -18,6 +19,7 @@ beforeEach(async () => {
   await db.notes.clear()
   await db.folders.clear()
   await db.tags.clear()
+  await db.pins.clear()
   await db.images.clear()
   await db.pending.clear()
   await db.serverRevisions.clear()
@@ -650,5 +652,154 @@ describe('tags', () => {
     server.state.failWith = new RemoteError('offline', 'lost')
     expect((await pushPending(server.remote, device)).stopped).toBe('offline')
     expect(await listPending()).toHaveLength(1)
+  })
+})
+
+describe('pins', () => {
+  async function pinned(title: string) {
+    const note = await addNote({ title })
+    await pinNote(note.id)
+    return note
+  }
+
+  it('sends a new pin and forgets it once the server has it', async () => {
+    const server = createFakeRemote()
+    const note = await pinned('A')
+
+    const summary = await pushPending(server.remote, device)
+
+    expect(summary).toEqual({ saved: 2, conflicts: 0, stopped: null })
+    expect(server.pins.get(note.id)).toMatchObject({
+      pin_rank: 0,
+      deleted_at: null,
+      device_id: 'device-1',
+    })
+    expect(await listPending()).toEqual([])
+  })
+
+  it('does not change the note when the pin changes, so it never makes a conflict', async () => {
+    const server = createFakeRemote()
+    const note = await pinned('A')
+    await pushPending(server.remote, device)
+    const revision = server.notes.get(note.id)?.revision
+
+    await unpinNote(note.id, Date.now() + 1000)
+    await pinNote(note.id, Date.now() + 2000)
+    const summary = await pushPending(server.remote, device)
+
+    expect(summary.conflicts).toBe(0)
+    expect(server.notes.get(note.id)?.revision).toBe(revision)
+  })
+
+  it('sends a pin that was taken off as taken off', async () => {
+    const server = createFakeRemote()
+    const note = await pinned('A')
+    await pushPending(server.remote, device)
+
+    await unpinNote(note.id, Date.now() + 1000)
+    await pushPending(server.remote, device)
+
+    expect(server.pins.get(note.id)?.deleted_at).not.toBeNull()
+  })
+
+  it('sends the new place of a pin that was moved', async () => {
+    const server = createFakeRemote()
+    const a = await pinned('A')
+    const b = await pinned('B')
+    await pushPending(server.remote, device)
+
+    await movePinnedNote([b.id, a.id], a.id, 0, Date.now() + 1000)
+    await pushPending(server.remote, device)
+
+    const ranks = [a.id, b.id].map((id) => server.pins.get(id)?.pin_rank ?? 0)
+    expect(ranks[0]).toBeGreaterThan(ranks[1] ?? 0)
+  })
+
+  it('follows the server when it has a more recent change of the pin', async () => {
+    const server = createFakeRemote()
+    const note = await pinned('A')
+    const pin = await db.pins.get(note.id)
+    server.writePin({
+      id: note.id,
+      pin_rank: 42,
+      updated_at: (pin?.updatedAt ?? 0) + 5000,
+      deleted_at: null,
+      device_id: 'device-2',
+      device_name: 'Android',
+    })
+
+    await pushPending(server.remote, device)
+
+    expect((await db.pins.get(note.id))?.rank).toBe(42)
+    expect(server.pins.get(note.id)?.pin_rank).toBe(42)
+  })
+
+  it('does not follow the server if the pin changed here while it was being sent', async () => {
+    const server = createFakeRemote()
+    const note = await pinned('A')
+    const pin = await db.pins.get(note.id)
+    server.writePin({
+      id: note.id,
+      pin_rank: 42,
+      updated_at: (pin?.updatedAt ?? 0) + 5000,
+      deleted_at: null,
+      device_id: 'device-2',
+      device_name: 'Android',
+    })
+    const originalPush = server.remote.pushPin
+    server.remote.pushPin = async (row) => {
+      const answer = await originalPush(row)
+      await unpinNote(note.id, Date.now() + 9000)
+      return answer
+    }
+
+    await pushPending(server.remote, device)
+
+    expect((await db.pins.get(note.id))?.deletedAt).not.toBeNull()
+    expect((await listPending()).map((change) => change.kind)).toEqual(['pin'])
+  })
+
+  it('keeps the pins on the list, and sends the notes, when the server has no pins yet', async () => {
+    const server = createFakeRemote()
+    server.state.withoutPins = true
+    const note = await pinned('A')
+
+    const summary = await pushPending(server.remote, device)
+
+    expect(summary.stopped).toBeNull()
+    expect(server.notes.has(note.id)).toBe(true)
+    expect((await listPending()).map((change) => change.kind)).toEqual(['pin'])
+    expect((await db.pins.get(note.id))?.deletedAt).toBeNull()
+  })
+
+  it('stops and keeps the pins on the list when there is no connection', async () => {
+    const server = createFakeRemote()
+    await pinned('A')
+    server.state.failWith = new RemoteError('offline', 'lost')
+    expect((await pushPending(server.remote, device)).stopped).toBe('offline')
+    expect(await listPending()).toHaveLength(2)
+  })
+
+  it('drops the pin of a note that is not here any more', async () => {
+    const server = createFakeRemote()
+    const note = await pinned('A')
+    await db.notes.delete(note.id)
+    await db.pending.delete(['note', note.id])
+
+    await pushPending(server.remote, device)
+
+    expect(server.pins.has(note.id)).toBe(false)
+    expect(await listPending()).toEqual([])
+  })
+
+  it('removes the pin of a note deleted for good, and sends nothing about it', async () => {
+    const server = createFakeRemote()
+    const note = await pinned('A')
+    await deleteNote(note.id)
+    await purgeNote(note.id)
+
+    expect(await db.pins.get(note.id)).toBeUndefined()
+    await pushPending(server.remote, device)
+    expect(server.pins.has(note.id)).toBe(false)
   })
 })

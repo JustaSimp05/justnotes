@@ -122,6 +122,12 @@ export const zh: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: '删除笔记',
+  exportMarkdown: {
+    button: '导出为 Markdown',
+    working: '正在导出…',
+    done: '笔记已导出',
+    failed: '无法导出此笔记。',
+  },
   deleteTitle: '删除这条笔记？',
   deleteMessage: '这条笔记将移入回收站，你可以在那里恢复它。',
   confirmDelete: '删除',
@@ -238,6 +244,12 @@ export const zh: NotesScreenLabels = {
         ? `没有笔记使用标签“${name}”。它将被删除。`
         : `标签“${name}”将从 ${n} 条笔记中移除。笔记不会被删除。`,
     deleteConfirm: '删除标签',
+    merge: '合并',
+    mergeTitle: (name) => `合并“${name}”`,
+    mergeChoose: '合并到此标签',
+    mergeMessage: (name, n) =>
+      `带有“${name}”的笔记（${n}）将改用你选择的标签，“${name}”会被删除。所选标签保留其名称和颜色。不会删除任何笔记。`,
+    mergeConfirm: '合并标签',
     colorTitle: '标签颜色',
     colorDone: '完成',
     close: '关闭',
@@ -470,7 +482,7 @@ export const zh: NotesScreenLabels = {
       importButton: '导入备份',
       working: '处理中…',
       previewTitle: (madeOn) => `备份创建于 ${madeOn}。导入将执行以下操作：`,
-      kinds: { notes: '笔记', folders: '文件夹', tags: '标签', images: '图片' },
+      kinds: { notes: '笔记', folders: '文件夹', tags: '标签', images: '图片', pins: '置顶笔记' },
       counts: (counts) =>
         `新增 ${counts.added}，更新 ${counts.updated}，已存在 ${counts.unchanged}${counts.skipped > 0 ? `，跳过 ${counts.skipped}` : ''}`,
       previewNothing: '此备份没有新内容，其中的一切已经在这里。',
@@ -584,6 +596,11 @@ export const zh: NotesScreenLabels = {
     noFolder: '无文件夹',
     unnamedFolder: '未命名文件夹',
     deleteNote: '删除笔记',
+    pin: '置顶笔记',
+    unpin: '取消置顶',
+    pinned: '已置顶的笔记',
+    moveUp: '上移',
+    moveDown: '下移',
   },
   folderDialogs: {
     nameField: '名称',

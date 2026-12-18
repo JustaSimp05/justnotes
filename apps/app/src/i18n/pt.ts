@@ -128,6 +128,12 @@ export const pt: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Excluir nota',
+  exportMarkdown: {
+    button: 'Exportar para Markdown',
+    working: 'Exportando…',
+    done: 'Nota exportada',
+    failed: 'Não foi possível exportar a nota.',
+  },
   deleteTitle: 'Excluir esta nota?',
   deleteMessage: 'A nota vai para a lixeira, onde você pode restaurá-la.',
   confirmDelete: 'Excluir',
@@ -246,6 +252,12 @@ export const pt: NotesScreenLabels = {
           ? `A etiqueta “${name}” será retirada de 1 nota. A nota não é apagada.`
           : `A etiqueta “${name}” será retirada de ${n} notas. As notas não são apagadas.`,
     deleteConfirm: 'Apagar etiqueta',
+    merge: 'Mesclar',
+    mergeTitle: (name) => `Mesclar "${name}"`,
+    mergeChoose: 'Mesclar com esta etiqueta',
+    mergeMessage: (name, n) =>
+      `As notas com "${name}" (${n}) receberão a etiqueta escolhida no lugar, e "${name}" será apagada. A etiqueta escolhida mantém o nome e a cor. Nenhuma nota é apagada.`,
+    mergeConfirm: 'Mesclar etiquetas',
     colorTitle: 'Cor da etiqueta',
     colorDone: 'Concluído',
     close: 'Fechar',
@@ -497,7 +509,13 @@ export const pt: NotesScreenLabels = {
       importButton: 'Importar cópia',
       working: 'Trabalhando…',
       previewTitle: (madeOn) => `Cópia feita em ${madeOn}. Isto é o que a importação faria:`,
-      kinds: { notes: 'Notas', folders: 'Pastas', tags: 'Etiquetas', images: 'Imagens' },
+      kinds: {
+        notes: 'Notas',
+        folders: 'Pastas',
+        tags: 'Etiquetas',
+        images: 'Imagens',
+        pins: 'Notas fixadas',
+      },
       counts: (counts) =>
         `${counts.added} novas, ${counts.updated} atualizadas, ${counts.unchanged} já estavam aqui${counts.skipped > 0 ? `, ${counts.skipped} ignoradas` : ''}`,
       previewNothing: 'Esta cópia não traz nada de novo. Tudo o que ela tem já está aqui.',
@@ -617,6 +635,11 @@ export const pt: NotesScreenLabels = {
     noFolder: 'Sem pasta',
     unnamedFolder: 'Pasta sem nome',
     deleteNote: 'Excluir nota',
+    pin: 'Fixar nota',
+    unpin: 'Desafixar nota',
+    pinned: 'Nota fixada',
+    moveUp: 'Subir',
+    moveDown: 'Descer',
   },
   folderDialogs: {
     nameField: 'Nome',

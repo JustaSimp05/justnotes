@@ -24,6 +24,8 @@ export type NoteEditorProps = {
   onResolve?: () => void
   // The tags of the note, shown under the title.
   tags?: ReactNode
+  // Buttons for the note, shown before the delete button (for example to export it).
+  actions?: ReactNode
 }
 
 // The editor keeps its own copy of the text while the user types.
@@ -41,6 +43,7 @@ export function NoteEditor({
   resolveLabel,
   onResolve,
   tags,
+  actions,
 }: NoteEditorProps) {
   const [title, setTitle] = useState(note.title)
   const [content, setContent] = useState(note.content)
@@ -98,7 +101,8 @@ export function NoteEditor({
         mathLabels={mathLabels}
         noteId={note.id}
       />
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {actions}
         <Button variant="secondary" onClick={onDelete}>
           {deleteLabel}
         </Button>

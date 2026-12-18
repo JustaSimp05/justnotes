@@ -8,11 +8,13 @@ import { recordChange } from './pending'
 
 // Drops a note and its pictures from this device, with what was waiting to be sent about them.
 export async function dropPurgedNote(id: string): Promise<void> {
-  await db.transaction('rw', [db.notes, db.images, db.pending, db.conflicts], async () => {
+  await db.transaction('rw', [db.notes, db.images, db.pins, db.pending, db.conflicts], async () => {
     for (const image of await listAllNoteImages(id)) {
       await db.images.delete(image.id)
       await db.pending.delete(['image', image.id])
     }
+    await db.pins.delete(id)
+    await db.pending.delete(['pin', id])
     await db.notes.delete(id)
     await db.pending.delete(['note', id])
     await db.conflicts.delete(['note', id])
@@ -24,27 +26,39 @@ export async function dropPurgedNote(id: string): Promise<void> {
 // and the text of the note is changed to point at them. The old note and its pictures go away.
 // The new note is sent on the next round. Returns the id of the new note.
 export async function keepAsNewNote(id: string, now: number = Date.now()): Promise<string | null> {
-  return db.transaction('rw', [db.notes, db.images, db.pending, db.conflicts], async () => {
-    const note = await db.notes.get(id)
-    if (!note) return null
-    const newId = crypto.randomUUID()
-    let content = note.content
-    const images = await listAllNoteImages(id)
-    for (const image of images) {
-      await db.images.delete(image.id)
-      await db.pending.delete(['image', image.id])
-      // A picture that was already removed has nothing to bring along.
-      if (image.deletedAt !== null) continue
-      const newImageId = crypto.randomUUID()
-      content = content.split(image.id).join(newImageId)
-      await db.images.put({ ...image, id: newImageId, noteId: newId, updatedAt: now })
-      await recordChange('image', newImageId, now)
-    }
-    await db.notes.delete(id)
-    await db.pending.delete(['note', id])
-    await db.conflicts.delete(['note', id])
-    await db.notes.put({ ...note, id: newId, content, updatedAt: now })
-    await recordChange('note', newId, now)
-    return newId
-  })
+  return db.transaction(
+    'rw',
+    [db.notes, db.images, db.pins, db.pending, db.conflicts],
+    async () => {
+      const note = await db.notes.get(id)
+      if (!note) return null
+      const newId = crypto.randomUUID()
+      let content = note.content
+      const images = await listAllNoteImages(id)
+      for (const image of images) {
+        await db.images.delete(image.id)
+        await db.pending.delete(['image', image.id])
+        // A picture that was already removed has nothing to bring along.
+        if (image.deletedAt !== null) continue
+        const newImageId = crypto.randomUUID()
+        content = content.split(image.id).join(newImageId)
+        await db.images.put({ ...image, id: newImageId, noteId: newId, updatedAt: now })
+        await recordChange('image', newImageId, now)
+      }
+      await db.notes.delete(id)
+      await db.pending.delete(['note', id])
+      await db.conflicts.delete(['note', id])
+      await db.notes.put({ ...note, id: newId, content, updatedAt: now })
+      await recordChange('note', newId, now)
+      // The pin goes with the note, under its new id.
+      const pin = await db.pins.get(id)
+      if (pin) {
+        await db.pins.delete(id)
+        await db.pending.delete(['pin', id])
+        await db.pins.put({ ...pin, noteId: newId, updatedAt: now })
+        await recordChange('pin', newId, now)
+      }
+      return newId
+    },
+  )
 }
