@@ -6,29 +6,62 @@ import type { SyncEngine } from './engine'
 export const SYNC_INTERVAL_MS = 5 * 60 * 1000
 // A little wait after a change, so a note is not sent at every key.
 export const SYNC_DEBOUNCE_MS = 3000
+// How long to wait before trying again when there was no connection (or the round failed): it
+// starts short, so the sync resumes soon after the internet is back, and grows up to a minute, so
+// a long time without internet does not keep the phone busy. The last value is kept.
+export const RETRY_STEPS_MS = [5000, 10000, 20000, 40000, 60000]
 
 export type AutoSyncOptions = {
   account: AccountStore
   intervalMs?: number
   debounceMs?: number
+  // The waits between the tries after a round that could not go through.
+  retryStepsMs?: readonly number[]
   win?: Window
   doc?: Document
 }
 
 // Starts the rounds of sync by themselves: when the app opens, when the user signs in, when the
 // internet comes back, when the app is shown again, every few minutes, and a moment after a
-// change on this device. Returns a function that stops all of it.
+// change on this device. When a round ends without a connection (or with an error) it is tried
+// again by itself, soon at first and then less often, because the signal that the internet is
+// back does not always arrive on a phone. Returns a function that stops all of it.
 export function startAutoSync(
   engine: SyncEngine,
   {
     account,
     intervalMs = SYNC_INTERVAL_MS,
     debounceMs = SYNC_DEBOUNCE_MS,
+    retryStepsMs = RETRY_STEPS_MS,
     win = window,
     doc = document,
   }: AutoSyncOptions,
 ): () => void {
-  const run = () => void engine.syncNow()
+  let retryTimer: ReturnType<typeof setTimeout> | undefined
+  let attempts = 0
+  let stopped = false
+
+  // After a round: if it could not go through, try again later; if it did, start over.
+  function afterRound() {
+    if (stopped) return
+    const { status } = engine.getSnapshot()
+    if (status !== 'offline' && status !== 'error') {
+      attempts = 0
+      clearTimeout(retryTimer)
+      retryTimer = undefined
+      return
+    }
+    if (retryTimer !== undefined) return
+    const wait = retryStepsMs[Math.min(attempts, retryStepsMs.length - 1)]
+    attempts += 1
+    retryTimer = setTimeout(() => {
+      retryTimer = undefined
+      // A hidden app does not try: it does when it is shown again.
+      if (doc.visibilityState !== 'hidden') run()
+    }, wait)
+  }
+
+  const run = () => void engine.syncNow().then(afterRound)
 
   const stopAccount = account.subscribe(() => {
     if (account.getSnapshot().status === 'signedIn') run()
@@ -63,6 +96,8 @@ export function startAutoSync(
   run()
 
   return () => {
+    stopped = true
+    clearTimeout(retryTimer)
     stopAccount()
     win.removeEventListener('online', onOnline)
     doc.removeEventListener('visibilitychange', onVisible)
