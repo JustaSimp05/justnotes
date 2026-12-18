@@ -1,6 +1,11 @@
 import '@testing-library/jest-dom/vitest'
 import { afterEach, vi } from 'vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
+
+// A test that waits for something on the screen (findBy, waitFor) gives up after this long. The
+// default, one second, is too short when many test files run at once on a slow machine (the CI),
+// and made some tests fail now and then. A test that should fail still fails, a little later.
+configure({ asyncUtilTimeout: 4000 })
 
 // jsdom does not implement the modal methods of <dialog> in every version,
 // so minimal versions are added only when they are missing.

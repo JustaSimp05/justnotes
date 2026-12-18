@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.2] - 2026-12-17
+
+### Fixed
+
+- The Android app is now published with each release. The build of 0.9.0-alpha.1 compiled and signed the app but stopped while checking the signature, so that release only has the Windows installer.
+- A test of the tags that failed now and then on a slow machine no longer does.
+
+### Notes
+
+- This is the first version that can be installed on Android, together with the one for Windows. It is installed by hand on each device; later versions update from inside the app.
+- An Android app installed before this version was signed with another key: uninstall it first. Notes that are not synced with an account are lost when the app is uninstalled.
+- The update on Android has not been tested on a phone yet.
+
 ## [0.9.0-alpha.1] - 2026-12-17
 
 ### Added

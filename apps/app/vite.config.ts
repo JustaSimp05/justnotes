@@ -17,6 +17,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // A test with several waits needs more than the five seconds of the default on a slow machine.
+    testTimeout: 15000,
     // Vitest leaves style sheets empty. The one of the app is read as text by a test that guards
     // the rules the settings depend on.
     css: { include: [/src\/index\.css/] },

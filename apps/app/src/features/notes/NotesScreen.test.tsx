@@ -124,7 +124,9 @@ describe('NotesScreen with tags', () => {
 
   it('shows the tags of each note in the list', async () => {
     await setup()
-    expect(screen.getByRole('button', { name: /Hotel/ })).toHaveTextContent('TravelWork')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Hotel/ })).toHaveTextContent('TravelWork'),
+    )
   })
 
   it('has no filter while there are no tags', async () => {

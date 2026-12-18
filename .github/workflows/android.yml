@@ -95,7 +95,9 @@ jobs:
           out=apps/app/android/app/build/outputs/apk/release
           if [ "${{ github.event_name }}" = "release" ]; then
             cp "$out/app-release.apk" "JustNotes-${{ steps.version.outputs.name }}.apk"
-            "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "JustNotes-${{ steps.version.outputs.name }}.apk"
+            # The runner has several versions of the build tools: the newest one is used.
+            tools="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+            "${tools}apksigner" verify --print-certs "JustNotes-${{ steps.version.outputs.name }}.apk"
           else
             cp "$out"/app-release*.apk "JustNotes-${{ steps.version.outputs.name }}-unsigned.apk"
           fi
