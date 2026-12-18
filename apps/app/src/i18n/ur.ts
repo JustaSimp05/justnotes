@@ -123,6 +123,12 @@ export const ur: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'نوٹ حذف کریں',
+  exportMarkdown: {
+    button: 'Markdown میں برآمد کریں',
+    working: 'برآمد ہو رہا ہے…',
+    done: 'نوٹ برآمد ہو گیا',
+    failed: 'نوٹ برآمد نہیں ہو سکا۔',
+  },
   deleteTitle: 'یہ نوٹ حذف کریں؟',
   deleteMessage: 'نوٹ ٹریش میں جائے گا، جہاں سے آپ اسے بحال کر سکتے ہیں۔',
   confirmDelete: 'حذف کریں',

@@ -37,6 +37,8 @@ import { SearchBox } from '../search/SearchBox'
 import type { SearchLabels } from '../search/SearchBox'
 import { createSearchIndex, parseQuery } from '../search/search'
 import { addRecentColor } from '../colors/recentColors'
+import { ExportNoteButton } from '../export/ExportNoteButton'
+import type { ExportNoteLabels } from '../export/ExportNoteButton'
 import { NoteEditor } from './NoteEditor'
 import { NoteSidebarList } from './NoteSidebarList'
 import { sortNotes } from './noteOrder'
@@ -98,6 +100,7 @@ export type NotesScreenLabels = {
   editorToolbar: EditorToolbarLabels
   editorMath: MathLabels
   deleteNote: string
+  exportMarkdown: ExportNoteLabels
   deleteTitle: string
   deleteMessage: string
   confirmDelete: string
@@ -403,6 +406,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           toolbarLabels={labels.editorToolbar}
           mathLabels={labels.editorMath}
           deleteLabel={labels.deleteNote}
+          actions={<ExportNoteButton noteId={selectedNote.id} labels={labels.exportMarkdown} />}
           conflictNotice={
             conflictIds.notes.has(selectedNote.id) ? labels.conflicts.editorNotice : undefined
           }

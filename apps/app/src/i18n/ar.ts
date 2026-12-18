@@ -152,6 +152,12 @@ export const ar: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'حذف الملاحظة',
+  exportMarkdown: {
+    button: 'تصدير إلى Markdown',
+    working: 'جارٍ التصدير…',
+    done: 'تم تصدير الملاحظة',
+    failed: 'تعذّر تصدير الملاحظة.',
+  },
   deleteTitle: 'حذف هذه الملاحظة؟',
   deleteMessage: 'ستنتقل الملاحظة إلى سلة المحذوفات ويمكنك استعادتها منها.',
   confirmDelete: 'حذف',

@@ -5,7 +5,7 @@ import { recordChange } from '../sync/pending'
 import type { LocalState, MergePlan } from './merge'
 import type { BackupData, BackupImage } from './types'
 
-async function blobBytes(blob: Blob): Promise<Uint8Array> {
+export async function blobBytes(blob: Blob): Promise<Uint8Array> {
   if (typeof blob.arrayBuffer === 'function') return new Uint8Array(await blob.arrayBuffer())
   // Where a Blob cannot read itself (some test environments), a reader can.
   return new Promise((resolve, reject) => {

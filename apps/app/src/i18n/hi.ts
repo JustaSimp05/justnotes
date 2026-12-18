@@ -123,6 +123,12 @@ export const hi: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'नोट हटाएँ',
+  exportMarkdown: {
+    button: 'Markdown में निर्यात करें',
+    working: 'निर्यात हो रहा है…',
+    done: 'नोट निर्यात हो गया',
+    failed: 'नोट निर्यात नहीं हो सका।',
+  },
   deleteTitle: 'यह नोट हटाएँ?',
   deleteMessage: 'नोट ट्रैश में जाएगा, जहाँ से आप उसे बहाल कर सकते हैं।',
   confirmDelete: 'हटाएँ',

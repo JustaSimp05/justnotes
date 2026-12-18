@@ -123,6 +123,12 @@ export const ja: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'ノートを削除',
+  exportMarkdown: {
+    button: 'Markdown に書き出す',
+    working: '書き出し中…',
+    done: 'ノートを書き出しました',
+    failed: 'ノートを書き出せませんでした。',
+  },
   deleteTitle: 'このノートを削除しますか？',
   deleteMessage: 'ノートはごみ箱に移動します。そこから元に戻せます。',
   confirmDelete: '削除',
