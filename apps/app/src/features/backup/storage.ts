@@ -86,7 +86,18 @@ export async function readLocalState(incoming: BackupData): Promise<LocalState> 
 
 // Writes the whole plan or none of it, and writes it on the list of changes to send, so what was
 // imported reaches the account like anything else the user did.
-export async function writeMerge(plan: MergePlan, now: number): Promise<void> {
+// How a picture file is made from its bytes. It can be given so a test can use a Blob that its
+// simulated database keeps whole.
+export type MakeBlob = (bytes: Uint8Array, mimeType: string) => Blob
+
+const defaultMakeBlob: MakeBlob = (bytes, mimeType) =>
+  new Blob([bytes as BlobPart], { type: mimeType })
+
+export async function writeMerge(
+  plan: MergePlan,
+  now: number,
+  makeBlob: MakeBlob = defaultMakeBlob,
+): Promise<void> {
   await db.transaction('rw', [db.notes, db.folders, db.tags, db.images, db.pending], async () => {
     for (const tag of plan.tags) {
       await db.tags.put(tag)
@@ -101,7 +112,7 @@ export async function writeMerge(plan: MergePlan, now: number): Promise<void> {
       await recordChange('note', note.id, now)
     }
     for (const { bytes, ...meta } of plan.images) {
-      await db.images.put({ ...meta, blob: new Blob([bytes as BlobPart], { type: meta.mimeType }) })
+      await db.images.put({ ...meta, blob: makeBlob(bytes, meta.mimeType) })
       await recordChange('image', meta.id, now)
     }
   })

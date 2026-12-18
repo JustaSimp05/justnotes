@@ -5,6 +5,7 @@ import { backupFileName, packBackup, unpackBackup } from './format'
 import { planMerge } from './merge'
 import type { ImportSummary } from './merge'
 import { readAllFolders, readBackupData, readLocalState, writeMerge } from './storage'
+import type { MakeBlob } from './storage'
 import type { BackupInfo } from './types'
 
 export type ExportResult = {
@@ -56,10 +57,10 @@ export type ImportResult = { info: BackupInfo; summary: ImportSummary }
 // cannot be trusted, and then nothing is changed. It never deletes anything (see merge.ts).
 export async function importBackup(
   bytes: Uint8Array,
-  { now = Date.now() }: { now?: number } = {},
+  { now = Date.now(), makeBlob }: { now?: number; makeBlob?: MakeBlob } = {},
 ): Promise<ImportResult> {
   const { data, info } = unpackBackup(bytes)
   const plan = planMerge(await readLocalState(data), data)
-  await writeMerge(plan, now)
+  await writeMerge(plan, now, makeBlob)
   return { info, summary: plan.summary }
 }
