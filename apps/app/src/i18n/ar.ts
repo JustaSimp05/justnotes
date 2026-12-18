@@ -274,6 +274,12 @@ export const ar: NotesScreenLabels = {
         ? `لا توجد ملاحظة تحمل الوسم «${name}». سيُحذف.`
         : `سيُزال الوسم «${name}» من ${n} من الملاحظات. لا تُحذف الملاحظات.`,
     deleteConfirm: 'حذف الوسم',
+    merge: 'دمج',
+    mergeTitle: (name) => `دمج «${name}»`,
+    mergeChoose: 'الدمج مع هذا الوسم',
+    mergeMessage: (name, n) =>
+      `ستحصل الملاحظات التي تحمل «${name}» (${n}) على الوسم الذي تختاره بدلاً منه، وسيتم حذف «${name}». يحتفظ الوسم المختار باسمه ولونه. لا تُحذف أي ملاحظة.`,
+    mergeConfirm: 'دمج الوسوم',
     colorTitle: 'لون الوسم',
     colorDone: 'تم',
     close: 'إغلاق',

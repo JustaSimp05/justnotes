@@ -252,6 +252,12 @@ export const pt: NotesScreenLabels = {
           ? `A etiqueta “${name}” será retirada de 1 nota. A nota não é apagada.`
           : `A etiqueta “${name}” será retirada de ${n} notas. As notas não são apagadas.`,
     deleteConfirm: 'Apagar etiqueta',
+    merge: 'Mesclar',
+    mergeTitle: (name) => `Mesclar "${name}"`,
+    mergeChoose: 'Mesclar com esta etiqueta',
+    mergeMessage: (name, n) =>
+      `As notas com "${name}" (${n}) receberão a etiqueta escolhida no lugar, e "${name}" será apagada. A etiqueta escolhida mantém o nome e a cor. Nenhuma nota é apagada.`,
+    mergeConfirm: 'Mesclar etiquetas',
     colorTitle: 'Cor da etiqueta',
     colorDone: 'Concluído',
     close: 'Fechar',
