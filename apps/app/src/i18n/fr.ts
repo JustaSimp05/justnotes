@@ -501,6 +501,12 @@ export const fr: NotesScreenLabels = {
       updateTitle: (version) => `Mettre à jour vers la version ${version}`,
       update: 'Mettre à jour',
       later: 'Plus tard',
+      downloading: (percent) =>
+        percent === null
+          ? `Téléchargement de la mise à jour…`
+          : `Téléchargement de la mise à jour… ${percent} %`,
+      installFailed: 'Impossible de mettre à jour.',
+      retry: 'Réessayer',
       checkNow: 'Rechercher des mises à jour',
       checking: 'Recherche…',
       upToDate: 'Vous avez la dernière version.',

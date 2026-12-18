@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import type { Installer } from './installer'
 import type { AppRelease, UpdateCheck } from './release'
 import { availableRelease, createUpdateStore } from './updateStore'
 
@@ -41,6 +42,50 @@ describe('createUpdateStore', () => {
     await store.refresh()
     store.dismiss()
     expect(store.getSnapshot().dismissed).toBe('0.9.0')
+  })
+
+  it('installs the newer version, reporting how far it is, and closes the window', async () => {
+    const seen: Array<number | null> = []
+    const installer: Installer = async (_release, report) => {
+      report(50)
+      seen.push(store.getSnapshot().installing?.percent ?? null)
+    }
+    const store = createUpdateStore('0.8.0', async () => available, installer)
+    await store.refresh()
+    store.openDialog()
+    await store.install()
+    expect(seen).toEqual([50])
+    expect(store.getSnapshot()).toMatchObject({
+      installing: null,
+      installFailed: false,
+      dialogOpen: false,
+    })
+  })
+
+  it('marks a failed install so the user can try again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const installer = vi
+      .fn<Installer>()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(undefined)
+    const store = createUpdateStore('0.8.0', async () => available, installer)
+    await store.refresh()
+    await store.install()
+    expect(store.getSnapshot()).toMatchObject({ installing: null, installFailed: true })
+    await store.install()
+    expect(store.getSnapshot().installFailed).toBe(false)
+  })
+
+  it('does not install when there is no newer version or one is already going', async () => {
+    const installer = vi.fn<Installer>(async () => {})
+    const none = createUpdateStore('0.8.0', async () => ({ status: 'current' }), installer)
+    await none.refresh()
+    await none.install()
+    expect(installer).not.toHaveBeenCalled()
+    const store = createUpdateStore('0.8.0', async () => available, installer)
+    await store.refresh()
+    await Promise.all([store.install(), store.install()])
+    expect(installer).toHaveBeenCalledTimes(1)
   })
 
   it('opens and closes the window and tells the listeners', () => {

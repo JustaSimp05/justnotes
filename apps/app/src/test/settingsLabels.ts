@@ -209,6 +209,10 @@ export const settingsLabels: SettingsLabels = {
     updateTitle: (version) => `Update to ${version}`,
     update: 'Update',
     later: 'Later',
+    downloading: (percent) =>
+      percent === null ? 'Downloading the update…' : `Downloading the update… ${percent}%`,
+    installFailed: 'Could not update.',
+    retry: 'Try again',
     checkNow: 'Check for updates',
     checking: 'Looking…',
     upToDate: 'You have the latest version.',

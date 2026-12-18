@@ -480,6 +480,10 @@ export const hi: NotesScreenLabels = {
       updateTitle: (version) => `संस्करण ${version} में अपडेट करें`,
       update: 'अपडेट करें',
       later: 'बाद में',
+      downloading: (percent) =>
+        percent === null ? `अपडेट डाउनलोड हो रहा है…` : `अपडेट डाउनलोड हो रहा है… ${percent}%`,
+      installFailed: 'अपडेट नहीं हो सका।',
+      retry: 'फिर कोशिश करें',
       checkNow: 'अपडेट खोजें',
       checking: 'खोज रहे हैं…',
       upToDate: 'आपके पास नवीनतम संस्करण है।',

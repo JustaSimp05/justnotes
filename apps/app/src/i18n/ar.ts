@@ -507,6 +507,10 @@ export const ar: NotesScreenLabels = {
       updateTitle: (version) => `التحديث إلى الإصدار ${version}`,
       update: 'تحديث',
       later: 'لاحقًا',
+      downloading: (percent) =>
+        percent === null ? `جارٍ تنزيل التحديث…` : `جارٍ تنزيل التحديث… ${percent}٪`,
+      installFailed: 'تعذّر التحديث.',
+      retry: 'إعادة المحاولة',
       checkNow: 'البحث عن تحديثات',
       checking: 'جارٍ البحث…',
       upToDate: 'لديك أحدث إصدار.',

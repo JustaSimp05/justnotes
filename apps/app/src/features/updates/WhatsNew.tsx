@@ -21,6 +21,10 @@ export type VersionsLabels = ReleaseNotesLabels & {
   updateTitle: (version: string) => string
   update: string
   later: string
+  // While the update downloads: with the percent when it is known.
+  downloading: (percent: number | null) => string
+  installFailed: string
+  retry: string
   // The button of the settings that looks for a newer version, and what it says after.
   checkNow: string
   checking: string

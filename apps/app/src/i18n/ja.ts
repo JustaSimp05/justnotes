@@ -484,6 +484,10 @@ export const ja: NotesScreenLabels = {
       updateTitle: (version) => `バージョン ${version} に更新`,
       update: '更新',
       later: '後で',
+      downloading: (percent) =>
+        percent === null ? `更新をダウンロード中…` : `更新をダウンロード中… ${percent}%`,
+      installFailed: '更新できませんでした。',
+      retry: '再試行',
       checkNow: '更新を確認',
       checking: '確認中…',
       upToDate: '最新バージョンです。',

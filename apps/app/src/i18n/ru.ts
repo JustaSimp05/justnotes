@@ -508,6 +508,10 @@ export const ru: NotesScreenLabels = {
       updateTitle: (version) => `Обновить до версии ${version}`,
       update: 'Обновить',
       later: 'Позже',
+      downloading: (percent) =>
+        percent === null ? `Загрузка обновления…` : `Загрузка обновления… ${percent} %`,
+      installFailed: 'Не удалось обновить.',
+      retry: 'Повторить',
       checkNow: 'Проверить обновления',
       checking: 'Поиск…',
       upToDate: 'У вас последняя версия.',

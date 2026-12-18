@@ -8,18 +8,30 @@ export function UpdateBanner({ labels }: { labels: VersionsLabels }) {
   const isDesktop = useIsDesktop()
   const { store, state, release } = useUpdate()
   if (!isDesktop || release === null || state.dismissed === release.version) return null
+  if (state.installing !== null) {
+    return (
+      <div
+        role="status"
+        className="flex shrink-0 items-center justify-center bg-accent px-3 py-1 text-sm text-on-accent"
+      >
+        {labels.downloading(state.installing.percent)}
+      </div>
+    )
+  }
   return (
     <div
       role="status"
       className="flex shrink-0 items-center justify-center gap-3 bg-accent px-3 py-1 text-sm text-on-accent"
     >
-      <span>{labels.updateAvailable(release.version)}</span>
+      <span>
+        {state.installFailed ? labels.installFailed : labels.updateAvailable(release.version)}
+      </span>
       <button
         type="button"
-        onClick={store.openDialog}
+        onClick={() => void store.install()}
         className="rounded bg-on-accent/20 px-2 py-0.5 font-medium hover:bg-on-accent/30 focus-visible:outline-2 focus-visible:outline-on-accent"
       >
-        {labels.update}
+        {state.installFailed ? labels.retry : labels.update}
       </button>
       <button
         type="button"

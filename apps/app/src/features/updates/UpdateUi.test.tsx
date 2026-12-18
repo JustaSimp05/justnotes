@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { settingsLabels } from '../../test/settingsLabels'
+import type { Installer } from './installer'
 import type { AppRelease, UpdateCheck } from './release'
 import { UpdateBanner } from './UpdateBanner'
 import { UpdateDialog } from './UpdateDialog'
@@ -29,8 +30,8 @@ function setDesktop(desktop: boolean) {
   }))
 }
 
-async function storeWith(result: UpdateCheck) {
-  const store = createUpdateStore('0.8.0', async () => result)
+async function storeWith(result: UpdateCheck, installer?: Installer) {
+  const store = createUpdateStore('0.8.0', async () => result, installer)
   await store.refresh()
   return store
 }
@@ -47,10 +48,38 @@ describe('UpdateBanner', () => {
     const store = await storeWith({ status: 'available', release })
     show(store, <UpdateBanner labels={labels} />)
     expect(screen.getByRole('status')).toHaveTextContent('Version 0.9.0 is available')
-    await userEvent.click(screen.getByRole('button', { name: 'Update' }))
-    expect(store.getSnapshot().dialogOpen).toBe(true)
     await userEvent.click(screen.getByRole('button', { name: 'Later' }))
     expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('installs with one click, with no window, and shows how far the download is', async () => {
+    setDesktop(true)
+    const finish: { run: () => void } = { run: () => {} }
+    const installer: Installer = (_release, report) =>
+      new Promise<void>((resolve) => {
+        report(40)
+        finish.run = resolve
+      })
+    const store = await storeWith({ status: 'available', release }, installer)
+    show(store, <UpdateBanner labels={labels} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Update' }))
+    expect(store.getSnapshot().dialogOpen).toBe(false)
+    expect(await screen.findByText('Downloading the update… 40%')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Update' })).toBeNull()
+    finish.run()
+  })
+
+  it('says it failed and offers to try again', async () => {
+    setDesktop(true)
+    const installer: Installer = async () => {
+      throw new Error('no space')
+    }
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const store = await storeWith({ status: 'available', release }, installer)
+    show(store, <UpdateBanner labels={labels} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Update' }))
+    expect(await screen.findByText('Could not update.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
   })
 
   it('shows nothing on a phone or when there is no newer version', async () => {
@@ -84,14 +113,14 @@ describe('UpdateIconButton', () => {
 
 describe('UpdateDialog', () => {
   it('shows what the new version brings and updates with its button', async () => {
-    const store = await storeWith({ status: 'available', release })
+    const installer = vi.fn<Installer>(async () => {})
+    const store = await storeWith({ status: 'available', release }, installer)
     store.openDialog()
-    const onUpdate = vi.fn()
-    show(store, <UpdateDialog labels={labels} onUpdate={onUpdate} />)
+    show(store, <UpdateDialog labels={labels} />)
     const dialog = await screen.findByRole('dialog', { name: 'Update to 0.9.0' })
     expect(within(dialog).getByText('Updates')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Update' }))
-    expect(onUpdate).toHaveBeenCalledWith(release)
+    expect(installer).toHaveBeenCalledWith(release, expect.any(Function))
     expect(store.getSnapshot().dialogOpen).toBe(false)
   })
 

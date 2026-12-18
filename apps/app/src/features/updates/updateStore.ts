@@ -1,4 +1,6 @@
 import { APP_VERSION } from '../../appVersion'
+import { installForThisDevice } from './installer'
+import type { Installer } from './installer'
 import { checkForUpdate } from './release'
 import type { AppRelease, UpdateCheck } from './release'
 
@@ -10,12 +12,18 @@ export type UpdateState = {
   dismissed: string | null
   // Whether the window with what is new is open.
   dialogOpen: boolean
+  // The update that is being installed: how far the download is (null when not known). Null when
+  // nothing is being installed.
+  installing: { percent: number | null } | null
+  // The last try to install failed.
+  installFailed: boolean
 }
 
 export type UpdateStore = {
   getSnapshot: () => UpdateState
   subscribe: (listener: () => void) => () => void
   refresh: () => Promise<void>
+  install: () => Promise<void>
   dismiss: () => void
   openDialog: () => void
   closeDialog: () => void
@@ -26,8 +34,16 @@ export type UpdateStore = {
 export function createUpdateStore(
   currentVersion: string,
   check: (version: string) => Promise<UpdateCheck> = checkForUpdate,
+  installer: Installer = installForThisDevice,
 ): UpdateStore {
-  let state: UpdateState = { checking: false, result: null, dismissed: null, dialogOpen: false }
+  let state: UpdateState = {
+    checking: false,
+    result: null,
+    dismissed: null,
+    dialogOpen: false,
+    installing: null,
+    installFailed: false,
+  }
   const listeners = new Set<() => void>()
   let running: Promise<void> | null = null
 
@@ -54,6 +70,18 @@ export function createUpdateStore(
           running = null
         })
       return running
+    },
+    async install() {
+      const release = availableRelease(state)
+      if (release === null || state.installing !== null) return
+      set({ installing: { percent: null }, installFailed: false, dialogOpen: false })
+      try {
+        await installer(release, (percent) => set({ installing: { percent } }))
+        set({ installing: null })
+      } catch (error) {
+        console.error('Could not install the update', error)
+        set({ installing: null, installFailed: true })
+      }
     },
     dismiss() {
       if (state.result?.status === 'available') set({ dismissed: state.result.release.version })

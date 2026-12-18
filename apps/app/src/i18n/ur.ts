@@ -488,6 +488,10 @@ export const ur: NotesScreenLabels = {
       updateTitle: (version) => `ورژن ${version} پر اپ ڈیٹ کریں`,
       update: 'اپ ڈیٹ کریں',
       later: 'بعد میں',
+      downloading: (percent) =>
+        percent === null ? `اپ ڈیٹ ڈاؤن لوڈ ہو رہی ہے…` : `اپ ڈیٹ ڈاؤن لوڈ ہو رہی ہے… ${percent}%`,
+      installFailed: 'اپ ڈیٹ نہیں ہو سکی۔',
+      retry: 'دوبارہ کوشش کریں',
       checkNow: 'اپ ڈیٹس تلاش کریں',
       checking: 'تلاش ہو رہی ہے…',
       upToDate: 'آپ کے پاس تازہ ترین ورژن ہے۔',
