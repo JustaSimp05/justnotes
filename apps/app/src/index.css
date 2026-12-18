@@ -513,6 +513,30 @@
     accent-color: var(--accent);
   }
 
+  .rich-text table {
+    @apply my-3 w-full table-fixed border-collapse;
+  }
+
+  .rich-text th,
+  .rich-text td {
+    @apply relative min-w-16 border border-line p-2 align-top;
+  }
+
+  .rich-text th {
+    @apply bg-accent-soft text-start font-semibold;
+  }
+
+  .rich-text td > p,
+  .rich-text th > p {
+    @apply m-0;
+  }
+
+  /* The cells that are selected, to merge them or change them together. */
+  .rich-text .selectedCell::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0 bg-accent opacity-15;
+  }
+
   .rich-text blockquote {
     @apply my-2 border-s-4 border-accent ps-4 text-ink-muted italic;
   }

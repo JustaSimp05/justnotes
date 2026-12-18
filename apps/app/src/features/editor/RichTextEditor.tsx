@@ -1,6 +1,7 @@
 import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { Markdown } from '@tiptap/markdown'
 import { EditorContent, useEditor } from '@tiptap/react'
+import { TableKit } from '@tiptap/extension-table'
 import StarterKit from '@tiptap/starter-kit'
 import 'katex/dist/katex.min.css'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -26,6 +27,8 @@ import { insertMath } from './mathActions'
 import type { MathKind } from './mathActions'
 import { MathPaste } from './mathPasteExtension'
 import { PlainEmphasis } from './plainEmphasis'
+import { insertTable } from './tableActions'
+import { TableInsertDialog } from './TableInsertDialog'
 import type { MathEditDialogLabels } from './MathEditDialog'
 import type { MathMenuLabels } from './MathMenu'
 import { handleShortcutKey, resolveShortcuts } from './shortcuts'
@@ -69,6 +72,8 @@ export function RichTextEditor({
   const [echoes] = useState(() => createEchoTracker(content))
   const [mathEdit, setMathEdit] = useState<MathEdit | null>(null)
   const [linkEdit, setLinkEdit] = useState<LinkEdit | null>(null)
+  // The dialog that asks how big a new table is.
+  const [tableDialog, setTableDialog] = useState(false)
   // What went wrong when a picture could not be added. It goes away with the next try.
   const [imageError, setImageError] = useState<string | null>(null)
 
@@ -92,6 +97,7 @@ export function RichTextEditor({
       StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false } }),
       TaskList,
       TaskItem.configure({ nested: true }),
+      TableKit.configure({ table: { resizable: false } }),
       InlineMathWithDollars.configure({
         onClick: (node, pos) =>
           setMathEdit({ kind: 'inline', pos, latex: String(node.attrs.latex ?? '') }),
@@ -191,6 +197,11 @@ export function RichTextEditor({
     editor.commands.focus()
   }
 
+  function closeTableDialog() {
+    setTableDialog(false)
+    editor.commands.focus()
+  }
+
   function closeLinkDialog() {
     setLinkEdit(null)
     editor.commands.focus()
@@ -210,6 +221,7 @@ export function RichTextEditor({
           image={
             noteId === undefined ? undefined : { onFiles: (files) => void addImageFiles(files) }
           }
+          table={{ onInsert: () => setTableDialog(true) }}
           math={{
             labels: mathLabels.menu,
             onWrite: (kind, latex) => setMathEdit({ kind, pos: null, latex }),
@@ -223,6 +235,16 @@ export function RichTextEditor({
         ) : null}
         <EditorContent editor={editor} className="flex flex-1 flex-col" />
       </div>
+      {tableDialog ? (
+        <TableInsertDialog
+          labels={toolbarLabels.table}
+          onCreate={(rows, columns) => {
+            setTableDialog(false)
+            insertTable(editor, rows, columns)
+          }}
+          onClose={closeTableDialog}
+        />
+      ) : null}
       {linkEdit ? (
         <LinkDialog
           href={linkEdit.href}
