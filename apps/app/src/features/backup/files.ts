@@ -7,13 +7,20 @@ import { BackupError } from './types'
 // BackupFilesPlugin.java): the file chooser of Android, with the file going through in pieces.
 
 // Saves the bytes as a file with that name. It gives false when the user chose not to save.
-export type SaveBackupFile = (fileName: string, bytes: Uint8Array) => Promise<boolean>
+// The kind of file is a zip unless another one is said (a note exported as markdown).
+export type SaveBackupFile = (
+  fileName: string,
+  bytes: Uint8Array,
+  mimeType?: string,
+) => Promise<boolean>
 
 // Lets the user choose a backup and gives back its bytes, or null when they chose nothing.
 export type PickBackupFile = () => Promise<Uint8Array | null>
 
-export const saveBackupFileOnWeb: SaveBackupFile = async (fileName, bytes) => {
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/zip' }))
+export const saveBackupFileOnWeb: SaveBackupFile = async (fileName, bytes, mimeType) => {
+  const url = URL.createObjectURL(
+    new Blob([bytes as BlobPart], { type: mimeType ?? 'application/zip' }),
+  )
   const link = document.createElement('a')
   link.href = url
   link.download = fileName
@@ -49,7 +56,7 @@ export const pickBackupFileOnWeb: PickBackupFile = () =>
 // What the code of the phone offers (BackupFilesPlugin.java). Choosing a file that is then not
 // chosen is rejected with the code CANCELLED.
 export type BackupFilesPlugin = {
-  startSave(options: { fileName: string }): Promise<void>
+  startSave(options: { fileName: string; mimeType?: string }): Promise<void>
   write(options: { data: string }): Promise<void>
   finishSave(): Promise<void>
   cancelSave(): Promise<void>
@@ -85,9 +92,9 @@ export function createAndroidBackupFiles(plugin: BackupFilesPlugin): {
   save: SaveBackupFile
   pick: PickBackupFile
 } {
-  const save: SaveBackupFile = async (fileName, bytes) => {
+  const save: SaveBackupFile = async (fileName, bytes, mimeType) => {
     try {
-      await plugin.startSave({ fileName })
+      await plugin.startSave(mimeType === undefined ? { fileName } : { fileName, mimeType })
     } catch (error) {
       if (wasCancelled(error)) return false
       throw error
