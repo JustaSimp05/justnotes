@@ -289,6 +289,7 @@ export const ur: NotesScreenLabels = {
       accessibility: 'رسائی',
       account: 'اکاؤنٹ',
       security: 'سیکیورٹی',
+      backup: 'بیک اپ',
       language: 'زبان',
       shortcuts: 'کی بورڈ شارٹ کٹس',
       versions: 'نیا کیا ہے',
@@ -470,6 +471,39 @@ export const ur: NotesScreenLabels = {
         'rate-limited': 'بہت زیادہ کوششیں۔ کچھ دیر رکیں۔',
         offline: 'کنکشن نہیں ہے۔ ایپ چلتی رہتی ہے، لیکن اکاؤنٹ کے لیے انٹرنیٹ چاہیے۔',
         unknown: 'کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔',
+      },
+    },
+    backup: {
+      title: 'بیک اپ',
+      description:
+        'اپنے تمام نوٹس کی ایک کاپی ایک فائل میں محفوظ کریں، یا کسی فائل سے انہیں واپس لائیں۔ نوٹس کو محفوظ رکھنے یا دوسرے ڈیوائس پر لے جانے کے کام آتا ہے۔',
+      exportTitle: 'کاپی محفوظ کریں',
+      exportButton: 'بیک اپ برآمد کریں',
+      exporting: 'کاپی بنائی جا رہی ہے…',
+      exported: (counts) =>
+        `کاپی محفوظ ہو گئی: ${counts.notes} نوٹس، ${counts.folders} فولڈر، ${counts.tags} ٹیگ اور ${counts.images} تصاویر۔`,
+      leftOut: (counts) =>
+        `فولڈر کے PIN کی وجہ سے شامل نہیں ہوئے: ${counts.folders} فولڈر اور ${counts.notes} نوٹس۔ انہیں کھولیں اور دوبارہ برآمد کریں۔`,
+      importTitle: 'کاپی واپس لائیں',
+      importHint:
+        'درآمد کرنے سے کچھ بھی حذف نہیں ہوتا۔ کوئی نوٹ تب ہی بدلا جاتا ہے جب کاپی میں اس کا نیا ورژن ہو۔',
+      importButton: 'بیک اپ درآمد کریں',
+      working: 'کام جاری ہے…',
+      previewTitle: (madeOn) => `کاپی ${madeOn} کو بنی تھی۔ درآمد کرنے پر یہ ہوگا:`,
+      kinds: { notes: 'نوٹس', folders: 'فولڈر', tags: 'ٹیگ', images: 'تصاویر' },
+      counts: (counts) =>
+        `${counts.added} نئے، ${counts.updated} اپ ڈیٹ، ${counts.unchanged} پہلے سے موجود${counts.skipped > 0 ? `، ${counts.skipped} چھوڑے گئے` : ''}`,
+      previewNothing: 'اس کاپی میں کچھ نیا نہیں۔ اس میں جو ہے وہ پہلے سے یہاں ہے۔',
+      previewSafe: 'کچھ بھی حذف نہیں ہوگا۔',
+      confirm: 'درآمد کریں',
+      cancel: 'منسوخ کریں',
+      imported: 'ہو گیا۔ کاپی کے نوٹس اب یہاں ہیں۔',
+      errors: {
+        'not-a-zip': 'یہ فائل بیک اپ نہیں ہے (یہ zip فائل نہیں ہے)۔',
+        'not-a-backup': 'یہ zip JustNotes کا بیک اپ نہیں ہے۔',
+        'newer-format': 'یہ کاپی ایپ کے نئے ورژن نے بنائی تھی۔ ایپ اپ ڈیٹ کر کے دوبارہ کوشش کریں۔',
+        corrupt: 'یہ کاپی خراب ہے یا بہت بڑی ہے، اس لیے کچھ درآمد نہیں ہوا۔',
+        unknown: 'کچھ غلط ہو گیا۔ کچھ نہیں بدلا۔',
       },
     },
     language: {

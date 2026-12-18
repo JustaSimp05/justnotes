@@ -296,6 +296,7 @@ export const pt: NotesScreenLabels = {
       accessibility: 'Acessibilidade',
       account: 'Conta',
       security: 'Segurança',
+      backup: 'Cópia de segurança',
       language: 'Idioma',
       shortcuts: 'Atalhos de teclado',
       versions: 'Novidades',
@@ -477,6 +478,40 @@ export const pt: NotesScreenLabels = {
         'rate-limited': 'Muitas tentativas. Aguarde um momento.',
         offline: 'Sem conexão. O aplicativo continua funcionando, mas a conta precisa de internet.',
         unknown: 'Algo deu errado. Tente novamente.',
+      },
+    },
+    backup: {
+      title: 'Cópia de segurança',
+      description:
+        'Guarde uma cópia de todas as suas notas em um arquivo, ou recupere-as de um. Serve para proteger suas notas ou levá-las para outro dispositivo.',
+      exportTitle: 'Salvar uma cópia',
+      exportButton: 'Exportar cópia',
+      exporting: 'Fazendo a cópia…',
+      exported: (counts) =>
+        `Cópia salva: ${counts.notes} notas, ${counts.folders} pastas, ${counts.tags} etiquetas e ${counts.images} imagens.`,
+      leftOut: (counts) =>
+        `Ficaram de fora por causa do PIN de uma pasta: ${counts.folders} pastas e ${counts.notes} notas. Desbloqueie-as e exporte de novo para incluí-las.`,
+      importTitle: 'Recuperar uma cópia',
+      importHint:
+        'Importar nunca apaga nada. Uma nota só é substituída se a cópia tiver uma versão mais nova dela.',
+      importButton: 'Importar cópia',
+      working: 'Trabalhando…',
+      previewTitle: (madeOn) => `Cópia feita em ${madeOn}. Isto é o que a importação faria:`,
+      kinds: { notes: 'Notas', folders: 'Pastas', tags: 'Etiquetas', images: 'Imagens' },
+      counts: (counts) =>
+        `${counts.added} novas, ${counts.updated} atualizadas, ${counts.unchanged} já estavam aqui${counts.skipped > 0 ? `, ${counts.skipped} ignoradas` : ''}`,
+      previewNothing: 'Esta cópia não traz nada de novo. Tudo o que ela tem já está aqui.',
+      previewSafe: 'Nada será apagado.',
+      confirm: 'Importar',
+      cancel: 'Cancelar',
+      imported: 'Pronto. As notas da cópia agora estão aqui.',
+      errors: {
+        'not-a-zip': 'Este arquivo não é uma cópia (não é um arquivo zip).',
+        'not-a-backup': 'Este zip não é uma cópia de segurança do JustNotes.',
+        'newer-format':
+          'Esta cópia foi feita por uma versão mais nova do app. Atualize o app e tente de novo.',
+        corrupt: 'Esta cópia está danificada ou é grande demais, então nada foi importado.',
+        unknown: 'Algo deu errado. Nada foi alterado.',
       },
     },
     language: {

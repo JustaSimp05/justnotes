@@ -1,0 +1,54 @@
+import type { Folder } from '../folders/types'
+import type { Note } from '../notes/types'
+import type { Tag } from '../tags/types'
+
+// A picture of a note, with its file as bytes (the app keeps it as a Blob).
+export type BackupImage = {
+  id: string
+  noteId: string
+  mimeType: string
+  width: number
+  height: number
+  createdAt: number
+  updatedAt: number
+  deletedAt: number | null
+  bytes: Uint8Array
+}
+
+// Everything a backup holds. Notes and pictures in the trash are part of it; the settings, the
+// PINs and the account are not (a PIN belongs to one device, the account signs in again).
+export type BackupData = {
+  notes: Note[]
+  folders: Folder[]
+  tags: Tag[]
+  images: BackupImage[]
+}
+
+// What the backup says about itself, apart from its data.
+export type BackupInfo = {
+  formatVersion: number
+  // When the backup was made, in milliseconds.
+  createdAt: number
+  // The version of the app that made it.
+  appVersion: string
+}
+
+export type BackupErrorCode =
+  // It is not a zip file.
+  | 'not-a-zip'
+  // It is a zip, but not a JustNotes backup.
+  | 'not-a-backup'
+  // It was made by a newer version of the app, which this one cannot read safely.
+  | 'newer-format'
+  // It is a backup, but something in it is broken, missing or too big.
+  | 'corrupt'
+
+export class BackupError extends Error {
+  readonly code: BackupErrorCode
+
+  constructor(code: BackupErrorCode, message: string) {
+    super(message)
+    this.name = 'BackupError'
+    this.code = code
+  }
+}
