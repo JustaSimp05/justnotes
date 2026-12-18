@@ -58,3 +58,19 @@ export function movePin(
   })
   return changed
 }
+
+// The notes with the pinned ones first, the nearest the top first, and then all the others in the
+// order they came in. The list that comes in is not changed. A pin of a note that is not in the
+// list (another folder, the trash) is left out.
+export function pinnedFirst<T extends { id: string }>(
+  notes: readonly T[],
+  pins: readonly Pin[],
+): T[] {
+  const byId = new Map(notes.map((note) => [note.id, note]))
+  const pinned = livePins(pins).flatMap((pin) => {
+    const note = byId.get(pin.noteId)
+    return note ? [note] : []
+  })
+  const pinnedIds = new Set(pinned.map((note) => note.id))
+  return [...pinned, ...notes.filter((note) => !pinnedIds.has(note.id))]
+}

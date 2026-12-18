@@ -631,6 +631,9 @@ export const es: NotesScreenLabels = {
     noFolder: 'Sin carpeta',
     unnamedFolder: 'Carpeta sin nombre',
     deleteNote: 'Borrar nota',
+    pin: 'Fijar nota',
+    unpin: 'Quitar fijado',
+    pinned: 'Nota fijada',
   },
   folderDialogs: {
     nameField: 'Nombre',

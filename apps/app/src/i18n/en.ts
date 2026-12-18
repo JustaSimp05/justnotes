@@ -631,6 +631,9 @@ export const en: NotesScreenLabels = {
     noFolder: 'No folder',
     unnamedFolder: 'Unnamed folder',
     deleteNote: 'Delete note',
+    pin: 'Pin note',
+    unpin: 'Unpin note',
+    pinned: 'Pinned note',
   },
   folderDialogs: {
     nameField: 'Name',

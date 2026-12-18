@@ -643,6 +643,9 @@ export const ru: NotesScreenLabels = {
     noFolder: 'Без папки',
     unnamedFolder: 'Папка без названия',
     deleteNote: 'Удалить заметку',
+    pin: 'Закрепить заметку',
+    unpin: 'Открепить заметку',
+    pinned: 'Заметка закреплена',
   },
   folderDialogs: {
     nameField: 'Название',

@@ -637,6 +637,9 @@ export const ar: NotesScreenLabels = {
     noFolder: 'بلا مجلد',
     unnamedFolder: 'مجلد بلا اسم',
     deleteNote: 'حذف الملاحظة',
+    pin: 'تثبيت الملاحظة',
+    unpin: 'إلغاء تثبيت الملاحظة',
+    pinned: 'ملاحظة مثبتة',
   },
   folderDialogs: {
     nameField: 'الاسم',

@@ -621,6 +621,9 @@ export const ur: NotesScreenLabels = {
     noFolder: 'کوئی فولڈر نہیں',
     unnamedFolder: 'بے نام فولڈر',
     deleteNote: 'نوٹ حذف کریں',
+    pin: 'نوٹ پن کریں',
+    unpin: 'نوٹ ان پن کریں',
+    pinned: 'پن کیا ہوا نوٹ',
   },
   folderDialogs: {
     nameField: 'نام',

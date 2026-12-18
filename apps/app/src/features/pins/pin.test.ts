@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createPin, livePins, movePin, topRank, unpin } from './pin'
+import { createPin, livePins, movePin, pinnedFirst, topRank, unpin } from './pin'
 import type { Pin } from './types'
 
 const pin = (noteId: string, rank: number): Pin => createPin(noteId, rank, 1)
@@ -74,5 +74,25 @@ describe('movePin', () => {
     const copy = JSON.parse(JSON.stringify(list))
     movePin(list, 'c', 0, 50)
     expect(list).toEqual(copy)
+  })
+})
+
+describe('pinnedFirst', () => {
+  const notes = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }]
+
+  it('puts the pinned notes first, nearest the top first, and the rest as they were', () => {
+    const pins = [pin('d', 1), pin('b', 2)]
+    expect(pinnedFirst(notes, pins).map((note) => note.id)).toEqual(['b', 'd', 'a', 'c'])
+  })
+
+  it('leaves out pins that were taken off and pins of notes that are not in the list', () => {
+    const pins = [unpin(pin('a', 9), 5), pin('zzz', 8), pin('c', 1)]
+    expect(pinnedFirst(notes, pins).map((note) => note.id)).toEqual(['c', 'a', 'b', 'd'])
+  })
+
+  it('gives the same list when nothing is pinned, without changing the one that came in', () => {
+    const copy = [...notes]
+    expect(pinnedFirst(notes, [])).toEqual(notes)
+    expect(notes).toEqual(copy)
   })
 })

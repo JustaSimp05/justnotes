@@ -17,6 +17,7 @@ import { SettingsProvider } from '../settings/SettingsProvider'
 import { createSettingsStore } from '../settings/settingsStore'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
 import { addFolder } from '../folders/operations'
+import { pinNote } from '../pins/operations'
 import { getFolder } from '../folders/storage'
 import { addTagNamedToNote, deleteTag } from '../tags/operations'
 import { findTagByName } from '../tags/storage'
@@ -83,6 +84,9 @@ const labels: NotesScreenLabels = {
     unnamedFolder: 'Unnamed folder',
     conflict: 'In conflict',
     deleteNote: 'Remove note',
+    pin: 'Pin note',
+    unpin: 'Unpin note',
+    pinned: 'Pinned note',
   },
   folderDialogs: {
     nameField: 'Name',
@@ -937,5 +941,70 @@ describe('NotesScreen export', () => {
     render(<NotesScreen labels={labels} />)
     await userEvent.click(await screen.findByRole('button', { name: /Plan/ }))
     expect(await screen.findByRole('button', { name: 'Export to Markdown' })).toBeInTheDocument()
+  })
+})
+
+describe('NotesScreen pins', () => {
+  const rowsOf = () =>
+    within(screen.getAllByRole('list')[0])
+      .getAllByRole('listitem')
+      .map((item) => item.textContent ?? '')
+
+  it('puts a pinned note first inside its folder, whatever the order', async () => {
+    const user = userEvent.setup()
+    const folder = await addFolder({ name: 'Projects' })
+    await addNote({ title: 'Old', folderId: folder.id })
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    await addNote({ title: 'New', folderId: folder.id })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: 'Projects' }))
+    await waitFor(() => expect(rowsOf()[0]).toContain('New'))
+
+    await user.click(screen.getByRole('button', { name: /Old/ }))
+    await user.click(await screen.findByRole('button', { name: 'Pin note' }))
+    await waitFor(() => expect(rowsOf()[0]).toContain('Old'))
+    expect(screen.getByRole('img', { name: 'Pinned note' })).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Unpin note' }))
+    await waitFor(() => expect(rowsOf()[0]).toContain('New'))
+    expect(screen.queryByRole('img', { name: 'Pinned note' })).not.toBeInTheDocument()
+  })
+
+  it('pins from the menu of a note in a folder', async () => {
+    const user = userEvent.setup()
+    const folder = await addFolder({ name: 'Projects' })
+    await addNote({ title: 'Old', folderId: folder.id })
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    await addNote({ title: 'New', folderId: folder.id })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: 'Projects' }))
+    await waitFor(() => expect(rowsOf()[0]).toContain('New'))
+    await user.click(screen.getAllByRole('button', { name: 'More options' })[1])
+    await user.click(await screen.findByRole('menuitem', { name: 'Pin note' }))
+    await waitFor(() => expect(rowsOf()[0]).toContain('Old'))
+  })
+
+  it('keeps the normal order and shows no pins in all notes', async () => {
+    const user = userEvent.setup()
+    const folder = await addFolder({ name: 'Projects' })
+    const old = await addNote({ title: 'Old', folderId: folder.id })
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    await addNote({ title: 'New', folderId: folder.id })
+    await pinNote(old.id)
+    render(<NotesScreen labels={labels} />)
+    await waitFor(() => expect(rowsOf()[0]).toContain('New'))
+    expect(screen.queryByRole('img', { name: 'Pinned note' })).not.toBeInTheDocument()
+    await user.click(screen.getAllByRole('button', { name: 'More options' })[0])
+    await screen.findByRole('menuitem', { name: 'Move to folder' })
+    expect(screen.queryByRole('menuitem', { name: /Pin note/ })).not.toBeInTheDocument()
+  })
+
+  it('does not offer to pin a note that is in no folder', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Loose' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: /Loose/ }))
+    await screen.findByRole('button', { name: 'Export to Markdown' })
+    expect(screen.queryByRole('button', { name: 'Pin note' })).not.toBeInTheDocument()
   })
 })

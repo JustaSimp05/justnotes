@@ -23,6 +23,10 @@ export type NoteSidebarListLabels = {
   noFolder: string
   unnamedFolder: string
   deleteNote: string
+  // Pin a note to the top of its folder, take the pin off, and what a pinned note says.
+  pin: string
+  unpin: string
+  pinned: string
   // Said about a note that was changed on two devices and waits for the user to decide.
   conflict: string
 }
@@ -51,6 +55,10 @@ export type NoteSidebarListProps = {
   highlight?: readonly string[]
   // Every tag that exists: the tags of each note are shown under its title.
   tags?: readonly Tag[]
+  // The notes that are pinned, to mark them. Without it nothing is marked.
+  pinnedIds?: ReadonlySet<string>
+  // Pins or unpins a note. Without it the menu has no pin entry.
+  onTogglePin?: (noteId: string, pinned: boolean) => void
   onSelect: (noteId: string) => void
   onMoveToFolder: (noteId: string, folderId: string | null) => void
   onDeleteNote: (noteId: string) => void
@@ -73,6 +81,8 @@ export function NoteSidebarList({
   showFolder = false,
   highlight = [],
   tags = [],
+  pinnedIds,
+  onTogglePin,
   onSelect,
   onMoveToFolder,
   onDeleteNote,
@@ -101,7 +111,17 @@ export function NoteSidebarList({
   }
 
   function buildItems(note: Note): MenuItem[] {
+    const pinned = pinnedIds?.has(note.id) ?? false
     return [
+      ...(onTogglePin
+        ? [
+            {
+              id: 'pin',
+              label: pinned ? labels.unpin : labels.pin,
+              onSelect: () => onTogglePin(note.id, pinned),
+            },
+          ]
+        : []),
       {
         id: 'move',
         label: labels.moveToFolder,
@@ -128,6 +148,22 @@ export function NoteSidebarList({
         onSelect: () => onDeleteNote(note.id),
       },
     ]
+  }
+
+  // The small pin before the title of a pinned note.
+  function pinMark(note: Note) {
+    if (!pinnedIds?.has(note.id)) return null
+    return (
+      <span
+        role="img"
+        aria-label={labels.pinned}
+        className="me-1 inline-block align-middle text-accent"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="currentColor">
+          <path d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l1.6 5.2 1.4 1.4a1 1 0 0 1-.7 1.7H13v6l-1 1-1-1v-6H6.3a1 1 0 0 1-.7-1.7L7 11.2 8.6 6 7.3 4.7A1 1 0 0 1 8 3h8z" />
+        </svg>
+      </span>
+    )
   }
 
   // Right click, the menu key or Shift+F10 on a note.
@@ -222,7 +258,10 @@ export function NoteSidebarList({
               >
                 {preview ? (
                   <>
-                    <span className="block truncate font-medium">{titleView}</span>
+                    <span className="block truncate font-medium">
+                      {pinMark(note)}
+                      {titleView}
+                    </span>
                     <span className="flex gap-2 text-xs text-ink-muted">
                       <span className="shrink-0">
                         {formatNoteDate(note[preview.dateField], now, preview.language)}
@@ -238,7 +277,10 @@ export function NoteSidebarList({
                   </>
                 ) : (
                   <>
-                    <span className="block truncate">{titleView}</span>
+                    <span className="block truncate">
+                      {pinMark(note)}
+                      {titleView}
+                    </span>
                     {snippet ? (
                       <span dir="auto" className="block truncate text-xs text-ink-muted">
                         <Highlighted text="" terms={highlight} segments={snippet} />

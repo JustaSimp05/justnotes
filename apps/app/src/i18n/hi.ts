@@ -609,6 +609,9 @@ export const hi: NotesScreenLabels = {
     noFolder: 'कोई फ़ोल्डर नहीं',
     unnamedFolder: 'बिना नाम का फ़ोल्डर',
     deleteNote: 'नोट हटाएँ',
+    pin: 'नोट पिन करें',
+    unpin: 'नोट अनपिन करें',
+    pinned: 'पिन किया हुआ नोट',
   },
   folderDialogs: {
     nameField: 'नाम',

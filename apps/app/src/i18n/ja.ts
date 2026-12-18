@@ -617,6 +617,9 @@ export const ja: NotesScreenLabels = {
     noFolder: 'フォルダなし',
     unnamedFolder: '名前のないフォルダ',
     deleteNote: 'ノートを削除',
+    pin: 'ノートを固定',
+    unpin: '固定を解除',
+    pinned: '固定されたノート',
   },
   folderDialogs: {
     nameField: '名前',

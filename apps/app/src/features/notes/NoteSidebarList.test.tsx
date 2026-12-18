@@ -17,6 +17,9 @@ const labels: NoteSidebarListLabels = {
   unnamedFolder: 'Unnamed folder',
   conflict: 'In conflict',
   deleteNote: 'Delete note',
+  pin: 'Pin note',
+  unpin: 'Unpin note',
+  pinned: 'Pinned note',
 }
 
 const ideas = createNote({ title: 'Ideas' }, 3000, 'ideas')
@@ -213,5 +216,35 @@ describe('NoteSidebarList notes in conflict', () => {
   it('shows nothing special when no note is in conflict', () => {
     renderList()
     expect(screen.queryByText('In conflict')).not.toBeInTheDocument()
+  })
+})
+
+describe('NoteSidebarList pins', () => {
+  it('marks the pinned notes and offers to take the pin off', async () => {
+    const onTogglePin = vi.fn()
+    renderList({ pinnedIds: new Set(['plan']), onTogglePin })
+    expect(screen.getAllByRole('img', { name: 'Pinned note' })).toHaveLength(1)
+    const user = userEvent.setup()
+    const buttons = screen.getAllByRole('button', { name: 'More options' })
+    await user.click(buttons[1])
+    await user.click(await screen.findByRole('menuitem', { name: 'Unpin note' }))
+    expect(onTogglePin).toHaveBeenCalledWith('plan', true)
+  })
+
+  it('offers to pin a note that is not pinned', async () => {
+    const onTogglePin = vi.fn()
+    renderList({ pinnedIds: new Set(), onTogglePin })
+    const user = userEvent.setup()
+    await user.click(screen.getAllByRole('button', { name: 'More options' })[0])
+    await user.click(await screen.findByRole('menuitem', { name: 'Pin note' }))
+    expect(onTogglePin).toHaveBeenCalledWith('ideas', false)
+  })
+
+  it('has no pin entry nor marks when pins do not apply', async () => {
+    renderList()
+    expect(screen.queryByRole('img', { name: 'Pinned note' })).not.toBeInTheDocument()
+    await userEvent.setup().click(screen.getAllByRole('button', { name: 'More options' })[0])
+    await screen.findByRole('menuitem', { name: 'Move to folder' })
+    expect(screen.queryByRole('menuitem', { name: 'Pin note' })).not.toBeInTheDocument()
   })
 })

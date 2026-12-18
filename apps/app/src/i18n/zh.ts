@@ -596,6 +596,9 @@ export const zh: NotesScreenLabels = {
     noFolder: '无文件夹',
     unnamedFolder: '未命名文件夹',
     deleteNote: '删除笔记',
+    pin: '置顶笔记',
+    unpin: '取消置顶',
+    pinned: '已置顶的笔记',
   },
   folderDialogs: {
     nameField: '名称',
