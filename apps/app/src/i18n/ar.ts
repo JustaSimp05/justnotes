@@ -640,6 +640,8 @@ export const ar: NotesScreenLabels = {
     pin: 'تثبيت الملاحظة',
     unpin: 'إلغاء تثبيت الملاحظة',
     pinned: 'ملاحظة مثبتة',
+    moveUp: 'نقل لأعلى',
+    moveDown: 'نقل لأسفل',
   },
   folderDialogs: {
     nameField: 'الاسم',

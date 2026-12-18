@@ -11,6 +11,7 @@ import { contentToPlainText } from '../editor/content'
 import { Highlighted } from '../search/Highlighted'
 import { matchSnippet } from '../search/search'
 import { formatNoteDate, notePreview } from './noteOrder'
+import { useHoldToReorder } from './useHoldToReorder'
 import type { Note } from './types'
 import { useNow } from './useNow'
 
@@ -27,6 +28,9 @@ export type NoteSidebarListLabels = {
   pin: string
   unpin: string
   pinned: string
+  // Move a pinned note one place up or down among the pinned ones.
+  moveUp: string
+  moveDown: string
   // Said about a note that was changed on two devices and waits for the user to decide.
   conflict: string
 }
@@ -59,6 +63,8 @@ export type NoteSidebarListProps = {
   pinnedIds?: ReadonlySet<string>
   // Pins or unpins a note. Without it the menu has no pin entry.
   onTogglePin?: (noteId: string, pinned: boolean) => void
+  // Moves a pinned note to the place `toIndex` among the pinned notes of the list.
+  onReorderPinned?: (noteId: string, toIndex: number) => void
   onSelect: (noteId: string) => void
   onMoveToFolder: (noteId: string, folderId: string | null) => void
   onDeleteNote: (noteId: string) => void
@@ -83,6 +89,7 @@ export function NoteSidebarList({
   tags = [],
   pinnedIds,
   onTogglePin,
+  onReorderPinned,
   onSelect,
   onMoveToFolder,
   onDeleteNote,
@@ -100,6 +107,12 @@ export function NoteSidebarList({
     ]),
   )
   const tagsById = new Map(tags.map((tag) => [tag.id, tag]))
+  // The pinned notes in the order shown: the only ones that can be moved, and only among them.
+  const pinnedOrder = pinnedIds ? notes.filter((n) => pinnedIds.has(n.id)).map((n) => n.id) : []
+  const reorder = useHoldToReorder({
+    ids: pinnedOrder,
+    onMove: (noteId, toIndex) => onReorderPinned?.(noteId, toIndex),
+  })
   const menuNote = menu ? notes.find((note) => note.id === menu.noteId) : undefined
 
   // The tags of a note, the ones that still exist, in the order the note has them.
@@ -112,6 +125,7 @@ export function NoteSidebarList({
 
   function buildItems(note: Note): MenuItem[] {
     const pinned = pinnedIds?.has(note.id) ?? false
+    const place = pinnedOrder.indexOf(note.id)
     return [
       ...(onTogglePin
         ? [
@@ -119,6 +133,24 @@ export function NoteSidebarList({
               id: 'pin',
               label: pinned ? labels.unpin : labels.pin,
               onSelect: () => onTogglePin(note.id, pinned),
+            },
+          ]
+        : []),
+      ...(pinned && onReorderPinned && place > 0
+        ? [
+            {
+              id: 'move-up',
+              label: labels.moveUp,
+              onSelect: () => onReorderPinned(note.id, place - 1),
+            },
+          ]
+        : []),
+      ...(pinned && onReorderPinned && place < pinnedOrder.length - 1
+        ? [
+            {
+              id: 'move-down',
+              label: labels.moveDown,
+              onSelect: () => onReorderPinned(note.id, place + 1),
             },
           ]
         : []),
@@ -169,6 +201,8 @@ export function NoteSidebarList({
   // Right click, the menu key or Shift+F10 on a note.
   function openAtPointer(note: Note, event: MouseEvent<HTMLElement>) {
     event.preventDefault()
+    // A long press that moves a pinned note is not a request for the menu.
+    if (reorder.shouldBlockMenu()) return
     const rect = event.currentTarget.getBoundingClientRect()
     const fromKeyboard = event.clientX === 0 && event.clientY === 0
     setMenu({
@@ -225,6 +259,11 @@ export function NoteSidebarList({
         {notes.map((note) => {
           const selected = note.id === selectedId
           const inConflict = conflictIds?.has(note.id) ?? false
+          // A pinned note is moved by holding it, so it is not dragged to a folder the usual way.
+          const movable = onReorderPinned !== undefined && (pinnedIds?.has(note.id) ?? false)
+          const moving = reorder.active?.noteId === note.id
+          const movingOver =
+            reorder.active !== null && !moving && pinnedOrder[reorder.active.toIndex] === note.id
           const title = note.title.trim() === '' ? labels.untitled : note.title
           const titleView =
             note.title.trim() === '' ? title : <Highlighted text={title} terms={highlight} />
@@ -233,7 +272,15 @@ export function NoteSidebarList({
           return (
             <li
               key={note.id}
-              draggable
+              ref={movable ? (element) => reorder.register(note.id, element) : undefined}
+              {...(movable ? reorder.bind(note.id) : {})}
+              onClickCapture={(event) => {
+                if (movable && reorder.shouldIgnoreClick()) {
+                  event.stopPropagation()
+                  event.preventDefault()
+                }
+              }}
+              draggable={!movable}
               onDragStart={(event) => handleDragStart(note, event)}
               onDragEnd={handleDragEnd}
               onDragOver={(event) => handleDragOver(note, event)}
@@ -246,9 +293,9 @@ export function NoteSidebarList({
                   : selected
                     ? 'bg-accent-soft'
                     : 'hover:bg-accent-soft/60'
-              } ${draggingId === note.id ? 'opacity-50' : ''} ${
-                dropTargetId === note.id ? 'outline-2 outline-accent' : ''
-              }`}
+              } ${draggingId === note.id || moving ? 'opacity-50' : ''} ${
+                dropTargetId === note.id || movingOver ? 'outline-2 outline-accent' : ''
+              } ${movable ? 'select-none' : ''} ${moving ? 'cursor-grabbing' : ''}`}
             >
               <button
                 type="button"
@@ -329,6 +376,7 @@ export function NoteSidebarList({
                 type="button"
                 aria-label={labels.moreOptions}
                 aria-haspopup="menu"
+                data-no-reorder
                 onClick={(event) => openFromButton(note, event)}
                 className="me-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-muted outline-none hover:bg-line focus-visible:outline-2 focus-visible:outline-accent"
               >

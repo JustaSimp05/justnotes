@@ -599,6 +599,8 @@ export const zh: NotesScreenLabels = {
     pin: '置顶笔记',
     unpin: '取消置顶',
     pinned: '已置顶的笔记',
+    moveUp: '上移',
+    moveDown: '下移',
   },
   folderDialogs: {
     nameField: '名称',

@@ -86,6 +86,8 @@ const labels: NotesScreenLabels = {
     pin: 'Pin note',
     unpin: 'Unpin note',
     pinned: 'Pinned note',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
   },
   folderDialogs: {
     nameField: 'Name',

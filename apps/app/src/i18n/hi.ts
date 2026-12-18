@@ -612,6 +612,8 @@ export const hi: NotesScreenLabels = {
     pin: 'नोट पिन करें',
     unpin: 'नोट अनपिन करें',
     pinned: 'पिन किया हुआ नोट',
+    moveUp: 'ऊपर ले जाएँ',
+    moveDown: 'नीचे ले जाएँ',
   },
   folderDialogs: {
     nameField: 'नाम',

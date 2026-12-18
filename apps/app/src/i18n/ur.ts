@@ -624,6 +624,8 @@ export const ur: NotesScreenLabels = {
     pin: 'نوٹ پن کریں',
     unpin: 'نوٹ ان پن کریں',
     pinned: 'پن کیا ہوا نوٹ',
+    moveUp: 'اوپر لے جائیں',
+    moveDown: 'نیچے لے جائیں',
   },
   folderDialogs: {
     nameField: 'نام',

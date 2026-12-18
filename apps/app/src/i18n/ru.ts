@@ -646,6 +646,8 @@ export const ru: NotesScreenLabels = {
     pin: 'Закрепить заметку',
     unpin: 'Открепить заметку',
     pinned: 'Заметка закреплена',
+    moveUp: 'Выше',
+    moveDown: 'Ниже',
   },
   folderDialogs: {
     nameField: 'Название',

@@ -620,6 +620,8 @@ export const ja: NotesScreenLabels = {
     pin: 'ノートを固定',
     unpin: '固定を解除',
     pinned: '固定されたノート',
+    moveUp: '上へ移動',
+    moveDown: '下へ移動',
   },
   folderDialogs: {
     nameField: '名前',

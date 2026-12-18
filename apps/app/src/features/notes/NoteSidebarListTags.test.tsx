@@ -18,6 +18,8 @@ const labels: NoteSidebarListLabels = {
   pin: 'Pin note',
   unpin: 'Unpin note',
   pinned: 'Pinned note',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
 }
 
 const tags = ['one', 'two', 'three', 'four', 'five'].map((name, i) =>

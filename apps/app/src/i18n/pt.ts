@@ -632,6 +632,8 @@ export const pt: NotesScreenLabels = {
     pin: 'Fixar nota',
     unpin: 'Desafixar nota',
     pinned: 'Nota fixada',
+    moveUp: 'Subir',
+    moveDown: 'Descer',
   },
   folderDialogs: {
     nameField: 'Nome',

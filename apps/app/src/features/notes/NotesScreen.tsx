@@ -39,7 +39,7 @@ import type { SearchLabels } from '../search/SearchBox'
 import { createSearchIndex, parseQuery } from '../search/search'
 import { addRecentColor } from '../colors/recentColors'
 import { ExportNoteButton } from '../export/ExportNoteButton'
-import { pinNote, unpinNote } from '../pins/operations'
+import { movePinnedNote, pinNote, unpinNote } from '../pins/operations'
 import { pinnedFirst } from '../pins/pin'
 import { PinNoteButton } from '../pins/PinNoteButton'
 import { usePins } from '../pins/usePins'
@@ -385,6 +385,16 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 onTogglePin={
                   pinsApply
                     ? (noteId, pinned) => void (pinned ? unpinNote(noteId) : pinNote(noteId))
+                    : undefined
+                }
+                onReorderPinned={
+                  pinsApply
+                    ? (noteId, toIndex) =>
+                        void movePinnedNote(
+                          visibleNotes.filter((n) => pinnedIds.has(n.id)).map((n) => n.id),
+                          noteId,
+                          toIndex,
+                        )
                     : undefined
                 }
                 selectedId={selectedId}

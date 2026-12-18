@@ -87,6 +87,8 @@ const labels: NotesScreenLabels = {
     pin: 'Pin note',
     unpin: 'Unpin note',
     pinned: 'Pinned note',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
   },
   folderDialogs: {
     nameField: 'Name',
@@ -1006,5 +1008,36 @@ describe('NotesScreen pins', () => {
     await user.click(await screen.findByRole('button', { name: /Loose/ }))
     await screen.findByRole('button', { name: 'Export to Markdown' })
     expect(screen.queryByRole('button', { name: 'Pin note' })).not.toBeInTheDocument()
+  })
+})
+
+describe('NotesScreen moving pinned notes', () => {
+  it('moves a pinned note with the menu, only among the pinned ones, and keeps it', async () => {
+    const user = userEvent.setup()
+    const folder = await addFolder({ name: 'Projects' })
+    const first = await addNote({ title: 'One', folderId: folder.id })
+    const second = await addNote({ title: 'Two', folderId: folder.id })
+    await addNote({ title: 'Free', folderId: folder.id })
+    await pinNote(first.id)
+    await pinNote(second.id)
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: 'Projects' }))
+    const titles = () =>
+      within(screen.getAllByRole('list')[0])
+        .getAllByRole('listitem')
+        .map((item) => item.textContent ?? '')
+    await waitFor(() => expect(titles()[0]).toContain('Two'))
+    expect(titles()[1]).toContain('One')
+    expect(titles()[2]).toContain('Free')
+
+    await user.click(screen.getAllByRole('button', { name: 'More options' })[0])
+    await user.click(await screen.findByRole('menuitem', { name: 'Move down' }))
+    await waitFor(() => expect(titles()[0]).toContain('One'))
+    expect(titles()[1]).toContain('Two')
+    // The note that is not pinned stays last, and it has no entry to move.
+    expect(titles()[2]).toContain('Free')
+    await user.click(screen.getAllByRole('button', { name: 'More options' })[2])
+    await screen.findByRole('menuitem', { name: 'Move to folder' })
+    expect(screen.queryByRole('menuitem', { name: /Move (up|down)/ })).not.toBeInTheDocument()
   })
 })
