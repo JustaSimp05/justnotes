@@ -1,6 +1,6 @@
 {
   "name": "justnotes",
-  "version": "0.9.0-alpha.2",
+  "version": "0.9.0-alpha.3",
   "private": true,
   "description": "Offline-first notes app for mobile and desktop with sync and math support",
   "scripts": {

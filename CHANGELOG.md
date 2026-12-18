@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.3] - 2026-12-17
+
+### Fixed
+
+- The Android app and the Windows installer of 0.9.0-alpha.2 had no sign-in: the settings of the account were not in the builds made by GitHub, so the app hid everything about accounts. They are now in the builds, and a release is refused if they are missing.
+
+### Notes
+
+- If you have 0.9.0-alpha.2, update from inside the app: the new version brings the Account section back in the settings. Your notes are kept.
+- An Android app installed before 0.9.0-alpha.2 was signed with another key: uninstall it first. Notes that are not synced with an account are lost when the app is uninstalled.
+
 ## [0.9.0-alpha.2] - 2026-12-17
 
 ### Fixed
