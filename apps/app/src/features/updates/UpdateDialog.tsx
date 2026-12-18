@@ -8,6 +8,12 @@ import type { VersionsLabels } from './WhatsNew'
 export function UpdateDialog({ labels }: { labels: VersionsLabels }) {
   const { store, state, release } = useUpdate()
   const open = state.dialogOpen && release !== null
+  const busy = state.installing !== null
+  const problem = state.needsInstallPermission
+    ? labels.installNeedsPermission
+    : state.installFailed
+      ? labels.installFailed
+      : null
   return (
     <Modal
       open={open}
@@ -15,13 +21,25 @@ export function UpdateDialog({ labels }: { labels: VersionsLabels }) {
       title={release ? labels.updateTitle(release.version) : ''}
       footer={
         <>
-          <Button variant="ghost" onClick={store.closeDialog}>
+          <Button variant="ghost" disabled={busy} onClick={store.closeDialog}>
             {labels.later}
           </Button>
-          <Button onClick={() => void store.install()}>{labels.update}</Button>
+          <Button disabled={busy} onClick={() => void store.install()}>
+            {labels.update}
+          </Button>
         </>
       }
     >
+      {state.installing !== null ? (
+        <p role="status" className="pb-3 text-sm font-medium">
+          {labels.downloading(state.installing.percent)}
+        </p>
+      ) : null}
+      {problem !== null ? (
+        <p role="alert" className="pb-3 text-sm font-medium text-accent">
+          {problem}
+        </p>
+      ) : null}
       <ReleaseNotesView notes={release?.notes ?? null} labels={labels} />
     </Modal>
   )

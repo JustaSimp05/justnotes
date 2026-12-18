@@ -212,6 +212,7 @@ export const settingsLabels: SettingsLabels = {
     downloading: (percent) =>
       percent === null ? 'Downloading the update…' : `Downloading the update… ${percent}%`,
     installFailed: 'Could not update.',
+    installNeedsPermission: 'Allow the app to install apps, then press Update again.',
     retry: 'Try again',
     checkNow: 'Check for updates',
     checking: 'Looking…',

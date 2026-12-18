@@ -24,6 +24,8 @@ export type VersionsLabels = ReleaseNotesLabels & {
   // While the update downloads: with the percent when it is known.
   downloading: (percent: number | null) => string
   installFailed: string
+  // On the phone, when Android asks to allow the app to install apps.
+  installNeedsPermission: string
   retry: string
   // The button of the settings that looks for a newer version, and what it says after.
   checkNow: string

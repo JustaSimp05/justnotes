@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { NeedsInstallPermission } from './installer'
 import type { Installer } from './installer'
 import type { AppRelease, UpdateCheck } from './release'
 import { availableRelease, createUpdateStore } from './updateStore'
@@ -74,6 +75,22 @@ describe('createUpdateStore', () => {
     expect(store.getSnapshot()).toMatchObject({ installing: null, installFailed: true })
     await store.install()
     expect(store.getSnapshot().installFailed).toBe(false)
+  })
+
+  it('keeps the window open while installing and asks for the permission when it is missing', async () => {
+    const installer = vi.fn<Installer>().mockRejectedValueOnce(new NeedsInstallPermission())
+    const store = createUpdateStore('0.8.0', async () => available, installer)
+    await store.refresh()
+    store.openDialog()
+    await store.install()
+    expect(store.getSnapshot()).toMatchObject({
+      dialogOpen: true,
+      needsInstallPermission: true,
+      installFailed: false,
+    })
+    installer.mockResolvedValueOnce(undefined)
+    await store.install()
+    expect(store.getSnapshot()).toMatchObject({ dialogOpen: false, needsInstallPermission: false })
   })
 
   it('does not install when there is no newer version or one is already going', async () => {

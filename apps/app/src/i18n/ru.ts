@@ -511,6 +511,8 @@ export const ru: NotesScreenLabels = {
       downloading: (percent) =>
         percent === null ? `Загрузка обновления…` : `Загрузка обновления… ${percent} %`,
       installFailed: 'Не удалось обновить.',
+      installNeedsPermission:
+        'Разрешите JustNotes устанавливать приложения на открывшемся экране и снова нажмите «Обновить».',
       retry: 'Повторить',
       checkNow: 'Проверить обновления',
       checking: 'Поиск…',

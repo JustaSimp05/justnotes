@@ -510,6 +510,8 @@ export const ar: NotesScreenLabels = {
       downloading: (percent) =>
         percent === null ? `جارٍ تنزيل التحديث…` : `جارٍ تنزيل التحديث… ${percent}٪`,
       installFailed: 'تعذّر التحديث.',
+      installNeedsPermission:
+        'اسمح لـ JustNotes بتثبيت التطبيقات في الشاشة التي فُتحت، ثم اضغط «تحديث» مرة أخرى.',
       retry: 'إعادة المحاولة',
       checkNow: 'البحث عن تحديثات',
       checking: 'جارٍ البحث…',

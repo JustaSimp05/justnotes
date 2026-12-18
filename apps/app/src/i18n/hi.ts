@@ -483,6 +483,8 @@ export const hi: NotesScreenLabels = {
       downloading: (percent) =>
         percent === null ? `अपडेट डाउनलोड हो रहा है…` : `अपडेट डाउनलोड हो रहा है… ${percent}%`,
       installFailed: 'अपडेट नहीं हो सका।',
+      installNeedsPermission:
+        'खुली स्क्रीन पर JustNotes को ऐप इंस्टॉल करने की अनुमति दें, फिर दोबारा अपडेट दबाएँ।',
       retry: 'फिर कोशिश करें',
       checkNow: 'अपडेट खोजें',
       checking: 'खोज रहे हैं…',

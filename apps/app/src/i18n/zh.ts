@@ -472,6 +472,7 @@ export const zh: NotesScreenLabels = {
       later: '稍后',
       downloading: (percent) => (percent === null ? `正在下载更新…` : `正在下载更新… ${percent}%`),
       installFailed: '无法更新。',
+      installNeedsPermission: '请在打开的界面中允许 JustNotes 安装应用，然后再次点击“更新”。',
       retry: '重试',
       checkNow: '检查更新',
       checking: '正在查找…',

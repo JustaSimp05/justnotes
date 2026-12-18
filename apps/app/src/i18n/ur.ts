@@ -491,6 +491,8 @@ export const ur: NotesScreenLabels = {
       downloading: (percent) =>
         percent === null ? `اپ ڈیٹ ڈاؤن لوڈ ہو رہی ہے…` : `اپ ڈیٹ ڈاؤن لوڈ ہو رہی ہے… ${percent}%`,
       installFailed: 'اپ ڈیٹ نہیں ہو سکی۔',
+      installNeedsPermission:
+        'کھلی اسکرین پر JustNotes کو ایپس انسٹال کرنے کی اجازت دیں، پھر دوبارہ اپ ڈیٹ دبائیں۔',
       retry: 'دوبارہ کوشش کریں',
       checkNow: 'اپ ڈیٹس تلاش کریں',
       checking: 'تلاش ہو رہی ہے…',

@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { settingsLabels } from '../../test/settingsLabels'
+import { NeedsInstallPermission } from './installer'
 import type { Installer } from './installer'
 import type { AppRelease, UpdateCheck } from './release'
 import { UpdateBanner } from './UpdateBanner'
@@ -122,6 +123,31 @@ describe('UpdateDialog', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Update' }))
     expect(installer).toHaveBeenCalledWith(release, expect.any(Function))
     expect(store.getSnapshot().dialogOpen).toBe(false)
+  })
+
+  it('shows the download while it goes and the reason when it needs the permission', async () => {
+    const installer: Installer = (_release, report) =>
+      new Promise<void>(() => {
+        report(70)
+      })
+    const store = await storeWith({ status: 'available', release }, installer)
+    store.openDialog()
+    show(store, <UpdateDialog labels={labels} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Update' }))
+    expect(await screen.findByText('Downloading the update… 70%')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Update' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Later' })).toBeDisabled()
+  })
+
+  it('tells the user to allow the install when Android asks for it', async () => {
+    const installer: Installer = async () => {
+      throw new NeedsInstallPermission()
+    }
+    const store = await storeWith({ status: 'available', release }, installer)
+    store.openDialog()
+    show(store, <UpdateDialog labels={labels} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Update' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Allow the app to install apps')
   })
 
   it('stays closed when there is nothing to update to', async () => {

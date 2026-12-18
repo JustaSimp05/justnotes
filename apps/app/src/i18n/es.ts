@@ -499,6 +499,8 @@ export const es: NotesScreenLabels = {
           ? `Descargando la actualización…`
           : `Descargando la actualización… ${percent} %`,
       installFailed: 'No se pudo actualizar.',
+      installNeedsPermission:
+        'Permite que JustNotes instale aplicaciones en la pantalla que se abrió y vuelve a pulsar Actualizar.',
       retry: 'Reintentar',
       checkNow: 'Buscar actualizaciones',
       checking: 'Buscando…',

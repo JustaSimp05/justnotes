@@ -487,6 +487,8 @@ export const ja: NotesScreenLabels = {
       downloading: (percent) =>
         percent === null ? `更新をダウンロード中…` : `更新をダウンロード中… ${percent}%`,
       installFailed: '更新できませんでした。',
+      installNeedsPermission:
+        '開いた画面で JustNotes にアプリのインストールを許可してから、もう一度「更新」を押してください。',
       retry: '再試行',
       checkNow: '更新を確認',
       checking: '確認中…',

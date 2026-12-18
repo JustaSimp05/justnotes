@@ -501,6 +501,8 @@ export const en: NotesScreenLabels = {
       downloading: (percent) =>
         percent === null ? `Downloading the update…` : `Downloading the update… ${percent}%`,
       installFailed: 'Could not update.',
+      installNeedsPermission:
+        'Allow JustNotes to install apps on the screen that opened, then press Update again.',
       retry: 'Try again',
       checkNow: 'Check for updates',
       checking: 'Looking…',

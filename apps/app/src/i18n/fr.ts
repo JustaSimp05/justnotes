@@ -506,6 +506,8 @@ export const fr: NotesScreenLabels = {
           ? `Téléchargement de la mise à jour…`
           : `Téléchargement de la mise à jour… ${percent} %`,
       installFailed: 'Impossible de mettre à jour.',
+      installNeedsPermission:
+        'Autorisez JustNotes à installer des applications dans l’écran qui s’est ouvert, puis appuyez de nouveau sur Mettre à jour.',
       retry: 'Réessayer',
       checkNow: 'Rechercher des mises à jour',
       checking: 'Recherche…',
