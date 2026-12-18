@@ -216,6 +216,7 @@ describe('createSupabaseChangeFeed', () => {
       'folders',
       'images',
       'purged_notes',
+      'pins',
     ])
   })
 

@@ -122,9 +122,10 @@ export async function writeMerge(
         await db.notes.put(note)
         await recordChange('note', note.id, now)
       }
-      // Pins are not on the list of changes yet: they are sent the first time the sync learns of
-      // them (see the sync of pins).
-      for (const pin of plan.pins) await db.pins.put(pin)
+      for (const pin of plan.pins) {
+        await db.pins.put(pin)
+        await recordChange('pin', pin.noteId, now)
+      }
       for (const { bytes, ...meta } of plan.images) {
         await db.images.put({ ...meta, blob: makeBlob(bytes, meta.mimeType) })
         await recordChange('image', meta.id, now)

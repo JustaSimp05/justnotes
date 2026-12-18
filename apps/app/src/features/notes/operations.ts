@@ -80,7 +80,7 @@ export async function restoreNote(id: string, now: number = Date.now()): Promise
 export async function purgeNote(id: string, now: number = Date.now()): Promise<boolean> {
   return db.transaction(
     'rw',
-    [db.notes, db.images, db.pending, db.conflicts, db.purges],
+    [db.notes, db.images, db.pins, db.pending, db.conflicts, db.purges],
     async () => {
       const note = await getNote(id)
       if (!note || note.deletedAt === null) return false
@@ -99,6 +99,9 @@ export async function purgeNote(id: string, now: number = Date.now()): Promise<b
       await db.notes.delete(id)
       await db.pending.delete(['note', id])
       await db.conflicts.delete(['note', id])
+      // A pin has no use without its note.
+      await db.pins.delete(id)
+      await db.pending.delete(['pin', id])
       return true
     },
   )
