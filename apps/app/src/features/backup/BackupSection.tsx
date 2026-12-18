@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { useFolderLocks } from '../lock/useFolderLocks'
-import { pickBackupFileOnWeb, saveBackupFileOnWeb } from './files'
+import { defaultBackupFiles } from './files'
 import type { PickBackupFile, SaveBackupFile } from './files'
 import type { ImportResult } from './operations'
 import { exportBackupForLocks, importBackup, previewBackup } from './operations'
@@ -51,10 +51,12 @@ function hasChanges(counts: MergeCounts): boolean {
 
 // Makes a copy of everything in a file, and puts a copy back. Putting one back only adds or
 // updates: it never deletes, and the user sees what it will do before it does it.
+const defaultFiles = defaultBackupFiles()
+
 export function BackupSection({
   labels,
-  save = saveBackupFileOnWeb,
-  pick = pickBackupFileOnWeb,
+  save = defaultFiles.save,
+  pick = defaultFiles.pick,
   language = typeof navigator === 'undefined' ? 'en' : navigator.language,
 }: {
   labels: BackupLabels
@@ -73,7 +75,11 @@ export function BackupSection({
     setStep({ name: 'working', what: 'export' })
     try {
       const result = await exportBackupForLocks(snapshot)
-      await save(result.fileName, result.bytes)
+      // Not saving (the user closed the file chooser) is not an error: nothing to say.
+      if (!(await save(result.fileName, result.bytes))) {
+        setStep({ name: 'idle' })
+        return
+      }
       const hidden = result.leftOut.folders + result.leftOut.notes > 0
       setStep({
         name: 'exported',

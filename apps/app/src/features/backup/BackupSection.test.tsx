@@ -38,7 +38,7 @@ const backup = (notes: BackupData['notes']) =>
 describe('BackupSection', () => {
   it('saves a copy with a dated name and says what it holds', async () => {
     await db.notes.put(note('a'))
-    const save = vi.fn(async () => {})
+    const save = vi.fn(async () => true)
     render(<BackupSection labels={labels} save={save} pick={async () => null} language="en" />)
     await userEvent.click(screen.getByRole('button', { name: labels.exportButton }))
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
@@ -48,6 +48,16 @@ describe('BackupSection', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       labels.exported({ notes: 1, folders: 0, tags: 0, images: 0 }),
     )
+  })
+
+  it('says nothing when the user closes the chooser without saving', async () => {
+    render(<BackupSection labels={labels} save={async () => false} pick={async () => null} />)
+    await userEvent.click(screen.getByRole('button', { name: labels.exportButton }))
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: labels.exportButton })).toBeEnabled(),
+    )
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
   it('shows what importing would do and changes nothing until it is confirmed', async () => {
