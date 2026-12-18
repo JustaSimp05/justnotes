@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Folder } from '../folders/types'
+import type { Pin } from '../pins/types'
 import type { Tag } from '../tags/types'
 import type { VersionEntry } from '../updates/versionHistory'
 import type { NoteImage } from '../images/types'
@@ -36,6 +37,7 @@ export class JustNotesDatabase extends Dexie {
   conflicts!: Table<ConflictRecord, [ChangeKind, string]>
   purges!: EntityTable<PurgeEntry, 'id'>
   tags!: EntityTable<Tag, 'id'>
+  pins!: EntityTable<Pin, 'noteId'>
   versionHistory!: EntityTable<VersionEntry, 'version'>
 
   constructor(name = 'justnotes') {
@@ -109,6 +111,8 @@ export class JustNotesDatabase extends Dexie {
       )
     // The versions of the app that ran on this device, for the history of what changed.
     this.version(11).stores({ versionHistory: 'version, firstRunAt' })
+    // The pinned notes. A new table: no note, folder or tag is touched.
+    this.version(12).stores({ pins: 'noteId' })
   }
 }
 

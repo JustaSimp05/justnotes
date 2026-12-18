@@ -351,3 +351,64 @@ describe('database version 11', () => {
     await upgraded.delete()
   })
 })
+
+describe('database version 12', () => {
+  it('adds the pins table and leaves every note, folder, tag, picture and change as it was', async () => {
+    const legacy = new Dexie('legacy-before-pins')
+    legacy.version(11).stores({
+      notes: 'id, updatedAt, *tagIds',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+      serverRevisions: '[kind+id]',
+      conflicts: '[kind+id]',
+      purges: 'id',
+      tags: 'id, updatedAt',
+      versionHistory: 'version, firstRunAt',
+    })
+    const note = {
+      id: 'a',
+      title: 'Mine',
+      content: '<p>Keep me</p>',
+      folderId: 'f',
+      tagIds: ['t'],
+      createdAt: 1,
+      updatedAt: 2,
+      deletedAt: null,
+    }
+    const trashed = { ...note, id: 'b', title: 'In the trash', deletedAt: 9 }
+    const folder = {
+      id: 'f',
+      name: 'Work',
+      parentId: null,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    }
+    const tag = { id: 't', name: 'idea', createdAt: 1, updatedAt: 1, deletedAt: null }
+    const picture = { id: 'p', noteId: 'a', mimeType: 'image/png', width: 1, height: 1 }
+    const entry = { version: '0.9.0-alpha.4', firstRunAt: 5 }
+    await legacy.table('notes').bulkPut([note, trashed])
+    await legacy.table('folders').put(folder)
+    await legacy.table('tags').put(tag)
+    await legacy.table('images').put(picture)
+    await legacy.table('versionHistory').put(entry)
+    await legacy.table('pending').put({ kind: 'note', id: 'a', changedAt: 3 })
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-pins')
+    expect(await upgraded.notes.get('a')).toEqual(note)
+    expect(await upgraded.notes.get('b')).toEqual(trashed)
+    expect(await upgraded.folders.get('f')).toEqual(folder)
+    expect(await upgraded.tags.get('t')).toEqual(tag)
+    expect(await upgraded.images.get('p')).toEqual(picture)
+    expect(await upgraded.versionHistory.get('0.9.0-alpha.4')).toEqual(entry)
+    expect(await upgraded.pending.count()).toBe(1)
+    expect(await upgraded.pins.count()).toBe(0)
+    // The new table works.
+    await upgraded.pins.put({ noteId: 'a', rank: 0, updatedAt: 1, deletedAt: null })
+    expect(await upgraded.pins.get('a')).toMatchObject({ rank: 0 })
+    await upgraded.delete()
+  })
+})
