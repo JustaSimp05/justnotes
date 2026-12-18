@@ -36,6 +36,18 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `Папка «${folder.name}» будет удалена. Её содержимое (${parts.join(' и ')}) не пропадёт: оно ${destination}.`
 }
 
+const colorPicker: NotesScreenLabels['colorPicker'] = {
+  label: 'Выбор цвета',
+  area: 'Насыщенность и яркость',
+  areaValue: (s, v) => `Насыщенность ${s}%, яркость ${v}%`,
+  hue: 'Оттенок',
+  hueValue: (d) => `${d} градусов`,
+  hex: 'Цвет в шестнадцатеричном виде',
+  invalidHex: 'Введите цвет, например #c580bb',
+  recent: 'Недавние цвета',
+  eyedropper: 'Взять цвет с экрана',
+}
+
 const editorToolbar: NotesScreenLabels['editorToolbar'] = {
   label: 'Форматирование текста',
   actions: {
@@ -89,6 +101,20 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       deleteColumn: 'Удалить столбец',
       deleteTable: 'Удалить таблицу',
     },
+    borders: 'Границы…',
+    bordersTitle: 'Границы таблицы',
+    borderStyle: 'Какие линии рисовать',
+    styles: {
+      all: 'Все линии',
+      horizontal: 'Только горизонтальные',
+      outer: 'Только контур',
+      none: 'Без линий',
+    },
+    borderWidth: 'Толщина',
+    borderColor: 'Цвет линий',
+    defaultColor: 'Цвет темы',
+    apply: 'Применить',
+    picker: colorPicker,
   },
   link: {
     button: 'Ссылка',
@@ -233,17 +259,7 @@ export const ru: NotesScreenLabels = {
       cancel: 'Ввести PIN-код',
     },
   },
-  colorPicker: {
-    label: 'Выбор цвета',
-    area: 'Насыщенность и яркость',
-    areaValue: (s, v) => `Насыщенность ${s}%, яркость ${v}%`,
-    hue: 'Оттенок',
-    hueValue: (d) => `${d} градусов`,
-    hex: 'Цвет в шестнадцатеричном виде',
-    invalidHex: 'Введите цвет, например #c580bb',
-    recent: 'Недавние цвета',
-    eyedropper: 'Взять цвет с экрана',
-  },
+  colorPicker,
   tags: {
     region: 'Теги',
     add: 'Добавить тег',

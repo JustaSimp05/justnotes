@@ -23,6 +23,18 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `Se borrará la carpeta «${folder.name}». Su contenido (${parts.join(' y ')}) no se pierde: ${destination}.`
 }
 
+const colorPicker: NotesScreenLabels['colorPicker'] = {
+  label: 'Selector de color',
+  area: 'Saturación y brillo',
+  areaValue: (s, v) => `Saturación ${s}%, brillo ${v}%`,
+  hue: 'Tono',
+  hueValue: (d) => `${d} grados`,
+  hex: 'Color en hexadecimal',
+  invalidHex: 'Escribe un color como #c580bb',
+  recent: 'Colores recientes',
+  eyedropper: 'Tomar un color de la pantalla',
+}
+
 const editorToolbar: NotesScreenLabels['editorToolbar'] = {
   label: 'Formato del texto',
   actions: {
@@ -76,6 +88,20 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       deleteColumn: 'Borrar columna',
       deleteTable: 'Borrar tabla',
     },
+    borders: 'Bordes…',
+    bordersTitle: 'Bordes de la tabla',
+    borderStyle: 'Líneas que se dibujan',
+    styles: {
+      all: 'Todas las líneas',
+      horizontal: 'Solo líneas horizontales',
+      outer: 'Solo el contorno',
+      none: 'Sin líneas',
+    },
+    borderWidth: 'Grosor',
+    borderColor: 'Color de las líneas',
+    defaultColor: 'Color del tema',
+    apply: 'Aplicar',
+    picker: colorPicker,
   },
   link: {
     button: 'Enlace',
@@ -220,17 +246,7 @@ export const es: NotesScreenLabels = {
       cancel: 'Usar PIN',
     },
   },
-  colorPicker: {
-    label: 'Selector de color',
-    area: 'Saturación y brillo',
-    areaValue: (s, v) => `Saturación ${s}%, brillo ${v}%`,
-    hue: 'Tono',
-    hueValue: (d) => `${d} grados`,
-    hex: 'Color en hexadecimal',
-    invalidHex: 'Escribe un color como #c580bb',
-    recent: 'Colores recientes',
-    eyedropper: 'Tomar un color de la pantalla',
-  },
+  colorPicker,
   tags: {
     region: 'Etiquetas',
     add: 'Añadir etiqueta',

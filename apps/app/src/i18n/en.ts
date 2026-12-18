@@ -22,6 +22,18 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `The folder “${folder.name}” will be deleted. Its content (${parts.join(' and ')}) is not lost: it ${destination}.`
 }
 
+const colorPicker: NotesScreenLabels['colorPicker'] = {
+  label: 'Color picker',
+  area: 'Saturation and brightness',
+  areaValue: (s, v) => `Saturation ${s}%, brightness ${v}%`,
+  hue: 'Hue',
+  hueValue: (d) => `${d} degrees`,
+  hex: 'Hex color',
+  invalidHex: 'Type a color like #c580bb',
+  recent: 'Recent colors',
+  eyedropper: 'Pick a color from the screen',
+}
+
 const editorToolbar: NotesScreenLabels['editorToolbar'] = {
   label: 'Text formatting',
   actions: {
@@ -75,6 +87,20 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       deleteColumn: 'Delete column',
       deleteTable: 'Delete table',
     },
+    borders: 'Borders…',
+    bordersTitle: 'Table borders',
+    borderStyle: 'Lines that are drawn',
+    styles: {
+      all: 'All lines',
+      horizontal: 'Horizontal lines only',
+      outer: 'Outline only',
+      none: 'No lines',
+    },
+    borderWidth: 'Thickness',
+    borderColor: 'Color of the lines',
+    defaultColor: 'Theme color',
+    apply: 'Apply',
+    picker: colorPicker,
   },
   link: {
     button: 'Link',
@@ -219,17 +245,7 @@ export const en: NotesScreenLabels = {
       cancel: 'Use PIN',
     },
   },
-  colorPicker: {
-    label: 'Color picker',
-    area: 'Saturation and brightness',
-    areaValue: (s, v) => `Saturation ${s}%, brightness ${v}%`,
-    hue: 'Hue',
-    hueValue: (d) => `${d} degrees`,
-    hex: 'Hex color',
-    invalidHex: 'Type a color like #c580bb',
-    recent: 'Recent colors',
-    eyedropper: 'Pick a color from the screen',
-  },
+  colorPicker,
   tags: {
     region: 'Tags',
     add: 'Add tag',

@@ -46,6 +46,18 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `سيُحذف المجلد «${folder.name}». محتواه (${parts.join(' و')}) لن يضيع: ${destination}.`
 }
 
+const colorPicker: NotesScreenLabels['colorPicker'] = {
+  label: 'منتقي الألوان',
+  area: 'التشبع والسطوع',
+  areaValue: (s, v) => `التشبع ${s}%، السطوع ${v}%`,
+  hue: 'درجة اللون',
+  hueValue: (d) => `${d} درجة`,
+  hex: 'اللون بالنظام السداسي عشري',
+  invalidHex: 'اكتب لونًا مثل #c580bb',
+  recent: 'الألوان الأخيرة',
+  eyedropper: 'التقاط لون من الشاشة',
+}
+
 const editorToolbar: NotesScreenLabels['editorToolbar'] = {
   label: 'تنسيق النص',
   actions: {
@@ -99,6 +111,20 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       deleteColumn: 'حذف العمود',
       deleteTable: 'حذف الجدول',
     },
+    borders: 'الحدود…',
+    bordersTitle: 'حدود الجدول',
+    borderStyle: 'الخطوط المرسومة',
+    styles: {
+      all: 'كل الخطوط',
+      horizontal: 'الخطوط الأفقية فقط',
+      outer: 'الإطار الخارجي فقط',
+      none: 'بلا خطوط',
+    },
+    borderWidth: 'السماكة',
+    borderColor: 'لون الخطوط',
+    defaultColor: 'لون السمة',
+    apply: 'تطبيق',
+    picker: colorPicker,
   },
   link: {
     button: 'رابط',
@@ -243,17 +269,7 @@ export const ar: NotesScreenLabels = {
       cancel: 'استخدم رمز PIN',
     },
   },
-  colorPicker: {
-    label: 'منتقي الألوان',
-    area: 'التشبع والسطوع',
-    areaValue: (s, v) => `التشبع ${s}%، السطوع ${v}%`,
-    hue: 'درجة اللون',
-    hueValue: (d) => `${d} درجة`,
-    hex: 'اللون بالنظام السداسي عشري',
-    invalidHex: 'اكتب لونًا مثل #c580bb',
-    recent: 'الألوان الأخيرة',
-    eyedropper: 'التقاط لون من الشاشة',
-  },
+  colorPicker,
   tags: {
     region: 'الوسوم',
     add: 'إضافة وسم',

@@ -17,6 +17,18 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `فولڈر «${folder.name}» حذف کر دیا جائے گا۔ اس کا مواد (${parts.join(' اور ')}) ضائع نہیں ہوگا: وہ ${destination}۔`
 }
 
+const colorPicker: NotesScreenLabels['colorPicker'] = {
+  label: 'رنگ منتخب کنندہ',
+  area: 'سیچوریشن اور چمک',
+  areaValue: (s, v) => `سیچوریشن ${s}%، چمک ${v}%`,
+  hue: 'رنگت',
+  hueValue: (d) => `${d} ڈگری`,
+  hex: 'ہیکس رنگ',
+  invalidHex: '#c580bb جیسا رنگ لکھیں',
+  recent: 'حالیہ رنگ',
+  eyedropper: 'اسکرین سے رنگ منتخب کریں',
+}
+
 const editorToolbar: NotesScreenLabels['editorToolbar'] = {
   label: 'متن کی فارمیٹنگ',
   actions: {
@@ -70,6 +82,20 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       deleteColumn: 'کالم حذف کریں',
       deleteTable: 'جدول حذف کریں',
     },
+    borders: 'حدود…',
+    bordersTitle: 'جدول کی حدود',
+    borderStyle: 'بنائی جانے والی لکیریں',
+    styles: {
+      all: 'تمام لکیریں',
+      horizontal: 'صرف افقی لکیریں',
+      outer: 'صرف بیرونی خاکہ',
+      none: 'کوئی لکیر نہیں',
+    },
+    borderWidth: 'موٹائی',
+    borderColor: 'لکیروں کا رنگ',
+    defaultColor: 'تھیم کا رنگ',
+    apply: 'لاگو کریں',
+    picker: colorPicker,
   },
   link: {
     button: 'لنک',
@@ -214,17 +240,7 @@ export const ur: NotesScreenLabels = {
       cancel: 'PIN استعمال کریں',
     },
   },
-  colorPicker: {
-    label: 'رنگ منتخب کنندہ',
-    area: 'سیچوریشن اور چمک',
-    areaValue: (s, v) => `سیچوریشن ${s}%، چمک ${v}%`,
-    hue: 'رنگت',
-    hueValue: (d) => `${d} ڈگری`,
-    hex: 'ہیکس رنگ',
-    invalidHex: '#c580bb جیسا رنگ لکھیں',
-    recent: 'حالیہ رنگ',
-    eyedropper: 'اسکرین سے رنگ منتخب کریں',
-  },
+  colorPicker,
   tags: {
     region: 'ٹیگز',
     add: 'ٹیگ شامل کریں',

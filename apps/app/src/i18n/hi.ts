@@ -17,6 +17,18 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `फ़ोल्डर “${folder.name}” हटा दिया जाएगा। इसकी सामग्री (${parts.join(' और ')}) खोएगी नहीं: वह ${destination}।`
 }
 
+const colorPicker: NotesScreenLabels['colorPicker'] = {
+  label: 'रंग चयनकर्ता',
+  area: 'संतृप्ति और चमक',
+  areaValue: (s, v) => `संतृप्ति ${s}%, चमक ${v}%`,
+  hue: 'रंगत',
+  hueValue: (d) => `${d} डिग्री`,
+  hex: 'हेक्स रंग',
+  invalidHex: '#c580bb जैसा रंग लिखें',
+  recent: 'हाल के रंग',
+  eyedropper: 'स्क्रीन से रंग चुनें',
+}
+
 const editorToolbar: NotesScreenLabels['editorToolbar'] = {
   label: 'टेक्स्ट फ़ॉर्मैटिंग',
   actions: {
@@ -70,6 +82,20 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       deleteColumn: 'कॉलम हटाएँ',
       deleteTable: 'तालिका हटाएँ',
     },
+    borders: 'बॉर्डर…',
+    bordersTitle: 'तालिका की बॉर्डर',
+    borderStyle: 'कौन सी रेखाएँ बनें',
+    styles: {
+      all: 'सभी रेखाएँ',
+      horizontal: 'केवल क्षैतिज रेखाएँ',
+      outer: 'केवल बाहरी रेखा',
+      none: 'कोई रेखा नहीं',
+    },
+    borderWidth: 'मोटाई',
+    borderColor: 'रेखाओं का रंग',
+    defaultColor: 'थीम का रंग',
+    apply: 'लागू करें',
+    picker: colorPicker,
   },
   link: {
     button: 'लिंक',
@@ -214,17 +240,7 @@ export const hi: NotesScreenLabels = {
       cancel: 'PIN इस्तेमाल करें',
     },
   },
-  colorPicker: {
-    label: 'रंग चयनकर्ता',
-    area: 'संतृप्ति और चमक',
-    areaValue: (s, v) => `संतृप्ति ${s}%, चमक ${v}%`,
-    hue: 'रंगत',
-    hueValue: (d) => `${d} डिग्री`,
-    hex: 'हेक्स रंग',
-    invalidHex: '#c580bb जैसा रंग लिखें',
-    recent: 'हाल के रंग',
-    eyedropper: 'स्क्रीन से रंग चुनें',
-  },
+  colorPicker,
   tags: {
     region: 'टैग',
     add: 'टैग जोड़ें',

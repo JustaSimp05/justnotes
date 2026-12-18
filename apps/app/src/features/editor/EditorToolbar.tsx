@@ -52,6 +52,8 @@ export type EditorToolbarMath = {
 export type EditorToolbarTable = {
   // The user chose to make a table: the editor asks how big it is.
   onInsert: () => void
+  // The user chose to change the lines of a table: the editor opens its window.
+  onBorders: () => void
 }
 
 export type EditorToolbarProps = {
@@ -396,6 +398,7 @@ export function EditorToolbar({
                 editor={editor}
                 labels={labels.table}
                 onInsert={table.onInsert}
+                onBorders={table.onBorders}
                 keepFocus={!(tableMenuAt?.byKeyboard ?? false)}
                 onClose={() => setTableMenuAt(null)}
               />

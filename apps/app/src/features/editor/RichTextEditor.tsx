@@ -5,6 +5,7 @@ import { TableKit } from '@tiptap/extension-table'
 import StarterKit from '@tiptap/starter-kit'
 import 'katex/dist/katex.min.css'
 import { useEffect, useId, useRef, useState } from 'react'
+import { addRecentColor } from '../colors/recentColors'
 import { ImageError } from '../images/prepare'
 import { addImageFromFile } from '../images/operations'
 import { useSetting } from '../settings/useSettings'
@@ -28,6 +29,9 @@ import type { MathKind } from './mathActions'
 import { MathPaste } from './mathPasteExtension'
 import { PlainEmphasis } from './plainEmphasis'
 import { insertTable } from './tableActions'
+import { applyBorders, currentBorders } from './tableBorders'
+import { NoteTable } from './tableExtension'
+import { TableBordersDialog } from './TableBordersDialog'
 import { TableInsertDialog } from './TableInsertDialog'
 import type { MathEditDialogLabels } from './MathEditDialog'
 import type { MathMenuLabels } from './MathMenu'
@@ -74,6 +78,9 @@ export function RichTextEditor({
   const [linkEdit, setLinkEdit] = useState<LinkEdit | null>(null)
   // The dialog that asks how big a new table is.
   const [tableDialog, setTableDialog] = useState(false)
+  // The window where the lines of the table are chosen.
+  const [bordersDialog, setBordersDialog] = useState(false)
+  const [recentColors, setRecentColors] = useSetting('recentColors')
   // What went wrong when a picture could not be added. It goes away with the next try.
   const [imageError, setImageError] = useState<string | null>(null)
 
@@ -97,7 +104,8 @@ export function RichTextEditor({
       StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false } }),
       TaskList,
       TaskItem.configure({ nested: true }),
-      TableKit.configure({ table: { resizable: false } }),
+      TableKit.configure({ table: false }),
+      NoteTable.configure({ resizable: false }),
       InlineMathWithDollars.configure({
         onClick: (node, pos) =>
           setMathEdit({ kind: 'inline', pos, latex: String(node.attrs.latex ?? '') }),
@@ -197,6 +205,11 @@ export function RichTextEditor({
     editor.commands.focus()
   }
 
+  function closeBordersDialog() {
+    setBordersDialog(false)
+    editor.commands.focus()
+  }
+
   function closeTableDialog() {
     setTableDialog(false)
     editor.commands.focus()
@@ -221,7 +234,10 @@ export function RichTextEditor({
           image={
             noteId === undefined ? undefined : { onFiles: (files) => void addImageFiles(files) }
           }
-          table={{ onInsert: () => setTableDialog(true) }}
+          table={{
+            onInsert: () => setTableDialog(true),
+            onBorders: () => setBordersDialog(true),
+          }}
           math={{
             labels: mathLabels.menu,
             onWrite: (kind, latex) => setMathEdit({ kind, pos: null, latex }),
@@ -243,6 +259,19 @@ export function RichTextEditor({
             insertTable(editor, rows, columns)
           }}
           onClose={closeTableDialog}
+        />
+      ) : null}
+      {bordersDialog ? (
+        <TableBordersDialog
+          labels={toolbarLabels.table}
+          borders={currentBorders(editor)}
+          recent={recentColors}
+          onColorChosen={(hex) => setRecentColors(addRecentColor(recentColors, hex))}
+          onApply={(borders) => {
+            applyBorders(editor, borders)
+            setBordersDialog(false)
+          }}
+          onClose={closeBordersDialog}
         />
       ) : null}
       {linkEdit ? (

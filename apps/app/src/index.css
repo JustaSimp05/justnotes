@@ -513,13 +513,33 @@
     accent-color: var(--accent);
   }
 
+  /*
+   * The lines of a table are chosen per table (see tableExtension.ts): which ones are drawn
+   * (data-borders), their thickness and their color. Without a color they use the theme line.
+   */
   .rich-text table {
+    --tbl-width: var(--table-border-width, 1px);
+    --tbl-color: var(--table-border-color, var(--line));
     @apply my-3 w-full table-fixed border-collapse;
   }
 
   .rich-text th,
   .rich-text td {
-    @apply relative min-w-16 border border-line p-2 align-top;
+    @apply relative min-w-16 p-2 align-top;
+    border: var(--tbl-width) solid var(--tbl-color);
+  }
+
+  .rich-text table[data-borders='horizontal'] :is(th, td) {
+    border-inline: 0;
+  }
+
+  .rich-text table[data-borders='outer'] {
+    border: var(--tbl-width) solid var(--tbl-color);
+  }
+
+  .rich-text table[data-borders='outer'] :is(th, td),
+  .rich-text table[data-borders='none'] :is(th, td) {
+    border: 0;
   }
 
   .rich-text th {

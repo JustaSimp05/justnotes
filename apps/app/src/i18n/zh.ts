@@ -16,6 +16,18 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `文件夹“${folder.name}”将被删除。其中的内容（${parts.join('和')}）不会丢失：${destination}。`
 }
 
+const colorPicker: NotesScreenLabels['colorPicker'] = {
+  label: '颜色选择器',
+  area: '饱和度和亮度',
+  areaValue: (s, v) => `饱和度 ${s}%，亮度 ${v}%`,
+  hue: '色相',
+  hueValue: (d) => `${d} 度`,
+  hex: '十六进制颜色',
+  invalidHex: '请输入类似 #c580bb 的颜色',
+  recent: '最近使用的颜色',
+  eyedropper: '从屏幕取色',
+}
+
 const editorToolbar: NotesScreenLabels['editorToolbar'] = {
   label: '文本格式',
   actions: {
@@ -69,6 +81,20 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       deleteColumn: '删除列',
       deleteTable: '删除表格',
     },
+    borders: '边框…',
+    bordersTitle: '表格边框',
+    borderStyle: '绘制的线条',
+    styles: {
+      all: '所有线条',
+      horizontal: '仅水平线',
+      outer: '仅外框',
+      none: '无线条',
+    },
+    borderWidth: '粗细',
+    borderColor: '线条颜色',
+    defaultColor: '主题颜色',
+    apply: '应用',
+    picker: colorPicker,
   },
   link: {
     button: '链接',
@@ -213,17 +239,7 @@ export const zh: NotesScreenLabels = {
       cancel: '使用 PIN 码',
     },
   },
-  colorPicker: {
-    label: '颜色选择器',
-    area: '饱和度和亮度',
-    areaValue: (s, v) => `饱和度 ${s}%，亮度 ${v}%`,
-    hue: '色相',
-    hueValue: (d) => `${d} 度`,
-    hex: '十六进制颜色',
-    invalidHex: '请输入类似 #c580bb 的颜色',
-    recent: '最近使用的颜色',
-    eyedropper: '从屏幕取色',
-  },
+  colorPicker,
   tags: {
     region: '标签',
     add: '添加标签',

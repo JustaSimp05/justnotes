@@ -17,6 +17,18 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `フォルダ「${folder.name}」を削除します。中身（${parts.join('、')}）は失われません。${destination}。`
 }
 
+const colorPicker: NotesScreenLabels['colorPicker'] = {
+  label: 'カラーピッカー',
+  area: '彩度と明度',
+  areaValue: (s, v) => `彩度 ${s}%、明度 ${v}%`,
+  hue: '色相',
+  hueValue: (d) => `${d} 度`,
+  hex: '16進数のカラー',
+  invalidHex: '#c580bb のように色を入力してください',
+  recent: '最近使った色',
+  eyedropper: '画面から色を取得',
+}
+
 const editorToolbar: NotesScreenLabels['editorToolbar'] = {
   label: 'テキストの書式',
   actions: {
@@ -70,6 +82,20 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       deleteColumn: '列を削除',
       deleteTable: '表を削除',
     },
+    borders: '罫線…',
+    bordersTitle: '表の罫線',
+    borderStyle: '表示する線',
+    styles: {
+      all: 'すべての線',
+      horizontal: '横線のみ',
+      outer: '外枠のみ',
+      none: '線なし',
+    },
+    borderWidth: '太さ',
+    borderColor: '線の色',
+    defaultColor: 'テーマの色',
+    apply: '適用',
+    picker: colorPicker,
   },
   link: {
     button: 'リンク',
@@ -214,17 +240,7 @@ export const ja: NotesScreenLabels = {
       cancel: 'PIN を使う',
     },
   },
-  colorPicker: {
-    label: 'カラーピッカー',
-    area: '彩度と明度',
-    areaValue: (s, v) => `彩度 ${s}%、明度 ${v}%`,
-    hue: '色相',
-    hueValue: (d) => `${d} 度`,
-    hex: '16進数のカラー',
-    invalidHex: '#c580bb のように色を入力してください',
-    recent: '最近使った色',
-    eyedropper: '画面から色を取得',
-  },
+  colorPicker,
   tags: {
     region: 'タグ',
     add: 'タグを追加',

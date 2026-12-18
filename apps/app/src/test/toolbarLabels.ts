@@ -1,4 +1,5 @@
 import { EDITOR_ACTIONS } from '../features/editor/editorActions'
+import { colorPickerLabels } from './colorPickerLabels'
 import type { EditorToolbarLabels } from '../features/editor/EditorToolbar'
 import { MATH_INSERTIONS } from '../features/editor/mathActions'
 import type { MathLabels } from '../features/editor/RichTextEditor'
@@ -40,6 +41,20 @@ export const toolbarLabels: EditorToolbarLabels = {
       deleteColumn: 'Delete column',
       deleteTable: 'Delete table',
     },
+    borders: 'Borders…',
+    bordersTitle: 'Table borders',
+    borderStyle: 'Lines that are drawn',
+    styles: {
+      all: 'All lines',
+      horizontal: 'Horizontal lines only',
+      outer: 'Outline only',
+      none: 'No lines',
+    },
+    borderWidth: 'Thickness',
+    borderColor: 'Color of the lines',
+    defaultColor: 'Theme color',
+    apply: 'Apply',
+    picker: colorPickerLabels,
   },
   link: {
     button: 'Link',
