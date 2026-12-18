@@ -11,6 +11,7 @@ import {
   sameTagName,
   withoutTag,
   withTag,
+  withTagReplaced,
 } from './tag'
 
 describe('cleanTagName', () => {
@@ -136,5 +137,26 @@ describe('countNotesPerTag', () => {
 
   it('is empty for no notes', () => {
     expect(countNotesPerTag([]).size).toBe(0)
+  })
+})
+
+describe('withTagReplaced', () => {
+  const note = { ...createNote({ title: 'A' }, 1000, 'n1'), tagIds: ['t1', 't2', 't3'] }
+
+  it('changes the tag for the other one, in the same place', () => {
+    expect(withTagReplaced(note, 't2', 't9', 5000)).toMatchObject({
+      tagIds: ['t1', 't9', 't3'],
+      updatedAt: 5000,
+    })
+    expect(note.tagIds).toEqual(['t1', 't2', 't3'])
+  })
+
+  it('does not put the new tag twice when the note already has it', () => {
+    expect(withTagReplaced(note, 't3', 't1', 5000).tagIds).toEqual(['t1', 't2'])
+    expect(withTagReplaced(note, 't1', 't3', 5000).tagIds).toEqual(['t3', 't2'])
+  })
+
+  it('does nothing when the note does not have the old tag', () => {
+    expect(withTagReplaced(note, 'missing', 't9', 5000)).toBe(note)
   })
 })

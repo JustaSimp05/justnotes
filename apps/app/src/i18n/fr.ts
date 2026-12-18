@@ -254,6 +254,12 @@ export const fr: NotesScreenLabels = {
           ? `L’étiquette « ${name} » sera retirée de 1 note. La note n’est pas supprimée.`
           : `L’étiquette « ${name} » sera retirée de ${n} notes. Les notes ne sont pas supprimées.`,
     deleteConfirm: 'Supprimer l’étiquette',
+    merge: 'Fusionner',
+    mergeTitle: (name) => `Fusionner « ${name} »`,
+    mergeChoose: 'Fusionner avec cette étiquette',
+    mergeMessage: (name, n) =>
+      `Les notes avec « ${name} » (${n}) recevront l'étiquette choisie à la place, et « ${name} » sera supprimée. L'étiquette choisie garde son nom et sa couleur. Aucune note n'est supprimée.`,
+    mergeConfirm: 'Fusionner les étiquettes',
     colorTitle: 'Couleur de l’étiquette',
     colorDone: 'Terminé',
     close: 'Fermer',

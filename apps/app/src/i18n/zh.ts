@@ -244,6 +244,12 @@ export const zh: NotesScreenLabels = {
         ? `没有笔记使用标签“${name}”。它将被删除。`
         : `标签“${name}”将从 ${n} 条笔记中移除。笔记不会被删除。`,
     deleteConfirm: '删除标签',
+    merge: '合并',
+    mergeTitle: (name) => `合并“${name}”`,
+    mergeChoose: '合并到此标签',
+    mergeMessage: (name, n) =>
+      `带有“${name}”的笔记（${n}）将改用你选择的标签，“${name}”会被删除。所选标签保留其名称和颜色。不会删除任何笔记。`,
+    mergeConfirm: '合并标签',
     colorTitle: '标签颜色',
     colorDone: '完成',
     close: '关闭',

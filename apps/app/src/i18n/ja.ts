@@ -245,6 +245,12 @@ export const ja: NotesScreenLabels = {
         ? `タグ「${name}」を持つノートはありません。このタグは削除されます。`
         : `タグ「${name}」は ${n} 件のノートから外されます。ノートは削除されません。`,
     deleteConfirm: 'タグを削除',
+    merge: '統合',
+    mergeTitle: (name) => `「${name}」を統合`,
+    mergeChoose: 'このタグに統合',
+    mergeMessage: (name, n) =>
+      `「${name}」が付いたノート（${n}件）には代わりに選んだタグが付き、「${name}」は削除されます。選んだタグは名前と色をそのまま保ちます。ノートは削除されません。`,
+    mergeConfirm: 'タグを統合',
     colorTitle: 'タグの色',
     colorDone: '完了',
     close: '閉じる',

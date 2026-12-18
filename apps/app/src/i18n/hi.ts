@@ -245,6 +245,12 @@ export const hi: NotesScreenLabels = {
         ? `किसी नोट में टैग “${name}” नहीं है। वह हटा दिया जाएगा।`
         : `टैग “${name}” ${n} नोट से हटा दिया जाएगा। नोट नहीं हटेंगे।`,
     deleteConfirm: 'टैग हटाएँ',
+    merge: 'मर्ज करें',
+    mergeTitle: (name) => `“${name}” मर्ज करें`,
+    mergeChoose: 'इस टैग में मर्ज करें',
+    mergeMessage: (name, n) =>
+      `“${name}” वाले नोट (${n}) की जगह आपका चुना हुआ टैग लगेगा और “${name}” हटा दिया जाएगा। चुना हुआ टैग अपना नाम और रंग रखता है। कोई नोट नहीं हटता।`,
+    mergeConfirm: 'टैग मर्ज करें',
     colorTitle: 'टैग का रंग',
     colorDone: 'हो गया',
     close: 'बंद करें',

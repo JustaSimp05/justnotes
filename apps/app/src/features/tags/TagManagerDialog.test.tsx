@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { colorPickerLabels } from '../../test/colorPickerLabels'
 import { tagManagerLabels } from '../../test/tagManagerLabels'
-import type { TagResult } from './operations'
+import type { MergeTagsResult, TagResult } from './operations'
 import { createTag } from './tag'
 import { TagManagerDialog } from './TagManagerDialog'
 import type { Tag } from './types'
@@ -15,6 +15,7 @@ function setup(
   options: {
     tags?: Tag[] | undefined
     onRename?: (id: string, name: string) => Promise<TagResult>
+    onMerge?: (fromId: string, intoId: string) => Promise<MergeTagsResult>
   } = {},
 ) {
   const tags = 'tags' in options ? options.tags : [travel, work]
@@ -28,6 +29,14 @@ function setup(
   const onChooseColor = vi.fn()
   const onDelete = vi.fn()
   const onClose = vi.fn()
+  const onMerge = vi.fn(
+    options.onMerge ??
+      (async (_from: string, into: string): Promise<MergeTagsResult> => ({
+        ok: true,
+        target: { ...work, id: into },
+        notes: 3,
+      })),
+  )
   render(
     <TagManagerDialog
       open
@@ -40,9 +49,10 @@ function setup(
       onRename={onRename}
       onChooseColor={onChooseColor}
       onDelete={onDelete}
+      onMerge={onMerge}
     />,
   )
-  return { onRename, onChooseColor, onDelete, onClose, user: userEvent.setup() }
+  return { onRename, onChooseColor, onDelete, onClose, onMerge, user: userEvent.setup() }
 }
 
 describe('TagManagerDialog', () => {
@@ -69,6 +79,7 @@ describe('TagManagerDialog', () => {
         onRename={vi.fn()}
         onChooseColor={vi.fn()}
         onDelete={vi.fn()}
+        onMerge={vi.fn()}
       />,
     )
     expect(screen.getByText('1 note')).toBeInTheDocument()
@@ -164,5 +175,70 @@ describe('TagManagerDialog', () => {
     const { user, onClose } = setup()
     await user.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalled()
+  })
+
+  describe('merging', () => {
+    it('does not offer to merge when there is only one tag', () => {
+      render(
+        <TagManagerDialog
+          open
+          onClose={vi.fn()}
+          tags={[travel]}
+          counts={new Map()}
+          labels={tagManagerLabels}
+          pickerLabels={colorPickerLabels}
+          recentColors={[]}
+          onRename={vi.fn()}
+          onChooseColor={vi.fn()}
+          onDelete={vi.fn()}
+          onMerge={vi.fn()}
+        />,
+      )
+      expect(screen.queryByRole('button', { name: /^Merge/ })).not.toBeInTheDocument()
+    })
+
+    it('asks which tag to join it with, explaining what happens, and joins it', async () => {
+      const { user, onMerge } = setup()
+      await user.click(screen.getByRole('button', { name: 'Merge: Travel' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Merge Travel' })
+      expect(
+        within(dialog).getByText('3 notes with Travel will get the tag you choose.'),
+      ).toBeInTheDocument()
+      // The tag itself is not an option.
+      expect(within(dialog).queryByRole('radio', { name: /Travel/ })).not.toBeInTheDocument()
+      const confirm = within(dialog).getByRole('button', { name: 'Merge tags' })
+      expect(confirm).toBeDisabled()
+      await user.click(within(dialog).getByRole('radio', { name: /Work/ }))
+      expect(confirm).toBeEnabled()
+      await user.click(confirm)
+      expect(onMerge).toHaveBeenCalledWith('t1', 't2')
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog', { name: 'Merge Travel' })).not.toBeInTheDocument(),
+      )
+    })
+
+    it('changes nothing when it is cancelled', async () => {
+      const { user, onMerge } = setup()
+      await user.click(screen.getByRole('button', { name: 'Merge: Work' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Merge Work' })
+      await user.click(within(dialog).getByRole('radio', { name: /Travel/ }))
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+      expect(onMerge).not.toHaveBeenCalled()
+      // Opening it again starts without a choice.
+      await user.click(screen.getByRole('button', { name: 'Merge: Work' }))
+      const again = await screen.findByRole('dialog', { name: 'Merge Work' })
+      expect(within(again).getByRole('button', { name: 'Merge tags' })).toBeDisabled()
+    })
+
+    it('says so and stays open when a tag is not there any more', async () => {
+      const { user } = setup({ onMerge: async () => ({ ok: false, reason: 'not-found' }) })
+      await user.click(screen.getByRole('button', { name: 'Merge: Travel' }))
+      const dialog = await screen.findByRole('dialog', { name: 'Merge Travel' })
+      await user.click(within(dialog).getByRole('radio', { name: /Work/ }))
+      await user.click(within(dialog).getByRole('button', { name: 'Merge tags' }))
+      expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+        'The tag does not exist any more',
+      )
+    })
   })
 })

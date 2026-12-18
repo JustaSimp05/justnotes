@@ -23,6 +23,7 @@ import {
   addTagNamedToNote,
   changeTagColor,
   deleteTag,
+  mergeTags,
   removeTagFromNote,
   renameTagNamed,
 } from '../tags/operations'
@@ -568,6 +569,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           setRecentColors(addRecentColor(recentColors, hex))
         }}
         onDelete={(tagId) => void deleteTag(tagId)}
+        onMerge={(fromId, intoId) => mergeTags(fromId, intoId)}
       />
 
       <SettingsWindow

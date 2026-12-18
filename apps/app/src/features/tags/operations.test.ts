@@ -10,6 +10,7 @@ import {
   changeTagColor,
   createTagNamed,
   deleteTag,
+  mergeTags,
   removeTagFromNote,
   renameTagNamed,
 } from './operations'
@@ -310,5 +311,86 @@ describe('the changes to send', () => {
     await createTagNamed('TRIP')
     await createTagNamed(' ')
     expect(await listPending()).toEqual([])
+  })
+})
+
+describe('mergeTags', () => {
+  it('gives the notes of the first tag the second one and deletes the first', async () => {
+    const trip = await tagNamed('trip')
+    const travel = await tagNamed('travel')
+    await changeTagColor(travel.id, '#22c55e')
+    const a = await addNote({ title: 'A', content: 'text A' })
+    const b = await addNote({ title: 'B' })
+    const other = await addNote({ title: 'C' })
+    await addTagToNote(a.id, trip.id)
+    await addTagToNote(b.id, trip.id)
+    await addTagToNote(other.id, travel.id)
+    const otherBefore = await getNote(other.id)
+
+    const result = await mergeTags(trip.id, travel.id, 9000)
+    expect(result).toMatchObject({ ok: true, notes: 2, target: { id: travel.id } })
+    expect(await getNote(a.id)).toMatchObject({
+      tagIds: [travel.id],
+      title: 'A',
+      content: 'text A',
+      updatedAt: 9000,
+    })
+    expect((await getNote(b.id))?.tagIds).toEqual([travel.id])
+    // A note that only had the second tag is not touched.
+    expect(await getNote(other.id)).toEqual(otherBefore)
+    expect(await getTag(trip.id)).toMatchObject({ deletedAt: 9000 })
+    expect((await listTags()).map((tag) => tag.id)).toEqual([travel.id])
+    // The second tag keeps its name and color.
+    expect(await getTag(travel.id)).toMatchObject({ name: 'travel', color: '#22c55e' })
+    expect(await countNotesWithTag(travel.id)).toBe(3)
+  })
+
+  it('keeps one copy of the tag on a note that had both, and the order of the others', async () => {
+    const trip = await tagNamed('trip')
+    const travel = await tagNamed('travel')
+    const work = await tagNamed('work')
+    const note = await addNote({ title: 'A' })
+    await addTagToNote(note.id, work.id)
+    await addTagToNote(note.id, trip.id)
+    await addTagToNote(note.id, travel.id)
+    await mergeTags(trip.id, travel.id)
+    expect((await getNote(note.id))?.tagIds).toEqual([work.id, travel.id])
+  })
+
+  it('also changes the notes in the trash, without counting them', async () => {
+    const trip = await tagNamed('trip')
+    const travel = await tagNamed('travel')
+    const live = await addNote({ title: 'Live' })
+    const gone = await addNote({ title: 'Gone' })
+    await addTagToNote(live.id, trip.id)
+    await addTagToNote(gone.id, trip.id)
+    await deleteNote(gone.id)
+    const result = await mergeTags(trip.id, travel.id)
+    expect(result).toMatchObject({ ok: true, notes: 1 })
+    expect((await getNote(gone.id))?.tagIds).toEqual([travel.id])
+  })
+
+  it('refuses to merge a tag into itself or with a tag that is not there', async () => {
+    const trip = await tagNamed('trip')
+    const gone = await tagNamed('gone')
+    await deleteTag(gone.id)
+    await db.pending.clear()
+    expect(await mergeTags(trip.id, trip.id)).toEqual({ ok: false, reason: 'same' })
+    expect(await mergeTags(trip.id, gone.id)).toEqual({ ok: false, reason: 'not-found' })
+    expect(await mergeTags(gone.id, trip.id)).toEqual({ ok: false, reason: 'not-found' })
+    expect(await mergeTags(trip.id, 'nope')).toEqual({ ok: false, reason: 'not-found' })
+    expect(await getTag(trip.id)).toMatchObject({ deletedAt: null })
+    expect(await listPending()).toEqual([])
+  })
+
+  it('writes down what changed so it is synced', async () => {
+    const trip = await tagNamed('trip')
+    const travel = await tagNamed('travel')
+    const note = await addNote({ title: 'A' })
+    await addTagToNote(note.id, trip.id)
+    await db.pending.clear()
+    await mergeTags(trip.id, travel.id)
+    const pending = (await listPending()).map((change) => `${change.kind}:${change.id}`).sort()
+    expect(pending).toEqual([`note:${note.id}`, `tag:${trip.id}`].sort())
   })
 })

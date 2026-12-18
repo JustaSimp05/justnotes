@@ -252,6 +252,12 @@ export const en: NotesScreenLabels = {
           ? `The tag “${name}” will be taken off 1 note. The note is not deleted.`
           : `The tag “${name}” will be taken off ${n} notes. The notes are not deleted.`,
     deleteConfirm: 'Delete tag',
+    merge: 'Merge',
+    mergeTitle: (name) => `Merge "${name}"`,
+    mergeChoose: 'Merge into this tag',
+    mergeMessage: (name, n) =>
+      `The notes with "${name}" (${n}) will get the tag you choose instead, and "${name}" will be deleted. The tag you choose keeps its name and color. No note is deleted.`,
+    mergeConfirm: 'Merge tags',
     colorTitle: 'Tag color',
     colorDone: 'Done',
     close: 'Close',
