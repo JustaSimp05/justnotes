@@ -509,7 +509,13 @@ export const pt: NotesScreenLabels = {
       importButton: 'Importar cópia',
       working: 'Trabalhando…',
       previewTitle: (madeOn) => `Cópia feita em ${madeOn}. Isto é o que a importação faria:`,
-      kinds: { notes: 'Notas', folders: 'Pastas', tags: 'Etiquetas', images: 'Imagens' },
+      kinds: {
+        notes: 'Notas',
+        folders: 'Pastas',
+        tags: 'Etiquetas',
+        images: 'Imagens',
+        pins: 'Notas fixadas',
+      },
       counts: (counts) =>
         `${counts.added} novas, ${counts.updated} atualizadas, ${counts.unchanged} já estavam aqui${counts.skipped > 0 ? `, ${counts.skipped} ignoradas` : ''}`,
       previewNothing: 'Esta cópia não traz nada de novo. Tudo o que ela tem já está aqui.',

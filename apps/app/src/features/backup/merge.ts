@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
+import type { Pin } from '../pins/types'
 import type { Tag } from '../tags/types'
 import type { BackupData, BackupImage } from './types'
 
@@ -24,6 +25,7 @@ export type ImportSummary = {
   folders: MergeCounts
   tags: MergeCounts
   images: MergeCounts
+  pins: MergeCounts
 }
 
 // What the device has that matters to the merge.
@@ -38,6 +40,8 @@ export type LocalState = {
   tags: ReadonlyMap<string, Tag>
   // The pictures of the backup that are also here (without their files).
   images: ReadonlyMap<string, { updatedAt: number; deletedAt: number | null }>
+  // The pins of the backup that are also here.
+  pins: ReadonlyMap<string, Pin>
 }
 
 export type MergePlan = {
@@ -45,6 +49,7 @@ export type MergePlan = {
   folders: Folder[]
   tags: Tag[]
   images: BackupImage[]
+  pins: Pin[]
   summary: ImportSummary
 }
 
@@ -82,7 +87,13 @@ function safeParent(folder: Folder, folders: ReadonlyMap<string, Folder>): strin
 }
 
 export function planMerge(local: LocalState, incoming: BackupData): MergePlan {
-  const summary: ImportSummary = { notes: none(), folders: none(), tags: none(), images: none() }
+  const summary: ImportSummary = {
+    notes: none(),
+    folders: none(),
+    tags: none(),
+    images: none(),
+    pins: none(),
+  }
 
   const tags: Tag[] = []
   const knownTags = new Map(local.tags)
@@ -146,5 +157,19 @@ export function planMerge(local: LocalState, incoming: BackupData): MergePlan {
     if (result !== 'keep') images.push(image)
   }
 
-  return { notes, folders: fixedFolders, tags, images, summary }
+  // A pin follows its note: it is left out when the note is not here nor in the backup, or was
+  // deleted for good. The same rule as the rest: only a newer pin replaces one of the device, and
+  // a pin that is on is never taken off by a backup.
+  const pins: Pin[] = []
+  for (const pin of incoming.pins) {
+    if (!knownNoteIds.has(pin.noteId) || local.purgedNoteIds.has(pin.noteId)) {
+      summary.pins.skipped += 1
+      continue
+    }
+    const result = wins(local.pins.get(pin.noteId), pin)
+    count(summary.pins, result)
+    if (result !== 'keep') pins.push(pin)
+  }
+
+  return { notes, folders: fixedFolders, tags, images, pins, summary }
 }

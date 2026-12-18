@@ -211,7 +211,13 @@ export const settingsLabels: SettingsLabels = {
     importButton: 'Import backup',
     working: 'Working…',
     previewTitle: (madeOn) => `Copy made on ${madeOn}. This is what importing it would do:`,
-    kinds: { notes: 'Notes', folders: 'Folders', tags: 'Tags', images: 'Pictures' },
+    kinds: {
+      notes: 'Notes',
+      folders: 'Folders',
+      tags: 'Tags',
+      images: 'Pictures',
+      pins: 'Pinned notes',
+    },
     counts: (counts) =>
       `${counts.added} new, ${counts.updated} updated, ${counts.unchanged} already here${counts.skipped > 0 ? `, ${counts.skipped} skipped` : ''}`,
     previewNothing: 'There is nothing new in this copy. Everything in it is already here.',

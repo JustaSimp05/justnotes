@@ -16,6 +16,7 @@ beforeEach(async () => {
     db.folders.clear(),
     db.tags.clear(),
     db.images.clear(),
+    db.pins.clear(),
     db.pending.clear(),
     db.purges.clear(),
   ])
@@ -33,7 +34,10 @@ const note = (id: string, updatedAt = 10) => ({
 })
 
 const backup = (notes: BackupData['notes']) =>
-  packBackup({ notes, folders: [], tags: [], images: [] }, { now: 1_000_000, appVersion: 'x' })
+  packBackup(
+    { notes, folders: [], tags: [], images: [], pins: [] },
+    { now: 1_000_000, appVersion: 'x' },
+  )
 
 describe('BackupSection', () => {
   it('saves a copy with a dated name and says what it holds', async () => {
@@ -75,6 +79,27 @@ describe('BackupSection', () => {
     await userEvent.click(screen.getByRole('button', { name: labels.confirm }))
     expect(await screen.findByText(labels.imported)).toBeInTheDocument()
     expect(await db.notes.count()).toBe(2)
+  })
+
+  it('shows the pinned notes of a copy that only differs in them, and imports them', async () => {
+    await db.notes.put(note('a'))
+    const bytes = packBackup(
+      {
+        notes: [note('a')],
+        folders: [],
+        tags: [],
+        images: [],
+        pins: [{ noteId: 'a', rank: 1, updatedAt: 5, deletedAt: null }],
+      },
+      { now: 1_000_000, appVersion: 'x' },
+    )
+    render(<BackupSection labels={labels} pick={async () => bytes} language="en" />)
+    await userEvent.click(screen.getByRole('button', { name: labels.importButton }))
+    expect(await screen.findByText(labels.kinds.pins)).toBeInTheDocument()
+    expect(screen.queryByText(labels.previewNothing)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: labels.confirm }))
+    expect(await screen.findByText(labels.imported)).toBeInTheDocument()
+    expect(await db.pins.count()).toBe(1)
   })
 
   it('imports nothing when the user cancels', async () => {

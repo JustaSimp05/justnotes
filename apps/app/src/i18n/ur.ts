@@ -502,7 +502,13 @@ export const ur: NotesScreenLabels = {
       importButton: 'بیک اپ درآمد کریں',
       working: 'کام جاری ہے…',
       previewTitle: (madeOn) => `کاپی ${madeOn} کو بنی تھی۔ درآمد کرنے پر یہ ہوگا:`,
-      kinds: { notes: 'نوٹس', folders: 'فولڈر', tags: 'ٹیگ', images: 'تصاویر' },
+      kinds: {
+        notes: 'نوٹس',
+        folders: 'فولڈر',
+        tags: 'ٹیگ',
+        images: 'تصاویر',
+        pins: 'پن کیے ہوئے نوٹس',
+      },
       counts: (counts) =>
         `${counts.added} نئے، ${counts.updated} اپ ڈیٹ، ${counts.unchanged} پہلے سے موجود${counts.skipped > 0 ? `، ${counts.skipped} چھوڑے گئے` : ''}`,
       previewNothing: 'اس کاپی میں کچھ نیا نہیں۔ اس میں جو ہے وہ پہلے سے یہاں ہے۔',
