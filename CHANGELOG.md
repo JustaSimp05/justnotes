@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.5] - 2026-12-18
+
+### Added
+
+- Pinned notes: inside a folder, a note can be pinned from the button next to Export or from its menu. Pinned notes show first, the most recently pinned on top. Hold a pinned note (mouse or finger) and move it, or use Move up / Move down in its menu, to put the pinned notes in the order you want; only the pinned ones move. Pins sync between devices without ever making a note conflict, and they are part of the backup. They apply inside a folder, not in All notes and not in a search.
+- Export a note to Markdown: a button next to the delete button saves the note as a .md file, or as a .zip with an images folder when the note has pictures.
+- Merge tags: each tag in the tag manager has a Merge button. The tag you choose keeps its name and color, takes all the notes of the other one, and the other one disappears.
+- New app icon for the Windows app and the Android app.
+
+### Notes
+
+- Update from inside the app. Your notes are kept. The database gets a new table for the pins; nothing that exists is changed.
+- Pins only sync between devices that have this version. Press and hold to reorder has not been tested on a phone yet.
+
 ## [0.9.0-alpha.4] - 2026-12-18
 
 ### Added
