@@ -25,6 +25,7 @@ async function clear() {
     db.folders.clear(),
     db.tags.clear(),
     db.images.clear(),
+    db.pins.clear(),
     db.pending.clear(),
     db.purges.clear(),
   ])
@@ -97,6 +98,12 @@ async function fill() {
   await db.folders.bulkPut(folders)
   await db.tags.bulkPut(tags)
   await db.notes.bulkPut(notes)
+  // Pinned notes, one of them taken off, with ranks that have decimals and are below zero.
+  await db.pins.bulkPut([
+    { noteId: 'n-1', rank: 2.5, updatedAt: 500, deletedAt: null },
+    { noteId: 'n-2', rank: -0.25, updatedAt: 501, deletedAt: null },
+    { noteId: 'n-3', rank: 7, updatedAt: 502, deletedAt: 600 },
+  ])
   const sizes = [0, 1, 255, 70_000, 2_000_000]
   for (const [index, size] of sizes.entries()) {
     await db.images.put({
@@ -128,6 +135,7 @@ async function snapshot() {
     folders: by(await db.folders.toArray()),
     tags: by(await db.tags.toArray()),
     images: by(pictures),
+    pins: (await db.pins.toArray()).sort((a, b) => a.noteId.localeCompare(b.noteId)),
   }
 }
 

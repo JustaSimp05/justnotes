@@ -1,5 +1,6 @@
 import { db } from '../notes/db'
 import type { Folder } from '../folders/types'
+import type { Pin } from '../pins/types'
 import type { Tag } from '../tags/types'
 import type { Note } from '../notes/types'
 import { listAllNoteImages } from '../images/storage'
@@ -7,13 +8,14 @@ import {
   FOLDERS_CURSOR_KEY,
   IMAGES_CURSOR_KEY,
   NOTES_CURSOR_KEY,
+  PINS_CURSOR_KEY,
   PURGES_CURSOR_KEY,
   TAGS_CURSOR_KEY,
 } from './link'
 import { recordFolderConflict, recordNoteConflict } from './conflicts'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
-import type { RemoteFolder, RemoteImage, RemoteNote, RemoteTag } from './rows'
+import type { RemoteFolder, RemoteImage, RemoteNote, RemotePin, RemoteTag } from './rows'
 import type { ChangeKind } from './types'
 
 // How many rows are asked for at a time.
@@ -64,6 +66,10 @@ function sameTag(a: Tag, b: Tag): boolean {
     a.updatedAt === b.updatedAt &&
     a.deletedAt === b.deletedAt
   )
+}
+
+function samePin(a: Pin, b: Pin): boolean {
+  return a.rank === b.rank && a.updatedAt === b.updatedAt && a.deletedAt === b.deletedAt
 }
 
 function sameFolder(a: Folder, b: Folder): boolean {
@@ -119,7 +125,7 @@ async function applyOne<T extends Note | Folder>(
   return 'conflict'
 }
 
-async function pullTable<T extends RemoteNote | RemoteFolder | RemoteTag>(
+async function pullTable<T extends RemoteNote | RemoteFolder | RemoteTag | RemotePin>(
   cursorKey: string,
   fetchPage: (afterSeq: number, limit: number) => Promise<T[]>,
   apply: (row: T) => Promise<Outcome>,
@@ -136,7 +142,16 @@ async function pullTable<T extends RemoteNote | RemoteFolder | RemoteTag>(
     const last = Math.max(...page.map((row) => row.meta.changeSeq))
     await db.transaction(
       'rw',
-      [db.notes, db.folders, db.tags, db.pending, db.serverRevisions, db.syncState, db.conflicts],
+      [
+        db.notes,
+        db.folders,
+        db.tags,
+        db.pins,
+        db.pending,
+        db.serverRevisions,
+        db.syncState,
+        db.conflicts,
+      ],
       async () => {
         for (const row of page) {
           const outcome = await apply(row)
@@ -304,6 +319,41 @@ async function pullTags(remote: RemoteStore, summary: PullSummary): Promise<void
   }
 }
 
+// A pin that came from the server. The most recent change wins, as for tags: a pin of this device
+// that is waiting to be sent and is more recent stays as it is.
+async function applyPin(row: RemotePin): Promise<Outcome> {
+  const id = row.pin.noteId
+  const known = await db.serverRevisions.get(['pin', id])
+  if (known && row.meta.revision <= known.revision) return 'skipped'
+  await db.serverRevisions.put({ kind: 'pin', id, revision: row.meta.revision })
+  const local = await db.pins.get(id)
+  if (local && samePin(local, row.pin)) {
+    await db.pending.delete(['pin', id])
+    return 'skipped'
+  }
+  if (local && (await db.pending.get(['pin', id])) && local.updatedAt >= row.pin.updatedAt) {
+    return 'skipped'
+  }
+  await db.pins.put(row.pin)
+  await db.pending.delete(['pin', id])
+  return 'applied'
+}
+
+// The pins come after the notes. A server that was not updated yet (it has no pins) refuses the
+// request: that is not an error of the round.
+async function pullPins(remote: RemoteStore, summary: PullSummary): Promise<void> {
+  try {
+    await pullTable(
+      PINS_CURSOR_KEY,
+      (after, limit) => remote.pullPins(after, limit),
+      (row) => applyPin(row),
+      summary,
+    )
+  } catch (error) {
+    if (!(error instanceof RemoteError && error.kind === 'server')) throw error
+  }
+}
+
 // Brings to this device what changed in the account. A thing that changed here and there is never
 // overwritten: it is held back (see applyOne). If the connection fails in the middle, what was
 // applied stays, the place it got to is saved, and the next time goes on from there.
@@ -344,6 +394,7 @@ export async function pullChanges(remote: RemoteStore): Promise<PullSummary> {
       },
       summary,
     )
+    await pullPins(remote, summary)
     // The notes deleted for good on other devices, before the pictures so none is downloaded for a
     // note that is going away.
     await pullPurgeTable(remote, summary)

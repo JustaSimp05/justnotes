@@ -10,7 +10,8 @@ import { PULL_OVERLAP, PULL_PAGE_SIZE, pullChanges } from './pull'
 import { pushPending } from './push'
 import { RemoteError } from './remote'
 import { toFolderRow, toNoteRow } from './rows'
-import type { NoteUpload } from './rows'
+import type { NoteUpload, PinUpload } from './rows'
+import { pinNote } from '../pins/operations'
 
 const device = { id: 'device-1', name: 'Windows' }
 const other = { id: 'device-2', name: 'Android' }
@@ -34,6 +35,7 @@ function noteRow(id: string, title: string): NoteUpload {
 beforeEach(async () => {
   await db.notes.clear()
   await db.folders.clear()
+  await db.pins.clear()
   await db.images.clear()
   await db.pending.clear()
   await db.serverRevisions.clear()
@@ -451,5 +453,106 @@ describe('tags that come from the account', () => {
     const server = createFakeRemote()
     server.state.failWith = new RemoteError('offline', 'lost')
     expect((await pullChanges(server.remote)).stopped).toBe('offline')
+  })
+})
+
+describe('pullChanges: pins', () => {
+  const pinRow = (id: string, rank: number, updatedAt: number): PinUpload => ({
+    id,
+    pin_rank: rank,
+    updated_at: updatedAt,
+    deleted_at: null,
+    device_id: other.id,
+    device_name: other.name,
+  })
+
+  it('saves a new pin and remembers its revision, without sending it back', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A'))
+    server.writePin(pinRow('n1', 3.5, 2000))
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: 2, conflicts: 0, stopped: null })
+    expect(await db.pins.get('n1')).toEqual({
+      noteId: 'n1',
+      rank: 3.5,
+      updatedAt: 2000,
+      deletedAt: null,
+    })
+    expect(await db.serverRevisions.get(['pin', 'n1'])).toMatchObject({ revision: 1 })
+    expect(await listPending()).toEqual([])
+  })
+
+  it('does not change the note it belongs to', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A'))
+    await pullChanges(server.remote)
+    const before = await db.notes.get('n1')
+
+    server.writePin(pinRow('n1', 1, 3000))
+    await pullChanges(server.remote)
+
+    expect(await db.notes.get('n1')).toEqual(before)
+  })
+
+  it('brings the new place of a pin and a pin that was taken off', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A'))
+    server.writePin(pinRow('n1', 1, 2000))
+    await pullChanges(server.remote)
+
+    server.writePin(pinRow('n1', -4.25, 3000))
+    await pullChanges(server.remote)
+    expect((await db.pins.get('n1'))?.rank).toBe(-4.25)
+
+    server.writePin({ ...pinRow('n1', -4.25, 4000), deleted_at: 4000 })
+    await pullChanges(server.remote)
+    expect((await db.pins.get('n1'))?.deletedAt).toBe(4000)
+  })
+
+  it('keeps a pin of this device that is more recent and waits to be sent', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'A' })
+    await pinNote(note.id, 9000)
+    server.writePin(pinRow(note.id, 77, 5000))
+
+    await pullChanges(server.remote)
+
+    expect((await db.pins.get(note.id))?.rank).not.toBe(77)
+    expect(await db.pending.get(['pin', note.id])).toBeDefined()
+  })
+
+  it('follows the server when its pin is more recent than the one waiting here', async () => {
+    const server = createFakeRemote()
+    const note = await addNote({ title: 'A' })
+    await pinNote(note.id, 3000)
+    server.writePin(pinRow(note.id, 77, 5000))
+
+    await pullChanges(server.remote)
+
+    expect((await db.pins.get(note.id))?.rank).toBe(77)
+    expect(await db.pending.get(['pin', note.id])).toBeUndefined()
+  })
+
+  it('does not stop the notes when the server has no pins yet', async () => {
+    const server = createFakeRemote()
+    server.state.withoutPins = true
+    server.writeNote(noteRow('n1', 'A'))
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary.stopped).toBeNull()
+    expect(await db.notes.get('n1')).toBeDefined()
+  })
+
+  it('ignores a pin with a row that is not valid', async () => {
+    const server = createFakeRemote()
+    server.writePin({ ...pinRow('n1', 1, 2000), pin_rank: 'x' as unknown as number })
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary).toEqual({ applied: 0, conflicts: 0, stopped: null })
+    expect(await db.pins.count()).toBe(0)
   })
 })

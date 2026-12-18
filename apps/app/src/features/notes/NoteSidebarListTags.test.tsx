@@ -15,6 +15,11 @@ const labels: NoteSidebarListLabels = {
   unnamedFolder: 'Unnamed folder',
   conflict: 'In conflict',
   deleteNote: 'Delete note',
+  pin: 'Pin note',
+  unpin: 'Unpin note',
+  pinned: 'Pinned note',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
 }
 
 const tags = ['one', 'two', 'three', 'four', 'five'].map((name, i) =>

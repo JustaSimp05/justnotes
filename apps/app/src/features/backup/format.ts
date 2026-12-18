@@ -2,7 +2,15 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import type { Zippable } from 'fflate'
 import { BackupError } from './types'
 import type { BackupData, BackupImage, BackupInfo } from './types'
-import { asArray, asRecord, readFolder, readImageMeta, readNote, readTag } from './validate'
+import {
+  asArray,
+  asRecord,
+  readFolder,
+  readImageMeta,
+  readNote,
+  readPin,
+  readTag,
+} from './validate'
 
 // The layout of the zip, so a backup can be read by hand too:
 //   backup.json     the notes, folders, tags and the list of pictures, as text
@@ -42,6 +50,7 @@ export function packBackup(
     folders: data.folders,
     tags: data.tags,
     images: pictures,
+    pins: data.pins,
   }
   files[BACKUP_FILE] = strToU8(JSON.stringify(manifest))
   return zipSync(files)
@@ -68,7 +77,11 @@ function unzip(bytes: Uint8Array, maxBytes: number): Record<string, Uint8Array> 
 }
 
 function unique<T extends { id: string }>(items: T[], what: string): T[] {
-  if (new Set(items.map((item) => item.id)).size !== items.length) {
+  return uniqueBy(items, (item) => item.id, what)
+}
+
+function uniqueBy<T>(items: T[], key: (item: T) => string, what: string): T[] {
+  if (new Set(items.map(key)).size !== items.length) {
     throw new BackupError('corrupt', `The backup is broken: a ${what} appears twice`)
   }
   return items
@@ -121,6 +134,8 @@ export function unpackBackup(
       folders: unique(asArray(manifest.folders, 'folders').map(readFolder), 'folder'),
       tags: unique(asArray(manifest.tags, 'tags').map(readTag), 'tag'),
       images,
+      // Older backups have no pins.
+      pins: uniqueBy(asArray(manifest.pins ?? [], 'pins').map(readPin), (pin) => pin.noteId, 'pin'),
     },
     info: {
       formatVersion,

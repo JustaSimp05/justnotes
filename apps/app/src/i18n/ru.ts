@@ -521,7 +521,13 @@ export const ru: NotesScreenLabels = {
       importButton: 'Импортировать копию',
       working: 'Работаем…',
       previewTitle: (madeOn) => `Копия сделана ${madeOn}. Вот что сделает импорт:`,
-      kinds: { notes: 'Заметки', folders: 'Папки', tags: 'Теги', images: 'Изображения' },
+      kinds: {
+        notes: 'Заметки',
+        folders: 'Папки',
+        tags: 'Теги',
+        images: 'Изображения',
+        pins: 'Закреплённые заметки',
+      },
       counts: (counts) =>
         `новых — ${counts.added}, обновлено — ${counts.updated}, уже есть — ${counts.unchanged}${counts.skipped > 0 ? `, пропущено — ${counts.skipped}` : ''}`,
       previewNothing: 'В этой копии нет ничего нового. Всё из неё уже есть здесь.',
@@ -643,6 +649,11 @@ export const ru: NotesScreenLabels = {
     noFolder: 'Без папки',
     unnamedFolder: 'Папка без названия',
     deleteNote: 'Удалить заметку',
+    pin: 'Закрепить заметку',
+    unpin: 'Открепить заметку',
+    pinned: 'Заметка закреплена',
+    moveUp: 'Выше',
+    moveDown: 'Ниже',
   },
   folderDialogs: {
     nameField: 'Название',

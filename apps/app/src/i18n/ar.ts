@@ -521,7 +521,13 @@ export const ar: NotesScreenLabels = {
       importButton: 'استيراد نسخة احتياطية',
       working: 'جارٍ العمل…',
       previewTitle: (madeOn) => `النسخة أُنشئت في ${madeOn}. هذا ما سيفعله الاستيراد:`,
-      kinds: { notes: 'الملاحظات', folders: 'المجلدات', tags: 'الوسوم', images: 'الصور' },
+      kinds: {
+        notes: 'الملاحظات',
+        folders: 'المجلدات',
+        tags: 'الوسوم',
+        images: 'الصور',
+        pins: 'الملاحظات المثبتة',
+      },
       counts: (counts) =>
         `${counts.added} جديدة، ${counts.updated} محدّثة، ${counts.unchanged} موجودة مسبقًا${counts.skipped > 0 ? `، ${counts.skipped} متجاهلة` : ''}`,
       previewNothing: 'لا جديد في هذه النسخة. كل ما فيها موجود هنا بالفعل.',
@@ -637,6 +643,11 @@ export const ar: NotesScreenLabels = {
     noFolder: 'بلا مجلد',
     unnamedFolder: 'مجلد بلا اسم',
     deleteNote: 'حذف الملاحظة',
+    pin: 'تثبيت الملاحظة',
+    unpin: 'إلغاء تثبيت الملاحظة',
+    pinned: 'ملاحظة مثبتة',
+    moveUp: 'نقل لأعلى',
+    moveDown: 'نقل لأسفل',
   },
   folderDialogs: {
     nameField: 'الاسم',

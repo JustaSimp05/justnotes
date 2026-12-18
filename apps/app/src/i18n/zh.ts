@@ -482,7 +482,7 @@ export const zh: NotesScreenLabels = {
       importButton: '导入备份',
       working: '处理中…',
       previewTitle: (madeOn) => `备份创建于 ${madeOn}。导入将执行以下操作：`,
-      kinds: { notes: '笔记', folders: '文件夹', tags: '标签', images: '图片' },
+      kinds: { notes: '笔记', folders: '文件夹', tags: '标签', images: '图片', pins: '置顶笔记' },
       counts: (counts) =>
         `新增 ${counts.added}，更新 ${counts.updated}，已存在 ${counts.unchanged}${counts.skipped > 0 ? `，跳过 ${counts.skipped}` : ''}`,
       previewNothing: '此备份没有新内容，其中的一切已经在这里。',
@@ -596,6 +596,11 @@ export const zh: NotesScreenLabels = {
     noFolder: '无文件夹',
     unnamedFolder: '未命名文件夹',
     deleteNote: '删除笔记',
+    pin: '置顶笔记',
+    unpin: '取消置顶',
+    pinned: '已置顶的笔记',
+    moveUp: '上移',
+    moveDown: '下移',
   },
   folderDialogs: {
     nameField: '名称',

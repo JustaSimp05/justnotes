@@ -19,6 +19,7 @@ export const FOLDERS_CURSOR_KEY = 'cursor.folders'
 export const IMAGES_CURSOR_KEY = 'cursor.images'
 export const PURGES_CURSOR_KEY = 'cursor.purges'
 export const TAGS_CURSOR_KEY = 'cursor.tags'
+export const PINS_CURSOR_KEY = 'cursor.pins'
 
 export type LinkGate =
   // This device is already linked to this account: changes go and come as usual.
@@ -57,6 +58,9 @@ async function enqueueEverything(now: number): Promise<void> {
   for (const id of await db.tags.toCollection().primaryKeys()) {
     await recordChange('tag', id, now)
   }
+  for (const id of await db.pins.toCollection().primaryKeys()) {
+    await recordChange('pin', id, now)
+  }
 }
 
 // Links this device to the account and sends everything that is here. Nothing is deleted: the
@@ -70,6 +74,7 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
       db.notes,
       db.folders,
       db.tags,
+      db.pins,
       db.images,
       db.pending,
       db.serverRevisions,
@@ -86,6 +91,7 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
         FOLDERS_CURSOR_KEY,
         IMAGES_CURSOR_KEY,
         TAGS_CURSOR_KEY,
+        PINS_CURSOR_KEY,
       ])
       await db.pending.clear()
       // The versions kept for conflicts belonged to the other account too.

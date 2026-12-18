@@ -39,7 +39,12 @@ import type { SearchLabels } from '../search/SearchBox'
 import { createSearchIndex, parseQuery } from '../search/search'
 import { addRecentColor } from '../colors/recentColors'
 import { ExportNoteButton } from '../export/ExportNoteButton'
+import { movePinnedNote, pinNote, unpinNote } from '../pins/operations'
+import { pinnedFirst } from '../pins/pin'
+import { PinNoteButton } from '../pins/PinNoteButton'
+import { usePins } from '../pins/usePins'
 import type { ExportNoteLabels } from '../export/ExportNoteButton'
+import type { Note } from './types'
 import { NoteEditor } from './NoteEditor'
 import { NoteSidebarList } from './NoteSidebarList'
 import { sortNotes } from './noteOrder'
@@ -153,6 +158,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [noteListView] = useSetting('noteListView')
   const [recentColors, setRecentColors] = useSetting('recentColors')
   const tags = useTags()
+  const pins = usePins()
   const folders = useFolders()
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
@@ -190,6 +196,10 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     : null
   const activeFolder = railFolders.find((folder) => folder.id === activeFolderId) ?? null
 
+  // Inside a folder the pinned notes go first. The start (all notes) keeps its own order.
+  const pinnedOnTop = (list: Note[]) =>
+    activeFolderId === null ? list : pinnedFirst(list, pins ?? [])
+
   // Notes of a locked folder are not in any list, nor can they be opened.
   const shownNotes = notes?.filter(
     (note) => note.folderId === null || !hiddenFolders.has(note.folderId),
@@ -205,15 +215,21 @@ export function NotesScreen({ labels }: NotesScreenProps) {
       ? searchIndex
           .search(sortNotes(filteredNotes, noteSort, language), query)
           .map((hit) => hit.note)
-      : sortNotes(
-          filteredNotes.filter(
-            (note) => activeFolderId === null || note.folderId === activeFolderId,
+      : pinnedOnTop(
+          sortNotes(
+            filteredNotes.filter(
+              (note) => activeFolderId === null || note.folderId === activeFolderId,
+            ),
+            noteSort,
+            language,
           ),
-          noteSort,
-          language,
         )
     : undefined
   const selectedNote = shownNotes?.find((note) => note.id === selectedId)
+  // The pin marks and the pin entry show only where the pins order the list: in a folder, and
+  // not in a search.
+  const pinsApply = activeFolderId !== null && !searching
+  const pinnedIds = new Set((pins ?? []).map((pin) => pin.noteId))
   // Only what the user can see is counted, so a locked folder does not give itself away.
   const noteConflicts = (shownNotes ?? []).filter((note) => conflictIds.notes.has(note.id))
   const folderConflicts = openFolders.filter((folder) => conflictIds.folders.has(folder.id))
@@ -365,6 +381,22 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 showFolder={searching}
                 highlight={searching ? parseQuery(query) : undefined}
                 tags={tags ?? []}
+                pinnedIds={pinsApply ? pinnedIds : undefined}
+                onTogglePin={
+                  pinsApply
+                    ? (noteId, pinned) => void (pinned ? unpinNote(noteId) : pinNote(noteId))
+                    : undefined
+                }
+                onReorderPinned={
+                  pinsApply
+                    ? (noteId, toIndex) =>
+                        void movePinnedNote(
+                          visibleNotes.filter((n) => pinnedIds.has(n.id)).map((n) => n.id),
+                          noteId,
+                          toIndex,
+                        )
+                    : undefined
+                }
                 selectedId={selectedId}
                 conflictIds={conflictIds.notes}
                 preview={
@@ -407,7 +439,14 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           toolbarLabels={labels.editorToolbar}
           mathLabels={labels.editorMath}
           deleteLabel={labels.deleteNote}
-          actions={<ExportNoteButton noteId={selectedNote.id} labels={labels.exportMarkdown} />}
+          actions={
+            <>
+              {selectedNote.folderId !== null ? (
+                <PinNoteButton noteId={selectedNote.id} labels={labels.noteList} />
+              ) : null}
+              <ExportNoteButton noteId={selectedNote.id} labels={labels.exportMarkdown} />
+            </>
+          }
           conflictNotice={
             conflictIds.notes.has(selectedNote.id) ? labels.conflicts.editorNotice : undefined
           }

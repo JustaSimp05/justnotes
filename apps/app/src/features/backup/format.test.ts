@@ -52,6 +52,10 @@ const data: BackupData = {
       bytes: new Uint8Array([137, 80, 78, 71, 0, 255]),
     },
   ],
+  pins: [
+    { noteId: 'n1', rank: 2.5, updatedAt: 7, deletedAt: null },
+    { noteId: 'n2', rank: -1, updatedAt: 8, deletedAt: 8 },
+  ],
 }
 
 const pack = (value: BackupData = data) => packBackup(value, { now: 1000, appVersion: '0.9.0' })
@@ -88,7 +92,7 @@ describe('packBackup and unpackBackup', () => {
   })
 
   it('packs an empty backup', () => {
-    const empty: BackupData = { notes: [], folders: [], tags: [], images: [] }
+    const empty: BackupData = { notes: [], folders: [], tags: [], images: [], pins: [] }
     expect(unpackBackup(pack(empty)).data).toEqual(empty)
   })
 
@@ -114,6 +118,21 @@ describe('unpackBackup refuses what it cannot trust', () => {
     expect(codeOf(manifestWith({ formatVersion: 2 }))).toBe('newer-format')
     expect(codeOf(manifestWith({ formatVersion: 'x' }))).toBe('corrupt')
     expect(codeOf(manifestWith({ formatVersion: 0 }))).toBe('corrupt')
+  })
+
+  it('reads a backup made before notes could be pinned as one without pins', () => {
+    expect(unpackBackup(manifestWith({})).data.pins).toEqual([])
+  })
+
+  it('keeps the pins with their decimal and negative ranks, and refuses broken ones', () => {
+    const good = { noteId: 'n1', rank: -0.125, updatedAt: 1, deletedAt: null }
+    expect(unpackBackup(manifestWith({ pins: [good] })).data.pins).toEqual([good])
+    expect(codeOf(manifestWith({ pins: [{ ...good, rank: 'high' }] }))).toBe('corrupt')
+    expect(codeOf(manifestWith({ pins: [{ ...good, rank: null }] }))).toBe('corrupt')
+    expect(codeOf(manifestWith({ pins: [{ ...good, noteId: '../x' }] }))).toBe('corrupt')
+    expect(codeOf(manifestWith({ pins: [{ ...good, updatedAt: -1 }] }))).toBe('corrupt')
+    expect(codeOf(manifestWith({ pins: [good, good] }))).toBe('corrupt')
+    expect(codeOf(manifestWith({ pins: 'x' }))).toBe('corrupt')
   })
 
   it('refuses a backup.json that is not JSON', () => {

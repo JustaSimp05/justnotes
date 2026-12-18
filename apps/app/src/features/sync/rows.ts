@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { NoteImage } from '../images/types'
+import type { Pin } from '../pins/types'
 import type { Tag } from '../tags/types'
 import type { Note } from '../notes/types'
 
@@ -32,6 +33,16 @@ export type TagUpload = {
   name: string
   color: string | null
   created_at: number
+  updated_at: number
+  deleted_at: number | null
+  device_id: string
+  device_name: string
+}
+
+// A pinned note. Its id is the id of the note.
+export type PinUpload = {
+  id: string
+  pin_rank: number
   updated_at: number
   deleted_at: number | null
   device_id: string
@@ -90,6 +101,17 @@ export function toTagRow(tag: Tag, device: DeviceInfo): TagUpload {
     created_at: tag.createdAt,
     updated_at: tag.updatedAt,
     deleted_at: tag.deletedAt,
+    device_id: device.id,
+    device_name: device.name,
+  }
+}
+
+export function toPinRow(pin: Pin, device: DeviceInfo): PinUpload {
+  return {
+    id: pin.noteId,
+    pin_rank: pin.rank,
+    updated_at: pin.updatedAt,
+    deleted_at: pin.deletedAt,
     device_id: device.id,
     device_name: device.name,
   }
@@ -155,6 +177,12 @@ export type RemotePurge = {
 
 export type RemoteTag = {
   tag: Tag
+  meta: RemoteMeta
+  device: { id: string | null; name: string | null }
+}
+
+export type RemotePin = {
+  pin: Pin
   meta: RemoteMeta
   device: { id: string | null; name: string | null }
 }
@@ -314,6 +342,27 @@ export function parseTagRow(value: unknown): RemoteTag | null {
   }
   if (value.color !== null) tag.color = value.color
   return { tag, meta, device: readDevice(value) }
+}
+
+export function parsePinRow(value: unknown): RemotePin | null {
+  if (!isRow(value)) return null
+  const meta = readMeta(value)
+  if (
+    meta === null ||
+    !isText(value.id) ||
+    !isNumber(value.pin_rank) ||
+    !isNumber(value.updated_at) ||
+    !isNumberOrNull(value.deleted_at)
+  ) {
+    return null
+  }
+  const pin: Pin = {
+    noteId: value.id,
+    rank: value.pin_rank,
+    updatedAt: value.updated_at,
+    deletedAt: value.deleted_at,
+  }
+  return { pin, meta, device: readDevice(value) }
 }
 
 export function parsePurgeRow(value: unknown): RemotePurge | null {

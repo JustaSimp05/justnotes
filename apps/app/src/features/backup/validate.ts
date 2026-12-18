@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
+import type { Pin } from '../pins/types'
 import type { Tag } from '../tags/types'
 import { BackupError } from './types'
 
@@ -31,6 +32,13 @@ function text(raw: Raw, key: string, what: string): string {
 function time(raw: Raw, key: string, what: string): number {
   const value = raw[key]
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) fail(`${what}.${key}`)
+  return value
+}
+
+// Any number that is not infinite: the rank of a pin can have decimals and be below zero.
+function finite(raw: Raw, key: string, what: string): number {
+  const value = raw[key]
+  if (typeof value !== 'number' || !Number.isFinite(value)) fail(`${what}.${key}`)
   return value
 }
 
@@ -94,6 +102,16 @@ export function readTag(value: unknown): Tag {
   }
   if (raw.color !== undefined) tag.color = text(raw, 'color', 'tag')
   return tag
+}
+
+export function readPin(value: unknown): Pin {
+  const raw = asRecord(value, 'a pin')
+  return {
+    noteId: id(raw, 'noteId', 'pin'),
+    rank: finite(raw, 'rank', 'pin'),
+    updatedAt: time(raw, 'updatedAt', 'pin'),
+    deletedAt: nullableTime(raw, 'deletedAt', 'pin'),
+  }
 }
 
 export type ImageMeta = {

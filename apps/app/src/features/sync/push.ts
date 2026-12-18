@@ -4,7 +4,7 @@ import { dropPurgedNote, keepAsNewNote } from './purged'
 import { clearSent, listPending } from './pending'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
-import { toFolderRow, toImageRow, toNoteRow, toTagRow } from './rows'
+import { toFolderRow, toImageRow, toNoteRow, toPinRow, toTagRow } from './rows'
 import type { DeviceInfo } from './rows'
 import { FILES_TO_REMOVE_KEY, IMAGES_CURSOR_KEY } from './link'
 import type { PendingChange, PurgeEntry } from './types'
@@ -180,6 +180,49 @@ async function sendTags(
   }
 }
 
+// Sends a pinned note, like a tag: the server keeps the most recent change. A pin whose note is
+// not on this device any more has nothing to say, so it is dropped from the list.
+async function sendPin(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  change: PendingChange,
+): Promise<boolean> {
+  const pin = await db.pins.get(change.id)
+  if (!pin || !(await db.notes.get(change.id))) {
+    await clearSent([change])
+    return false
+  }
+  const saved = await remote.pushPin(toPinRow(pin, device))
+  await db.transaction('rw', db.pins, db.serverRevisions, db.pending, async () => {
+    await db.serverRevisions.put({ kind: 'pin', id: change.id, revision: saved.meta.revision })
+    const current = await db.pending.get(['pin', change.id])
+    // Written straight to the table: what the server decided is not a change to send back.
+    if (current?.version === change.version && saved.pin.updatedAt > pin.updatedAt) {
+      await db.pins.put(saved.pin)
+    }
+    await clearSent([change])
+  })
+  return true
+}
+
+// The pins go after the notes. A server that was not updated yet (it has no pins) refuses them:
+// that is not an error of the round, the pins wait on the list.
+async function sendPins(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  changes: PendingChange[],
+  summary: PushSummary,
+): Promise<void> {
+  for (const change of changes.filter((candidate) => candidate.kind === 'pin')) {
+    try {
+      if (await sendPin(remote, device, change)) summary.saved += 1
+    } catch (error) {
+      if (error instanceof RemoteError && error.kind === 'server') return
+      throw error
+    }
+  }
+}
+
 // Sends one note or folder. A conflict is counted and the thing is held back.
 async function pushNoteOrFolder(
   remote: RemoteStore,
@@ -233,6 +276,7 @@ export async function pushPending(remote: RemoteStore, device: DeviceInfo): Prom
     for (const change of toSend.filter(isNoteOrFolder)) {
       await pushNoteOrFolder(remote, device, change, summary)
     }
+    await sendPins(remote, device, toSend, summary)
     for (const change of toSend.filter((candidate) => candidate.kind === 'image')) {
       if (await sendImage(remote, device, change)) summary.saved += 1
     }

@@ -498,7 +498,13 @@ export const ja: NotesScreenLabels = {
       importButton: 'バックアップを読み込む',
       working: '処理中…',
       previewTitle: (madeOn) => `${madeOn} に作成されたコピーです。読み込むと次のようになります：`,
-      kinds: { notes: 'ノート', folders: 'フォルダ', tags: 'タグ', images: '画像' },
+      kinds: {
+        notes: 'ノート',
+        folders: 'フォルダ',
+        tags: 'タグ',
+        images: '画像',
+        pins: '固定したノート',
+      },
       counts: (counts) =>
         `新規 ${counts.added}、更新 ${counts.updated}、既にある ${counts.unchanged}${counts.skipped > 0 ? `、除外 ${counts.skipped}` : ''}`,
       previewNothing: 'このコピーに新しいものはありません。中身はすべて既にここにあります。',
@@ -617,6 +623,11 @@ export const ja: NotesScreenLabels = {
     noFolder: 'フォルダなし',
     unnamedFolder: '名前のないフォルダ',
     deleteNote: 'ノートを削除',
+    pin: 'ノートを固定',
+    unpin: '固定を解除',
+    pinned: '固定されたノート',
+    moveUp: '上へ移動',
+    moveDown: '下へ移動',
   },
   folderDialogs: {
     nameField: '名前',

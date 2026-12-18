@@ -493,7 +493,13 @@ export const hi: NotesScreenLabels = {
       importButton: 'बैकअप आयात करें',
       working: 'काम हो रहा है…',
       previewTitle: (madeOn) => `कॉपी ${madeOn} को बनी थी। आयात करने पर यह होगा:`,
-      kinds: { notes: 'नोट्स', folders: 'फ़ोल्डर', tags: 'टैग', images: 'चित्र' },
+      kinds: {
+        notes: 'नोट्स',
+        folders: 'फ़ोल्डर',
+        tags: 'टैग',
+        images: 'चित्र',
+        pins: 'पिन किए गए नोट',
+      },
       counts: (counts) =>
         `${counts.added} नए, ${counts.updated} अपडेट, ${counts.unchanged} पहले से मौजूद${counts.skipped > 0 ? `, ${counts.skipped} छोड़े गए` : ''}`,
       previewNothing: 'इस कॉपी में कुछ नया नहीं है। इसमें जो है वह पहले से यहाँ है।',
@@ -609,6 +615,11 @@ export const hi: NotesScreenLabels = {
     noFolder: 'कोई फ़ोल्डर नहीं',
     unnamedFolder: 'बिना नाम का फ़ोल्डर',
     deleteNote: 'नोट हटाएँ',
+    pin: 'नोट पिन करें',
+    unpin: 'नोट अनपिन करें',
+    pinned: 'पिन किया हुआ नोट',
+    moveUp: 'ऊपर ले जाएँ',
+    moveDown: 'नीचे ले जाएँ',
   },
   folderDialogs: {
     nameField: 'नाम',
