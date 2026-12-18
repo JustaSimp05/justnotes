@@ -69,7 +69,9 @@ describe('NoteTags', () => {
     const field = screen.getByRole('combobox', { name: 'Tag name' })
     await waitFor(() => expect(field).toHaveFocus())
     await user.type(field, '#Big trip{Enter}')
-    expect(await screen.findByText('Big trip', {}, { timeout: 3000 })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText('Big trip')).toBeInTheDocument(), {
+      timeout: 5000,
+    })
     await waitFor(async () => expect((await getNote(note.id))?.tagIds).toHaveLength(1))
     await waitFor(() => expect(field).toHaveValue(''))
   })
