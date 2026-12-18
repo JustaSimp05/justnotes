@@ -17,6 +17,8 @@ import type { LanguageLabels } from './LanguageSection'
 import type { AppearanceLabels } from './AppearanceSection'
 import { ShortcutsSection } from './ShortcutsSection'
 import type { ShortcutsLabels } from './ShortcutsSection'
+import { BackupSection } from '../backup/BackupSection'
+import type { BackupLabels } from '../backup/BackupSection'
 import { VersionsSection } from '../updates/VersionsSection'
 import type { VersionsLabels } from '../updates/WhatsNew'
 import { useIsDesktop } from './useIsDesktop'
@@ -28,6 +30,7 @@ export type SettingsSectionId =
   | 'accessibility'
   | 'account'
   | 'security'
+  | 'backup'
   | 'language'
   | 'shortcuts'
   | 'versions'
@@ -38,6 +41,7 @@ const SECTIONS: SettingsSectionId[] = [
   'accessibility',
   'account',
   'security',
+  'backup',
   'language',
   'shortcuts',
   'versions',
@@ -61,6 +65,7 @@ export type SettingsLabels = {
   accessibility: AccessibilityLabels
   account: AccountLabels
   security: SecurityLabels
+  backup: BackupLabels
   language: LanguageLabels
   shortcuts: ShortcutsLabels
   versions: VersionsLabels
@@ -85,6 +90,8 @@ function SectionContent({ id, labels }: { id: SettingsSectionId; labels: Setting
       return <AccountSection labels={labels.account} />
     case 'security':
       return <SecuritySection labels={labels.security} />
+    case 'backup':
+      return <BackupSection labels={labels.backup} />
     case 'language':
       return <LanguageSection labels={labels.language} />
     case 'shortcuts':

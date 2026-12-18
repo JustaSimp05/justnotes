@@ -317,6 +317,7 @@ export const ar: NotesScreenLabels = {
       accessibility: 'إمكانية الوصول',
       account: 'الحساب',
       security: 'الأمان',
+      backup: 'نسخة احتياطية',
       language: 'اللغة',
       shortcuts: 'اختصارات لوحة المفاتيح',
       versions: 'الجديد',
@@ -489,6 +490,39 @@ export const ar: NotesScreenLabels = {
         'rate-limited': 'محاولات كثيرة. انتظر قليلًا.',
         offline: 'لا يوجد اتصال. يستمر التطبيق في العمل، لكن الحساب يحتاج إلى الإنترنت.',
         unknown: 'حدث خطأ ما. حاول مرة أخرى.',
+      },
+    },
+    backup: {
+      title: 'نسخة احتياطية',
+      description:
+        'احفظ نسخة من كل ملاحظاتك في ملف واحد، أو استعدها من ملف. تفيد في حماية ملاحظاتك أو نقلها إلى جهاز آخر.',
+      exportTitle: 'حفظ نسخة',
+      exportButton: 'تصدير نسخة احتياطية',
+      exporting: 'جارٍ إنشاء النسخة…',
+      exported: (counts) =>
+        `تم حفظ النسخة: ${counts.notes} ملاحظة و${counts.folders} مجلد و${counts.tags} وسم و${counts.images} صورة.`,
+      leftOut: (counts) =>
+        `لم تُضمَّن بسبب رمز PIN لمجلد: ${counts.folders} مجلد و${counts.notes} ملاحظة. افتح قفلها وصدّر مرة أخرى لتضمينها.`,
+      importTitle: 'استعادة نسخة',
+      importHint:
+        'الاستيراد لا يحذف أي شيء. لا تُستبدل الملاحظة إلا إذا كان في النسخة إصدار أحدث منها.',
+      importButton: 'استيراد نسخة احتياطية',
+      working: 'جارٍ العمل…',
+      previewTitle: (madeOn) => `النسخة أُنشئت في ${madeOn}. هذا ما سيفعله الاستيراد:`,
+      kinds: { notes: 'الملاحظات', folders: 'المجلدات', tags: 'الوسوم', images: 'الصور' },
+      counts: (counts) =>
+        `${counts.added} جديدة، ${counts.updated} محدّثة، ${counts.unchanged} موجودة مسبقًا${counts.skipped > 0 ? `، ${counts.skipped} متجاهلة` : ''}`,
+      previewNothing: 'لا جديد في هذه النسخة. كل ما فيها موجود هنا بالفعل.',
+      previewSafe: 'لن يُحذف أي شيء.',
+      confirm: 'استيراد',
+      cancel: 'إلغاء',
+      imported: 'تم. ملاحظات النسخة أصبحت هنا الآن.',
+      errors: {
+        'not-a-zip': 'هذا الملف ليس نسخة احتياطية (ليس ملف zip).',
+        'not-a-backup': 'هذا الـ zip ليس نسخة احتياطية من JustNotes.',
+        'newer-format': 'أُنشئت هذه النسخة بإصدار أحدث من التطبيق. حدّث التطبيق وحاول مرة أخرى.',
+        corrupt: 'هذه النسخة تالفة أو كبيرة جدًا، لذلك لم يُستورد شيء.',
+        unknown: 'حدث خطأ ما. لم يتغير شيء.',
       },
     },
     language: {

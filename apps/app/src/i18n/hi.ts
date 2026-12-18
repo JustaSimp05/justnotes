@@ -288,6 +288,7 @@ export const hi: NotesScreenLabels = {
       accessibility: 'सुगम्यता',
       account: 'खाता',
       security: 'सुरक्षा',
+      backup: 'बैकअप',
       language: 'भाषा',
       shortcuts: 'कीबोर्ड शॉर्टकट',
       versions: 'नया क्या है',
@@ -462,6 +463,38 @@ export const hi: NotesScreenLabels = {
         'rate-limited': 'बहुत ज़्यादा कोशिशें। थोड़ी देर रुकें।',
         offline: 'कनेक्शन नहीं है। ऐप चलता रहता है, लेकिन खाते के लिए इंटरनेट चाहिए।',
         unknown: 'कुछ गड़बड़ हो गई। फिर से कोशिश करें।',
+      },
+    },
+    backup: {
+      title: 'बैकअप',
+      description:
+        'अपने सभी नोट्स की एक कॉपी एक फ़ाइल में सहेजें, या किसी फ़ाइल से उन्हें वापस लाएँ। नोट्स सुरक्षित रखने या दूसरे डिवाइस पर ले जाने के काम आता है।',
+      exportTitle: 'कॉपी सहेजें',
+      exportButton: 'बैकअप निर्यात करें',
+      exporting: 'कॉपी बनाई जा रही है…',
+      exported: (counts) =>
+        `कॉपी सहेजी गई: ${counts.notes} नोट्स, ${counts.folders} फ़ोल्डर, ${counts.tags} टैग और ${counts.images} चित्र।`,
+      leftOut: (counts) =>
+        `फ़ोल्डर के PIN के कारण शामिल नहीं हुए: ${counts.folders} फ़ोल्डर और ${counts.notes} नोट्स। उन्हें अनलॉक करके दोबारा निर्यात करें।`,
+      importTitle: 'कॉपी वापस लाएँ',
+      importHint: 'आयात करने से कुछ भी नहीं हटता। कोई नोट तभी बदला जाता है जब कॉपी में उसका नया संस्करण हो।',
+      importButton: 'बैकअप आयात करें',
+      working: 'काम हो रहा है…',
+      previewTitle: (madeOn) => `कॉपी ${madeOn} को बनी थी। आयात करने पर यह होगा:`,
+      kinds: { notes: 'नोट्स', folders: 'फ़ोल्डर', tags: 'टैग', images: 'चित्र' },
+      counts: (counts) =>
+        `${counts.added} नए, ${counts.updated} अपडेट, ${counts.unchanged} पहले से मौजूद${counts.skipped > 0 ? `, ${counts.skipped} छोड़े गए` : ''}`,
+      previewNothing: 'इस कॉपी में कुछ नया नहीं है। इसमें जो है वह पहले से यहाँ है।',
+      previewSafe: 'कुछ भी नहीं हटाया जाएगा।',
+      confirm: 'आयात करें',
+      cancel: 'रद्द करें',
+      imported: 'हो गया। कॉपी के नोट्स अब यहाँ हैं।',
+      errors: {
+        'not-a-zip': 'यह फ़ाइल बैकअप नहीं है (यह zip फ़ाइल नहीं है)।',
+        'not-a-backup': 'यह zip JustNotes का बैकअप नहीं है।',
+        'newer-format': 'यह कॉपी ऐप के नए संस्करण ने बनाई थी। ऐप अपडेट करके फिर कोशिश करें।',
+        corrupt: 'यह कॉपी क्षतिग्रस्त है या बहुत बड़ी है, इसलिए कुछ भी आयात नहीं हुआ।',
+        unknown: 'कुछ गड़बड़ हो गई। कुछ भी नहीं बदला।',
       },
     },
     language: {

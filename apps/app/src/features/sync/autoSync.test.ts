@@ -5,7 +5,7 @@ import type { AccountApi } from '../account/types'
 import { db } from '../notes/db'
 import { addNote, editNote } from '../notes/operations'
 import { startAutoSync } from './autoSync'
-import type { SyncEngine } from './engine'
+import type { SyncEngine, SyncStatus } from './engine'
 import { holdChange, listPending } from './pending'
 
 function fakeEngine() {
@@ -46,6 +46,22 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers()
 })
+
+// An engine whose rounds end with the statuses given, one after the other, and then with idle.
+function engineEndingWith(statuses: SyncStatus[]) {
+  let status: SyncStatus = 'idle'
+  const syncNow = vi.fn(async () => {
+    status = statuses.shift() ?? 'idle'
+  })
+  const engine: SyncEngine = {
+    getSnapshot: () => ({ status, lastSyncAt: null, held: 0 }),
+    subscribe: () => () => {},
+    syncNow,
+    acceptLink: async () => {},
+    declineLink: async () => {},
+  }
+  return { engine, syncNow }
+}
 
 describe('startAutoSync', () => {
   it('syncs once when it starts', () => {
@@ -174,5 +190,68 @@ describe('startAutoSync', () => {
     await addNote({ title: 'After stopping' })
     await new Promise((resolve) => setTimeout(resolve, 100))
     expect(syncNow).not.toHaveBeenCalled()
+  })
+})
+
+describe('startAutoSync retries', () => {
+  const account = () => createAccountStore(accountApi().api, { getItem: () => null })
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+  it('tries again soon after a round without a connection, until it goes through', async () => {
+    const { engine, syncNow } = engineEndingWith(['offline', 'offline', 'error'])
+    const stop = startAutoSync(engine, { account: account(), retryStepsMs: [10, 10, 10] })
+    // The first round, and three more tries: offline, error, and then it goes through.
+    await vi.waitFor(() => expect(syncNow).toHaveBeenCalledTimes(4))
+    await wait(80)
+    expect(syncNow).toHaveBeenCalledTimes(4)
+    stop()
+  })
+
+  it('does not try again when the round went through', async () => {
+    const { engine, syncNow } = engineEndingWith([])
+    const stop = startAutoSync(engine, { account: account(), retryStepsMs: [10] })
+    await wait(60)
+    expect(syncNow).toHaveBeenCalledTimes(1)
+    stop()
+  })
+
+  it('waits at least the step of each try, and keeps the longest one', async () => {
+    const times: number[] = []
+    const { engine, syncNow } = engineEndingWith(['offline', 'offline', 'offline', 'offline'])
+    syncNow.mockImplementation(async () => {
+      times.push(Date.now())
+    })
+    let status: SyncStatus = 'offline'
+    engine.getSnapshot = () => ({ status, lastSyncAt: null, held: 0 })
+    const stop = startAutoSync(engine, { account: account(), retryStepsMs: [30, 90] })
+    await vi.waitFor(() => expect(times.length).toBeGreaterThanOrEqual(4), { timeout: 3000 })
+    status = 'idle'
+    stop()
+    // A timer never fires early, so these minimums hold however slow the machine is.
+    expect(times[1] - times[0]).toBeGreaterThanOrEqual(25)
+    expect(times[2] - times[1]).toBeGreaterThanOrEqual(85)
+    expect(times[3] - times[2]).toBeGreaterThanOrEqual(85)
+  })
+
+  it('does not try while the app is hidden, and does when it is shown again', async () => {
+    const { engine, syncNow } = engineEndingWith(['offline'])
+    const state = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    const stop = startAutoSync(engine, { account: account(), retryStepsMs: [10] })
+    await wait(60)
+    expect(syncNow).toHaveBeenCalledTimes(1)
+    state.mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.waitFor(() => expect(syncNow).toHaveBeenCalledTimes(2))
+    state.mockRestore()
+    stop()
+  })
+
+  it('stops trying when it is stopped', async () => {
+    const { engine, syncNow } = engineEndingWith(['offline', 'offline', 'offline'])
+    const stop = startAutoSync(engine, { account: account(), retryStepsMs: [30] })
+    await vi.waitFor(() => expect(syncNow).toHaveBeenCalledTimes(1))
+    stop()
+    await wait(100)
+    expect(syncNow).toHaveBeenCalledTimes(1)
   })
 })
