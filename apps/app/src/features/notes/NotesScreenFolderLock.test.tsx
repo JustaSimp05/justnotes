@@ -122,6 +122,9 @@ async function openApp() {
     </FolderLockProvider>,
   )
   await screen.findByRole('button', { name: 'Loose' })
+  // The folders and their locks come from their own queries: wait until the rail is complete.
+  await screen.findByRole('button', { name: 'Secret (Locked)' })
+  await screen.findByRole('button', { name: 'Open' })
   return { secret, open, store }
 }
 
@@ -245,7 +248,8 @@ describe('NotesScreen with a folder that has a PIN', () => {
 
   describe('deleting the folder', () => {
     async function chooseDelete(name: string) {
-      fireEvent.contextMenu(screen.getByRole('button', { name }), { clientX: 100, clientY: 50 })
+      const folder = await screen.findByRole('button', { name })
+      fireEvent.contextMenu(folder, { clientX: 100, clientY: 50 })
       const menu = await screen.findByRole('menu', { name: 'Folder options' })
       await userEvent.click(within(menu).getByRole('menuitem', { name: 'Delete folder' }))
     }
