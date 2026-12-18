@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.4] - 2026-12-18
+
+### Added
+
+- Backup: the settings have a new section, Backup. Export saves all the notes (with their folders, tags and pictures, and what is in the trash) in one .zip file. Import reads such a file and adds it to what the device already has: nothing is deleted, a note is only replaced by a newer copy of itself, and before anything changes the window shows how many notes, folders, tags and pictures will be added or updated. It works on the computer and on the phone. Notes in a locked folder are not put in the file.
+
+### Fixed
+
+- Sync: when a round of sync finds no connection, the app tries again by itself after 5 seconds and then waits longer each time, up to a minute, until the connection is back. No more going to the settings to press Sync now.
+
+### Notes
+
+- Update from inside the app. Your notes are kept.
+- The backup on Android has not been tested on a phone yet.
+
 ## [0.9.0-alpha.3] - 2026-12-17
 
 ### Fixed
