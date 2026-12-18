@@ -1,3 +1,4 @@
+import type { Folder } from '../folders/types'
 import { db } from '../notes/db'
 import type { Note } from '../notes/types'
 import { recordChange } from '../sync/pending'
@@ -50,6 +51,11 @@ export async function readBackupData(
       notes: allNotes.length - notes.length,
     },
   }
+}
+
+// Every folder, deleted ones included: a locked folder hides what hangs from it even in the trash.
+export async function readAllFolders(): Promise<Folder[]> {
+  return db.folders.toArray()
 }
 
 // What the device has that the merge needs to know, for the things of this backup.

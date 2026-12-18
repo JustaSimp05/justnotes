@@ -288,6 +288,7 @@ export const ja: NotesScreenLabels = {
       accessibility: 'アクセシビリティ',
       account: 'アカウント',
       security: 'セキュリティ',
+      backup: 'バックアップ',
       language: '言語',
       shortcuts: 'キーボードショートカット',
       versions: '新機能',
@@ -466,6 +467,40 @@ export const ja: NotesScreenLabels = {
         'rate-limited': '試行回数が多すぎます。しばらくお待ちください。',
         offline: 'オフラインです。アプリは使えますが、アカウントにはインターネットが必要です。',
         unknown: '問題が発生しました。もう一度お試しください。',
+      },
+    },
+    backup: {
+      title: 'バックアップ',
+      description:
+        'すべてのノートを1つのファイルにコピーして保存したり、ファイルから戻したりできます。ノートを守るため、または別の端末へ移すために使えます。',
+      exportTitle: 'コピーを保存',
+      exportButton: 'バックアップを書き出す',
+      exporting: 'コピーを作成中…',
+      exported: (counts) =>
+        `コピーを保存しました：ノート ${counts.notes} 件、フォルダ ${counts.folders} 件、タグ ${counts.tags} 件、画像 ${counts.images} 枚。`,
+      leftOut: (counts) =>
+        `フォルダの PIN により含まれなかったもの：フォルダ ${counts.folders} 件、ノート ${counts.notes} 件。ロックを解除してもう一度書き出すと含まれます。`,
+      importTitle: 'コピーから戻す',
+      importHint:
+        '読み込みで何かが削除されることはありません。ノートは、コピー側のほうが新しい場合にのみ置き換えられます。',
+      importButton: 'バックアップを読み込む',
+      working: '処理中…',
+      previewTitle: (madeOn) => `${madeOn} に作成されたコピーです。読み込むと次のようになります：`,
+      kinds: { notes: 'ノート', folders: 'フォルダ', tags: 'タグ', images: '画像' },
+      counts: (counts) =>
+        `新規 ${counts.added}、更新 ${counts.updated}、既にある ${counts.unchanged}${counts.skipped > 0 ? `、除外 ${counts.skipped}` : ''}`,
+      previewNothing: 'このコピーに新しいものはありません。中身はすべて既にここにあります。',
+      previewSafe: '何も削除されません。',
+      confirm: '読み込む',
+      cancel: 'キャンセル',
+      imported: '完了しました。コピーのノートがここに入りました。',
+      errors: {
+        'not-a-zip': 'このファイルはバックアップではありません（zip ファイルではありません）。',
+        'not-a-backup': 'この zip は JustNotes のバックアップではありません。',
+        'newer-format':
+          'このコピーはより新しいバージョンのアプリで作成されました。アプリを更新してもう一度お試しください。',
+        corrupt: 'このコピーは壊れているか大きすぎるため、何も読み込まれませんでした。',
+        unknown: '問題が発生しました。何も変更されていません。',
       },
     },
     language: {

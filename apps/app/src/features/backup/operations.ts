@@ -1,8 +1,10 @@
 import { APP_VERSION } from '../../appVersion'
+import { hiddenFolderIds } from '../lock/folderLocked'
+import type { FolderLockSnapshot } from '../lock/folderLockStore'
 import { backupFileName, packBackup, unpackBackup } from './format'
 import { planMerge } from './merge'
 import type { ImportSummary } from './merge'
-import { readBackupData, readLocalState, writeMerge } from './storage'
+import { readAllFolders, readBackupData, readLocalState, writeMerge } from './storage'
 import type { BackupInfo } from './types'
 
 export type ExportResult = {
@@ -32,6 +34,20 @@ export async function exportBackup(
     },
     leftOut,
   }
+}
+
+// The same, taking the locks as the app has them now.
+export async function exportBackupForLocks(
+  locks: FolderLockSnapshot,
+  options: { now?: number; appVersion?: string } = {},
+): Promise<ExportResult> {
+  return exportBackup(hiddenFolderIds(await readAllFolders(), locks), options)
+}
+
+// What importing a file would do, without doing it. The user sees this before anything changes.
+export async function previewBackup(bytes: Uint8Array): Promise<ImportResult> {
+  const { data, info } = unpackBackup(bytes)
+  return { info, summary: planMerge(await readLocalState(data), data).summary }
 }
 
 export type ImportResult = { info: BackupInfo; summary: ImportSummary }

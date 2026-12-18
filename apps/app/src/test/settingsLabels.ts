@@ -13,6 +13,7 @@ export const settingsLabels: SettingsLabels = {
     accessibility: 'Accessibility',
     account: 'Account',
     security: 'Security',
+    backup: 'Backup',
     language: 'Language',
     shortcuts: 'Keyboard shortcuts',
     versions: 'What’s new',
@@ -191,6 +192,40 @@ export const settingsLabels: SettingsLabels = {
       'rate-limited': 'Too many tries. Wait a moment.',
       offline: 'No connection. The app keeps working, but the account needs internet.',
       unknown: 'Something went wrong. Try again.',
+    },
+  },
+  backup: {
+    title: 'Backup',
+    description:
+      'Save a copy of all your notes in one file, or bring them back from one. Use it to keep your notes safe or to move them to another device.',
+    exportTitle: 'Save a copy',
+    exportButton: 'Export backup',
+    exporting: 'Making the copy…',
+    exported: (counts) =>
+      `Copy saved: ${counts.notes} notes, ${counts.folders} folders, ${counts.tags} tags and ${counts.images} pictures.`,
+    leftOut: (counts) =>
+      `Left out because of the PIN of a folder: ${counts.folders} folders and ${counts.notes} notes. Unlock them and export again to include them.`,
+    importTitle: 'Bring back a copy',
+    importHint:
+      'Importing never deletes anything. A note is only replaced when the copy has a newer version of it.',
+    importButton: 'Import backup',
+    working: 'Working…',
+    previewTitle: (madeOn) => `Copy made on ${madeOn}. This is what importing it would do:`,
+    kinds: { notes: 'Notes', folders: 'Folders', tags: 'Tags', images: 'Pictures' },
+    counts: (counts) =>
+      `${counts.added} new, ${counts.updated} updated, ${counts.unchanged} already here${counts.skipped > 0 ? `, ${counts.skipped} skipped` : ''}`,
+    previewNothing: 'There is nothing new in this copy. Everything in it is already here.',
+    previewSafe: 'Nothing will be deleted.',
+    confirm: 'Import',
+    cancel: 'Cancel',
+    imported: 'Done. The notes of the copy are now here.',
+    errors: {
+      'not-a-zip': 'This file is not a backup (it is not a zip file).',
+      'not-a-backup': 'This zip is not a JustNotes backup.',
+      'newer-format':
+        'This copy was made by a newer version of the app. Update the app and try again.',
+      corrupt: 'This copy is damaged or too big, so nothing was imported.',
+      unknown: 'Something went wrong. Nothing was changed.',
     },
   },
   language: {
