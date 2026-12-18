@@ -61,7 +61,24 @@ jobs:
             exit 1
           fi
 
+      # Without these the app has no accounts: the sign-in is not shown. They are public values
+      # (the address of the project and its public key), kept as secrets only to keep them out of
+      # the files of the project. A release without them is refused.
+      - name: Check that the account settings are there
+        if: github.event_name == 'release'
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "The secrets VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are missing: the app would have no sign-in."
+            exit 1
+          fi
+
       - name: Build the web app
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: pnpm -C apps/app build
 
       - name: Copy it into the Android project
