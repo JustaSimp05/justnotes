@@ -11,10 +11,14 @@ export type SidebarControls = {
 export type AppLayoutProps = {
   sidebar: ReactNode | ((controls: SidebarControls) => ReactNode)
   menuLabel: string
+  // A bar above everything, for a notice that must not cover the notes.
+  banner?: ReactNode
+  // Next to the name of the app, in the top bar of a phone.
+  headerAction?: ReactNode
   children?: ReactNode
 }
 
-export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
+export function AppLayout({ sidebar, menuLabel, banner, headerAction, children }: AppLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const sidebarId = useId()
 
@@ -52,6 +56,7 @@ export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {banner}
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-3 md:hidden">
           <Button
             variant="ghost"
@@ -63,6 +68,7 @@ export function AppLayout({ sidebar, menuLabel, children }: AppLayoutProps) {
             ☰
           </Button>
           <span className="font-semibold">JustNotes</span>
+          {headerAction}
         </header>
 
         <main className="flex-1 overflow-y-auto p-6">{children}</main>

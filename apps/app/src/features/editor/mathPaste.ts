@@ -121,7 +121,7 @@ function convertDrawnFormulas(document: Document): boolean {
       changed = true
     }
   }
-  // KaTeX (ChatGPT, Claude and many others): a display formula is wrapped in .katex-display.
+  // KaTeX (used by most chat assistants and many sites): a display formula is wrapped in .katex-display.
   replace('.katex-display', () => true)
   replace('.katex', () => false)
   // Gemini and similar: the LaTeX is in a data-math attribute.

@@ -1,0 +1,103 @@
+name: Desktop release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  HUSKY: 0
+
+jobs:
+  windows:
+    name: Build and publish the Windows app
+    runs-on: windows-latest
+    timeout-minutes: 45
+    # Only a published release is signed and published.
+    if: github.event_name == 'release'
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@v3
+        with:
+          runtime: node@lts
+          cache: true
+          require-lockfile: true
+
+      - name: Set up Rust
+        run: rustup toolchain install stable --profile minimal
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/app/src-tauri
+
+      - name: Check that the tag is the version of the app
+        shell: bash
+        run: |
+          expected="v$(node -p "require('./apps/app/package.json').version")"
+          if [ "$expected" != "${{ github.event.release.tag_name }}" ]; then
+            echo "The release is ${{ github.event.release.tag_name }} but package.json says $expected"
+            exit 1
+          fi
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "The secret TAURI_SIGNING_PRIVATE_KEY is missing: a release must be signed."
+            exit 1
+          fi
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+
+      - name: Build the installer and sign it
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm -C apps/app tauri build --bundles nsis
+
+      - name: Write the file the updater reads
+        shell: bash
+        env:
+          NOTES: ${{ github.event.release.body }}
+        run: |
+          printf '%s' "$NOTES" > "$RUNNER_TEMP/notes.md"
+          node apps/app/scripts/updaterManifest.mjs \
+            apps/app/src-tauri/target/release/bundle/nsis \
+            "${{ github.event.release.tag_name }}" "${{ github.repository }}" \
+            "$RUNNER_TEMP/notes.md" latest.json
+
+      - name: Attach the installer to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release upload "${{ github.event.release.tag_name }}"
+          apps/app/src-tauri/target/release/bundle/nsis/*-setup.exe --clobber
+
+      # A release that always has the newest latest.json, so the app always asks the same address:
+      # https://github.com/JustaSimp05/justnotes/releases/download/desktop-latest/latest.json
+      # Its tag is not a version, so the notice of the app ignores it.
+      - name: Update the fixed address of the updater
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Used by the app of the computer to find updates. Do not delete it."
+          if gh release view desktop-latest >/dev/null 2>&1; then
+            gh release edit desktop-latest --notes "$notes" --prerelease
+          else
+            gh release create desktop-latest --prerelease --target "${{ github.event.release.target_commitish }}" \
+              --title "Desktop: updater" --notes "$notes"
+          fi
+          gh release upload desktop-latest latest.json --clobber

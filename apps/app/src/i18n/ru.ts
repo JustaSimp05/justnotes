@@ -310,6 +310,7 @@ export const ru: NotesScreenLabels = {
       security: 'Безопасность',
       language: 'Язык',
       shortcuts: 'Сочетания клавиш',
+      versions: 'Что нового',
       about: 'О приложении',
     },
     appearance: {
@@ -494,6 +495,38 @@ export const ru: NotesScreenLabels = {
       title: 'Язык',
       description: 'Язык всего приложения.',
       system: 'Как на устройстве',
+    },
+    versions: {
+      whatsNewTitle: (version) => `Что нового в версии ${version}`,
+      close: 'Понятно',
+      historyHint:
+        'Что изменилось в каждой версии, которая работала на этом устройстве, от новых к старым.',
+      noNotes: 'Для этой версии нет заметок.',
+      current: 'Текущая',
+      installedOn: (date) => `Установлена ${date}`,
+      updateAvailable: (version) => `Доступна версия ${version}`,
+      updateTitle: (version) => `Обновить до версии ${version}`,
+      update: 'Обновить',
+      later: 'Позже',
+      downloading: (percent) =>
+        percent === null ? `Загрузка обновления…` : `Загрузка обновления… ${percent} %`,
+      installFailed: 'Не удалось обновить.',
+      installNeedsPermission:
+        'Разрешите JustNotes устанавливать приложения на открывшемся экране и снова нажмите «Обновить».',
+      retry: 'Повторить',
+      checkNow: 'Проверить обновления',
+      checking: 'Поиск…',
+      upToDate: 'У вас последняя версия.',
+      unavailable: 'Не удалось проверить. Повторите при наличии соединения.',
+      groups: {
+        added: 'Добавлено',
+        changed: 'Изменено',
+        fixed: 'Исправлено',
+        removed: 'Удалено',
+        deprecated: 'Устарело',
+        security: 'Безопасность',
+        notes: 'Примечания',
+      },
     },
     about: {
       name: 'JustNotes',

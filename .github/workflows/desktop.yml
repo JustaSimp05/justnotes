@@ -44,8 +44,13 @@ jobs:
         with:
           workspaces: apps/app/src-tauri
 
+      # The installer of a test build is not signed for updates; only a release is (see
+      # desktop-release.yml).
       - name: Build desktop app
-        run: pnpm -C apps/app tauri build --bundles nsis
+        shell: bash
+        run: >
+          pnpm -C apps/app tauri build --bundles nsis
+          --config '{"bundle":{"createUpdaterArtifacts":false}}'
 
       - name: Upload installer
         uses: actions/upload-artifact@v7

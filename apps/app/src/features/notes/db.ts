@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Folder } from '../folders/types'
 import type { Tag } from '../tags/types'
+import type { VersionEntry } from '../updates/versionHistory'
 import type { NoteImage } from '../images/types'
 import type {
   ChangeKind,
@@ -35,6 +36,7 @@ export class JustNotesDatabase extends Dexie {
   conflicts!: Table<ConflictRecord, [ChangeKind, string]>
   purges!: EntityTable<PurgeEntry, 'id'>
   tags!: EntityTable<Tag, 'id'>
+  versionHistory!: EntityTable<VersionEntry, 'version'>
 
   constructor(name = 'justnotes') {
     super(name)
@@ -105,6 +107,8 @@ export class JustNotesDatabase extends Dexie {
             if (note.tagIds === undefined) note.tagIds = []
           }),
       )
+    // The versions of the app that ran on this device, for the history of what changed.
+    this.version(11).stores({ versionHistory: 'version, firstRunAt' })
   }
 }
 

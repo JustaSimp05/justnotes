@@ -300,6 +300,7 @@ export const fr: NotesScreenLabels = {
       security: 'Sécurité',
       language: 'Langue',
       shortcuts: 'Raccourcis clavier',
+      versions: 'Nouveautés',
       about: 'À propos',
     },
     appearance: {
@@ -487,6 +488,40 @@ export const fr: NotesScreenLabels = {
       title: 'Langue',
       description: 'La langue de toute l’application.',
       system: 'Comme l’appareil',
+    },
+    versions: {
+      whatsNewTitle: (version) => `Nouveautés de la version ${version}`,
+      close: 'Compris',
+      historyHint:
+        'Ce qui a changé dans chaque version utilisée sur cet appareil, de la plus récente à la plus ancienne.',
+      noNotes: 'Aucune note pour cette version.',
+      current: 'Actuelle',
+      installedOn: (date) => `Installée le ${date}`,
+      updateAvailable: (version) => `La version ${version} est disponible`,
+      updateTitle: (version) => `Mettre à jour vers la version ${version}`,
+      update: 'Mettre à jour',
+      later: 'Plus tard',
+      downloading: (percent) =>
+        percent === null
+          ? `Téléchargement de la mise à jour…`
+          : `Téléchargement de la mise à jour… ${percent} %`,
+      installFailed: 'Impossible de mettre à jour.',
+      installNeedsPermission:
+        'Autorisez JustNotes à installer des applications dans l’écran qui s’est ouvert, puis appuyez de nouveau sur Mettre à jour.',
+      retry: 'Réessayer',
+      checkNow: 'Rechercher des mises à jour',
+      checking: 'Recherche…',
+      upToDate: 'Vous avez la dernière version.',
+      unavailable: 'Impossible de vérifier. Réessayez avec une connexion.',
+      groups: {
+        added: 'Ajouté',
+        changed: 'Modifié',
+        fixed: 'Corrigé',
+        removed: 'Supprimé',
+        deprecated: 'Obsolète',
+        security: 'Sécurité',
+        notes: 'Notes',
+      },
     },
     about: {
       name: 'JustNotes',
