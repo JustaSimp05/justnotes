@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.1] - 2026-12-17
+
+### Added
+
+- The app updates itself. When a newer version is published, the computer shows a thin bar at the top with an Update button: one click downloads the installer, installs it and starts the app again, with the progress in the bar. The phone shows an icon with a dot in the top bar: it opens the patch notes of the new version, and Update downloads the app and opens the installer of Android, where one tap on Install finishes it. The first time, Android asks to allow JustNotes to install apps.
+- What's new: after an update, a window tells what changed in the new version, once. The settings have a new section, What's new, with the versions that ran on the device and what changed in each. The history starts with the version the device has when it is updated to this one.
+- The app looks for a newer version when it opens, when the connection comes back and every 6 hours, and without internet it does nothing. The settings have a button, Check for updates.
+- The Android app can be downloaded from a fixed address, which always has the newest version: https://github.com/JustaSimp05/justnotes/releases/download/android-latest/JustNotes.apk
+
+### Changed
+
+- The database moves to version 11, which only adds a table for the history of versions. Existing notes, folders, tags, pictures and pending changes are kept as they are.
+- The installers of this version are signed: the Windows installer with the key of the updater, and the Android app with its own key.
+
+### Notes
+
+- This is the first version that can update itself, so it has to be installed by hand on each device. Later versions update from inside the app.
+- An Android app installed before this version was signed with another key: uninstall it first, then install this one. Notes that are not synced with an account are lost when the app is uninstalled.
+- The update on Android has not been tested on a phone yet, and neither has the one of the computer between two published versions.
+
 ## [0.8.0-alpha.1] - 2026-12-17
 
 ### Added
