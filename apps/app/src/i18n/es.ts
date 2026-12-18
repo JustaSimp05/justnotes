@@ -298,6 +298,7 @@ export const es: NotesScreenLabels = {
       security: 'Seguridad',
       language: 'Idioma',
       shortcuts: 'Atajos de teclado',
+      versions: 'Novedades',
       about: 'Acerca de',
     },
     appearance: {
@@ -480,6 +481,40 @@ export const es: NotesScreenLabels = {
       title: 'Idioma',
       description: 'El idioma de toda la aplicación.',
       system: 'Como el dispositivo',
+    },
+    versions: {
+      whatsNewTitle: (version) => `Novedades de la versión ${version}`,
+      close: 'Entendido',
+      historyHint:
+        'Qué cambió en cada versión que ha usado este dispositivo, de la más nueva a la más antigua.',
+      noNotes: 'No hay notas para esta versión.',
+      current: 'Actual',
+      installedOn: (date) => `Instalada el ${date}`,
+      updateAvailable: (version) => `La versión ${version} está disponible`,
+      updateTitle: (version) => `Actualizar a la versión ${version}`,
+      update: 'Actualizar',
+      later: 'Más tarde',
+      downloading: (percent) =>
+        percent === null
+          ? `Descargando la actualización…`
+          : `Descargando la actualización… ${percent} %`,
+      installFailed: 'No se pudo actualizar.',
+      installNeedsPermission:
+        'Permite que JustNotes instale aplicaciones en la pantalla que se abrió y vuelve a pulsar Actualizar.',
+      retry: 'Reintentar',
+      checkNow: 'Buscar actualizaciones',
+      checking: 'Buscando…',
+      upToDate: 'Tienes la última versión.',
+      unavailable: 'No se pudo comprobar. Inténtalo de nuevo con conexión.',
+      groups: {
+        added: 'Añadido',
+        changed: 'Cambiado',
+        fixed: 'Corregido',
+        removed: 'Quitado',
+        deprecated: 'Obsoleto',
+        security: 'Seguridad',
+        notes: 'Notas',
+      },
     },
     about: {
       name: 'JustNotes',

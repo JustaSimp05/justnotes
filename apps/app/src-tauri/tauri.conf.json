@@ -36,6 +36,18 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE4MjI0OTZGNjVDOTUwOTAKUldTUVVNbGxiMGtpcUNwZW9YcjdsV2FkOGxlT2tlV3Q5ZW91eVVXZU9sUjFoenZPRzI0ckFXNzQK",
+      "endpoints": [
+        "https://github.com/JustaSimp05/justnotes/releases/download/desktop-latest/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

@@ -300,3 +300,54 @@ describe('database version 10', () => {
     await fresh.delete()
   })
 })
+
+describe('database version 11', () => {
+  it('adds the history of versions and leaves every note, folder, tag and picture as it was', async () => {
+    const legacy = new Dexie('legacy-before-versions')
+    legacy.version(10).stores({
+      notes: 'id, updatedAt, *tagIds',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+      serverRevisions: '[kind+id]',
+      conflicts: '[kind+id]',
+      purges: 'id',
+      tags: 'id, updatedAt',
+    })
+    const note = {
+      id: 'a',
+      title: 'Mine',
+      content: '<p>Keep me</p>',
+      folderId: 'f',
+      tagIds: ['t'],
+      createdAt: 1,
+      updatedAt: 2,
+      deletedAt: null,
+    }
+    const trashed = { ...note, id: 'b', title: 'In the trash', deletedAt: 9 }
+    const folder = {
+      id: 'f',
+      name: 'Work',
+      parentId: null,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    }
+    const tag = { id: 't', name: 'idea', createdAt: 1, updatedAt: 1, deletedAt: null }
+    await legacy.table('notes').bulkPut([note, trashed])
+    await legacy.table('folders').put(folder)
+    await legacy.table('tags').put(tag)
+    await legacy.table('pending').put({ kind: 'note', id: 'a', changedAt: 3 })
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-versions')
+    expect(await upgraded.notes.get('a')).toEqual(note)
+    expect(await upgraded.notes.get('b')).toEqual(trashed)
+    expect(await upgraded.folders.get('f')).toEqual(folder)
+    expect(await upgraded.tags.get('t')).toEqual(tag)
+    expect(await upgraded.pending.count()).toBe(1)
+    expect(await upgraded.versionHistory.count()).toBe(0)
+    await upgraded.delete()
+  })
+})
