@@ -1,0 +1,102 @@
+import { db } from '../notes/db'
+import type { Note } from '../notes/types'
+import { recordChange } from '../sync/pending'
+import type { LocalState, MergePlan } from './merge'
+import type { BackupData, BackupImage } from './types'
+
+async function blobBytes(blob: Blob): Promise<Uint8Array> {
+  if (typeof blob.arrayBuffer === 'function') return new Uint8Array(await blob.arrayBuffer())
+  // Where a Blob cannot read itself (some test environments), a reader can.
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsArrayBuffer(blob)
+  })
+}
+
+// Everything on the device, deleted things included, except what hangs from the folders in
+// `hiddenFolderIds` (the locked ones): their notes and pictures stay out.
+export async function readBackupData(
+  hiddenFolderIds: ReadonlySet<string>,
+): Promise<{ data: BackupData; leftOut: { folders: number; notes: number } }> {
+  const [allNotes, allFolders, tags] = await Promise.all([
+    db.notes.toArray(),
+    db.folders.toArray(),
+    db.tags.toArray(),
+  ])
+  const notes = allNotes.filter(
+    (note) => note.folderId === null || !hiddenFolderIds.has(note.folderId),
+  )
+  const folders = allFolders.filter((folder) => !hiddenFolderIds.has(folder.id))
+
+  // The pictures of those notes, one at a time, so the files are not all in memory twice.
+  const pictureIds = await db.images
+    .where('noteId')
+    .anyOf(notes.map((note) => note.id))
+    .primaryKeys()
+  const images: BackupImage[] = []
+  for (const pictureId of pictureIds) {
+    const stored = await db.images.get(pictureId)
+    if (stored === undefined) continue
+    const { blob, ...meta } = stored
+    images.push({ ...meta, bytes: await blobBytes(blob) })
+  }
+
+  return {
+    data: { notes, folders, tags, images },
+    leftOut: {
+      folders: allFolders.length - folders.length,
+      notes: allNotes.length - notes.length,
+    },
+  }
+}
+
+// What the device has that the merge needs to know, for the things of this backup.
+export async function readLocalState(incoming: BackupData): Promise<LocalState> {
+  const noteIds = incoming.notes.map((note) => note.id)
+  const imageIds = incoming.images.map((image) => image.id)
+  const [notes, allNoteIds, purged, folders, tags, images] = await Promise.all([
+    db.notes.bulkGet(noteIds),
+    db.notes.toCollection().primaryKeys(),
+    db.purges.toCollection().primaryKeys(),
+    db.folders.toArray(),
+    db.tags.toArray(),
+    db.images.bulkGet(imageIds),
+  ])
+  return {
+    notes: new Map(notes.flatMap((note): [string, Note][] => (note ? [[note.id, note]] : []))),
+    noteIds: new Set(allNoteIds),
+    purgedNoteIds: new Set(purged),
+    folders: new Map(folders.map((folder) => [folder.id, folder])),
+    tags: new Map(tags.map((tag) => [tag.id, tag])),
+    images: new Map(
+      images.flatMap((image): [string, { updatedAt: number; deletedAt: number | null }][] =>
+        image ? [[image.id, { updatedAt: image.updatedAt, deletedAt: image.deletedAt }]] : [],
+      ),
+    ),
+  }
+}
+
+// Writes the whole plan or none of it, and writes it on the list of changes to send, so what was
+// imported reaches the account like anything else the user did.
+export async function writeMerge(plan: MergePlan, now: number): Promise<void> {
+  await db.transaction('rw', [db.notes, db.folders, db.tags, db.images, db.pending], async () => {
+    for (const tag of plan.tags) {
+      await db.tags.put(tag)
+      await recordChange('tag', tag.id, now)
+    }
+    for (const folder of plan.folders) {
+      await db.folders.put(folder)
+      await recordChange('folder', folder.id, now)
+    }
+    for (const note of plan.notes) {
+      await db.notes.put(note)
+      await recordChange('note', note.id, now)
+    }
+    for (const { bytes, ...meta } of plan.images) {
+      await db.images.put({ ...meta, blob: new Blob([bytes as BlobPart], { type: meta.mimeType }) })
+      await recordChange('image', meta.id, now)
+    }
+  })
+}
