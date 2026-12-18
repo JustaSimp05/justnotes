@@ -128,6 +128,12 @@ export const pt: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Excluir nota',
+  exportMarkdown: {
+    button: 'Exportar para Markdown',
+    working: 'Exportando…',
+    done: 'Nota exportada',
+    failed: 'Não foi possível exportar a nota.',
+  },
   deleteTitle: 'Excluir esta nota?',
   deleteMessage: 'A nota vai para a lixeira, onde você pode restaurá-la.',
   confirmDelete: 'Excluir',

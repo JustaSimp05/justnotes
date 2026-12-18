@@ -37,6 +37,12 @@ const labels: NotesScreenLabels = {
   editorToolbar: toolbarLabels,
   editorMath: mathLabels,
   deleteNote: 'Delete note',
+  exportMarkdown: {
+    button: 'Export to Markdown',
+    working: 'Exporting…',
+    done: 'Note exported',
+    failed: 'The note could not be exported.',
+  },
   deleteTitle: 'Delete this note?',
   deleteMessage: 'The note will leave your list.',
   confirmDelete: 'Delete',
@@ -922,5 +928,14 @@ describe('NotesScreen choosing the color of a folder', () => {
     const dialog = await openColorDialog('Work')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Done' }))
     expect((await getFolder(work.id))?.color).toBe('blue')
+  })
+})
+
+describe('NotesScreen export', () => {
+  it('has a visible button to export the open note to markdown', async () => {
+    await addNote({ title: 'Plan', content: 'x' })
+    render(<NotesScreen labels={labels} />)
+    await userEvent.click(await screen.findByRole('button', { name: /Plan/ }))
+    expect(await screen.findByRole('button', { name: 'Export to Markdown' })).toBeInTheDocument()
   })
 })

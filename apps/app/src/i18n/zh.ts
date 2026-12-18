@@ -122,6 +122,12 @@ export const zh: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: '删除笔记',
+  exportMarkdown: {
+    button: '导出为 Markdown',
+    working: '正在导出…',
+    done: '笔记已导出',
+    failed: '无法导出此笔记。',
+  },
   deleteTitle: '删除这条笔记？',
   deleteMessage: '这条笔记将移入回收站，你可以在那里恢复它。',
   confirmDelete: '删除',

@@ -142,6 +142,12 @@ export const ru: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Удалить заметку',
+  exportMarkdown: {
+    button: 'Экспорт в Markdown',
+    working: 'Экспорт…',
+    done: 'Заметка экспортирована',
+    failed: 'Не удалось экспортировать заметку.',
+  },
   deleteTitle: 'Удалить эту заметку?',
   deleteMessage: 'Заметка попадёт в корзину, откуда её можно восстановить.',
   confirmDelete: 'Удалить',

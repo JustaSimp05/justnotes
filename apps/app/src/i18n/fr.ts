@@ -130,6 +130,12 @@ export const fr: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Supprimer la note',
+  exportMarkdown: {
+    button: 'Exporter en Markdown',
+    working: 'Exportation…',
+    done: 'Note exportée',
+    failed: "La note n'a pas pu être exportée.",
+  },
   deleteTitle: 'Supprimer cette note\u00a0?',
   deleteMessage: 'La note ira dans la corbeille, où vous pourrez la restaurer.',
   confirmDelete: 'Supprimer',
