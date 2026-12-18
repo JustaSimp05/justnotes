@@ -12,6 +12,7 @@ import {
   sameTagName,
   withoutTag,
   withTag,
+  withTagReplaced,
 } from './tag'
 import { findTagByName, getTag, listTags, saveTag } from './storage'
 import type { Tag } from './types'
@@ -148,5 +149,35 @@ export async function deleteTag(
     const holders = await db.notes.where('tagIds').equals(id).toArray()
     for (const note of holders) await saveNote(withoutTag(note, id, now))
     return { tag: deleted, notes: holders.filter((note) => note.deletedAt === null).length }
+  })
+}
+
+export type MergeTagsResult =
+  { ok: true; target: Tag; notes: number } | { ok: false; reason: 'not-found' | 'same' }
+
+// Joins a tag into another: every note that had the first one gets the second one in its place
+// (the trash too, so a restored note is not left with a tag that is gone), and the first tag is
+// deleted. The second keeps its name and color. All of it happens or none of it does. Returns how
+// many notes that can be seen had the first tag.
+export async function mergeTags(
+  fromId: string,
+  intoId: string,
+  now: number = Date.now(),
+): Promise<MergeTagsResult> {
+  if (fromId === intoId) return { ok: false, reason: 'same' }
+  return db.transaction('rw', db.tags, db.notes, db.pending, async () => {
+    const from = await getTag(fromId)
+    const target = await getTag(intoId)
+    if (!from || from.deletedAt !== null || !target || target.deletedAt !== null) {
+      return { ok: false, reason: 'not-found' } as const
+    }
+    const holders = await db.notes.where('tagIds').equals(fromId).toArray()
+    for (const note of holders) await saveNote(withTagReplaced(note, fromId, intoId, now))
+    await saveTag(markTagDeleted(from, now))
+    return {
+      ok: true,
+      target,
+      notes: holders.filter((note) => note.deletedAt === null).length,
+    } as const
   })
 }
