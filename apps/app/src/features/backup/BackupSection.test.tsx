@@ -17,6 +17,8 @@ beforeEach(async () => {
     db.tags.clear(),
     db.images.clear(),
     db.pins.clear(),
+    db.schedules.clear(),
+    db.scheduleSubjects.clear(),
     db.pending.clear(),
     db.purges.clear(),
   ])
@@ -35,7 +37,7 @@ const note = (id: string, updatedAt = 10) => ({
 
 const backup = (notes: BackupData['notes']) =>
   packBackup(
-    { notes, folders: [], tags: [], images: [], pins: [] },
+    { notes, folders: [], tags: [], images: [], pins: [], schedules: [], scheduleSubjects: [] },
     { now: 1_000_000, appVersion: 'x' },
   )
 
@@ -90,6 +92,8 @@ describe('BackupSection', () => {
         tags: [],
         images: [],
         pins: [{ noteId: 'a', rank: 1, updatedAt: 5, deletedAt: null }],
+        schedules: [],
+        scheduleSubjects: [],
       },
       { now: 1_000_000, appVersion: 'x' },
     )
@@ -100,6 +104,47 @@ describe('BackupSection', () => {
     await userEvent.click(screen.getByRole('button', { name: labels.confirm }))
     expect(await screen.findByText(labels.imported)).toBeInTheDocument()
     expect(await db.pins.count()).toBe(1)
+  })
+
+  it('shows the schedules of a copy that only differs in them, and imports them', async () => {
+    const bytes = packBackup(
+      {
+        notes: [],
+        folders: [],
+        tags: [],
+        images: [],
+        pins: [],
+        schedules: [{ id: 's', name: 'Semester', createdAt: 1, updatedAt: 2, deletedAt: null }],
+        scheduleSubjects: [
+          {
+            id: 'u',
+            scheduleId: 's',
+            name: 'Math',
+            days: [1],
+            kind: null,
+            modality: null,
+            startMinutes: null,
+            endMinutes: null,
+            room: '',
+            teacher: '',
+            color: '#2563eb',
+            createdAt: 1,
+            updatedAt: 2,
+            deletedAt: null,
+          },
+        ],
+      },
+      { now: 1_000_000, appVersion: 'x' },
+    )
+    render(<BackupSection labels={labels} pick={async () => bytes} language="en" />)
+    await userEvent.click(screen.getByRole('button', { name: labels.importButton }))
+    expect(await screen.findByText(labels.kinds.schedules)).toBeInTheDocument()
+    expect(screen.getByText(labels.kinds.subjects)).toBeInTheDocument()
+    expect(screen.queryByText(labels.previewNothing)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: labels.confirm }))
+    expect(await screen.findByText(labels.imported)).toBeInTheDocument()
+    expect(await db.schedules.count()).toBe(1)
+    expect(await db.scheduleSubjects.count()).toBe(1)
   })
 
   it('imports nothing when the user cancels', async () => {

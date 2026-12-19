@@ -680,6 +680,8 @@ export const ru: NotesScreenLabels = {
         tags: 'Теги',
         images: 'Изображения',
         pins: 'Закреплённые заметки',
+        schedules: 'Расписания',
+        subjects: 'Предметы',
       },
       counts: (counts) =>
         `новых — ${counts.added}, обновлено — ${counts.updated}, уже есть — ${counts.unchanged}${counts.skipped > 0 ? `, пропущено — ${counts.skipped}` : ''}`,

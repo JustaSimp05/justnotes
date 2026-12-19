@@ -661,6 +661,8 @@ export const ur: NotesScreenLabels = {
         tags: 'ٹیگ',
         images: 'تصاویر',
         pins: 'پن کیے ہوئے نوٹس',
+        schedules: 'ٹائم ٹیبل',
+        subjects: 'مضامین',
       },
       counts: (counts) =>
         `${counts.added} نئے، ${counts.updated} اپ ڈیٹ، ${counts.unchanged} پہلے سے موجود${counts.skipped > 0 ? `، ${counts.skipped} چھوڑے گئے` : ''}`,

@@ -657,6 +657,8 @@ export const ja: NotesScreenLabels = {
         tags: 'タグ',
         images: '画像',
         pins: '固定したノート',
+        schedules: '時間割',
+        subjects: '科目',
       },
       counts: (counts) =>
         `新規 ${counts.added}、更新 ${counts.updated}、既にある ${counts.unchanged}${counts.skipped > 0 ? `、除外 ${counts.skipped}` : ''}`,

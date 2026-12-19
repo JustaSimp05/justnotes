@@ -668,6 +668,8 @@ export const es: NotesScreenLabels = {
         tags: 'Etiquetas',
         images: 'Imágenes',
         pins: 'Notas fijadas',
+        schedules: 'Horarios',
+        subjects: 'Asignaturas',
       },
       counts: (counts) =>
         `${counts.added} nuevas, ${counts.updated} actualizadas, ${counts.unchanged} ya estaban${counts.skipped > 0 ? `, ${counts.skipped} omitidas` : ''}`,

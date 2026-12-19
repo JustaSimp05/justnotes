@@ -649,6 +649,8 @@ export const hi: NotesScreenLabels = {
         tags: 'टैग',
         images: 'चित्र',
         pins: 'पिन किए गए नोट',
+        schedules: 'समय-सारणियाँ',
+        subjects: 'विषय',
       },
       counts: (counts) =>
         `${counts.added} नए, ${counts.updated} अपडेट, ${counts.unchanged} पहले से मौजूद${counts.skipped > 0 ? `, ${counts.skipped} छोड़े गए` : ''}`,

@@ -7,7 +7,7 @@ import { addNote } from '../notes/operations'
 import { movePinnedNote, pinNote } from '../pins/operations'
 import { listPins } from '../pins/storage'
 import { addTagNamedToNote } from '../tags/operations'
-import { exportBackup, importBackup } from './operations'
+import { exportBackup, importBackup, previewBackup } from './operations'
 import { BackupError } from './types'
 import { BACKUP_FILE, packBackup, unpackBackup } from './format'
 import type { BackupData } from './types'
@@ -28,6 +28,8 @@ beforeEach(async () => {
     db.tags.clear(),
     db.images.clear(),
     db.pins.clear(),
+    db.schedules.clear(),
+    db.scheduleSubjects.clear(),
     db.pending.clear(),
     db.purges.clear(),
   ])
@@ -47,7 +49,16 @@ const note = (id: string, over: Partial<BackupData['notes'][number]> = {}) => ({
 
 const pack = (data: Partial<BackupData>) =>
   packBackup(
-    { notes: [], folders: [], tags: [], images: [], pins: [], ...data },
+    {
+      notes: [],
+      folders: [],
+      tags: [],
+      images: [],
+      pins: [],
+      schedules: [],
+      scheduleSubjects: [],
+      ...data,
+    },
     { now: NOW, appVersion: 'x' },
   )
 
@@ -364,5 +375,115 @@ describe('importBackup never loses what is on the device', () => {
     const second = await importBackup(bytes, { now: NOW })
     expect(second.summary.notes).toEqual({ added: 0, updated: 0, unchanged: 2, skipped: 0 })
     expect(await db.notes.count()).toBe(2)
+  })
+})
+
+describe('schedules in a backup', () => {
+  const schedule = (id: string, updatedAt: number, deletedAt: number | null = null) => ({
+    id,
+    name: id,
+    createdAt: 1,
+    updatedAt,
+    deletedAt,
+  })
+  const subject = (
+    id: string,
+    scheduleId: string,
+    updatedAt: number,
+    deletedAt: number | null = null,
+  ) => ({
+    id,
+    scheduleId,
+    name: id,
+    days: [1] as (1 | 2 | 3 | 4 | 5 | 6 | 7)[],
+    kind: null,
+    modality: null,
+    startMinutes: 480,
+    endMinutes: 600,
+    room: '',
+    teacher: '',
+    color: '#2563eb',
+    createdAt: 1,
+    updatedAt,
+    deletedAt,
+  })
+
+  it('exports every schedule and subject, also the ones that were deleted', async () => {
+    await db.schedules.bulkPut([schedule('a', 5), schedule('gone', 5, 9)])
+    await db.scheduleSubjects.bulkPut([subject('s1', 'a', 5), subject('s2', 'gone', 5, 9)])
+    const { data } = unpackBackup((await exportBackup(new Set(), { now: NOW })).bytes)
+    expect(data.schedules.map((item) => item.id).sort()).toEqual(['a', 'gone'])
+    expect(data.scheduleSubjects.map((item) => item.id).sort()).toEqual(['s1', 's2'])
+  })
+
+  it('exports them even when a folder is locked, because they are not in a folder', async () => {
+    const secret = await addFolder({ name: 'Secret' })
+    await db.schedules.put(schedule('a', 5))
+    const { data } = unpackBackup((await exportBackup(new Set([secret.id]), { now: NOW })).bytes)
+    expect(data.schedules).toHaveLength(1)
+  })
+
+  it('adds the ones of the backup, and a newer version replaces the one of the device', async () => {
+    await db.schedules.bulkPut([schedule('old', 5), schedule('same', 50)])
+    await db.scheduleSubjects.put(subject('keep', 'same', 50))
+    const result = await importBackup(
+      pack({
+        schedules: [
+          { ...schedule('old', 20), name: 'newer name' },
+          { ...schedule('same', 10), name: 'older name' },
+          schedule('fresh', 1),
+        ],
+        scheduleSubjects: [
+          { ...subject('keep', 'same', 10), name: 'older subject' },
+          subject('extra', 'fresh', 1),
+        ],
+      }),
+      { now: NOW },
+    )
+    expect(result.summary.schedules).toEqual({ added: 1, updated: 1, unchanged: 1, skipped: 0 })
+    expect(result.summary.subjects).toEqual({ added: 1, updated: 0, unchanged: 1, skipped: 0 })
+    expect((await db.schedules.get('old'))?.name).toBe('newer name')
+    expect((await db.schedules.get('same'))?.name).toBe('same')
+    expect((await db.scheduleSubjects.get('keep'))?.name).toBe('keep')
+    expect(await db.scheduleSubjects.get('extra')).toBeDefined()
+  })
+
+  it('never hides a schedule or a subject that is live on the device', async () => {
+    await db.schedules.put(schedule('a', 5))
+    await db.scheduleSubjects.put(subject('s', 'a', 5))
+    await importBackup(
+      pack({ schedules: [schedule('a', 99, 99)], scheduleSubjects: [subject('s', 'a', 99, 99)] }),
+      { now: NOW },
+    )
+    expect((await db.schedules.get('a'))?.deletedAt).toBeNull()
+    expect((await db.scheduleSubjects.get('s'))?.deletedAt).toBeNull()
+  })
+
+  it('leaves out a subject whose schedule is nowhere, and keeps the one whose schedule is here', async () => {
+    await db.schedules.put(schedule('here', 5))
+    const result = await importBackup(
+      pack({
+        scheduleSubjects: [subject('ok', 'here', 5), subject('lost', 'nowhere', 5)],
+      }),
+      { now: NOW },
+    )
+    expect(result.summary.subjects).toMatchObject({ added: 1, skipped: 1 })
+    expect(await db.scheduleSubjects.get('ok')).toBeDefined()
+    expect(await db.scheduleSubjects.get('lost')).toBeUndefined()
+  })
+
+  it('keeps a subject that clashes with another one, because a backup never drops anything', async () => {
+    await db.schedules.put(schedule('a', 5))
+    await db.scheduleSubjects.put(subject('mine', 'a', 5))
+    await importBackup(pack({ scheduleSubjects: [subject('theirs', 'a', 5)] }), { now: NOW })
+    expect(await db.scheduleSubjects.count()).toBe(2)
+  })
+
+  it('previews what it would do without changing anything', async () => {
+    const bytes = pack({ schedules: [schedule('a', 5)], scheduleSubjects: [subject('s', 'a', 5)] })
+    const preview = await previewBackup(bytes)
+    expect(preview.summary.schedules.added).toBe(1)
+    expect(preview.summary.subjects.added).toBe(1)
+    expect(await db.schedules.count()).toBe(0)
   })
 })

@@ -677,6 +677,8 @@ export const ar: NotesScreenLabels = {
         tags: 'الوسوم',
         images: 'الصور',
         pins: 'الملاحظات المثبتة',
+        schedules: 'الجداول',
+        subjects: 'المواد',
       },
       counts: (counts) =>
         `${counts.added} جديدة، ${counts.updated} محدّثة، ${counts.unchanged} موجودة مسبقًا${counts.skipped > 0 ? `، ${counts.skipped} متجاهلة` : ''}`,

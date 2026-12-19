@@ -2,6 +2,7 @@ import type { Folder } from '../folders/types'
 import { db } from '../notes/db'
 import type { Note } from '../notes/types'
 import type { Pin } from '../pins/types'
+import type { Schedule, ScheduleSubject } from '../schedules/types'
 import { recordChange } from '../sync/pending'
 import type { LocalState, MergePlan } from './merge'
 import type { BackupData, BackupImage } from './types'
@@ -22,10 +23,12 @@ export async function blobBytes(blob: Blob): Promise<Uint8Array> {
 export async function readBackupData(
   hiddenFolderIds: ReadonlySet<string>,
 ): Promise<{ data: BackupData; leftOut: { folders: number; notes: number } }> {
-  const [allNotes, allFolders, tags] = await Promise.all([
+  const [allNotes, allFolders, tags, schedules, scheduleSubjects] = await Promise.all([
     db.notes.toArray(),
     db.folders.toArray(),
     db.tags.toArray(),
+    db.schedules.toArray(),
+    db.scheduleSubjects.toArray(),
   ])
   const notes = allNotes.filter(
     (note) => note.folderId === null || !hiddenFolderIds.has(note.folderId),
@@ -51,7 +54,7 @@ export async function readBackupData(
   )
 
   return {
-    data: { notes, folders, tags, images, pins },
+    data: { notes, folders, tags, images, pins, schedules, scheduleSubjects },
     leftOut: {
       folders: allFolders.length - folders.length,
       notes: allNotes.length - notes.length,
@@ -68,7 +71,18 @@ export async function readAllFolders(): Promise<Folder[]> {
 export async function readLocalState(incoming: BackupData): Promise<LocalState> {
   const noteIds = incoming.notes.map((note) => note.id)
   const imageIds = incoming.images.map((image) => image.id)
-  const [notes, allNoteIds, purged, folders, tags, images, pins] = await Promise.all([
+  const [
+    notes,
+    allNoteIds,
+    purged,
+    folders,
+    tags,
+    images,
+    pins,
+    schedules,
+    allScheduleIds,
+    subjects,
+  ] = await Promise.all([
     db.notes.bulkGet(noteIds),
     db.notes.toCollection().primaryKeys(),
     db.purges.toCollection().primaryKeys(),
@@ -76,8 +90,22 @@ export async function readLocalState(incoming: BackupData): Promise<LocalState> 
     db.tags.toArray(),
     db.images.bulkGet(imageIds),
     db.pins.bulkGet(incoming.pins.map((pin) => pin.noteId)),
+    db.schedules.bulkGet(incoming.schedules.map((schedule) => schedule.id)),
+    db.schedules.toCollection().primaryKeys(),
+    db.scheduleSubjects.bulkGet(incoming.scheduleSubjects.map((subject) => subject.id)),
   ])
   return {
+    schedules: new Map(
+      schedules.flatMap((schedule): [string, Schedule][] =>
+        schedule ? [[schedule.id, schedule]] : [],
+      ),
+    ),
+    scheduleIds: new Set(allScheduleIds),
+    subjects: new Map(
+      subjects.flatMap((subject): [string, ScheduleSubject][] =>
+        subject ? [[subject.id, subject]] : [],
+      ),
+    ),
     pins: new Map(pins.flatMap((pin): [string, Pin][] => (pin ? [[pin.noteId, pin]] : []))),
     notes: new Map(notes.flatMap((note): [string, Note][] => (note ? [[note.id, note]] : []))),
     noteIds: new Set(allNoteIds),
@@ -108,7 +136,16 @@ export async function writeMerge(
 ): Promise<void> {
   await db.transaction(
     'rw',
-    [db.notes, db.folders, db.tags, db.images, db.pins, db.pending],
+    [
+      db.notes,
+      db.folders,
+      db.tags,
+      db.images,
+      db.pins,
+      db.schedules,
+      db.scheduleSubjects,
+      db.pending,
+    ],
     async () => {
       for (const tag of plan.tags) {
         await db.tags.put(tag)
@@ -126,6 +163,9 @@ export async function writeMerge(
         await db.pins.put(pin)
         await recordChange('pin', pin.noteId, now)
       }
+      // The schedules are not on the list of changes yet: they do not sync (see the sync of schedules).
+      for (const schedule of plan.schedules) await db.schedules.put(schedule)
+      for (const subject of plan.scheduleSubjects) await db.scheduleSubjects.put(subject)
       for (const { bytes, ...meta } of plan.images) {
         await db.images.put({ ...meta, blob: makeBlob(bytes, meta.mimeType) })
         await recordChange('image', meta.id, now)

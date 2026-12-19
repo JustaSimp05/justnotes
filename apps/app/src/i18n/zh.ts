@@ -635,7 +635,15 @@ export const zh: NotesScreenLabels = {
       importButton: '导入备份',
       working: '处理中…',
       previewTitle: (madeOn) => `备份创建于 ${madeOn}。导入将执行以下操作：`,
-      kinds: { notes: '笔记', folders: '文件夹', tags: '标签', images: '图片', pins: '置顶笔记' },
+      kinds: {
+        notes: '笔记',
+        folders: '文件夹',
+        tags: '标签',
+        images: '图片',
+        pins: '置顶笔记',
+        schedules: '课程表',
+        subjects: '科目',
+      },
       counts: (counts) =>
         `新增 ${counts.added}，更新 ${counts.updated}，已存在 ${counts.unchanged}${counts.skipped > 0 ? `，跳过 ${counts.skipped}` : ''}`,
       previewNothing: '此备份没有新内容，其中的一切已经在这里。',
