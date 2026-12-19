@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { en } from '../../i18n/en'
 import { HOUR_HEIGHT } from './calendarLayout'
 import { ScheduleCalendar } from './ScheduleCalendar'
@@ -32,6 +32,7 @@ function show(subjects: ScheduleSubject[], today: Weekday = 3) {
       language="en"
       today={today}
       name="Semester 1"
+      onOpenSubject={vi.fn()}
       labels={en.schedules}
     />,
   )
@@ -148,6 +149,7 @@ describe('ScheduleCalendar', () => {
         language="es"
         today={1}
         name="Semestre 1"
+        onOpenSubject={vi.fn()}
         labels={en.schedules}
       />,
     )
@@ -163,5 +165,29 @@ describe('ScheduleCalendar', () => {
     const light = within(day('Monday')).getByLabelText(/Light/)
     const dark = within(day('Tuesday')).getByLabelText(/Dark/)
     expect(light.style.color).not.toBe(dark.style.color)
+  })
+})
+
+describe('ScheduleCalendar blocks', () => {
+  it('tell which subject was pressed', async () => {
+    const opened: string[] = []
+    const { default: userEvent } = await import('@testing-library/user-event')
+    render(
+      <ScheduleCalendar
+        subjects={[
+          subject({ id: 'timed', name: 'Timed' }),
+          subject({ id: 'loose', name: 'Loose', days: [2], startMinutes: null, endMinutes: null }),
+        ]}
+        language="en"
+        today={1}
+        name="Semester 1"
+        onOpenSubject={(item) => opened.push(item.id)}
+        labels={en.schedules}
+      />,
+    )
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: /Timed/ }))
+    await user.click(screen.getByRole('button', { name: 'Loose' }))
+    expect(opened).toEqual(['timed', 'loose'])
   })
 })

@@ -18,6 +18,8 @@ export type ScheduleCalendarProps = {
   today: Weekday
   // The name of the schedule, for screen readers.
   name: string
+  // A block was pressed: the screen shows that subject.
+  onOpenSubject: (subject: ScheduleSubject) => void
   labels: SchedulesLabels
 }
 
@@ -28,6 +30,7 @@ export function ScheduleCalendar({
   language,
   today,
   name,
+  onOpenSubject,
   labels,
 }: ScheduleCalendarProps) {
   const range = hourRange(subjects)
@@ -80,7 +83,13 @@ export function ScheduleCalendar({
                 className="flex min-w-0 flex-1 flex-col gap-1 border-s border-line p-1"
               >
                 {untimed.map((subject) => (
-                  <SubjectBlock key={subject.id} subject={subject} labels={labels} compact />
+                  <SubjectBlock
+                    key={subject.id}
+                    subject={subject}
+                    labels={labels}
+                    onOpen={onOpenSubject}
+                    compact
+                  />
                 ))}
               </div>
             ))}
@@ -123,6 +132,7 @@ export function ScheduleCalendar({
                       labels={labels}
                       language={language}
                       height={box.height - 2}
+                      onOpen={onOpenSubject}
                     />
                   </div>
                 )
@@ -140,6 +150,7 @@ function SubjectBlock({
   labels,
   language,
   height,
+  onOpen,
   compact = false,
 }: {
   subject: ScheduleSubject
@@ -147,6 +158,7 @@ function SubjectBlock({
   language?: string
   // The height of the block in pixels, which decides how much of it can be written.
   height?: number
+  onOpen: (subject: ScheduleSubject) => void
   compact?: boolean
 }) {
   const modality =
@@ -166,12 +178,14 @@ function SubjectBlock({
       ? { name: 2, time: time !== '', place: where !== '' }
       : blockLines(height, time !== '', where !== '')
   return (
-    <div
+    <button
+      type="button"
+      onClick={() => onOpen(subject)}
       aria-label={[subject.name, time, where].filter((part) => part !== '').join(', ')}
       style={{ backgroundColor: subject.color, color: readableTextColor(subject.color) }}
-      className={`flex h-full flex-col overflow-hidden rounded-lg px-2 ${
+      className={`flex h-full w-full flex-col overflow-hidden rounded-lg px-2 ${
         compact ? 'py-1' : 'py-1.5'
-      } text-start shadow-sm`}
+      } cursor-pointer text-start shadow-sm transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`}
     >
       <span
         dir="auto"
@@ -193,6 +207,6 @@ function SubjectBlock({
           {where}
         </span>
       ) : null}
-    </div>
+    </button>
   )
 }
