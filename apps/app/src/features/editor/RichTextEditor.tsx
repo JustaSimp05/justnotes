@@ -1,8 +1,5 @@
-import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { Markdown } from '@tiptap/markdown'
 import { EditorContent, useEditor } from '@tiptap/react'
-import { TableKit } from '@tiptap/extension-table'
-import StarterKit from '@tiptap/starter-kit'
 import 'katex/dist/katex.min.css'
 import { useEffect, useId, useRef, useState } from 'react'
 import { addRecentColor } from '../colors/recentColors'
@@ -10,13 +7,11 @@ import { ImageError } from '../images/prepare'
 import { addImageFromFile } from '../images/operations'
 import { useSetting } from '../settings/useSettings'
 import { parseContent, serializeContent } from './content'
+import { createContentExtensions } from './contentExtensions'
 import { createEchoTracker } from './echoTracker'
 import { EditorToolbar } from './EditorToolbar'
-import { BlockMathWithDollars } from './blockMathExtension'
 import { insertImage } from './imageActions'
-import { NoteImageNode } from './imageExtension'
 import { ImagePaste } from './imagePasteExtension'
-import { InlineMathWithDollars } from './inlineMathExtension'
 import { LinkDialog } from './LinkDialog'
 import { applyLink, readLink, removeLink } from './linkActions'
 import type { LinkEdit } from './linkActions'
@@ -30,7 +25,6 @@ import { MathPaste } from './mathPasteExtension'
 import { PlainEmphasis } from './plainEmphasis'
 import { insertTable } from './tableActions'
 import { applyBorders, currentBorders } from './tableBorders'
-import { NoteTable, NoteTableCell, NoteTableHeader } from './tableExtension'
 import { currentCellColor } from './cellStyle'
 import { setCellValue } from './tableActions'
 import { TableCellColorDialog } from './TableCellColorDialog'
@@ -104,36 +98,24 @@ export function RichTextEditor({
 
   const editor = useEditor({
     extensions: [
-      // A click or a tap on a link opens it (see handleDOMEvents below). It is edited by putting
-      // the cursor in it with the keyboard or by selecting it, and then using the link button.
-      StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false } }),
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      TableKit.configure({ table: false, tableCell: false, tableHeader: false }),
-      // The edge of a column can be dragged with the mouse. On a phone the menu gives the widths.
-      NoteTable.configure({ resizable: true, cellMinWidth: 56 }),
-      NoteTableCell,
-      NoteTableHeader,
-      InlineMathWithDollars.configure({
-        onClick: (node, pos) =>
+      ...createContentExtensions({
+        imageLabels: toolbarLabels.image,
+        resizableTables: true,
+        onInlineMathClick: (node, pos) =>
           setMathEdit({ kind: 'inline', pos, latex: String(node.attrs.latex ?? '') }),
+        onBlockMathClick: (node, pos) =>
+          setMathEdit({ kind: 'block', pos, latex: String(node.attrs.latex ?? '') }),
       }),
       // Reads markdown when it is pasted. A line break in the text is a line break in the note.
       Markdown.configure({ markedOptions: { breaks: true } }),
       MathPaste,
       // Keeps "5 * 3 * 2" as typed instead of making " 3 " italic.
       PlainEmphasis,
-      NoteImageNode.configure({ labels: toolbarLabels.image }),
       // Without a note there is nowhere to keep the pictures, so they are left to the browser.
       ...(noteId === undefined
         ? []
         : [ImagePaste.configure({ onFiles: (files) => pictureTarget.add(files) })]),
       LinkShortcut.configure({ onOpen: (current) => setLinkEdit(readLink(current)) }),
-      BlockMathWithDollars.configure({
-        katexOptions: { displayMode: true },
-        onClick: (node, pos) =>
-          setMathEdit({ kind: 'block', pos, latex: String(node.attrs.latex ?? '') }),
-      }),
     ],
     content: initialDocument,
     editorProps: {

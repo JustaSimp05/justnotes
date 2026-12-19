@@ -196,6 +196,12 @@ export const ja: NotesScreenLabels = {
     done: 'ノートを書き出しました',
     failed: 'ノートを書き出せませんでした。',
   },
+  exportPdf: {
+    button: 'PDF に書き出す',
+    hint: '印刷ウィンドウが開きます。「PDF として保存」を選んでください',
+    working: '準備中…',
+    failed: 'ノートの PDF を準備できませんでした。',
+  },
   deleteTitle: 'このノートを削除しますか？',
   deleteMessage: 'ノートはごみ箱に移動します。そこから元に戻せます。',
   confirmDelete: '削除',
