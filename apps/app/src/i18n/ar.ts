@@ -231,6 +231,12 @@ export const ar: NotesScreenLabels = {
     working: 'جارٍ التحضير…',
     failed: 'تعذّر تحضير ملف PDF للملاحظة.',
   },
+  tabs: {
+    list: 'الملاحظات المفتوحة',
+    untitled: 'بلا عنوان',
+    close: (title) => `إغلاق علامة التبويب «${title}»`,
+    closeKey: 'Del',
+  },
   deleteTitle: 'حذف هذه الملاحظة؟',
   deleteMessage: 'ستنتقل الملاحظة إلى سلة المحذوفات ويمكنك استعادتها منها.',
   confirmDelete: 'حذف',

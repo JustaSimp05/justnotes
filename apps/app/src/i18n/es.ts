@@ -208,6 +208,12 @@ export const es: NotesScreenLabels = {
     working: 'Preparando…',
     failed: 'No se pudo preparar el PDF de la nota.',
   },
+  tabs: {
+    list: 'Notas abiertas',
+    untitled: 'Sin título',
+    close: (title) => `Cerrar la pestaña «${title}»`,
+    closeKey: 'Supr',
+  },
   deleteTitle: '¿Borrar esta nota?',
   deleteMessage: 'La nota irá a la papelera, donde podrás restaurarla.',
   confirmDelete: 'Borrar',

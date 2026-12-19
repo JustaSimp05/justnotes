@@ -49,6 +49,12 @@ const labels: NotesScreenLabels = {
     working: 'Preparing…',
     failed: 'The PDF of the note could not be prepared.',
   },
+  tabs: {
+    list: 'Open notes',
+    untitled: 'Untitled',
+    close: (title) => `Close tab "${title}"`,
+    closeKey: 'Del',
+  },
   deleteTitle: 'Delete this note?',
   deleteMessage: 'The note will leave your list.',
   confirmDelete: 'Delete',

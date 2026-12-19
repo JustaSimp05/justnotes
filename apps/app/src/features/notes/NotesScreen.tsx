@@ -45,6 +45,10 @@ import { PinNoteButton } from '../pins/PinNoteButton'
 import { usePins } from '../pins/usePins'
 import type { ExportNoteLabels } from '../export/ExportNoteButton'
 import { ExportPdfButton } from '../export/ExportPdfButton'
+import { TabBar } from '../tabs/TabBar'
+import type { TabBarLabels } from '../tabs/TabBar'
+import { closeTab, emptyTabs, openTab, reconcileTabs, tabKey } from '../tabs/tabs'
+import type { TabsState } from '../tabs/tabs'
 import type { ExportPdfLabels } from '../export/ExportPdfButton'
 import type { Note } from './types'
 import { NoteEditor } from './NoteEditor'
@@ -110,6 +114,7 @@ export type NotesScreenLabels = {
   deleteNote: string
   exportMarkdown: ExportNoteLabels
   exportPdf: ExportPdfLabels
+  tabs: TabBarLabels
   deleteTitle: string
   deleteMessage: string
   confirmDelete: string
@@ -165,7 +170,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const folders = useFolders()
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  // The notes that are open as tabs, and the one shown.
+  const [tabsState, setTabsState] = useState<TabsState>(emptyTabs)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [folderDialog, setFolderDialog] = useState<FolderDialog | null>(null)
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null)
@@ -228,7 +234,18 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           ),
         )
     : undefined
+  // A tab whose note cannot be shown (in a locked folder, or deleted) is left out. The state keeps
+  // it, so it comes back when the folder is unlocked; the view is what the screen shows.
+  const shownIds = shownNotes ? new Set(shownNotes.map((note) => note.id)) : null
+  const tabsView = shownIds ? reconcileTabs(tabsState, (tab) => shownIds.has(tab.id)) : tabsState
+  const selectedId = tabsView.active?.id ?? null
   const selectedNote = shownNotes?.find((note) => note.id === selectedId)
+  const tabItems = tabsView.tabs.map((tab) => ({
+    key: tabKey(tab),
+    title: shownNotes?.find((note) => note.id === tab.id)?.title ?? '',
+  }))
+  const openNote = (id: string) => setTabsState(openTab(tabsView, { kind: 'note', id }))
+  const closeNoteTab = (id: string) => setTabsState(closeTab(tabsView, { kind: 'note', id }))
   // The pin marks and the pin entry show only where the pins order the list: in a folder, and
   // not in a search.
   const pinsApply = activeFolderId !== null && !searching
@@ -277,13 +294,13 @@ export function NotesScreen({ labels }: NotesScreenProps) {
 
   async function handleNewNote(closeSidebar: () => void) {
     const note = await addNote({ folderId: activeFolderId })
-    setSelectedId(note.id)
+    openNote(note.id)
     closeSidebar()
   }
 
   async function handleConfirmDeleteNote() {
     if (deletingNoteId !== null) await deleteNote(deletingNoteId)
-    if (deletingNoteId === selectedId) setSelectedId(null)
+    if (deletingNoteId !== null) closeNoteTab(deletingNoteId)
     setDeletingNoteId(null)
   }
 
@@ -310,6 +327,23 @@ export function NotesScreen({ labels }: NotesScreenProps) {
       menuLabel={labels.menu}
       banner={<UpdateBanner labels={labels.settings.versions} />}
       headerAction={<UpdateIconButton labels={labels.settings.versions} />}
+      tabs={
+        tabItems.length > 0 ? (
+          <TabBar
+            tabs={tabItems}
+            activeKey={tabsView.active ? tabKey(tabsView.active) : null}
+            labels={labels.tabs}
+            onSelect={(key) => {
+              const tab = tabsView.tabs.find((candidate) => tabKey(candidate) === key)
+              if (tab) setTabsState(openTab(tabsView, tab))
+            }}
+            onClose={(key) => {
+              const tab = tabsView.tabs.find((candidate) => tabKey(candidate) === key)
+              if (tab) setTabsState(closeTab(tabsView, tab))
+            }}
+          />
+        ) : undefined
+      }
       sidebar={({ closeSidebar, openSidebar }) => (
         <div className="flex min-h-full">
           <div className="flex w-16 shrink-0 border-e border-line">
@@ -419,7 +453,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                         : labels.emptyFolder,
                 }}
                 onSelect={(id) => {
-                  setSelectedId(id)
+                  openNote(id)
                   closeSidebar()
                 }}
                 onMoveToFolder={(noteId, folderId) => moveNoteToFolder(noteId, folderId)}

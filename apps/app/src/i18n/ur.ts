@@ -202,6 +202,12 @@ export const ur: NotesScreenLabels = {
     working: 'تیار ہو رہا ہے…',
     failed: 'نوٹ کی PDF تیار نہیں ہو سکی۔',
   },
+  tabs: {
+    list: 'کھلے ہوئے نوٹ',
+    untitled: 'بلا عنوان',
+    close: (title) => `ٹیب «${title}» بند کریں`,
+    closeKey: 'Del',
+  },
   deleteTitle: 'یہ نوٹ حذف کریں؟',
   deleteMessage: 'نوٹ ٹریش میں جائے گا، جہاں سے آپ اسے بحال کر سکتے ہیں۔',
   confirmDelete: 'حذف کریں',

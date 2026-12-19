@@ -202,6 +202,12 @@ export const hi: NotesScreenLabels = {
     working: 'तैयार हो रहा है…',
     failed: 'नोट का PDF तैयार नहीं हो सका।',
   },
+  tabs: {
+    list: 'खुले नोट',
+    untitled: 'बिना शीर्षक',
+    close: (title) => `टैब “${title}” बंद करें`,
+    closeKey: 'Del',
+  },
   deleteTitle: 'यह नोट हटाएँ?',
   deleteMessage: 'नोट ट्रैश में जाएगा, जहाँ से आप उसे बहाल कर सकते हैं।',
   confirmDelete: 'हटाएँ',
