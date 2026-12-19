@@ -2,7 +2,26 @@ import type { Editor } from '@tiptap/react'
 import { ContextMenu } from '../../components/ui/ContextMenu'
 import type { MenuItem } from '../../components/ui/ContextMenu'
 import type { ColorPickerLabels } from '../colors/ColorPicker'
-import { canEditTable, runTableEdit, TABLE_EDITS } from './tableActions'
+import {
+  canEditTable,
+  canMergeCells,
+  canSelectCells,
+  canSplitCell,
+  mergeSelectedCells,
+  runTableEdit,
+  selectColumn,
+  selectRow,
+  setCellValue,
+  splitSelectedCell,
+  TABLE_EDITS,
+} from './tableActions'
+import {
+  CELL_ALIGNS,
+  CELL_VERTICAL_ALIGNS,
+  currentCellAlign,
+  currentCellVerticalAlign,
+} from './cellStyle'
+import type { CellAlign, CellVerticalAlign } from './cellStyle'
 import type { BorderStyle } from './tableBorders'
 import type { TableEditId } from './tableActions'
 
@@ -33,6 +52,21 @@ export type TableLabels = {
   apply: string
   // The color picker of that window.
   picker: ColorPickerLabels
+  // What can be done to the cells that are selected.
+  cells: {
+    menu: string
+    selectRow: string
+    selectColumn: string
+    merge: string
+    split: string
+    color: string
+    // The window where the color behind the text is chosen.
+    colorTitle: string
+    noColor: string
+    align: string
+    alignments: Record<CellAlign, string>
+    verticalAlignments: Record<CellVerticalAlign, string>
+  }
 }
 
 export type TableMenuProps = {
@@ -46,6 +80,8 @@ export type TableMenuProps = {
   onInsert: () => void
   // The user chose to change the lines of the table: the editor opens its window.
   onBorders: () => void
+  // The user chose to change the color behind the text of the selected cells.
+  onCellColor: () => void
   // True when a finger or the mouse opened the menu: the text keeps the focus.
   keepFocus: boolean
   onClose: () => void
@@ -61,6 +97,7 @@ export function TableMenu({
   labels,
   onInsert,
   onBorders,
+  onCellColor,
   keepFocus,
   onClose,
 }: TableMenuProps) {
@@ -71,6 +108,57 @@ export function TableMenu({
       label: labels.borders,
       disabled: !editor.isActive('table'),
       onSelect: onBorders,
+    },
+    {
+      id: 'cells',
+      label: labels.cells.menu,
+      disabled: !canSelectCells(editor),
+      items: [
+        { id: 'selectRow', label: labels.cells.selectRow, onSelect: () => selectRow(editor) },
+        {
+          id: 'selectColumn',
+          label: labels.cells.selectColumn,
+          onSelect: () => selectColumn(editor),
+        },
+        {
+          id: 'merge',
+          label: labels.cells.merge,
+          disabled: !canMergeCells(editor),
+          separatorBefore: true,
+          onSelect: () => mergeSelectedCells(editor),
+        },
+        {
+          id: 'split',
+          label: labels.cells.split,
+          disabled: !canSplitCell(editor),
+          onSelect: () => splitSelectedCell(editor),
+        },
+        {
+          id: 'color',
+          label: labels.cells.color,
+          separatorBefore: true,
+          onSelect: onCellColor,
+        },
+        {
+          id: 'align',
+          label: labels.cells.align,
+          items: [
+            ...CELL_ALIGNS.map((align) => ({
+              id: align,
+              label: labels.cells.alignments[align],
+              checked: (currentCellAlign(editor) ?? 'left') === align,
+              onSelect: () => setCellValue(editor, 'align', align),
+            })),
+            ...CELL_VERTICAL_ALIGNS.map((vertical, index) => ({
+              id: vertical,
+              label: labels.cells.verticalAlignments[vertical],
+              checked: (currentCellVerticalAlign(editor) ?? 'top') === vertical,
+              separatorBefore: index === 0,
+              onSelect: () => setCellValue(editor, 'verticalAlign', vertical),
+            })),
+          ],
+        },
+      ],
     },
     ...TABLE_EDITS.map((edit, index) => ({
       id: edit.id,

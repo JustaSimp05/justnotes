@@ -30,7 +30,10 @@ import { MathPaste } from './mathPasteExtension'
 import { PlainEmphasis } from './plainEmphasis'
 import { insertTable } from './tableActions'
 import { applyBorders, currentBorders } from './tableBorders'
-import { NoteTable } from './tableExtension'
+import { NoteTable, NoteTableCell, NoteTableHeader } from './tableExtension'
+import { currentCellColor } from './cellStyle'
+import { setCellValue } from './tableActions'
+import { TableCellColorDialog } from './TableCellColorDialog'
 import { TableBordersDialog } from './TableBordersDialog'
 import { TableInsertDialog } from './TableInsertDialog'
 import type { MathEditDialogLabels } from './MathEditDialog'
@@ -80,6 +83,8 @@ export function RichTextEditor({
   const [tableDialog, setTableDialog] = useState(false)
   // The window where the lines of the table are chosen.
   const [bordersDialog, setBordersDialog] = useState(false)
+  // The window where the color behind the text of the selected cells is chosen.
+  const [cellColorDialog, setCellColorDialog] = useState(false)
   const [recentColors, setRecentColors] = useSetting('recentColors')
   // What went wrong when a picture could not be added. It goes away with the next try.
   const [imageError, setImageError] = useState<string | null>(null)
@@ -104,8 +109,10 @@ export function RichTextEditor({
       StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false } }),
       TaskList,
       TaskItem.configure({ nested: true }),
-      TableKit.configure({ table: false }),
+      TableKit.configure({ table: false, tableCell: false, tableHeader: false }),
       NoteTable.configure({ resizable: false }),
+      NoteTableCell,
+      NoteTableHeader,
       InlineMathWithDollars.configure({
         onClick: (node, pos) =>
           setMathEdit({ kind: 'inline', pos, latex: String(node.attrs.latex ?? '') }),
@@ -205,6 +212,11 @@ export function RichTextEditor({
     editor.commands.focus()
   }
 
+  function closeCellColorDialog() {
+    setCellColorDialog(false)
+    editor.commands.focus()
+  }
+
   function closeBordersDialog() {
     setBordersDialog(false)
     editor.commands.focus()
@@ -237,6 +249,7 @@ export function RichTextEditor({
           table={{
             onInsert: () => setTableDialog(true),
             onBorders: () => setBordersDialog(true),
+            onCellColor: () => setCellColorDialog(true),
           }}
           math={{
             labels: mathLabels.menu,
@@ -272,6 +285,19 @@ export function RichTextEditor({
             setBordersDialog(false)
           }}
           onClose={closeBordersDialog}
+        />
+      ) : null}
+      {cellColorDialog ? (
+        <TableCellColorDialog
+          labels={toolbarLabels.table}
+          color={currentCellColor(editor)}
+          recent={recentColors}
+          onColorChosen={(hex) => setRecentColors(addRecentColor(recentColors, hex))}
+          onApply={(color) => {
+            setCellValue(editor, 'backgroundColor', color)
+            setCellColorDialog(false)
+          }}
+          onClose={closeCellColorDialog}
         />
       ) : null}
       {linkEdit ? (

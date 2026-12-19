@@ -54,6 +54,8 @@ export type EditorToolbarTable = {
   onInsert: () => void
   // The user chose to change the lines of a table: the editor opens its window.
   onBorders: () => void
+  // The user chose to change the color of the selected cells: the editor opens its window.
+  onCellColor: () => void
 }
 
 export type EditorToolbarProps = {
@@ -399,6 +401,7 @@ export function EditorToolbar({
                 labels={labels.table}
                 onInsert={table.onInsert}
                 onBorders={table.onBorders}
+                onCellColor={table.onCellColor}
                 keepFocus={!(tableMenuAt?.byKeyboard ?? false)}
                 onClose={() => setTableMenuAt(null)}
               />
