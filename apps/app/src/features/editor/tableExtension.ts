@@ -61,7 +61,14 @@ function cellAttributes() {
     },
     align: {
       default: null,
-      parseHTML: (element: HTMLElement) => sanitizeCellAlign(element.getAttribute('data-align')),
+      // The alignment of a pasted table is kept (it is about how the text reads, not about the
+      // look of the page); the colors and lines of the page are not.
+      parseHTML: (element: HTMLElement) =>
+        sanitizeCellAlign(
+          element.getAttribute('data-align') ||
+            element.style.textAlign ||
+            element.getAttribute('align'),
+        ),
       renderHTML: (attributes: Record<string, unknown>) => {
         const align = sanitizeCellAlign(attributes.align)
         return align === null ? {} : { 'data-align': align, style: `text-align: ${align}` }

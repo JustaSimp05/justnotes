@@ -62,6 +62,8 @@ const MARKDOWN_SIGNS: RegExp[] = [
   /(?:^|[\s(])_[^\s_](?:[^_\n]*[^\s_])?_(?=$|[\s).,;:!?])/m, // _italic_
   /`[^`\n]+`/, // `code`
   /\[[^\]\n]+\]\(\S+?\)/, // [text](link)
+  // A table: a line with bars, then the row of dashes that tells the columns (| --- | :---: |).
+  /^ {0,3}[^\n]*\|[^\n]*\n {0,3}(?=[^\n]*\|)\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/m,
 ]
 
 export function looksLikeMarkdown(text: string): boolean {
