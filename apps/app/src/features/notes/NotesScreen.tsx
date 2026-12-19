@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
 import { AppLayout } from '../../components/AppLayout'
 import { Button } from '../../components/ui/Button'
@@ -47,7 +47,8 @@ import type { ExportNoteLabels } from '../export/ExportNoteButton'
 import { ExportPdfButton } from '../export/ExportPdfButton'
 import { TabBar } from '../tabs/TabBar'
 import type { TabBarLabels } from '../tabs/TabBar'
-import { closeTab, emptyTabs, openTab, reconcileTabs, tabKey } from '../tabs/tabs'
+import { closeTab, openTab, reconcileTabs, tabKey } from '../tabs/tabs'
+import { loadTabs, saveTabs } from '../tabs/tabsStorage'
 import type { TabsState } from '../tabs/tabs'
 import type { ExportPdfLabels } from '../export/ExportPdfButton'
 import type { Note } from './types'
@@ -171,7 +172,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
   // The notes that are open as tabs, and the one shown.
-  const [tabsState, setTabsState] = useState<TabsState>(emptyTabs)
+  // They come back as they were the last time the app was open.
+  const [tabsState, setTabsState] = useState<TabsState>(() => loadTabs(window.localStorage))
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [folderDialog, setFolderDialog] = useState<FolderDialog | null>(null)
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null)
@@ -239,6 +241,14 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const shownIds = shownNotes ? new Set(shownNotes.map((note) => note.id)) : null
   const tabsView = shownIds ? reconcileTabs(tabsState, (tab) => shownIds.has(tab.id)) : tabsState
   const selectedId = tabsView.active?.id ?? null
+  // What is shown is what is remembered, so a note that is gone does not stay in the memory.
+  const rememberedTabs = useRef('')
+  useEffect(() => {
+    const text = JSON.stringify(tabsView)
+    if (text === rememberedTabs.current) return
+    rememberedTabs.current = text
+    saveTabs(window.localStorage, tabsView)
+  })
   const selectedNote = shownNotes?.find((note) => note.id === selectedId)
   const tabItems = tabsView.tabs.map((tab) => ({
     key: tabKey(tab),

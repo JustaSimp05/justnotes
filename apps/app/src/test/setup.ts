@@ -46,4 +46,6 @@ vi.stubEnv('VITE_SUPABASE_ANON_KEY', '')
 
 afterEach(() => {
   cleanup()
+  // The tabs of one test must not open in the next one.
+  window.localStorage.removeItem('justnotes.tabs')
 })
