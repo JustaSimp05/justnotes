@@ -196,6 +196,12 @@ export const ur: NotesScreenLabels = {
     done: 'نوٹ برآمد ہو گیا',
     failed: 'نوٹ برآمد نہیں ہو سکا۔',
   },
+  exportPdf: {
+    button: 'PDF میں برآمد کریں',
+    hint: 'پرنٹ ونڈو کھلے گی: «PDF کے طور پر محفوظ کریں» منتخب کریں',
+    working: 'تیار ہو رہا ہے…',
+    failed: 'نوٹ کی PDF تیار نہیں ہو سکی۔',
+  },
   deleteTitle: 'یہ نوٹ حذف کریں؟',
   deleteMessage: 'نوٹ ٹریش میں جائے گا، جہاں سے آپ اسے بحال کر سکتے ہیں۔',
   confirmDelete: 'حذف کریں',

@@ -196,6 +196,12 @@ export const hi: NotesScreenLabels = {
     done: 'नोट निर्यात हो गया',
     failed: 'नोट निर्यात नहीं हो सका।',
   },
+  exportPdf: {
+    button: 'PDF में निर्यात करें',
+    hint: 'प्रिंट विंडो खुलेगी: “PDF के रूप में सहेजें” चुनें',
+    working: 'तैयार हो रहा है…',
+    failed: 'नोट का PDF तैयार नहीं हो सका।',
+  },
   deleteTitle: 'यह नोट हटाएँ?',
   deleteMessage: 'नोट ट्रैश में जाएगा, जहाँ से आप उसे बहाल कर सकते हैं।',
   confirmDelete: 'हटाएँ',

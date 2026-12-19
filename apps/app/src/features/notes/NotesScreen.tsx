@@ -44,6 +44,8 @@ import { pinnedFirst } from '../pins/pin'
 import { PinNoteButton } from '../pins/PinNoteButton'
 import { usePins } from '../pins/usePins'
 import type { ExportNoteLabels } from '../export/ExportNoteButton'
+import { ExportPdfButton } from '../export/ExportPdfButton'
+import type { ExportPdfLabels } from '../export/ExportPdfButton'
 import type { Note } from './types'
 import { NoteEditor } from './NoteEditor'
 import { NoteSidebarList } from './NoteSidebarList'
@@ -107,6 +109,7 @@ export type NotesScreenLabels = {
   editorMath: MathLabels
   deleteNote: string
   exportMarkdown: ExportNoteLabels
+  exportPdf: ExportPdfLabels
   deleteTitle: string
   deleteMessage: string
   confirmDelete: string
@@ -445,6 +448,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 <PinNoteButton noteId={selectedNote.id} labels={labels.noteList} />
               ) : null}
               <ExportNoteButton noteId={selectedNote.id} labels={labels.exportMarkdown} />
+              <ExportPdfButton noteId={selectedNote.id} labels={labels.exportPdf} />
             </>
           }
           conflictNotice={

@@ -202,6 +202,12 @@ export const es: NotesScreenLabels = {
     done: 'Nota exportada',
     failed: 'No se pudo exportar la nota.',
   },
+  exportPdf: {
+    button: 'Exportar a PDF',
+    hint: 'Se abre la ventana de impresión: elige «Guardar como PDF»',
+    working: 'Preparando…',
+    failed: 'No se pudo preparar el PDF de la nota.',
+  },
   deleteTitle: '¿Borrar esta nota?',
   deleteMessage: 'La nota irá a la papelera, donde podrás restaurarla.',
   confirmDelete: 'Borrar',

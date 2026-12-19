@@ -225,6 +225,12 @@ export const ar: NotesScreenLabels = {
     done: 'تم تصدير الملاحظة',
     failed: 'تعذّر تصدير الملاحظة.',
   },
+  exportPdf: {
+    button: 'تصدير إلى PDF',
+    hint: 'ستفتح نافذة الطباعة: اختر «حفظ بصيغة PDF»',
+    working: 'جارٍ التحضير…',
+    failed: 'تعذّر تحضير ملف PDF للملاحظة.',
+  },
   deleteTitle: 'حذف هذه الملاحظة؟',
   deleteMessage: 'ستنتقل الملاحظة إلى سلة المحذوفات ويمكنك استعادتها منها.',
   confirmDelete: 'حذف',
