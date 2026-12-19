@@ -55,6 +55,13 @@ export const toolbarLabels: EditorToolbarLabels = {
     defaultColor: 'Theme color',
     apply: 'Apply',
     picker: colorPickerLabels,
+    columnWidth: {
+      menu: 'Column width',
+      auto: 'Automatic',
+      narrow: 'Narrow',
+      normal: 'Normal',
+      wide: 'Wide',
+    },
     cells: {
       menu: 'Cells',
       selectRow: 'Select row',

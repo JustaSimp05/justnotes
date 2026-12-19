@@ -517,6 +517,25 @@
    * The lines of a table are chosen per table (see tableExtension.ts): which ones are drawn
    * (data-borders), their thickness and their color. Without a color they use the theme line.
    */
+  /* Wide tables scroll inside the note instead of making the page wider. */
+  .rich-text .tableWrapper {
+    @apply my-3 overflow-x-auto;
+  }
+
+  .rich-text .tableWrapper > table {
+    @apply my-0;
+  }
+
+  /* The line that shows where an edge can be dragged to change a column width. */
+  .rich-text .column-resize-handle {
+    @apply pointer-events-none absolute inset-y-0 z-10 w-1 bg-accent;
+    inset-inline-end: -2px;
+  }
+
+  .rich-text.resize-cursor {
+    cursor: col-resize;
+  }
+
   .rich-text table {
     --tbl-width: var(--table-border-width, 1px);
     --tbl-color: var(--table-border-color, var(--line));

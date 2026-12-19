@@ -95,6 +95,13 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     defaultColor: '主题颜色',
     apply: '应用',
     picker: colorPicker,
+    columnWidth: {
+      menu: '列宽',
+      auto: '自动',
+      narrow: '窄',
+      normal: '正常',
+      wide: '宽',
+    },
     cells: {
       menu: '单元格',
       selectRow: '选择行',

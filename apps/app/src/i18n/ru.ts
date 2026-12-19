@@ -115,6 +115,13 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     defaultColor: 'Цвет темы',
     apply: 'Применить',
     picker: colorPicker,
+    columnWidth: {
+      menu: 'Ширина столбца',
+      auto: 'Авто',
+      narrow: 'Узкий',
+      normal: 'Обычный',
+      wide: 'Широкий',
+    },
     cells: {
       menu: 'Ячейки',
       selectRow: 'Выбрать строку',

@@ -96,6 +96,13 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     defaultColor: 'تھیم کا رنگ',
     apply: 'لاگو کریں',
     picker: colorPicker,
+    columnWidth: {
+      menu: 'کالم کی چوڑائی',
+      auto: 'خودکار',
+      narrow: 'تنگ',
+      normal: 'عام',
+      wide: 'چوڑا',
+    },
     cells: {
       menu: 'خانے',
       selectRow: 'قطار منتخب کریں',

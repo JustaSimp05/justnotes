@@ -96,6 +96,13 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     defaultColor: 'テーマの色',
     apply: '適用',
     picker: colorPicker,
+    columnWidth: {
+      menu: '列の幅',
+      auto: '自動',
+      narrow: '狭い',
+      normal: '標準',
+      wide: '広い',
+    },
     cells: {
       menu: 'セル',
       selectRow: '行を選択',

@@ -125,6 +125,13 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     defaultColor: 'لون السمة',
     apply: 'تطبيق',
     picker: colorPicker,
+    columnWidth: {
+      menu: 'عرض العمود',
+      auto: 'تلقائي',
+      narrow: 'ضيق',
+      normal: 'عادي',
+      wide: 'عريض',
+    },
     cells: {
       menu: 'الخلايا',
       selectRow: 'تحديد الصف',

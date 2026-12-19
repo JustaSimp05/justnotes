@@ -102,6 +102,13 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     defaultColor: 'Color del tema',
     apply: 'Aplicar',
     picker: colorPicker,
+    columnWidth: {
+      menu: 'Ancho de columna',
+      auto: 'Automático',
+      narrow: 'Estrecha',
+      normal: 'Normal',
+      wide: 'Ancha',
+    },
     cells: {
       menu: 'Celdas',
       selectRow: 'Seleccionar fila',

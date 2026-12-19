@@ -7,14 +7,17 @@ import {
   canMergeCells,
   canSelectCells,
   canSplitCell,
+  COLUMN_WIDTHS,
   mergeSelectedCells,
   runTableEdit,
   selectColumn,
   selectRow,
   setCellValue,
+  setColumnWidth,
   splitSelectedCell,
   TABLE_EDITS,
 } from './tableActions'
+import type { ColumnWidthChoice } from './tableActions'
 import {
   CELL_ALIGNS,
   CELL_VERTICAL_ALIGNS,
@@ -52,6 +55,14 @@ export type TableLabels = {
   apply: string
   // The color picker of that window.
   picker: ColorPickerLabels
+  // The width of a column: the entry of the menu and what it offers.
+  columnWidth: {
+    menu: string
+    auto: string
+    narrow: string
+    normal: string
+    wide: string
+  }
   // What can be done to the cells that are selected.
   cells: {
     menu: string
@@ -158,6 +169,23 @@ export function TableMenu({
             })),
           ],
         },
+      ],
+    },
+    {
+      id: 'columnWidth',
+      label: labels.columnWidth.menu,
+      disabled: !canSelectCells(editor),
+      items: [
+        {
+          id: 'auto',
+          label: labels.columnWidth.auto,
+          onSelect: () => setColumnWidth(editor, null),
+        },
+        ...(Object.keys(COLUMN_WIDTHS) as ColumnWidthChoice[]).map((choice) => ({
+          id: choice,
+          label: labels.columnWidth[choice],
+          onSelect: () => setColumnWidth(editor, COLUMN_WIDTHS[choice]),
+        })),
       ],
     },
     ...TABLE_EDITS.map((edit, index) => ({

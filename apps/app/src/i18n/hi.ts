@@ -96,6 +96,13 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     defaultColor: 'थीम का रंग',
     apply: 'लागू करें',
     picker: colorPicker,
+    columnWidth: {
+      menu: 'कॉलम की चौड़ाई',
+      auto: 'स्वचालित',
+      narrow: 'संकरा',
+      normal: 'सामान्य',
+      wide: 'चौड़ा',
+    },
     cells: {
       menu: 'सेल',
       selectRow: 'पंक्ति चुनें',

@@ -110,7 +110,8 @@ export function RichTextEditor({
       TaskList,
       TaskItem.configure({ nested: true }),
       TableKit.configure({ table: false, tableCell: false, tableHeader: false }),
-      NoteTable.configure({ resizable: false }),
+      // The edge of a column can be dragged with the mouse. On a phone the menu gives the widths.
+      NoteTable.configure({ resizable: true, cellMinWidth: 56 }),
       NoteTableCell,
       NoteTableHeader,
       InlineMathWithDollars.configure({

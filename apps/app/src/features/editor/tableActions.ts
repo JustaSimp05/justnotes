@@ -1,4 +1,4 @@
-import { CellSelection, selectionCell } from '@tiptap/pm/tables'
+import { CellSelection, selectionCell, TableMap } from '@tiptap/pm/tables'
 import type { ChainedCommands, Editor } from '@tiptap/react'
 
 // The biggest table the dialog makes. A bigger one is hard to use on a phone, and rows and
@@ -118,4 +118,51 @@ export function setCellValue(
   value: string | null,
 ): boolean {
   return editor.chain().focus().setCellAttribute(name, value).run()
+}
+
+// The widths a column can be given from the menu, in pixels. A column can also be given any width
+// by dragging its edge with the mouse.
+export const COLUMN_WIDTHS = { narrow: 80, normal: 150, wide: 260 } as const
+export type ColumnWidthChoice = keyof typeof COLUMN_WIDTHS
+
+// Gives a width, in pixels, to the column of the cursor (or to the columns of the selected
+// cells). null goes back to the automatic width, which shares the room equally. Gives false when
+// the cursor is not in a table.
+export function setColumnWidth(editor: Editor, width: number | null): boolean {
+  const cell = cellUnderCursor(editor)
+  if (cell === null) return false
+  const { state } = editor
+  const table = cell.node(-1)
+  const start = cell.start(-1)
+  const map = TableMap.get(table)
+  const selection = state.selection
+  const rect =
+    selection instanceof CellSelection
+      ? map.rectBetween(selection.$anchorCell.pos - start, selection.$headCell.pos - start)
+      : map.findCell(cell.pos - start)
+  const tr = state.tr
+  const done = new Set<number>()
+  for (let row = 0; row < map.height; row += 1) {
+    for (let column = rect.left; column < rect.right; column += 1) {
+      const position = map.map[row * map.width + column]
+      if (position === undefined || done.has(position)) continue
+      done.add(position)
+      const node = table.nodeAt(position)
+      if (!node) continue
+      const colspan = Number(node.attrs.colspan ?? 1)
+      const widths: number[] = Array.isArray(node.attrs.colwidth)
+        ? [...(node.attrs.colwidth as number[])]
+        : new Array<number>(colspan).fill(0)
+      // A cell that spans columns has one width for each of them.
+      widths[column - map.colCount(position)] = width ?? 0
+      tr.setNodeMarkup(start + position, null, {
+        ...node.attrs,
+        colwidth: widths.some((value) => value > 0) ? widths : null,
+      })
+    }
+  }
+  if (!tr.docChanged) return false
+  editor.view.dispatch(tr)
+  editor.view.focus()
+  return true
 }
