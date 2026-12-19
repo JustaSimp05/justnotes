@@ -4,7 +4,15 @@ import { dropPurgedNote, keepAsNewNote } from './purged'
 import { clearSent, listPending } from './pending'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
-import { toFolderRow, toImageRow, toNoteRow, toPinRow, toTagRow } from './rows'
+import {
+  toFolderRow,
+  toImageRow,
+  toNoteRow,
+  toPinRow,
+  toScheduleRow,
+  toScheduleSubjectRow,
+  toTagRow,
+} from './rows'
 import type { DeviceInfo } from './rows'
 import { FILES_TO_REMOVE_KEY, IMAGES_CURSOR_KEY } from './link'
 import type { PendingChange, PurgeEntry } from './types'
@@ -223,6 +231,86 @@ async function sendPins(
   }
 }
 
+// Sends a schedule, like a tag: the server keeps the most recent change, so there is nothing to
+// fight about. A schedule that is not on this device any more has nothing to say.
+async function sendSchedule(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  change: PendingChange,
+): Promise<boolean> {
+  const schedule = await db.schedules.get(change.id)
+  if (!schedule) {
+    await clearSent([change])
+    return false
+  }
+  const saved = await remote.pushSchedule(toScheduleRow(schedule, device))
+  await db.transaction('rw', db.schedules, db.serverRevisions, db.pending, async () => {
+    await db.serverRevisions.put({
+      kind: 'schedule',
+      id: change.id,
+      revision: saved.meta.revision,
+    })
+    const current = await db.pending.get(['schedule', change.id])
+    // Written straight to the table: what the server decided is not a change to send back.
+    if (current?.version === change.version && saved.schedule.updatedAt > schedule.updatedAt) {
+      await db.schedules.put(saved.schedule)
+    }
+    await clearSent([change])
+  })
+  return true
+}
+
+async function sendSubject(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  change: PendingChange,
+): Promise<boolean> {
+  const subject = await db.scheduleSubjects.get(change.id)
+  if (!subject) {
+    await clearSent([change])
+    return false
+  }
+  const saved = await remote.pushScheduleSubject(toScheduleSubjectRow(subject, device))
+  await db.transaction('rw', db.scheduleSubjects, db.serverRevisions, db.pending, async () => {
+    await db.serverRevisions.put({
+      kind: 'scheduleSubject',
+      id: change.id,
+      revision: saved.meta.revision,
+    })
+    const current = await db.pending.get(['scheduleSubject', change.id])
+    if (current?.version === change.version && saved.subject.updatedAt > subject.updatedAt) {
+      await db.scheduleSubjects.put(saved.subject)
+    }
+    await clearSent([change])
+  })
+  return true
+}
+
+// The schedules go first and then their subjects. A server that was not updated yet (it has no
+// schedules) refuses them: that is not an error of the round, they wait on the list until the
+// server is updated, and nothing is lost meanwhile.
+async function sendSchedules(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  changes: PendingChange[],
+  summary: PushSummary,
+): Promise<void> {
+  const kinds = [
+    ['schedule', sendSchedule],
+    ['scheduleSubject', sendSubject],
+  ] as const
+  for (const [kind, send] of kinds) {
+    for (const change of changes.filter((candidate) => candidate.kind === kind)) {
+      try {
+        if (await send(remote, device, change)) summary.saved += 1
+      } catch (error) {
+        if (error instanceof RemoteError && error.kind === 'server') return
+        throw error
+      }
+    }
+  }
+}
+
 // Sends one note or folder. A conflict is counted and the thing is held back.
 async function pushNoteOrFolder(
   remote: RemoteStore,
@@ -277,6 +365,7 @@ export async function pushPending(remote: RemoteStore, device: DeviceInfo): Prom
       await pushNoteOrFolder(remote, device, change, summary)
     }
     await sendPins(remote, device, toSend, summary)
+    await sendSchedules(remote, device, toSend, summary)
     for (const change of toSend.filter((candidate) => candidate.kind === 'image')) {
       if (await sendImage(remote, device, change)) summary.saved += 1
     }

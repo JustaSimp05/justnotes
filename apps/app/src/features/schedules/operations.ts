@@ -1,4 +1,5 @@
 import { db } from '../notes/db'
+import { recordChange } from '../sync/pending'
 import { cleanScheduleName, createSchedule, markScheduleDeleted, renameSchedule } from './schedule'
 import {
   changeSubject,
@@ -26,7 +27,11 @@ export type SubjectResult =
 export async function addSchedule(name: string, now: number = Date.now()): Promise<ScheduleResult> {
   if (cleanScheduleName(name) === '') return { ok: false, reason: 'empty-name' }
   const schedule = createSchedule(name, now)
-  await saveSchedule(schedule)
+  // Saved together with its entry on the list of changes to send, so one never goes without the other.
+  await db.transaction('rw', db.schedules, db.pending, async () => {
+    await saveSchedule(schedule)
+    await recordChange('schedule', schedule.id, now)
+  })
   return { ok: true, schedule }
 }
 
@@ -36,22 +41,27 @@ export async function updateScheduleName(
   now: number = Date.now(),
 ): Promise<ScheduleResult> {
   if (cleanScheduleName(name) === '') return { ok: false, reason: 'empty-name' }
-  const schedule = await getSchedule(id)
-  if (!schedule || schedule.deletedAt !== null) return { ok: false, reason: 'not-found' }
-  const renamed = renameSchedule(schedule, name, now)
-  await saveSchedule(renamed)
-  return { ok: true, schedule: renamed }
+  return db.transaction('rw', db.schedules, db.pending, async (): Promise<ScheduleResult> => {
+    const schedule = await getSchedule(id)
+    if (!schedule || schedule.deletedAt !== null) return { ok: false, reason: 'not-found' }
+    const renamed = renameSchedule(schedule, name, now)
+    await saveSchedule(renamed)
+    await recordChange('schedule', id, now)
+    return { ok: true, schedule: renamed }
+  })
 }
 
 // Deletes a schedule together with its subjects, in one step.
 export async function deleteSchedule(id: string, now: number = Date.now()): Promise<boolean> {
-  return db.transaction('rw', db.schedules, db.scheduleSubjects, async () => {
+  return db.transaction('rw', db.schedules, db.scheduleSubjects, db.pending, async () => {
     const schedule = await getSchedule(id)
     if (!schedule || schedule.deletedAt !== null) return false
     for (const subject of await listSubjects(id)) {
       await saveSubject(markSubjectDeleted(subject, now))
+      await recordChange('scheduleSubject', subject.id, now)
     }
     await saveSchedule(markScheduleDeleted(schedule, now))
+    await recordChange('schedule', id, now)
     return true
   })
 }
@@ -61,7 +71,7 @@ export async function addSubject(
   input: ScheduleSubjectInput,
   now: number = Date.now(),
 ): Promise<SubjectResult> {
-  return db.transaction('rw', db.schedules, db.scheduleSubjects, async () => {
+  return db.transaction('rw', db.schedules, db.scheduleSubjects, db.pending, async () => {
     const schedule = await getSchedule(scheduleId)
     if (!schedule || schedule.deletedAt !== null) return { ok: false, reason: 'not-found' }
     const checked = validateSubject(input)
@@ -73,6 +83,7 @@ export async function addSubject(
     const color = input.color ?? nextSubjectColor(others.map((subject) => subject.color))
     const subject = createSubject(scheduleId, checked.value, color, now)
     await saveSubject(subject)
+    await recordChange('scheduleSubject', subject.id, now)
     return { ok: true, subject }
   })
 }
@@ -82,7 +93,7 @@ export async function updateSubject(
   input: ScheduleSubjectInput,
   now: number = Date.now(),
 ): Promise<SubjectResult> {
-  return db.transaction('rw', db.scheduleSubjects, async () => {
+  return db.transaction('rw', db.scheduleSubjects, db.pending, async () => {
     const subject = await getSubject(id)
     if (!subject || subject.deletedAt !== null) return { ok: false, reason: 'not-found' }
     const checked = validateSubject(input)
@@ -93,15 +104,17 @@ export async function updateSubject(
     if (clashes.length > 0) return { ok: false, reason: 'clash', clashes }
     const changed = changeSubject(subject, checked.value, input.color, now)
     await saveSubject(changed)
+    await recordChange('scheduleSubject', id, now)
     return { ok: true, subject: changed }
   })
 }
 
 export async function deleteSubject(id: string, now: number = Date.now()): Promise<boolean> {
-  return db.transaction('rw', db.scheduleSubjects, async () => {
+  return db.transaction('rw', db.scheduleSubjects, db.pending, async () => {
     const subject = await getSubject(id)
     if (!subject || subject.deletedAt !== null) return false
     await saveSubject(markSubjectDeleted(subject, now))
+    await recordChange('scheduleSubject', id, now)
     return true
   })
 }

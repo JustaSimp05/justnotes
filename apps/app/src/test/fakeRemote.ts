@@ -5,6 +5,8 @@ import {
   parseImageRow,
   parseNoteRow,
   parsePinRow,
+  parseScheduleRow,
+  parseScheduleSubjectRow,
   parseTagRow,
 } from '../features/sync/rows'
 import type {
@@ -13,6 +15,8 @@ import type {
   RemoteNote,
   RemotePin,
   RemotePurge,
+  RemoteSchedule,
+  RemoteScheduleSubject,
   RemoteTag,
 } from '../features/sync/rows'
 import type {
@@ -20,6 +24,8 @@ import type {
   ImageUpload,
   NoteUpload,
   PinUpload,
+  ScheduleSubjectUpload,
+  ScheduleUpload,
   TagUpload,
 } from '../features/sync/rows'
 
@@ -34,6 +40,8 @@ export function createFakeRemote() {
   const images = new Map<string, Stored<ImageUpload>>()
   const tags = new Map<string, Stored<TagUpload>>()
   const pins = new Map<string, Stored<PinUpload>>()
+  const schedules = new Map<string, Stored<ScheduleUpload>>()
+  const scheduleSubjects = new Map<string, Stored<ScheduleSubjectUpload>>()
   // The files of the pictures, by picture id.
   const files = new Map<string, Blob>()
   // The notes deleted for good, and the files of their pictures that are still to be removed.
@@ -53,6 +61,8 @@ export function createFakeRemote() {
     withoutTags: false,
     // Acts like a server that was not updated for pins yet: they are refused.
     withoutPins: false,
+    // Acts like a server that was not updated for schedules yet: they are refused.
+    withoutSchedules: false,
   }
 
   function check(): void {
@@ -198,6 +208,72 @@ export function createFakeRemote() {
       if (remote === null) throw new RemoteError('server', 'bad row')
       return remote
     },
+    // Follow sync_push_schedule and sync_push_schedule_subject, like the tags.
+    async pushSchedule(row): Promise<RemoteSchedule> {
+      check()
+      const call = state.calls
+      if (state.withoutSchedules) throw new RemoteError('server', 'function not found')
+      const found = schedules.get(row.id)
+      let stored = found
+      if (!found) {
+        stored = { ...row, user_id: 'user-1', revision: 1, change_seq: ++seq }
+        schedules.set(row.id, stored)
+      } else if (row.updated_at > found.updated_at) {
+        stored = {
+          ...found,
+          name: row.name,
+          updated_at: row.updated_at,
+          deleted_at: row.deleted_at,
+          device_id: row.device_id,
+          device_name: row.device_name,
+          revision: found.revision + 1,
+          change_seq: ++seq,
+        }
+        schedules.set(row.id, stored)
+      }
+      if (state.loseAnswerOnCall === call) throw new RemoteError('offline', 'answer lost')
+      const remote = parseScheduleRow(stored)
+      if (remote === null) throw new RemoteError('server', 'bad row')
+      return remote
+    },
+    async pushScheduleSubject(row): Promise<RemoteScheduleSubject> {
+      check()
+      const call = state.calls
+      if (state.withoutSchedules) throw new RemoteError('server', 'function not found')
+      const found = scheduleSubjects.get(row.id)
+      let stored = found
+      if (!found) {
+        stored = { ...row, user_id: 'user-1', revision: 1, change_seq: ++seq }
+        scheduleSubjects.set(row.id, stored)
+      } else if (row.updated_at > found.updated_at) {
+        stored = {
+          ...row,
+          user_id: found.user_id,
+          created_at: found.created_at,
+          revision: found.revision + 1,
+          change_seq: ++seq,
+        }
+        scheduleSubjects.set(row.id, stored)
+      }
+      if (state.loseAnswerOnCall === call) throw new RemoteError('offline', 'answer lost')
+      const remote = parseScheduleSubjectRow(stored)
+      if (remote === null) throw new RemoteError('server', 'bad row')
+      return remote
+    },
+    async pullSchedules(afterSeq, limit): Promise<RemoteSchedule[]> {
+      if (state.withoutSchedules) {
+        check()
+        throw new RemoteError('server', 'relation does not exist')
+      }
+      return changesAfter(schedules, afterSeq, limit, parseScheduleRow)
+    },
+    async pullScheduleSubjects(afterSeq, limit): Promise<RemoteScheduleSubject[]> {
+      if (state.withoutSchedules) {
+        check()
+        throw new RemoteError('server', 'relation does not exist')
+      }
+      return changesAfter(scheduleSubjects, afterSeq, limit, parseScheduleSubjectRow)
+    },
     async pullPins(afterSeq, limit): Promise<RemotePin[]> {
       if (state.withoutPins) {
         check()
@@ -314,6 +390,8 @@ export function createFakeRemote() {
     images,
     tags,
     pins,
+    schedules,
+    scheduleSubjects,
     files,
     purgedNotes,
     purgedFiles,
@@ -332,6 +410,25 @@ export function createFakeRemote() {
       const found = images.get(row.id)
       files.set(row.id, file)
       images.set(row.id, {
+        ...row,
+        user_id: 'user-1',
+        revision: (found?.revision ?? 0) + 1,
+        change_seq: ++seq,
+      })
+    },
+    // Another device sends a schedule or a subject.
+    writeSchedule(row: ScheduleUpload) {
+      const found = schedules.get(row.id)
+      schedules.set(row.id, {
+        ...row,
+        user_id: 'user-1',
+        revision: (found?.revision ?? 0) + 1,
+        change_seq: ++seq,
+      })
+    },
+    writeScheduleSubject(row: ScheduleSubjectUpload) {
+      const found = scheduleSubjects.get(row.id)
+      scheduleSubjects.set(row.id, {
         ...row,
         user_id: 'user-1',
         revision: (found?.revision ?? 0) + 1,

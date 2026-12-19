@@ -16,6 +16,7 @@ beforeEach(async () => {
   await db.schedules.clear()
   await db.scheduleSubjects.clear()
   await db.notes.clear()
+  await db.pending.clear()
 })
 
 async function schedule(name = 'Semester 1') {
@@ -79,7 +80,9 @@ describe('schedules', () => {
     await addSubject(item.id, { name: 'Math', days: [1] })
     await deleteSchedule(item.id)
     expect(await db.notes.count()).toBe(1)
-    expect(await db.pending.count()).toBe(0)
+    // Only schedules and their subjects are waiting to be sent, never a note.
+    const kinds = (await db.pending.toArray()).map((change) => change.kind)
+    expect(kinds.every((kind) => kind === 'schedule' || kind === 'scheduleSubject')).toBe(true)
   })
 })
 
@@ -315,5 +318,59 @@ describe('subjects', () => {
       ok: false,
       reason: 'not-found',
     })
+  })
+})
+
+describe('the list of changes to send', () => {
+  const waiting = async () =>
+    (await db.pending.toArray()).map((change) => `${change.kind}:${change.id}`).sort()
+
+  it('writes down a schedule that is added and renamed, once', async () => {
+    const item = await schedule()
+    expect(await waiting()).toEqual([`schedule:${item.id}`])
+    await updateScheduleName(item.id, 'Renamed')
+    expect(await waiting()).toEqual([`schedule:${item.id}`])
+    expect((await db.pending.get(['schedule', item.id]))?.version).toBe(2)
+  })
+
+  it('writes down a subject that is added, changed and deleted', async () => {
+    const item = await schedule()
+    const added = await addSubject(item.id, { name: 'Math', days: [1] })
+    if (!added.ok) throw new Error('setup')
+    const key = `scheduleSubject:${added.subject.id}`
+    expect(await waiting()).toContain(key)
+    const before = (await db.pending.get(['scheduleSubject', added.subject.id]))?.version ?? 0
+    await updateSubject(added.subject.id, { name: 'Maths', days: [1, 2] })
+    await deleteSubject(added.subject.id)
+    expect((await db.pending.get(['scheduleSubject', added.subject.id]))?.version).toBe(before + 2)
+  })
+
+  it('writes down a schedule together with all its subjects when it is deleted', async () => {
+    const item = await schedule()
+    const a = await addSubject(item.id, { name: 'A', days: [1] })
+    const b = await addSubject(item.id, { name: 'B', days: [2] })
+    if (!a.ok || !b.ok) throw new Error('setup')
+    await db.pending.clear()
+    await deleteSchedule(item.id)
+    expect(await waiting()).toEqual(
+      [
+        `schedule:${item.id}`,
+        `scheduleSubject:${a.subject.id}`,
+        `scheduleSubject:${b.subject.id}`,
+      ].sort(),
+    )
+  })
+
+  it('writes nothing down when the change is refused', async () => {
+    const item = await schedule()
+    await db.pending.clear()
+    expect((await addSubject(item.id, { name: '', days: [1] })).ok).toBe(false)
+    await addSubject(item.id, { name: 'A', days: [1], startMinutes: 480, endMinutes: 600 })
+    await db.pending.clear()
+    expect(
+      (await addSubject(item.id, { name: 'B', days: [1], startMinutes: 540, endMinutes: 660 })).ok,
+    ).toBe(false)
+    expect((await updateScheduleName(item.id, '   ')).ok).toBe(false)
+    expect(await waiting()).toEqual([])
   })
 })

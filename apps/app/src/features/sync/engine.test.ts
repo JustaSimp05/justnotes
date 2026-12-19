@@ -6,6 +6,7 @@ import type { AccountApi } from '../account/types'
 import { createFakeRemote } from '../../test/fakeRemote'
 import { db } from '../notes/db'
 import { addNote, editNote } from '../notes/operations'
+import { addSchedule, addSubject } from '../schedules/operations'
 import { createSyncEngine } from './engine'
 import type { EngineOptions } from './engine'
 import { listPending } from './pending'
@@ -48,6 +49,8 @@ beforeEach(async () => {
   await db.notes.clear()
   await db.folders.clear()
   await db.images.clear()
+  await db.schedules.clear()
+  await db.scheduleSubjects.clear()
   await db.pending.clear()
   await db.serverRevisions.clear()
   await db.syncState.clear()
@@ -276,5 +279,40 @@ describe('the snapshot', () => {
     const before = engine.getSnapshot()
     expect(engine.getSnapshot()).toBe(before)
     expect(calls).toBeGreaterThan(0)
+  })
+})
+
+describe('schedules in a round of sync', () => {
+  it('sends the schedules made before they could sync, once the device is already linked', async () => {
+    const { engine, server } = setup()
+    // The device links to the account with one note, like any device that was already in use.
+    await addNote({ title: 'A' })
+    await engine.syncNow()
+    expect(engine.getSnapshot().status).toBe('idle')
+
+    // The schedule was made before schedules could sync: nothing was written down for it.
+    const created = await addSchedule('Semester 1')
+    if (!created.ok) throw new Error('setup')
+    await addSubject(created.schedule.id, { name: 'Math', days: [1] })
+    await db.pending.clear()
+    await db.syncState.delete('schedulesQueued')
+
+    await engine.syncNow()
+    expect(server.schedules.get(created.schedule.id)?.name).toBe('Semester 1')
+    expect(server.scheduleSubjects.size).toBe(1)
+    expect(await listPending()).toEqual([])
+  })
+
+  it('goes on with the rest of the round when the server has no schedules yet', async () => {
+    const { engine, server } = setup()
+    server.state.withoutSchedules = true
+    const note = await addNote({ title: 'Note' })
+    await addSchedule('Waiting')
+    await engine.syncNow()
+    expect(engine.getSnapshot().status).toBe('idle')
+    expect(server.notes.has(note.id)).toBe(true)
+    // The schedule waits on the list, safe on the device.
+    expect(await db.schedules.count()).toBe(1)
+    expect((await listPending()).map((change) => change.kind)).toEqual(['schedule'])
   })
 })

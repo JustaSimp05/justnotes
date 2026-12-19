@@ -1,6 +1,8 @@
 import type { Folder } from '../folders/types'
 import type { NoteImage } from '../images/types'
 import type { Pin } from '../pins/types'
+import type { Schedule, ScheduleSubject, Weekday } from '../schedules/types'
+import { WEEKDAYS } from '../schedules/types'
 import type { Tag } from '../tags/types'
 import type { Note } from '../notes/types'
 
@@ -43,6 +45,35 @@ export type TagUpload = {
 export type PinUpload = {
   id: string
   pin_rank: number
+  updated_at: number
+  deleted_at: number | null
+  device_id: string
+  device_name: string
+}
+
+export type ScheduleUpload = {
+  id: string
+  name: string
+  created_at: number
+  updated_at: number
+  deleted_at: number | null
+  device_id: string
+  device_name: string
+}
+
+export type ScheduleSubjectUpload = {
+  id: string
+  schedule_id: string
+  name: string
+  days: number[]
+  kind: string | null
+  modality: string | null
+  start_minutes: number | null
+  end_minutes: number | null
+  room: string
+  teacher: string
+  color: string
+  created_at: number
   updated_at: number
   deleted_at: number | null
   device_id: string
@@ -117,6 +148,42 @@ export function toPinRow(pin: Pin, device: DeviceInfo): PinUpload {
   }
 }
 
+export function toScheduleRow(schedule: Schedule, device: DeviceInfo): ScheduleUpload {
+  return {
+    id: schedule.id,
+    name: schedule.name,
+    created_at: schedule.createdAt,
+    updated_at: schedule.updatedAt,
+    deleted_at: schedule.deletedAt,
+    device_id: device.id,
+    device_name: device.name,
+  }
+}
+
+export function toScheduleSubjectRow(
+  subject: ScheduleSubject,
+  device: DeviceInfo,
+): ScheduleSubjectUpload {
+  return {
+    id: subject.id,
+    schedule_id: subject.scheduleId,
+    name: subject.name,
+    days: subject.days,
+    kind: subject.kind,
+    modality: subject.modality,
+    start_minutes: subject.startMinutes,
+    end_minutes: subject.endMinutes,
+    room: subject.room,
+    teacher: subject.teacher,
+    color: subject.color,
+    created_at: subject.createdAt,
+    updated_at: subject.updatedAt,
+    deleted_at: subject.deletedAt,
+    device_id: device.id,
+    device_name: device.name,
+  }
+}
+
 export function toFolderRow(folder: Folder, device: DeviceInfo): FolderUpload {
   return {
     id: folder.id,
@@ -183,6 +250,18 @@ export type RemoteTag = {
 
 export type RemotePin = {
   pin: Pin
+  meta: RemoteMeta
+  device: { id: string | null; name: string | null }
+}
+
+export type RemoteSchedule = {
+  schedule: Schedule
+  meta: RemoteMeta
+  device: { id: string | null; name: string | null }
+}
+
+export type RemoteScheduleSubject = {
+  subject: ScheduleSubject
   meta: RemoteMeta
   device: { id: string | null; name: string | null }
 }
@@ -363,6 +442,99 @@ export function parsePinRow(value: unknown): RemotePin | null {
     deletedAt: value.deleted_at,
   }
   return { pin, meta, device: readDevice(value) }
+}
+
+export function parseScheduleRow(value: unknown): RemoteSchedule | null {
+  if (!isRow(value)) return null
+  const meta = readMeta(value)
+  if (
+    meta === null ||
+    !isText(value.id) ||
+    !isText(value.name) ||
+    !isNumber(value.created_at) ||
+    !isNumber(value.updated_at) ||
+    !isNumberOrNull(value.deleted_at)
+  ) {
+    return null
+  }
+  const schedule: Schedule = {
+    id: value.id,
+    name: value.name,
+    createdAt: value.created_at,
+    updatedAt: value.updated_at,
+    deletedAt: value.deleted_at,
+  }
+  return { schedule, meta, device: readDevice(value) }
+}
+
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
+
+export function parseScheduleSubjectRow(value: unknown): RemoteScheduleSubject | null {
+  if (!isRow(value)) return null
+  const meta = readMeta(value)
+  if (
+    meta === null ||
+    !isText(value.id) ||
+    !isText(value.schedule_id) ||
+    !isText(value.name) ||
+    !Array.isArray(value.days) ||
+    !isTextOrNull(value.kind) ||
+    !isTextOrNull(value.modality) ||
+    !isNumberOrNull(value.start_minutes) ||
+    !isNumberOrNull(value.end_minutes) ||
+    !isText(value.room) ||
+    !isText(value.teacher) ||
+    !isText(value.color) ||
+    !HEX_COLOR.test(value.color) ||
+    !isNumber(value.created_at) ||
+    !isNumber(value.updated_at) ||
+    !isNumberOrNull(value.deleted_at)
+  ) {
+    return null
+  }
+  const days = value.days.filter((day): day is Weekday =>
+    (WEEKDAYS as readonly unknown[]).includes(day),
+  )
+  // A row with a day that is not one of the week, none, or a repeat is not trusted.
+  if (
+    days.length === 0 ||
+    days.length !== value.days.length ||
+    new Set(days).size !== days.length
+  ) {
+    return null
+  }
+  if (value.kind !== null && value.kind !== 'class' && value.kind !== 'lab') return null
+  if (value.modality !== null && value.modality !== 'in-person' && value.modality !== 'virtual') {
+    return null
+  }
+  // The hours come as a pair, and the end is after the start.
+  const start = value.start_minutes
+  const end = value.end_minutes
+  if ((start === null) !== (end === null)) return null
+  if (
+    start !== null &&
+    end !== null &&
+    (start < 0 || start >= 1440 || end <= start || end > 1440)
+  ) {
+    return null
+  }
+  const subject: ScheduleSubject = {
+    id: value.id,
+    scheduleId: value.schedule_id,
+    name: value.name,
+    days,
+    kind: value.kind,
+    modality: value.modality,
+    startMinutes: start,
+    endMinutes: end,
+    room: value.room,
+    teacher: value.teacher,
+    color: value.color,
+    createdAt: value.created_at,
+    updatedAt: value.updated_at,
+    deletedAt: value.deleted_at,
+  }
+  return { subject, meta, device: readDevice(value) }
 }
 
 export function parsePurgeRow(value: unknown): RemotePurge | null {

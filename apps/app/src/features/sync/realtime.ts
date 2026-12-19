@@ -10,7 +10,15 @@ export type ChangeFeed = {
   listen: (onChange: () => void) => () => void
 }
 
-const TABLES = ['notes', 'folders', 'images', 'purged_notes', 'pins'] as const
+const TABLES = [
+  'notes',
+  'folders',
+  'images',
+  'purged_notes',
+  'pins',
+  'schedules',
+  'schedule_subjects',
+] as const
 
 // The feed of Supabase Realtime. It only knocks: what changed is asked for in the usual way, so
 // the rules about revisions and conflicts stay in one place. The messages follow the security

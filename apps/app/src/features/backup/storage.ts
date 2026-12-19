@@ -163,9 +163,14 @@ export async function writeMerge(
         await db.pins.put(pin)
         await recordChange('pin', pin.noteId, now)
       }
-      // The schedules are not on the list of changes yet: they do not sync (see the sync of schedules).
-      for (const schedule of plan.schedules) await db.schedules.put(schedule)
-      for (const subject of plan.scheduleSubjects) await db.scheduleSubjects.put(subject)
+      for (const schedule of plan.schedules) {
+        await db.schedules.put(schedule)
+        await recordChange('schedule', schedule.id, now)
+      }
+      for (const subject of plan.scheduleSubjects) {
+        await db.scheduleSubjects.put(subject)
+        await recordChange('scheduleSubject', subject.id, now)
+      }
       for (const { bytes, ...meta } of plan.images) {
         await db.images.put({ ...meta, blob: makeBlob(bytes, meta.mimeType) })
         await recordChange('image', meta.id, now)

@@ -479,6 +479,15 @@ describe('schedules in a backup', () => {
     expect(await db.scheduleSubjects.count()).toBe(2)
   })
 
+  it('writes down what it imported, so it is sent to the account like anything else', async () => {
+    await importBackup(
+      pack({ schedules: [schedule('a', 5)], scheduleSubjects: [subject('s', 'a', 5)] }),
+      { now: NOW },
+    )
+    const waiting = (await db.pending.toArray()).map((change) => `${change.kind}:${change.id}`)
+    expect(waiting.sort()).toEqual(['schedule:a', 'scheduleSubject:s'])
+  })
+
   it('previews what it would do without changing anything', async () => {
     const bytes = pack({ schedules: [schedule('a', 5)], scheduleSubjects: [subject('s', 'a', 5)] })
     const preview = await previewBackup(bytes)
