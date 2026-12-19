@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.6] - 2026-12-19
+
+### Added
+
+- Tables in the editor: a Table button inserts a table (up to 30 rows and 10 columns) and a menu edits it: add or delete rows and columns, header row, delete the table.
+- Table lines: choose which lines are drawn (all, horizontal only, outline only, none), their thickness (1 to 4) and their color.
+- Table cells: select a row or a column from the menu, merge and split cells, give cells a background color, and align their text horizontally and vertically.
+- Column width: drag the edge of a column with the mouse, or choose automatic, narrow, normal or wide from the menu. A wide table scrolls inside the note.
+- Paste tables: a table copied from ChatGPT, Claude, a web page, Word or a spreadsheet becomes a real table with the style of the app. Merged cells and alignment are kept; the colors and lines of the source are not. Pasting without formatting keeps the text.
+- Export to PDF: a button next to Export to Markdown opens the print window of the system, where you choose Save as PDF. The page has the title and the note with its tables, formulas and pictures, always in light colors. It works on the computer and on the phone.
+- Markdown export writes tables as real markdown tables (merged cells are written once and the cells they cover are left empty).
+
+### Notes
+
+- Update from inside the app. Your notes are kept. Tables are a new kind of block inside the note; notes without tables are stored exactly as before, and nothing in the database changes.
+- Tables and the PDF export have not been tried on a phone or in the Windows app yet. On the phone, the PDF uses the print service of Android.
+
 ## [0.9.0-alpha.5] - 2026-12-18
 
 ### Added
