@@ -513,6 +513,69 @@
     accent-color: var(--accent);
   }
 
+  /*
+   * The lines of a table are chosen per table (see tableExtension.ts): which ones are drawn
+   * (data-borders), their thickness and their color. Without a color they use the theme line.
+   */
+  /* Wide tables scroll inside the note instead of making the page wider. */
+  .rich-text .tableWrapper {
+    @apply my-3 overflow-x-auto;
+  }
+
+  .rich-text .tableWrapper > table {
+    @apply my-0;
+  }
+
+  /* The line that shows where an edge can be dragged to change a column width. */
+  .rich-text .column-resize-handle {
+    @apply pointer-events-none absolute inset-y-0 z-10 w-1 bg-accent;
+    inset-inline-end: -2px;
+  }
+
+  .rich-text.resize-cursor {
+    cursor: col-resize;
+  }
+
+  .rich-text table {
+    --tbl-width: var(--table-border-width, 1px);
+    --tbl-color: var(--table-border-color, var(--line));
+    @apply my-3 w-full table-fixed border-collapse;
+  }
+
+  .rich-text th,
+  .rich-text td {
+    @apply relative min-w-16 p-2 align-top;
+    border: var(--tbl-width) solid var(--tbl-color);
+  }
+
+  .rich-text table[data-borders='horizontal'] :is(th, td) {
+    border-inline: 0;
+  }
+
+  .rich-text table[data-borders='outer'] {
+    border: var(--tbl-width) solid var(--tbl-color);
+  }
+
+  .rich-text table[data-borders='outer'] :is(th, td),
+  .rich-text table[data-borders='none'] :is(th, td) {
+    border: 0;
+  }
+
+  .rich-text th {
+    @apply bg-accent-soft text-start font-semibold;
+  }
+
+  .rich-text td > p,
+  .rich-text th > p {
+    @apply m-0;
+  }
+
+  /* The cells that are selected, to merge them or change them together. */
+  .rich-text .selectedCell::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0 bg-accent opacity-15;
+  }
+
   .rich-text blockquote {
     @apply my-2 border-s-4 border-accent ps-4 text-ink-muted italic;
   }

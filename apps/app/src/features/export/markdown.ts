@@ -167,8 +167,69 @@ function imageToMarkdown(node: JSONContent, options: MarkdownOptions): string {
   return `![${alt}](${path})`
 }
 
+// What a cell says, on one line: its blocks are told apart by a line break, and a bar is escaped.
+function cellToMarkdown(cell: JSONContent, options: MarkdownOptions): string {
+  return (cell.content ?? [])
+    .map((block) => blockToMarkdown(block, options).replace(/\n+/g, '<br>'))
+    .filter((text) => text !== '')
+    .join('<br>')
+    .replace(/\|/g, '\\|')
+}
+
+const ALIGN_MARKS: Record<string, string> = { left: ':--', center: ':-:', right: '--:' }
+
+// A table in markdown has one row of cells, the first being the header, and no merged cells. So a
+// cell that spans columns or rows is written once, and the cells it covers are left empty.
+function tableToMarkdown(table: JSONContent, options: MarkdownOptions): string {
+  const rows: string[][] = []
+  const aligns: string[] = []
+  // The places that a cell of an upper row covers, by row and column.
+  const covered = new Set<string>()
+  const sourceRows = (table.content ?? []).filter((row) => row.type === 'tableRow')
+  sourceRows.forEach((row, rowIndex) => {
+    const line: string[] = []
+    let column = 0
+    for (const cell of row.content ?? []) {
+      while (covered.has(`${rowIndex}:${column}`)) {
+        line[column] = ''
+        column += 1
+      }
+      const colspan = Math.max(1, Number(cell.attrs?.colspan ?? 1))
+      const rowspan = Math.max(1, Number(cell.attrs?.rowspan ?? 1))
+      line[column] = cellToMarkdown(cell, options)
+      const align = typeof cell.attrs?.align === 'string' ? cell.attrs.align : ''
+      if (aligns[column] === undefined && align in ALIGN_MARKS) aligns[column] = align
+      for (let across = 0; across < colspan; across += 1) {
+        for (let down = 0; down < rowspan; down += 1) {
+          if (across === 0 && down === 0) continue
+          covered.add(`${rowIndex + down}:${column + across}`)
+        }
+        if (across > 0) line[column + across] = ''
+      }
+      column += colspan
+    }
+    while (covered.has(`${rowIndex}:${column}`)) {
+      line[column] = ''
+      column += 1
+    }
+    rows.push(line)
+  })
+  const width = Math.max(0, ...rows.map((row) => row.length))
+  if (width === 0) return ''
+  const format = (row: string[]) =>
+    `| ${Array.from({ length: width }, (_, index) => row[index] ?? '').join(' | ')} |`
+  const marks = Array.from(
+    { length: width },
+    (_, index) => ALIGN_MARKS[aligns[index] ?? ''] ?? '---',
+  )
+  const [header, ...body] = rows
+  return [format(header ?? []), `| ${marks.join(' | ')} |`, ...body.map(format)].join('\n')
+}
+
 function blockToMarkdown(node: JSONContent, options: MarkdownOptions): string {
   switch (node.type) {
+    case 'table':
+      return tableToMarkdown(node, options)
     case 'paragraph':
       return inlineToMarkdown(node.content)
     case 'heading': {
