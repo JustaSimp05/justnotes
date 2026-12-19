@@ -67,3 +67,21 @@ describe('reconcileTabs', () => {
     expect(state.active).toEqual(note('a'))
   })
 })
+
+describe('tabs of different kinds', () => {
+  const schedule = (id: string): Tab => ({ kind: 'schedule', id })
+
+  it('does not mix a note with a schedule that has the same id', () => {
+    const state = openTab(openTab(emptyTabs, note('x')), schedule('x'))
+    expect(state.tabs).toEqual([note('x'), schedule('x')])
+    expect(tabKey(schedule('x'))).toBe('schedule:x')
+    expect(closeTab(state, schedule('x')).tabs).toEqual([note('x')])
+  })
+
+  it('takes out only the kind that cannot be shown', () => {
+    const state = openTab(openTab(emptyTabs, note('a')), schedule('b'))
+    const view = reconcileTabs(state, (tab) => tab.kind === 'note')
+    expect(view.tabs).toEqual([note('a')])
+    expect(view.active).toEqual(note('a'))
+  })
+})
