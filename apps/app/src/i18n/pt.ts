@@ -207,6 +207,12 @@ export const pt: NotesScreenLabels = {
     working: 'Preparando…',
     failed: 'Não foi possível preparar o PDF da nota.',
   },
+  tabs: {
+    list: 'Notas abertas',
+    untitled: 'Sem título',
+    close: (title) => `Fechar a aba «${title}»`,
+    closeKey: 'Del',
+  },
   deleteTitle: 'Excluir esta nota?',
   deleteMessage: 'A nota vai para a lixeira, onde você pode restaurá-la.',
   confirmDelete: 'Excluir',

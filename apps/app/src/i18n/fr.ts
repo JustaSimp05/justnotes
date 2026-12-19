@@ -209,6 +209,12 @@ export const fr: NotesScreenLabels = {
     working: 'Préparation…',
     failed: 'Impossible de préparer le PDF de la note.',
   },
+  tabs: {
+    list: 'Notes ouvertes',
+    untitled: 'Sans titre',
+    close: (title) => `Fermer l’onglet « ${title} »`,
+    closeKey: 'Suppr',
+  },
   deleteTitle: 'Supprimer cette note\u00a0?',
   deleteMessage: 'La note ira dans la corbeille, où vous pourrez la restaurer.',
   confirmDelete: 'Supprimer',

@@ -221,6 +221,12 @@ export const ru: NotesScreenLabels = {
     working: 'Подготовка…',
     failed: 'Не удалось подготовить PDF заметки.',
   },
+  tabs: {
+    list: 'Открытые заметки',
+    untitled: 'Без названия',
+    close: (title) => `Закрыть вкладку «${title}»`,
+    closeKey: 'Del',
+  },
   deleteTitle: 'Удалить эту заметку?',
   deleteMessage: 'Заметка попадёт в корзину, откуда её можно восстановить.',
   confirmDelete: 'Удалить',

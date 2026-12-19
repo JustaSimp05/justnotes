@@ -201,6 +201,12 @@ export const zh: NotesScreenLabels = {
     working: '正在准备…',
     failed: '无法准备笔记的 PDF。',
   },
+  tabs: {
+    list: '已打开的笔记',
+    untitled: '无标题',
+    close: (title) => `关闭标签页“${title}”`,
+    closeKey: 'Del',
+  },
   deleteTitle: '删除这条笔记？',
   deleteMessage: '这条笔记将移入回收站，你可以在那里恢复它。',
   confirmDelete: '删除',

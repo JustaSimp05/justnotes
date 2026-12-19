@@ -202,6 +202,12 @@ export const ja: NotesScreenLabels = {
     working: '準備中…',
     failed: 'ノートの PDF を準備できませんでした。',
   },
+  tabs: {
+    list: '開いているノート',
+    untitled: '無題',
+    close: (title) => `タブ「${title}」を閉じる`,
+    closeKey: 'Del',
+  },
   deleteTitle: 'このノートを削除しますか？',
   deleteMessage: 'ノートはごみ箱に移動します。そこから元に戻せます。',
   confirmDelete: '削除',
