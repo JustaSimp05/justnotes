@@ -240,7 +240,12 @@ export const hi: NotesScreenLabels = {
       deleteMessage: 'समय-सारणी अपने सभी विषयों के साथ हटा दी जाएगी।',
       deleteConfirm: 'हटाएँ',
     },
-    noSubjects: 'इस समय-सारणी में अभी कोई विषय नहीं है। आपका साप्ताहिक कैलेंडर यहाँ दिखेगा।',
+    noSubjects: 'इस समय-सारणी में अभी कोई विषय नहीं है।',
+    modalities: { inPerson: 'आमने-सामने', virtual: 'वर्चुअल' },
+    calendar: {
+      label: (name) => `${name} का साप्ताहिक कैलेंडर`,
+      noTime: 'समय नहीं',
+    },
   },
   deleteTitle: 'यह नोट हटाएँ?',
   deleteMessage: 'नोट ट्रैश में जाएगा, जहाँ से आप उसे बहाल कर सकते हैं।',

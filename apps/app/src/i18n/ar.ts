@@ -269,7 +269,12 @@ export const ar: NotesScreenLabels = {
       deleteMessage: 'سيُحذف الجدول مع جميع موادّه.',
       deleteConfirm: 'حذف',
     },
-    noSubjects: 'لا توجد مواد في هذا الجدول بعد. سيظهر تقويمك الأسبوعي هنا.',
+    noSubjects: 'لا توجد مواد في هذا الجدول بعد.',
+    modalities: { inPerson: 'حضوري', virtual: 'عن بُعد' },
+    calendar: {
+      label: (name) => `التقويم الأسبوعي: ${name}`,
+      noTime: 'بلا وقت',
+    },
   },
   deleteTitle: 'حذف هذه الملاحظة؟',
   deleteMessage: 'ستنتقل الملاحظة إلى سلة المحذوفات ويمكنك استعادتها منها.',

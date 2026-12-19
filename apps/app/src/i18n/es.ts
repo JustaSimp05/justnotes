@@ -249,7 +249,12 @@ export const es: NotesScreenLabels = {
       deleteMessage: 'Se borrará el horario con todas sus asignaturas.',
       deleteConfirm: 'Borrar',
     },
-    noSubjects: 'Este horario aún no tiene asignaturas. Aquí aparecerá tu calendario semanal.',
+    noSubjects: 'Este horario aún no tiene asignaturas.',
+    modalities: { inPerson: 'Presencial', virtual: 'Virtual' },
+    calendar: {
+      label: (name) => `Calendario semanal de ${name}`,
+      noTime: 'Sin hora',
+    },
   },
   deleteTitle: '¿Borrar esta nota?',
   deleteMessage: 'La nota irá a la papelera, donde podrás restaurarla.',

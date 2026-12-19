@@ -38,4 +38,12 @@ export type SchedulesLabels = {
   }
   // Shown in a schedule that has no subjects yet.
   noSubjects: string
+  modalities: { inPerson: string; virtual: string }
+  // The weekly calendar. The days and the hours are written by the language of the app.
+  calendar: {
+    // The name of the calendar of a schedule, for screen readers.
+    label: (name: string) => string
+    // The row of the subjects that have no hours.
+    noTime: string
+  }
 }

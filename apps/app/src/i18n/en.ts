@@ -248,7 +248,12 @@ export const en: NotesScreenLabels = {
       deleteMessage: 'The schedule will be deleted with all its subjects.',
       deleteConfirm: 'Delete',
     },
-    noSubjects: 'This schedule has no subjects yet. Your weekly calendar will appear here.',
+    noSubjects: 'This schedule has no subjects yet.',
+    modalities: { inPerson: 'In person', virtual: 'Virtual' },
+    calendar: {
+      label: (name) => `Weekly calendar of ${name}`,
+      noTime: 'No time',
+    },
   },
   deleteTitle: 'Delete this note?',
   deleteMessage: 'The note will go to the trash, where you can restore it.',

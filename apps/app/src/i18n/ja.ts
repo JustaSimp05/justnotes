@@ -243,7 +243,12 @@ export const ja: NotesScreenLabels = {
       deleteMessage: '時間割とそのすべての科目が削除されます。',
       deleteConfirm: '削除',
     },
-    noSubjects: 'この時間割にはまだ科目がありません。ここに週間カレンダーが表示されます。',
+    noSubjects: 'この時間割にはまだ科目がありません。',
+    modalities: { inPerson: '対面', virtual: 'オンライン' },
+    calendar: {
+      label: (name) => `${name} の週間カレンダー`,
+      noTime: '時間なし',
+    },
   },
   deleteTitle: 'このノートを削除しますか？',
   deleteMessage: 'ノートはごみ箱に移動します。そこから元に戻せます。',

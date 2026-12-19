@@ -262,7 +262,12 @@ export const ru: NotesScreenLabels = {
       deleteMessage: 'Расписание будет удалено вместе со всеми предметами.',
       deleteConfirm: 'Удалить',
     },
-    noSubjects: 'В этом расписании пока нет предметов. Здесь появится ваш недельный календарь.',
+    noSubjects: 'В этом расписании пока нет предметов.',
+    modalities: { inPerson: 'Очно', virtual: 'Онлайн' },
+    calendar: {
+      label: (name) => `Недельный календарь: ${name}`,
+      noTime: 'Без времени',
+    },
   },
   deleteTitle: 'Удалить эту заметку?',
   deleteMessage: 'Заметка попадёт в корзину, откуда её можно восстановить.',

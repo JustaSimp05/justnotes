@@ -242,7 +242,12 @@ export const zh: NotesScreenLabels = {
       deleteMessage: '课程表及其所有课程都将被删除。',
       deleteConfirm: '删除',
     },
-    noSubjects: '此课程表还没有课程。你的每周日历将显示在这里。',
+    noSubjects: '此课程表还没有课程。',
+    modalities: { inPerson: '线下', virtual: '线上' },
+    calendar: {
+      label: (name) => `${name} 的每周日历`,
+      noTime: '无时间',
+    },
   },
   deleteTitle: '删除这条笔记？',
   deleteMessage: '这条笔记将移入回收站，你可以在那里恢复它。',

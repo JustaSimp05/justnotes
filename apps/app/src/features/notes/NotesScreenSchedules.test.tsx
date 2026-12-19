@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { en } from '../../i18n/en'
-import { addSchedule } from '../schedules/operations'
+import { addSchedule, addSubject } from '../schedules/operations'
 import { listSchedules } from '../schedules/storage'
 import { db } from './db'
 import { NotesScreen } from './NotesScreen'
@@ -63,7 +63,7 @@ describe('the schedules section', () => {
     expect(await screen.findByRole('heading', { name: 'Semester 1' })).toBeInTheDocument()
     expect(tabTitles()).toEqual(['Semester 1'])
     expect(screen.getByRole('tab', { name: 'Semester 1' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText(text.noSubjects)).toBeInTheDocument()
+    expect(await screen.findByText(text.noSubjects)).toBeInTheDocument()
     expect(await list().findByRole('button', { name: /Semester 1/ })).toBeInTheDocument()
     expect((await listSchedules()).map((item) => item.name)).toEqual(['Semester 1'])
     // The guide is gone once there is a schedule.
@@ -168,6 +168,15 @@ describe('the schedules section', () => {
     // The schedule stays open in its tab, and the note shows when its tab is picked.
     await user.click(screen.getByRole('tab', { name: 'A note' }))
     expect(await screen.findByLabelText(en.title)).toHaveValue('A note')
+    expect(screen.getByRole('button', { name: text.section })).not.toHaveAttribute('aria-current')
+
+    // And picking the tab of the schedule takes the rail and the list back to the schedules.
+    await user.click(screen.getByRole('tab', { name: 'A schedule' }))
+    expect(screen.getByRole('button', { name: text.section })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    expect(await list().findByRole('button', { name: text.newSchedule })).toBeInTheDocument()
   })
 
   it('opens again the schedule tab that was open', async () => {
@@ -181,6 +190,12 @@ describe('the schedules section', () => {
     render(<NotesScreen labels={en} />)
     await waitFor(() => expect(tabTitles()).toEqual(['Remembered']))
     expect(await screen.findByRole('heading', { name: 'Remembered' })).toBeInTheDocument()
+    // The rail and the list show the schedules, as the tab that was open belongs to them.
+    expect(screen.getByRole('button', { name: text.section })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    expect(await list().findByRole('button', { name: text.newSchedule })).toBeInTheDocument()
   })
 
   it('leaves out the tab of a schedule that does not exist any more', async () => {
@@ -196,5 +211,44 @@ describe('the schedules section', () => {
     render(<NotesScreen labels={en} />)
     await screen.findByRole('button', { name: text.section })
     await waitFor(() => expect(screen.queryByRole('tablist')).toBeNull())
+  })
+})
+
+describe('the calendar of a schedule', () => {
+  it('shows the week with its seven days when a schedule is opened', async () => {
+    const user = userEvent.setup()
+    await addSchedule('Semester 1')
+    render(<NotesScreen labels={en} />)
+    await openSection(user)
+    await user.click(await list().findByRole('button', { name: /Semester 1/ }))
+    expect(
+      await screen.findByRole('group', { name: 'Weekly calendar of Semester 1' }),
+    ).toBeInTheDocument()
+    // The days are written in the language of the app, which is Spanish until another is chosen.
+    expect(screen.getByRole('group', { name: 'lunes' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'domingo' })).toBeInTheDocument()
+    expect(await screen.findByText(text.noSubjects)).toBeInTheDocument()
+  })
+
+  it('shows the subjects that the schedule has, and not those of another one', async () => {
+    const user = userEvent.setup()
+    const mine = await addSchedule('Mine')
+    const other = await addSchedule('Other')
+    if (!mine.ok || !other.ok) throw new Error('setup')
+    await addSubject(mine.schedule.id, {
+      name: 'Psychology',
+      days: [1],
+      startMinutes: 480,
+      endMinutes: 600,
+      room: 'A-201',
+    })
+    await addSubject(other.schedule.id, { name: 'Chemistry', days: [2] })
+    render(<NotesScreen labels={en} />)
+    await openSection(user)
+    await user.click(await list().findByRole('button', { name: /Mine/ }))
+    const monday = await screen.findByRole('group', { name: 'lunes' })
+    expect(await within(monday).findByLabelText(/Psychology/)).toHaveTextContent('A-201')
+    expect(screen.queryByLabelText(/Chemistry/)).toBeNull()
+    expect(screen.queryByText(text.noSubjects)).toBeNull()
   })
 })

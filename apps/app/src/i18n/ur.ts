@@ -243,7 +243,12 @@ export const ur: NotesScreenLabels = {
       deleteMessage: 'ٹائم ٹیبل اپنے تمام مضامین سمیت حذف ہو جائے گا۔',
       deleteConfirm: 'حذف کریں',
     },
-    noSubjects: 'اس ٹائم ٹیبل میں ابھی کوئی مضمون نہیں۔ آپ کا ہفتہ وار کیلنڈر یہاں نظر آئے گا۔',
+    noSubjects: 'اس ٹائم ٹیبل میں ابھی کوئی مضمون نہیں۔',
+    modalities: { inPerson: 'بالمشافہ', virtual: 'ورچوئل' },
+    calendar: {
+      label: (name) => `${name} کا ہفتہ وار کیلنڈر`,
+      noTime: 'وقت کے بغیر',
+    },
   },
   deleteTitle: 'یہ نوٹ حذف کریں؟',
   deleteMessage: 'نوٹ ٹریش میں جائے گا، جہاں سے آپ اسے بحال کر سکتے ہیں۔',

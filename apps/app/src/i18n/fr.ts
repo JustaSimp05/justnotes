@@ -253,8 +253,12 @@ export const fr: NotesScreenLabels = {
       deleteMessage: 'L’emploi du temps sera supprimé avec toutes ses matières.',
       deleteConfirm: 'Supprimer',
     },
-    noSubjects:
-      'Cet emploi du temps n’a pas encore de matières. Votre calendrier hebdomadaire apparaîtra ici.',
+    noSubjects: 'Cet emploi du temps n’a pas encore de matières.',
+    modalities: { inPerson: 'En présentiel', virtual: 'À distance' },
+    calendar: {
+      label: (name) => `Calendrier hebdomadaire de ${name}`,
+      noTime: 'Sans heure',
+    },
   },
   deleteTitle: 'Supprimer cette note\u00a0?',
   deleteMessage: 'La note ira dans la corbeille, où vous pourrez la restaurer.',

@@ -184,8 +184,10 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   // The notes that are open as tabs, and the one shown.
   // They come back as they were the last time the app was open.
   const [tabsState, setTabsState] = useState<TabsState>(() => loadTabs(window.localStorage))
-  // What the left column lists: the notes, or the schedules.
-  const [section, setSection] = useState<'notes' | 'schedules'>('notes')
+  // The part of the app that is shown, which starts as the one of the tab that was open.
+  const [section, setSection] = useState<'notes' | 'schedules'>(() =>
+    tabsState.active?.kind === 'schedule' ? 'schedules' : 'notes',
+  )
   const [scheduleDialog, setScheduleDialog] = useState<ScheduleDialog | null>(null)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [folderDialog, setFolderDialog] = useState<FolderDialog | null>(null)
@@ -378,7 +380,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             labels={labels.tabs}
             onSelect={(key) => {
               const tab = tabsView.tabs.find((candidate) => tabKey(candidate) === key)
-              if (tab) setTabsState(openTab(tabsView, tab))
+              if (!tab) return
+              setTabsState(openTab(tabsView, tab))
+              setSection(tab.kind === 'schedule' ? 'schedules' : 'notes')
             }}
             onClose={(key) => {
               const tab = tabsView.tabs.find((candidate) => tabKey(candidate) === key)

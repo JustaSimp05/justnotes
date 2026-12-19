@@ -248,7 +248,12 @@ export const pt: NotesScreenLabels = {
       deleteMessage: 'O horário será excluído com todas as suas disciplinas.',
       deleteConfirm: 'Excluir',
     },
-    noSubjects: 'Este horário ainda não tem disciplinas. Seu calendário semanal aparecerá aqui.',
+    noSubjects: 'Este horário ainda não tem disciplinas.',
+    modalities: { inPerson: 'Presencial', virtual: 'Virtual' },
+    calendar: {
+      label: (name) => `Calendário semanal de ${name}`,
+      noTime: 'Sem horário',
+    },
   },
   deleteTitle: 'Excluir esta nota?',
   deleteMessage: 'A nota vai para a lixeira, onde você pode restaurá-la.',

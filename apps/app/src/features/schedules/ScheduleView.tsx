@@ -1,24 +1,33 @@
+import { useLanguage } from '../settings/useSettings'
+import { weekdayOf } from './calendarLayout'
 import type { SchedulesLabels } from './labels'
-import { ScheduleIcon } from './ScheduleIcon'
+import { ScheduleCalendar } from './ScheduleCalendar'
 import type { Schedule } from './types'
+import { useScheduleSubjects } from './useScheduleSubjects'
 
-// A schedule that is open. For now it shows its name, and that it has no subjects yet.
+// A schedule that is open: its name, and its week.
 export function ScheduleView({
   schedule,
   labels,
 }: {
   schedule: Schedule
-  labels: Pick<SchedulesLabels, 'noSubjects'>
+  labels: SchedulesLabels
 }) {
+  const subjects = useScheduleSubjects(schedule.id)
+  const language = useLanguage()
   return (
-    <div className="mx-auto flex h-full w-full max-w-4xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <h1 dir="auto" className="truncate text-2xl font-semibold">
         {schedule.name}
       </h1>
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line p-8 text-center text-ink-muted">
-        <ScheduleIcon className="size-10 text-accent" />
-        <p className="max-w-sm">{labels.noSubjects}</p>
-      </div>
+      {subjects?.length === 0 ? <p className="text-ink-muted">{labels.noSubjects}</p> : null}
+      <ScheduleCalendar
+        subjects={subjects ?? []}
+        language={language}
+        today={weekdayOf(new Date())}
+        name={schedule.name}
+        labels={labels}
+      />
     </div>
   )
 }
