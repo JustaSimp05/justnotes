@@ -46,6 +46,27 @@ export type PrintOptions = {
   dir: string
 }
 
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (sign) => `&#${sign.charCodeAt(0)};`)
+}
+
+// The page as a complete document of its own (for a place that has no frame to put it in). The
+// styles of the app go as they are, so the place that shows it must be able to read them from the
+// same address as the app.
+export function buildPrintDocument(html: string, options: PrintOptions): string {
+  const styles = [...document.querySelectorAll('link[rel="stylesheet"], style')]
+    .map((node) => node.outerHTML)
+    .join('\n')
+  return [
+    '<!doctype html>',
+    `<html lang="${escapeHtml(options.lang)}" dir="${escapeHtml(options.dir)}" data-theme="light">`,
+    `<head><meta charset="utf-8"><title>${escapeHtml(options.title)}</title>`,
+    styles,
+    `<style>${PRINT_STYLES}</style></head>`,
+    `<body><div class="rich-text print-note">${html}</div></body></html>`,
+  ].join('\n')
+}
+
 export async function printHtml(html: string, options: PrintOptions): Promise<void> {
   const frame = document.createElement('iframe')
   frame.setAttribute('aria-hidden', 'true')

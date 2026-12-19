@@ -3,7 +3,8 @@ import { Button } from '../../components/ui/Button'
 import { getImage } from '../images/storage'
 import { getNote } from '../notes/storage'
 import { noteToPrintableHtml } from './printableNote'
-import { printHtml } from './printPage'
+import { printOnThisDevice } from './printDevice'
+import type { printHtml } from './printPage'
 
 export type ExportPdfLabels = {
   button: string
@@ -20,7 +21,7 @@ type Step = 'idle' | 'working' | 'failed'
 export function ExportPdfButton({
   noteId,
   labels,
-  print = printHtml,
+  print = printOnThisDevice,
 }: {
   noteId: string
   labels: ExportPdfLabels
