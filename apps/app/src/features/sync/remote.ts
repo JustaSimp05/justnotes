@@ -8,6 +8,10 @@ import type {
   RemoteNote,
   PinUpload,
   RemotePin,
+  RemoteSchedule,
+  RemoteScheduleSubject,
+  ScheduleSubjectUpload,
+  ScheduleUpload,
   RemotePurge,
   RemoteTag,
   TagUpload,
@@ -64,6 +68,12 @@ export type RemoteStore = {
   // answer is the pin as it is on the server after the call.
   pushPin: (row: PinUpload) => Promise<RemotePin>
   pullPins: (afterSeq: number, limit: number) => Promise<RemotePin[]>
+  // Sends a schedule and a subject of one. Like a tag, neither conflicts: the most recent change
+  // wins and the answer is the row as it is on the server after the call.
+  pushSchedule: (row: ScheduleUpload) => Promise<RemoteSchedule>
+  pullSchedules: (afterSeq: number, limit: number) => Promise<RemoteSchedule[]>
+  pushScheduleSubject: (row: ScheduleSubjectUpload) => Promise<RemoteScheduleSubject>
+  pullScheduleSubjects: (afterSeq: number, limit: number) => Promise<RemoteScheduleSubject[]>
   // What changed on the server after that place in the order of changes, oldest first, at most
   // `limit` rows. Rows that are not valid are left out.
   pullNotes: (afterSeq: number, limit: number) => Promise<RemoteNote[]>

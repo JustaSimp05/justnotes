@@ -1,6 +1,7 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
 import type { Pin } from '../pins/types'
+import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
 import type { BackupData, BackupImage } from './types'
 
@@ -26,6 +27,8 @@ export type ImportSummary = {
   tags: MergeCounts
   images: MergeCounts
   pins: MergeCounts
+  schedules: MergeCounts
+  subjects: MergeCounts
 }
 
 // What the device has that matters to the merge.
@@ -42,6 +45,12 @@ export type LocalState = {
   images: ReadonlyMap<string, { updatedAt: number; deletedAt: number | null }>
   // The pins of the backup that are also here.
   pins: ReadonlyMap<string, Pin>
+  // The schedules of the backup that are also here.
+  schedules: ReadonlyMap<string, Schedule>
+  // Every schedule id on the device.
+  scheduleIds: ReadonlySet<string>
+  // The subjects of the backup that are also here.
+  subjects: ReadonlyMap<string, ScheduleSubject>
 }
 
 export type MergePlan = {
@@ -50,6 +59,8 @@ export type MergePlan = {
   tags: Tag[]
   images: BackupImage[]
   pins: Pin[]
+  schedules: Schedule[]
+  scheduleSubjects: ScheduleSubject[]
   summary: ImportSummary
 }
 
@@ -93,6 +104,8 @@ export function planMerge(local: LocalState, incoming: BackupData): MergePlan {
     tags: none(),
     images: none(),
     pins: none(),
+    schedules: none(),
+    subjects: none(),
   }
 
   const tags: Tag[] = []
@@ -171,5 +184,28 @@ export function planMerge(local: LocalState, incoming: BackupData): MergePlan {
     if (result !== 'keep') pins.push(pin)
   }
 
-  return { notes, folders: fixedFolders, tags, images, pins, summary }
+  // The schedules follow the same rule: a live one is never hidden by a backup.
+  const schedules: Schedule[] = []
+  const knownScheduleIds = new Set(local.scheduleIds)
+  for (const schedule of incoming.schedules) {
+    knownScheduleIds.add(schedule.id)
+    const result = wins(local.schedules.get(schedule.id), schedule)
+    count(summary.schedules, result)
+    if (result !== 'keep') schedules.push(schedule)
+  }
+
+  // A subject hangs from its schedule: it is left out when the schedule is nowhere. It is kept
+  // even if it clashes with another one, because a backup never deletes or drops anything.
+  const scheduleSubjects: ScheduleSubject[] = []
+  for (const subject of incoming.scheduleSubjects) {
+    if (!knownScheduleIds.has(subject.scheduleId)) {
+      summary.subjects.skipped += 1
+      continue
+    }
+    const result = wins(local.subjects.get(subject.id), subject)
+    count(summary.subjects, result)
+    if (result !== 'keep') scheduleSubjects.push(subject)
+  }
+
+  return { notes, folders: fixedFolders, tags, images, pins, schedules, scheduleSubjects, summary }
 }

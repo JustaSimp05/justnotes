@@ -1,7 +1,8 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
 
-export type ChangeKind = 'note' | 'folder' | 'image' | 'tag' | 'pin'
+export type ChangeKind =
+  'note' | 'folder' | 'image' | 'tag' | 'pin' | 'schedule' | 'scheduleSubject'
 
 // What can be in conflict: a picture never changes, so it has no versions to keep.
 export type ConflictKind = 'note' | 'folder'

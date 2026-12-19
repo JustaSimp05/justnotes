@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { en } from '../../i18n/en'
 import { conflictLabels } from '../../test/conflictLabels'
 import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
@@ -56,6 +57,7 @@ const labels: NotesScreenLabels = {
     close: (title) => `Close tab "${title}"`,
     closeKey: 'Del',
   },
+  schedules: en.schedules,
   deleteTitle: 'Delete this note?',
   deleteMessage: 'The note will leave your list.',
   confirmDelete: 'Delete',

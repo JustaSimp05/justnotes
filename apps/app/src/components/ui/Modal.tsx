@@ -9,9 +9,11 @@ export type ModalProps = {
   footer?: ReactNode
   // A large window for content that needs room (it is the whole screen on a phone).
   wide?: boolean
+  // A normal window that scrolls when its content is taller than the screen (a long form).
+  scroll?: boolean
 }
 
-export function Modal({ open, onClose, title, children, footer, wide }: ModalProps) {
+export function Modal({ open, onClose, title, children, footer, wide, scroll }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -40,7 +42,11 @@ export function Modal({ open, onClose, title, children, footer, wide }: ModalPro
       onClick={handleClick}
       onClose={handleNativeClose}
       className={`m-auto w-[calc(100%_-_2rem)] rounded-2xl ${
-        wide ? 'max-h-[calc(100%_-_2rem)] max-w-4xl overflow-y-auto' : 'max-w-md'
+        wide
+          ? 'max-h-[calc(100%_-_2rem)] max-w-4xl overflow-y-auto'
+          : scroll
+            ? 'max-h-[calc(100%_-_2rem)] max-w-md overflow-y-auto'
+            : 'max-w-md'
       } border border-line bg-surface-raised p-0 text-ink shadow-xl backdrop:bg-black/50`}
     >
       {open ? (

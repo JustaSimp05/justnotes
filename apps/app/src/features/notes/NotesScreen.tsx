@@ -45,6 +45,14 @@ import { PinNoteButton } from '../pins/PinNoteButton'
 import { usePins } from '../pins/usePins'
 import type { ExportNoteLabels } from '../export/ExportNoteButton'
 import { ExportPdfButton } from '../export/ExportPdfButton'
+import { ScheduleDialogs } from '../schedules/ScheduleDialogs'
+import type { ScheduleDialog } from '../schedules/ScheduleDialogs'
+import { ScheduleGuide } from '../schedules/ScheduleGuide'
+import { ScheduleIcon } from '../schedules/ScheduleIcon'
+import { ScheduleView } from '../schedules/ScheduleView'
+import { SchedulesSidebar } from '../schedules/SchedulesSidebar'
+import type { SchedulesLabels } from '../schedules/labels'
+import { useSchedules } from '../schedules/useSchedules'
 import { TabBar } from '../tabs/TabBar'
 import type { TabBarLabels } from '../tabs/TabBar'
 import { closeTab, openTab, reconcileTabs, tabKey } from '../tabs/tabs'
@@ -116,6 +124,7 @@ export type NotesScreenLabels = {
   exportMarkdown: ExportNoteLabels
   exportPdf: ExportPdfLabels
   tabs: TabBarLabels
+  schedules: SchedulesLabels
   deleteTitle: string
   deleteMessage: string
   confirmDelete: string
@@ -167,6 +176,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [noteListView] = useSetting('noteListView')
   const [recentColors, setRecentColors] = useSetting('recentColors')
   const tags = useTags()
+  const schedules = useSchedules()
   const pins = usePins()
   const folders = useFolders()
   const conflictIds = useConflictIds()
@@ -174,6 +184,11 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   // The notes that are open as tabs, and the one shown.
   // They come back as they were the last time the app was open.
   const [tabsState, setTabsState] = useState<TabsState>(() => loadTabs(window.localStorage))
+  // The part of the app that is shown, which starts as the one of the tab that was open.
+  const [section, setSection] = useState<'notes' | 'schedules'>(() =>
+    tabsState.active?.kind === 'schedule' ? 'schedules' : 'notes',
+  )
+  const [scheduleDialog, setScheduleDialog] = useState<ScheduleDialog | null>(null)
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [folderDialog, setFolderDialog] = useState<FolderDialog | null>(null)
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null)
@@ -239,8 +254,17 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   // A tab whose note cannot be shown (in a locked folder, or deleted) is left out. The state keeps
   // it, so it comes back when the folder is unlocked; the view is what the screen shows.
   const shownIds = shownNotes ? new Set(shownNotes.map((note) => note.id)) : null
-  const tabsView = shownIds ? reconcileTabs(tabsState, (tab) => shownIds.has(tab.id)) : tabsState
-  const selectedId = tabsView.active?.id ?? null
+  const scheduleIds = schedules ? new Set(schedules.map((schedule) => schedule.id)) : null
+  const tabsView = reconcileTabs(tabsState, (tab) => {
+    const ids = tab.kind === 'note' ? shownIds : scheduleIds
+    // What is still being read is not taken out.
+    return ids ? ids.has(tab.id) : true
+  })
+  const selectedId = tabsView.active?.kind === 'note' ? tabsView.active.id : null
+  const activeSchedule =
+    tabsView.active?.kind === 'schedule'
+      ? schedules?.find((schedule) => schedule.id === tabsView.active?.id)
+      : undefined
   // What is shown is what is remembered, so a note that is gone does not stay in the memory.
   const rememberedTabs = useRef('')
   useEffect(() => {
@@ -250,12 +274,22 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     saveTabs(window.localStorage, tabsView)
   })
   const selectedNote = shownNotes?.find((note) => note.id === selectedId)
-  const tabItems = tabsView.tabs.map((tab) => ({
-    key: tabKey(tab),
-    title: shownNotes?.find((note) => note.id === tab.id)?.title ?? '',
-  }))
+  const tabItems = tabsView.tabs.map((tab) =>
+    tab.kind === 'note'
+      ? { key: tabKey(tab), title: shownNotes?.find((note) => note.id === tab.id)?.title ?? '' }
+      : {
+          key: tabKey(tab),
+          title: schedules?.find((schedule) => schedule.id === tab.id)?.name ?? '',
+          icon: <ScheduleIcon className="size-4" />,
+        },
+  )
   const openNote = (id: string) => setTabsState(openTab(tabsView, { kind: 'note', id }))
   const closeNoteTab = (id: string) => setTabsState(closeTab(tabsView, { kind: 'note', id }))
+  // These two are called after something was waited for, so they start from the latest state.
+  const openSchedule = (id: string) =>
+    setTabsState((state) => openTab(state, { kind: 'schedule', id }))
+  const closeScheduleTab = (id: string) =>
+    setTabsState((state) => closeTab(state, { kind: 'schedule', id }))
   // The pin marks and the pin entry show only where the pins order the list: in a folder, and
   // not in a search.
   const pinsApply = activeFolderId !== null && !searching
@@ -282,6 +316,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
 
   // A locked folder asks for its PIN before it is opened.
   function handleSelectFolder(folderId: string | null) {
+    setSection('notes')
     const folder = railFolders.find((candidate) => candidate.id === folderId)
     if (folder && lockStates[folder.id] === 'locked') {
       setFolderDialog({ kind: 'unlock', folder, then: 'open' })
@@ -345,7 +380,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             labels={labels.tabs}
             onSelect={(key) => {
               const tab = tabsView.tabs.find((candidate) => tabKey(candidate) === key)
-              if (tab) setTabsState(openTab(tabsView, tab))
+              if (!tab) return
+              setTabsState(openTab(tabsView, tab))
+              setSection(tab.kind === 'schedule' ? 'schedules' : 'notes')
             }}
             onClose={(key) => {
               const tab = tabsView.tabs.find((candidate) => tabKey(candidate) === key)
@@ -372,6 +409,11 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               onRemovePin={(folder) => setFolderDialog({ kind: 'pin', folder, mode: 'remove' })}
               onLockNow={(folder) => folderLocks.lockNow(folder.id)}
               onDropNote={handleDropNoteOnFolder}
+              schedules={{
+                label: labels.schedules.section,
+                active: section === 'schedules',
+                onOpen: () => setSection('schedules'),
+              }}
               footer={
                 <ProfileButton
                   labels={labels.profile}
@@ -387,95 +429,117 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2 p-3">
-            <p className="truncate px-1 pt-1 text-lg font-semibold">
-              {searching
-                ? labels.search.results
-                : activeFolder
-                  ? activeFolder.name || labels.noteList.unnamedFolder
-                  : labels.rail.allNotes}
-            </p>
-            <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
-            <SearchBox
-              value={query}
-              labels={labels.search}
-              onChange={setQuery}
-              onShortcut={openSidebar}
-            />
-            <TagFilter
-              tags={tags ?? []}
-              selected={activeTagIds}
-              labels={labels.tagFilter}
-              onToggle={(id) => setFilterTagIds(toggleTagId(activeTagIds, id))}
-              onClear={() => setFilterTagIds([])}
-            />
-            {conflictCount > 0 ? (
-              <p
-                role="status"
-                className="rounded-lg border border-conflict bg-conflict-soft px-3 py-2 text-xs"
-              >
-                {labels.conflicts.banner(conflictCount)}
-              </p>
-            ) : null}
-            {nextConflict ? (
-              <Button variant="secondary" onClick={() => setResolving(nextConflict)}>
-                {labels.conflicts.resolve}
-              </Button>
-            ) : null}
-            {visibleNotes ? (
-              <NoteSidebarList
-                notes={visibleNotes}
-                folders={openFolders}
-                showFolder={searching}
-                highlight={searching ? parseQuery(query) : undefined}
-                tags={tags ?? []}
-                pinnedIds={pinsApply ? pinnedIds : undefined}
-                onTogglePin={
-                  pinsApply
-                    ? (noteId, pinned) => void (pinned ? unpinNote(noteId) : pinNote(noteId))
-                    : undefined
-                }
-                onReorderPinned={
-                  pinsApply
-                    ? (noteId, toIndex) =>
-                        void movePinnedNote(
-                          visibleNotes.filter((n) => pinnedIds.has(n.id)).map((n) => n.id),
-                          noteId,
-                          toIndex,
-                        )
-                    : undefined
-                }
-                selectedId={selectedId}
-                conflictIds={conflictIds.notes}
-                preview={
-                  noteListView === 'preview'
-                    ? { dateField: noteSort === 'created' ? 'createdAt' : 'updatedAt', language }
-                    : undefined
-                }
-                labels={{
-                  ...labels.noteList,
-                  empty:
-                    searching || tagFiltering
-                      ? tagFiltering && !searching
-                        ? labels.tagFilter.noResults
-                        : labels.search.noResults
-                      : activeFolderId === null
-                        ? labels.emptyList
-                        : labels.emptyFolder,
-                }}
-                onSelect={(id) => {
-                  openNote(id)
+            {section === 'schedules' ? (
+              <SchedulesSidebar
+                schedules={schedules ?? []}
+                selectedId={activeSchedule?.id ?? null}
+                labels={labels.schedules}
+                onSelect={(schedule) => {
+                  openSchedule(schedule.id)
                   closeSidebar()
                 }}
-                onMoveToFolder={(noteId, folderId) => moveNoteToFolder(noteId, folderId)}
-                onDeleteNote={(noteId) => setDeletingNoteId(noteId)}
-                onDropNoteOnNote={handleDropNoteOnNote}
+                onCreate={() => setScheduleDialog({ kind: 'create' })}
+                onRename={(schedule) => setScheduleDialog({ kind: 'rename', schedule })}
+                onDelete={(schedule) => setScheduleDialog({ kind: 'delete', schedule })}
               />
-            ) : null}
+            ) : (
+              <>
+                <p className="truncate px-1 pt-1 text-lg font-semibold">
+                  {searching
+                    ? labels.search.results
+                    : activeFolder
+                      ? activeFolder.name || labels.noteList.unnamedFolder
+                      : labels.rail.allNotes}
+                </p>
+                <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
+                <SearchBox
+                  value={query}
+                  labels={labels.search}
+                  onChange={setQuery}
+                  onShortcut={openSidebar}
+                />
+                <TagFilter
+                  tags={tags ?? []}
+                  selected={activeTagIds}
+                  labels={labels.tagFilter}
+                  onToggle={(id) => setFilterTagIds(toggleTagId(activeTagIds, id))}
+                  onClear={() => setFilterTagIds([])}
+                />
+                {conflictCount > 0 ? (
+                  <p
+                    role="status"
+                    className="rounded-lg border border-conflict bg-conflict-soft px-3 py-2 text-xs"
+                  >
+                    {labels.conflicts.banner(conflictCount)}
+                  </p>
+                ) : null}
+                {nextConflict ? (
+                  <Button variant="secondary" onClick={() => setResolving(nextConflict)}>
+                    {labels.conflicts.resolve}
+                  </Button>
+                ) : null}
+                {visibleNotes ? (
+                  <NoteSidebarList
+                    notes={visibleNotes}
+                    folders={openFolders}
+                    showFolder={searching}
+                    highlight={searching ? parseQuery(query) : undefined}
+                    tags={tags ?? []}
+                    pinnedIds={pinsApply ? pinnedIds : undefined}
+                    onTogglePin={
+                      pinsApply
+                        ? (noteId, pinned) => void (pinned ? unpinNote(noteId) : pinNote(noteId))
+                        : undefined
+                    }
+                    onReorderPinned={
+                      pinsApply
+                        ? (noteId, toIndex) =>
+                            void movePinnedNote(
+                              visibleNotes.filter((n) => pinnedIds.has(n.id)).map((n) => n.id),
+                              noteId,
+                              toIndex,
+                            )
+                        : undefined
+                    }
+                    selectedId={selectedId}
+                    conflictIds={conflictIds.notes}
+                    preview={
+                      noteListView === 'preview'
+                        ? {
+                            dateField: noteSort === 'created' ? 'createdAt' : 'updatedAt',
+                            language,
+                          }
+                        : undefined
+                    }
+                    labels={{
+                      ...labels.noteList,
+                      empty:
+                        searching || tagFiltering
+                          ? tagFiltering && !searching
+                            ? labels.tagFilter.noResults
+                            : labels.search.noResults
+                          : activeFolderId === null
+                            ? labels.emptyList
+                            : labels.emptyFolder,
+                    }}
+                    onSelect={(id) => {
+                      openNote(id)
+                      closeSidebar()
+                    }}
+                    onMoveToFolder={(noteId, folderId) => moveNoteToFolder(noteId, folderId)}
+                    onDeleteNote={(noteId) => setDeletingNoteId(noteId)}
+                    onDropNoteOnNote={handleDropNoteOnNote}
+                  />
+                ) : null}
+              </>
+            )}
           </div>
         </div>
       )}
     >
-      {selectedNote ? (
+      {activeSchedule ? (
+        <ScheduleView key={activeSchedule.id} schedule={activeSchedule} labels={labels.schedules} />
+      ) : selectedNote ? (
         <NoteEditor
           key={selectedNote.id}
           note={selectedNote}
@@ -516,9 +580,25 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             />
           }
         />
+      ) : section === 'schedules' && schedules?.length === 0 ? (
+        <ScheduleGuide
+          labels={labels.schedules.guide}
+          onCreate={() => setScheduleDialog({ kind: 'create' })}
+        />
       ) : (
-        <p className="text-ink-muted">{labels.noNoteSelected}</p>
+        <p className="text-ink-muted">
+          {section === 'schedules' ? labels.schedules.pickOne : labels.noNoteSelected}
+        </p>
       )}
+
+      <ScheduleDialogs
+        dialog={scheduleDialog}
+        labels={labels.schedules.dialogs}
+        cancelLabel={labels.cancel}
+        onClose={() => setScheduleDialog(null)}
+        onCreated={(schedule) => openSchedule(schedule.id)}
+        onDeleted={closeScheduleTab}
+      />
 
       <ConflictDialog
         target={resolving}
@@ -619,6 +699,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           onUnlocked={() => {
             if (unlockDialog.then === 'open') {
               setSelectedFolderId(unlockDialog.folder.id)
+              setSection('notes')
               closeFolderDialog()
             } else {
               setFolderDialog({ kind: 'delete', folder: unlockDialog.folder })

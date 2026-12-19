@@ -1,7 +1,9 @@
 // The tabs of the app: what is open, and which one is shown. It is only what the screen shows;
-// nothing here touches the notes. Today a tab is a note; schedules will be another kind.
+// nothing here touches the notes or the schedules. A tab is a note or a schedule.
 
-export type Tab = { kind: 'note'; id: string }
+export type TabKind = 'note' | 'schedule'
+
+export type Tab = { kind: TabKind; id: string }
 
 export type TabsState = {
   tabs: Tab[]

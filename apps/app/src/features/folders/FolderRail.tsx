@@ -3,6 +3,7 @@ import type { DragEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { ContextMenu } from '../../components/ui/ContextMenu'
 import type { MenuItem } from '../../components/ui/ContextMenu'
 import { readableTextColor } from '../colors/colors'
+import { ScheduleIcon } from '../schedules/ScheduleIcon'
 import { getFolderColor, getFolderInitial } from './folderStyle'
 import type { FolderLockState } from '../lock/folderLocked'
 import { getDraggedNoteId, isNoteDrag } from './noteDrag'
@@ -47,6 +48,8 @@ export type FolderRailProps = {
   onLockNow: (folder: Folder) => void
   // folderId is null when a note is dropped on "all notes" (it leaves its folder).
   onDropNote: (folderId: string | null, noteId: string) => void
+  // The button of the schedules, above the home button.
+  schedules?: { label: string; active: boolean; onOpen: () => void }
   // Shown at the bottom of the rail, below the folders (the settings button).
   footer?: ReactNode
   labels: FolderRailLabels
@@ -78,6 +81,7 @@ export function FolderRail({
   onRemovePin,
   onLockNow,
   onDropNote,
+  schedules,
   footer,
   labels,
 }: FolderRailProps) {
@@ -157,13 +161,32 @@ export function FolderRail({
     ]
   }
 
-  const allSelected = selectedId === null
+  // While the schedules are open, no folder is the one that is open.
+  const schedulesOpen = schedules?.active ?? false
+  const allSelected = selectedId === null && !schedulesOpen
 
   return (
     <nav
       aria-label={labels.label}
       className="flex w-16 shrink-0 flex-col items-center gap-2 overflow-y-auto py-3"
     >
+      {schedules ? (
+        <button
+          type="button"
+          title={schedules.label}
+          aria-label={schedules.label}
+          aria-current={schedulesOpen ? 'true' : undefined}
+          onClick={schedules.onOpen}
+          className={`${tileStyles} ${
+            schedulesOpen
+              ? 'bg-accent text-on-accent'
+              : 'border border-line bg-surface text-ink hover:bg-accent-soft'
+          }`}
+        >
+          <ScheduleIcon />
+        </button>
+      ) : null}
+
       <button
         type="button"
         title={labels.allNotes}
@@ -195,7 +218,7 @@ export function FolderRail({
       <div aria-hidden="true" className="h-px w-8 shrink-0 bg-line" />
 
       {folders.map((folder) => {
-        const selected = folder.id === selectedId
+        const selected = folder.id === selectedId && !schedulesOpen
         const locked = lockStates[folder.id] === 'locked'
         const inConflict = conflictIds?.has(folder.id) ?? false
         const color = getFolderColor(folder).hex

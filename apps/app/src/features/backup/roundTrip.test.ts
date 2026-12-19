@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../notes/db'
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
+import type { ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
 import { toBase64 } from './files'
 import { exportBackup, importBackup } from './operations'
@@ -26,6 +27,8 @@ async function clear() {
     db.tags.clear(),
     db.images.clear(),
     db.pins.clear(),
+    db.schedules.clear(),
+    db.scheduleSubjects.clear(),
     db.pending.clear(),
     db.purges.clear(),
   ])
@@ -93,6 +96,26 @@ function bytesOf(length: number, seed: number): Uint8Array {
   return Uint8Array.from({ length }, (_, index) => (index * seed + 13) % 256)
 }
 
+function subject(id: string, scheduleId: string, over: Partial<ScheduleSubject>): ScheduleSubject {
+  return {
+    id,
+    scheduleId,
+    name: id,
+    days: [1],
+    kind: null,
+    modality: null,
+    startMinutes: null,
+    endMinutes: null,
+    room: '',
+    teacher: '',
+    color: '#2563eb',
+    createdAt: 12,
+    updatedAt: 22,
+    deletedAt: null,
+    ...over,
+  }
+}
+
 async function fill() {
   const { folders, tags, notes } = library()
   await db.folders.bulkPut(folders)
@@ -103,6 +126,29 @@ async function fill() {
     { noteId: 'n-1', rank: 2.5, updatedAt: 500, deletedAt: null },
     { noteId: 'n-2', rank: -0.25, updatedAt: 501, deletedAt: null },
     { noteId: 'n-3', rank: 7, updatedAt: 502, deletedAt: 600 },
+  ])
+  // A schedule with subjects of every kind (with and without hours, on several days), one more
+  // in the trash, and a subject that was deleted.
+  await db.schedules.bulkPut([
+    { id: 's-1', name: 'Semestre 1 📚', createdAt: 10, updatedAt: 20, deletedAt: null },
+    { id: 's-2', name: 'Viejo', createdAt: 11, updatedAt: 21, deletedAt: 30 },
+  ])
+  await db.scheduleSubjects.bulkPut([
+    subject('sub-1', 's-1', {
+      name: 'Cálculo I',
+      days: [1, 3, 5],
+      startMinutes: 480,
+      endMinutes: 600,
+    }),
+    subject('sub-2', 's-1', {
+      name: 'Taller',
+      days: [6],
+      kind: 'lab',
+      modality: 'virtual',
+      room: 'Lab 3',
+    }),
+    subject('sub-3', 's-1', { name: 'Borrada', days: [2], deletedAt: 40 }),
+    subject('sub-4', 's-2', { name: 'Del horario viejo', days: [4], teacher: 'Ruiz' }),
   ])
   const sizes = [0, 1, 255, 70_000, 2_000_000]
   for (const [index, size] of sizes.entries()) {
@@ -136,6 +182,8 @@ async function snapshot() {
     tags: by(await db.tags.toArray()),
     images: by(pictures),
     pins: (await db.pins.toArray()).sort((a, b) => a.noteId.localeCompare(b.noteId)),
+    schedules: by(await db.schedules.toArray()),
+    scheduleSubjects: by(await db.scheduleSubjects.toArray()),
   }
 }
 
@@ -149,6 +197,8 @@ describe('a backup of a full library', () => {
     await clear()
     const result = await importWith(exported.bytes)
     expect(result.summary.notes).toEqual({ added: 120, updated: 0, unchanged: 0, skipped: 0 })
+    expect(result.summary.schedules).toEqual({ added: 2, updated: 0, unchanged: 0, skipped: 0 })
+    expect(result.summary.subjects).toEqual({ added: 4, updated: 0, unchanged: 0, skipped: 0 })
     expect(await snapshot()).toEqual(before)
   })
 
@@ -159,6 +209,8 @@ describe('a backup of a full library', () => {
     const result = await importWith(bytes)
     expect(result.summary.notes).toMatchObject({ added: 0, updated: 0, unchanged: 120 })
     expect(result.summary.images).toMatchObject({ added: 0, updated: 0, unchanged: 5 })
+    expect(result.summary.schedules).toMatchObject({ added: 0, updated: 0, unchanged: 2 })
+    expect(result.summary.subjects).toMatchObject({ added: 0, updated: 0, unchanged: 4 })
     expect(await snapshot()).toEqual(before)
     expect(await db.pending.count()).toBe(0)
   })

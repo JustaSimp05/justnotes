@@ -94,3 +94,14 @@ describe('tabs storage', () => {
     expect(() => saveTabs(broken, emptyTabs)).not.toThrow()
   })
 })
+
+describe('tabs storage with schedules', () => {
+  it('remembers the schedules among the tabs', () => {
+    const storage = memory()
+    const state = openTab(openTab(emptyTabs, note('a')), { kind: 'schedule', id: 's' })
+    saveTabs(storage, state)
+    const loaded = loadTabs(storage)
+    expect(loaded.tabs).toEqual([note('a'), { kind: 'schedule', id: 's' }])
+    expect(loaded.active).toEqual({ kind: 'schedule', id: 's' })
+  })
+})

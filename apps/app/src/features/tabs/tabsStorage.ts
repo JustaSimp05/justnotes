@@ -14,7 +14,11 @@ type TabsStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 function isTab(value: unknown): value is Tab {
   if (typeof value !== 'object' || value === null) return false
   const candidate = value as { kind?: unknown; id?: unknown }
-  return candidate.kind === 'note' && typeof candidate.id === 'string' && candidate.id !== ''
+  return (
+    (candidate.kind === 'note' || candidate.kind === 'schedule') &&
+    typeof candidate.id === 'string' &&
+    candidate.id !== ''
+  )
 }
 
 // What was remembered, or no tabs when there is nothing or it cannot be read. A value that was

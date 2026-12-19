@@ -9,11 +9,13 @@ import {
   readImageMeta,
   readNote,
   readPin,
+  readSchedule,
+  readScheduleSubject,
   readTag,
 } from './validate'
 
 // The layout of the zip, so a backup can be read by hand too:
-//   backup.json     the notes, folders, tags and the list of pictures, as text
+//   backup.json     the notes, folders, tags, schedules and the list of pictures, as text
 //   images/<id>     the file of each picture, as it is
 export const BACKUP_FORMAT_VERSION = 1
 export const BACKUP_FILE = 'backup.json'
@@ -51,6 +53,8 @@ export function packBackup(
     tags: data.tags,
     images: pictures,
     pins: data.pins,
+    schedules: data.schedules,
+    scheduleSubjects: data.scheduleSubjects,
   }
   files[BACKUP_FILE] = strToU8(JSON.stringify(manifest))
   return zipSync(files)
@@ -136,6 +140,15 @@ export function unpackBackup(
       images,
       // Older backups have no pins.
       pins: uniqueBy(asArray(manifest.pins ?? [], 'pins').map(readPin), (pin) => pin.noteId, 'pin'),
+      // Older backups have no schedules.
+      schedules: unique(
+        asArray(manifest.schedules ?? [], 'schedules').map(readSchedule),
+        'schedule',
+      ),
+      scheduleSubjects: unique(
+        asArray(manifest.scheduleSubjects ?? [], 'scheduleSubjects').map(readScheduleSubject),
+        'subject',
+      ),
     },
     info: {
       formatVersion,

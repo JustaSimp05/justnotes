@@ -82,3 +82,23 @@ describe('Modal', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 })
+
+describe('Modal scroll', () => {
+  it('lets a normal window scroll when it is asked to', () => {
+    render(
+      <Modal open onClose={vi.fn()} title="Long" scroll>
+        content
+      </Modal>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Long' })).toHaveClass('overflow-y-auto')
+  })
+
+  it('does not scroll by default', () => {
+    render(
+      <Modal open onClose={vi.fn()} title="Short">
+        content
+      </Modal>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Short' })).not.toHaveClass('overflow-y-auto')
+  })
+})

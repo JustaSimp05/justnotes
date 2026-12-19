@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 
 export type TabBarLabels = {
   // The name of the bar of tabs, for screen readers.
@@ -11,7 +11,8 @@ export type TabBarLabels = {
   closeKey: string
 }
 
-export type TabItem = { key: string; title: string }
+// A small picture before the title tells what kind of tab it is (a note has none).
+export type TabItem = { key: string; title: string; icon?: ReactNode }
 
 export type TabBarProps = {
   tabs: TabItem[]
@@ -91,6 +92,9 @@ export function TabBar({ tabs, activeKey, labels, onSelect, onClose }: TabBarPro
               onKeyDown={(event) => handleKeyDown(event, index)}
               className="h-full min-w-0 flex-1 truncate px-3 text-start text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
             >
+              {tab.icon ? (
+                <span className="me-2 inline-flex align-middle text-accent">{tab.icon}</span>
+              ) : null}
               {title}
             </button>
             <button

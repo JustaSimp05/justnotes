@@ -84,3 +84,20 @@ describe('TabBar', () => {
     expect(screen.getByRole('tab', { name: 'Alpha' })).toHaveAttribute('tabindex', '-1')
   })
 })
+
+describe('TabBar icons', () => {
+  it('shows the picture of a tab that has one before its title', () => {
+    render(
+      <TabBar
+        tabs={[{ key: 'schedule:s', title: 'Semester', icon: <svg data-testid="icon" /> }]}
+        activeKey="schedule:s"
+        labels={labels}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('tab', { name: 'Semester' })).toContainElement(
+      screen.getByTestId('icon'),
+    )
+  })
+})
