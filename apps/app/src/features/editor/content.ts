@@ -50,6 +50,10 @@ function collectText(node: JSONContent): string {
   if (node.type === 'blockMath') return '$$' + String(node.attrs?.latex ?? '') + '$$'
   // A picture has no text, but its caption does.
   if (node.type === 'image') return String(node.attrs?.caption ?? '')
+  // The cells of a row are told apart by a space and the rows by a line, so the words of two cells
+  // do not stick together in previews and search.
+  if (node.type === 'tableRow') return (node.content ?? []).map(collectText).join(' ')
+  if (node.type === 'table') return (node.content ?? []).map(collectText).join('\n')
   return (node.content ?? []).map(collectText).join('')
 }
 

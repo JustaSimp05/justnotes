@@ -17,6 +17,8 @@ import { DEFAULT_SHORTCUTS } from './shortcuts'
 import type { ShortcutId, ShortcutMap } from './shortcuts'
 import { MathMenu } from './MathMenu'
 import type { MathMenuLabels } from './MathMenu'
+import { TableMenu } from './TableMenu'
+import type { TableLabels } from './TableMenu'
 
 export type EditorToolbarLabels = {
   // Accessible name of the whole toolbar.
@@ -27,6 +29,8 @@ export type EditorToolbarLabels = {
   link: LinkLabels
   // How the pictures of the note are described.
   image: ImageLabels
+  // The table button, its menu and its dialog.
+  table: TableLabels
 }
 
 export type EditorToolbarLink = {
@@ -45,6 +49,15 @@ export type EditorToolbarMath = {
   onWrite: (kind: MathKind, latex: string) => void
 }
 
+export type EditorToolbarTable = {
+  // The user chose to make a table: the editor asks how big it is.
+  onInsert: () => void
+  // The user chose to change the lines of a table: the editor opens its window.
+  onBorders: () => void
+  // The user chose to change the color of the selected cells: the editor opens its window.
+  onCellColor: () => void
+}
+
 export type EditorToolbarProps = {
   editor: Editor
   labels: EditorToolbarLabels
@@ -54,6 +67,8 @@ export type EditorToolbarProps = {
   image?: EditorToolbarImage
   // The math button. Without it the toolbar has no math.
   math?: EditorToolbarMath
+  // The table button. Without it the toolbar has no table.
+  table?: EditorToolbarTable
   // The shortcut of each action, shown in its tooltip. Without it the defaults are shown.
   shortcuts?: ShortcutMap
 }
@@ -217,6 +232,7 @@ export function EditorToolbar({
   link,
   image,
   math,
+  table,
   shortcuts,
 }: EditorToolbarProps) {
   const shortcutOf = (id: ShortcutId) => (shortcuts ?? DEFAULT_SHORTCUTS)[id]
@@ -231,6 +247,18 @@ export function EditorToolbar({
     y: number
     byKeyboard: boolean
   } | null>(null)
+
+  const tableButton = useRef<HTMLButtonElement>(null)
+  const [tableMenuAt, setTableMenuAt] = useState<{
+    x: number
+    y: number
+    byKeyboard: boolean
+  } | null>(null)
+
+  function openTableMenu(byKeyboard: boolean) {
+    const rect = tableButton.current?.getBoundingClientRect()
+    if (rect) setTableMenuAt({ x: rect.left, y: rect.bottom + 4, byKeyboard })
+  }
 
   function openMathMenu(byKeyboard: boolean) {
     const rect = mathButton.current?.getBoundingClientRect()
@@ -289,7 +317,7 @@ export function EditorToolbar({
           </div>
         )
       })}
-      {link || image || math ? (
+      {link || image || math || table ? (
         <div className="flex shrink-0 items-center gap-0.5">
           <span role="separator" aria-orientation="vertical" className="mx-1 h-5 w-px bg-line" />
           {link ? (
@@ -338,6 +366,44 @@ export function EditorToolbar({
                   event.target.value = ''
                   if (files.length > 0) image.onFiles(files)
                 }}
+              />
+            </>
+          ) : null}
+          {table ? (
+            <>
+              <button
+                ref={tableButton}
+                type="button"
+                aria-label={labels.table.button}
+                aria-haspopup="menu"
+                aria-expanded={tableMenuAt !== null}
+                title={labels.table.button}
+                onMouseDown={(event) => event.preventDefault()}
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) =>
+                  tableMenuAt ? setTableMenuAt(null) : openTableMenu(event.detail === 0)
+                }
+                className={BUTTON_CLASS}
+              >
+                <Icon>
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                  <path d="M3 9h18" />
+                  <path d="M3 15h18" />
+                  <path d="M9 3v18" />
+                  <path d="M15 3v18" />
+                </Icon>
+              </button>
+              <TableMenu
+                open={tableMenuAt !== null}
+                x={tableMenuAt?.x ?? 0}
+                y={tableMenuAt?.y ?? 0}
+                editor={editor}
+                labels={labels.table}
+                onInsert={table.onInsert}
+                onBorders={table.onBorders}
+                onCellColor={table.onCellColor}
+                keepFocus={!(tableMenuAt?.byKeyboard ?? false)}
+                onClose={() => setTableMenuAt(null)}
               />
             </>
           ) : null}

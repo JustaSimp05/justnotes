@@ -168,3 +168,100 @@ describe('imageIdsOfContent', () => {
     expect(imageIdsOfContent('just text')).toEqual([])
   })
 })
+
+describe('tables', () => {
+  const cell = (
+    type: 'tableHeader' | 'tableCell',
+    content: JSONContent[],
+    attrs = {},
+  ): JSONContent => ({
+    type,
+    attrs,
+    content: [p(...content)],
+  })
+  const header = (text: string, attrs = {}) => cell('tableHeader', [t(text)], attrs)
+  const data = (text: string, attrs = {}) => cell('tableCell', [t(text)], attrs)
+  const row = (...cells: JSONContent[]): JSONContent => ({ type: 'tableRow', content: cells })
+  const table = (...rows: JSONContent[]): JSONContent => ({ type: 'table', content: rows })
+
+  it('writes a table with its header row and the row of dashes', () => {
+    const content = doc(
+      table(
+        row(header('Name'), header('Age')),
+        row(data('Ana'), data('20')),
+        row(data('Luis'), data('31')),
+      ),
+    )
+    expect(md(content)).toBe('| Name | Age |\n| --- | --- |\n| Ana | 20 |\n| Luis | 31 |\n')
+  })
+
+  it('keeps the alignment of the columns', () => {
+    const content = doc(
+      table(
+        row(
+          header('A', { align: 'left' }),
+          header('B', { align: 'center' }),
+          header('C', { align: 'right' }),
+          header('D'),
+        ),
+        row(data('1'), data('2'), data('3'), data('4')),
+      ),
+    )
+    expect(md(content)).toBe('| A | B | C | D |\n| :-- | :-: | --: | --- |\n| 1 | 2 | 3 | 4 |\n')
+  })
+
+  it('writes the first row as the header even when it is not made of header cells', () => {
+    const content = doc(table(row(data('a'), data('b')), row(data('c'), data('d'))))
+    expect(md(content)).toBe('| a | b |\n| --- | --- |\n| c | d |\n')
+  })
+
+  it('writes the formatting of the cells, and escapes the bars', () => {
+    const content = doc(
+      table(
+        row(header('Item'), header('Note')),
+        row(
+          cell('tableCell', [t('Bold', 'bold')]),
+          cell('tableCell', [
+            t('a | b'),
+            t(' '),
+            t('x', 'code'),
+            { type: 'inlineMath', attrs: { latex: 'x^2' } },
+          ]),
+        ),
+      ),
+    )
+    expect(md(content)).toBe('| Item | Note |\n| --- | --- |\n| **Bold** | a \\| b `x`$x^2$ |\n')
+  })
+
+  it('puts the paragraphs of a cell on one line, separated by a line break', () => {
+    const twoParagraphs: JSONContent = {
+      type: 'tableCell',
+      attrs: {},
+      content: [p(t('one')), p(t('two'))],
+    }
+    const content = doc(table(row(header('A')), row(twoParagraphs)))
+    expect(md(content)).toBe('| A |\n| --- |\n| one<br>two |\n')
+  })
+
+  it('writes a merged cell once and leaves the cells it covers empty', () => {
+    const content = doc(
+      table(
+        row(header('Title', { colspan: 2 }), header('Other')),
+        row(data('tall', { rowspan: 2 }), data('b'), data('c')),
+        row(data('d'), data('e')),
+      ),
+    )
+    expect(md(content)).toBe(
+      '| Title |  | Other |\n| --- | --- | --- |\n| tall | b | c |\n|  | d | e |\n',
+    )
+  })
+
+  it('keeps the text around the table', () => {
+    const content = doc(p(t('Before')), table(row(header('A')), row(data('1'))), p(t('After')))
+    expect(md(content)).toBe('Before\n\n| A |\n| --- |\n| 1 |\n\nAfter\n')
+  })
+
+  it('leaves out a table that has no cells', () => {
+    expect(md(doc(p(t('x')), table()))).toBe('x\n')
+  })
+})
