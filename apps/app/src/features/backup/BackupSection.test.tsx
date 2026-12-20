@@ -21,6 +21,7 @@ beforeEach(async () => {
     db.scheduleSubjects.clear(),
     db.pending.clear(),
     db.purges.clear(),
+    db.restorePoints.clear(),
   ])
 })
 
@@ -81,6 +82,18 @@ describe('BackupSection', () => {
     await userEvent.click(screen.getByRole('button', { name: labels.confirm }))
     expect(await screen.findByText(labels.imported)).toBeInTheDocument()
     expect(await db.notes.count()).toBe(2)
+  })
+
+  it('keeps a restore point of what was there before importing, so the import can be undone', async () => {
+    await db.notes.put(note('mine'))
+    const bytes = backup([note('mine'), note('new')])
+    render(<BackupSection labels={labels} pick={async () => bytes} language="en" />)
+    await userEvent.click(screen.getByRole('button', { name: labels.importButton }))
+    await userEvent.click(await screen.findByRole('button', { name: labels.confirm }))
+    expect(await screen.findByText(labels.imported)).toBeInTheDocument()
+    const [point] = await db.restorePoints.toArray()
+    expect(point?.reason).toBe('before-import')
+    expect(point?.data.notes.map((item) => item.id)).toEqual(['mine'])
   })
 
   it('shows the pinned notes of a copy that only differs in them, and imports them', async () => {

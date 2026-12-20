@@ -1,3 +1,4 @@
+import type { Folder } from '../folders/types'
 import { db } from '../notes/db'
 import type { RestorePoint, RestorePointData } from './types'
 
@@ -37,4 +38,9 @@ export async function readPointData(
     schedules,
     scheduleSubjects,
   }
+}
+
+// Every folder, deleted ones included: a locked folder hides what hangs from it even in the trash.
+export async function listAllFolders(): Promise<Folder[]> {
+  return db.folders.toArray()
 }

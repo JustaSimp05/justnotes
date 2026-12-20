@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { useFolderLocks } from '../lock/useFolderLocks'
+import { makeSafetyPoint } from '../restorePoints/triggers'
+import { useSetting } from '../settings/useSettings'
 import { defaultBackupFiles } from './files'
 import type { PickBackupFile, SaveBackupFile } from './files'
 import type { ImportResult } from './operations'
@@ -73,6 +75,7 @@ export function BackupSection({
   language?: string
 }) {
   const { snapshot } = useFolderLocks()
+  const [restoreKeep] = useSetting('restorePointsKeep')
   const [step, setStep] = useState<Step>({ name: 'idle' })
   const busy = step.name === 'working'
 
@@ -117,6 +120,8 @@ export function BackupSection({
   const confirm = async (bytes: Uint8Array) => {
     setStep({ name: 'working', what: 'import' })
     try {
+      // A copy of what is on the device first, so an import can be undone.
+      await makeSafetyPoint('before-import', snapshot, restoreKeep)
       await importBackup(bytes)
       setStep({ name: 'imported' })
     } catch (error) {
