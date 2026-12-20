@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { en } from '../../i18n/en'
 import { conflictLabels } from '../../test/conflictLabels'
 import { folderLockLabels } from '../../test/folderLockLabels'
 import { lockLabels } from '../../test/lockLabels'
@@ -50,6 +51,13 @@ const labels: NotesScreenLabels = {
     working: 'Preparing…',
     failed: 'The PDF of the note could not be prepared.',
   },
+  tabs: {
+    list: 'Open notes',
+    untitled: 'Untitled',
+    close: (title) => `Close tab "${title}"`,
+    closeKey: 'Del',
+  },
+  schedules: en.schedules,
   deleteTitle: 'Delete this note?',
   deleteMessage: 'The note will leave your list.',
   confirmDelete: 'Delete',
@@ -327,7 +335,9 @@ describe('NotesScreen', () => {
     render(<NotesScreen labels={labels} />)
     await user.click(screen.getByRole('button', { name: 'New note' }))
     expect(await screen.findByLabelText('Title')).toHaveValue('')
-    expect(await screen.findByRole('button', { name: /Untitled/ })).toBeInTheDocument()
+    expect(
+      await within(screen.getByRole('complementary')).findByRole('button', { name: /Untitled/ }),
+    ).toBeInTheDocument()
   })
 
   it('opens an existing note when it is clicked in the list', async () => {
@@ -346,7 +356,9 @@ describe('NotesScreen', () => {
     await user.click(await screen.findByRole('button', { name: /Ideas/ }))
     await user.type(await screen.findByLabelText('Title'), '!')
     await waitFor(async () => expect((await getNote(note.id))?.title).toBe('Ideas!'))
-    expect(await screen.findByRole('button', { name: /Ideas!/ })).toBeInTheDocument()
+    expect(
+      await within(screen.getByRole('complementary')).findByRole('button', { name: /Ideas!/ }),
+    ).toBeInTheDocument()
   })
 
   it('deletes a note from the editor after the user confirms', async () => {
@@ -438,7 +450,9 @@ describe('NotesScreen', () => {
     await user.click(await screen.findByRole('button', { name: 'Delete note' }))
     const dialog = await screen.findByRole('dialog', { name: 'Delete this note?' })
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
-    expect(screen.getByRole('button', { name: /Ideas/ })).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('complementary')).getByRole('button', { name: /Ideas/ }),
+    ).toBeInTheDocument()
     expect(screen.getByLabelText('Title')).toHaveValue('Ideas')
   })
 

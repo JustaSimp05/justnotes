@@ -1,6 +1,7 @@
 import { db } from '../notes/db'
 import type { Folder } from '../folders/types'
 import type { Pin } from '../pins/types'
+import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
 import type { Note } from '../notes/types'
 import { listAllNoteImages } from '../images/storage'
@@ -10,12 +11,22 @@ import {
   NOTES_CURSOR_KEY,
   PINS_CURSOR_KEY,
   PURGES_CURSOR_KEY,
+  SCHEDULES_CURSOR_KEY,
+  SUBJECTS_CURSOR_KEY,
   TAGS_CURSOR_KEY,
 } from './link'
 import { recordFolderConflict, recordNoteConflict } from './conflicts'
 import { RemoteError } from './remote'
 import type { RemoteStore } from './remote'
-import type { RemoteFolder, RemoteImage, RemoteNote, RemotePin, RemoteTag } from './rows'
+import type {
+  RemoteFolder,
+  RemoteImage,
+  RemoteNote,
+  RemotePin,
+  RemoteSchedule,
+  RemoteScheduleSubject,
+  RemoteTag,
+} from './rows'
 import type { ChangeKind } from './types'
 
 // How many rows are asked for at a time.
@@ -72,6 +83,34 @@ function samePin(a: Pin, b: Pin): boolean {
   return a.rank === b.rank && a.updatedAt === b.updatedAt && a.deletedAt === b.deletedAt
 }
 
+function sameSchedule(a: Schedule, b: Schedule): boolean {
+  return (
+    a.name === b.name &&
+    a.createdAt === b.createdAt &&
+    a.updatedAt === b.updatedAt &&
+    a.deletedAt === b.deletedAt
+  )
+}
+
+function sameSubject(a: ScheduleSubject, b: ScheduleSubject): boolean {
+  return (
+    a.scheduleId === b.scheduleId &&
+    a.name === b.name &&
+    a.days.length === b.days.length &&
+    a.days.every((day, index) => day === b.days[index]) &&
+    a.kind === b.kind &&
+    a.modality === b.modality &&
+    a.startMinutes === b.startMinutes &&
+    a.endMinutes === b.endMinutes &&
+    a.room === b.room &&
+    a.teacher === b.teacher &&
+    a.color === b.color &&
+    a.createdAt === b.createdAt &&
+    a.updatedAt === b.updatedAt &&
+    a.deletedAt === b.deletedAt
+  )
+}
+
 function sameFolder(a: Folder, b: Folder): boolean {
   return (
     a.name === b.name &&
@@ -125,7 +164,10 @@ async function applyOne<T extends Note | Folder>(
   return 'conflict'
 }
 
-async function pullTable<T extends RemoteNote | RemoteFolder | RemoteTag | RemotePin>(
+async function pullTable<
+  T extends
+    RemoteNote | RemoteFolder | RemoteTag | RemotePin | RemoteSchedule | RemoteScheduleSubject,
+>(
   cursorKey: string,
   fetchPage: (afterSeq: number, limit: number) => Promise<T[]>,
   apply: (row: T) => Promise<Outcome>,
@@ -147,6 +189,8 @@ async function pullTable<T extends RemoteNote | RemoteFolder | RemoteTag | Remot
         db.folders,
         db.tags,
         db.pins,
+        db.schedules,
+        db.scheduleSubjects,
         db.pending,
         db.serverRevisions,
         db.syncState,
@@ -354,6 +398,70 @@ async function pullPins(remote: RemoteStore, summary: PullSummary): Promise<void
   }
 }
 
+// A schedule or a subject that came from the server. The most recent change wins, as for tags: one
+// of this device that is waiting to be sent and is more recent stays as it is.
+async function applyScheduleRow<T extends { id: string; updatedAt: number }>(
+  kind: 'schedule' | 'scheduleSubject',
+  incoming: T,
+  revision: number,
+  read: (id: string) => Promise<T | undefined>,
+  write: (item: T) => Promise<unknown>,
+  same: (a: T, b: T) => boolean,
+): Promise<Outcome> {
+  const id = incoming.id
+  const known = await db.serverRevisions.get([kind, id])
+  if (known && revision <= known.revision) return 'skipped'
+  await db.serverRevisions.put({ kind, id, revision })
+  const local = await read(id)
+  if (local && same(local, incoming)) {
+    await db.pending.delete([kind, id])
+    return 'skipped'
+  }
+  if (local && (await db.pending.get([kind, id])) && local.updatedAt >= incoming.updatedAt) {
+    return 'skipped'
+  }
+  await write(incoming)
+  await db.pending.delete([kind, id])
+  return 'applied'
+}
+
+// The schedules come before their subjects. A server that was not updated yet (it has neither)
+// refuses the request: that is not an error of the round.
+async function pullSchedules(remote: RemoteStore, summary: PullSummary): Promise<void> {
+  try {
+    await pullTable(
+      SCHEDULES_CURSOR_KEY,
+      (after, limit) => remote.pullSchedules(after, limit),
+      (row) =>
+        applyScheduleRow(
+          'schedule',
+          row.schedule,
+          row.meta.revision,
+          (id) => db.schedules.get(id),
+          (schedule) => db.schedules.put(schedule),
+          sameSchedule,
+        ),
+      summary,
+    )
+    await pullTable(
+      SUBJECTS_CURSOR_KEY,
+      (after, limit) => remote.pullScheduleSubjects(after, limit),
+      (row) =>
+        applyScheduleRow(
+          'scheduleSubject',
+          row.subject,
+          row.meta.revision,
+          (id) => db.scheduleSubjects.get(id),
+          (subject) => db.scheduleSubjects.put(subject),
+          sameSubject,
+        ),
+      summary,
+    )
+  } catch (error) {
+    if (!(error instanceof RemoteError && error.kind === 'server')) throw error
+  }
+}
+
 // Brings to this device what changed in the account. A thing that changed here and there is never
 // overwritten: it is held back (see applyOne). If the connection fails in the middle, what was
 // applied stays, the place it got to is saved, and the next time goes on from there.
@@ -395,6 +503,7 @@ export async function pullChanges(remote: RemoteStore): Promise<PullSummary> {
       summary,
     )
     await pullPins(remote, summary)
+    await pullSchedules(remote, summary)
     // The notes deleted for good on other devices, before the pictures so none is downloaded for a
     // note that is going away.
     await pullPurgeTable(remote, summary)

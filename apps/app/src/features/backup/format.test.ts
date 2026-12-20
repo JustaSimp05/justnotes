@@ -56,6 +56,41 @@ const data: BackupData = {
     { noteId: 'n1', rank: 2.5, updatedAt: 7, deletedAt: null },
     { noteId: 'n2', rank: -1, updatedAt: 8, deletedAt: 8 },
   ],
+  schedules: [{ id: 's1', name: 'Semestre 1 📚', createdAt: 1, updatedAt: 2, deletedAt: null }],
+  scheduleSubjects: [
+    {
+      id: 'u1',
+      scheduleId: 's1',
+      name: 'Cálculo',
+      days: [1, 3],
+      kind: 'class',
+      modality: 'virtual',
+      startMinutes: 480,
+      endMinutes: 600,
+      room: 'A-1',
+      teacher: 'Ruiz',
+      color: '#2563eb',
+      createdAt: 1,
+      updatedAt: 2,
+      deletedAt: null,
+    },
+    {
+      id: 'u2',
+      scheduleId: 's1',
+      name: 'Taller',
+      days: [6],
+      kind: null,
+      modality: null,
+      startMinutes: null,
+      endMinutes: null,
+      room: '',
+      teacher: '',
+      color: '#16a34a',
+      createdAt: 3,
+      updatedAt: 4,
+      deletedAt: 9,
+    },
+  ],
 }
 
 const pack = (value: BackupData = data) => packBackup(value, { now: 1000, appVersion: '0.9.0' })
@@ -92,7 +127,15 @@ describe('packBackup and unpackBackup', () => {
   })
 
   it('packs an empty backup', () => {
-    const empty: BackupData = { notes: [], folders: [], tags: [], images: [], pins: [] }
+    const empty: BackupData = {
+      notes: [],
+      folders: [],
+      tags: [],
+      images: [],
+      pins: [],
+      schedules: [],
+      scheduleSubjects: [],
+    }
     expect(unpackBackup(pack(empty)).data).toEqual(empty)
   })
 
@@ -133,6 +176,46 @@ describe('unpackBackup refuses what it cannot trust', () => {
     expect(codeOf(manifestWith({ pins: [{ ...good, updatedAt: -1 }] }))).toBe('corrupt')
     expect(codeOf(manifestWith({ pins: [good, good] }))).toBe('corrupt')
     expect(codeOf(manifestWith({ pins: 'x' }))).toBe('corrupt')
+  })
+
+  it('reads a backup made before schedules existed as one without them', () => {
+    const { data: read } = unpackBackup(manifestWith({}))
+    expect(read.schedules).toEqual([])
+    expect(read.scheduleSubjects).toEqual([])
+  })
+
+  it('keeps the schedules and their subjects, and refuses broken ones', () => {
+    const schedule = data.schedules[0]!
+    const subject = data.scheduleSubjects[0]!
+    const read = unpackBackup(manifestWith({ schedules: [schedule], scheduleSubjects: [subject] }))
+    expect(read.data.schedules).toEqual([schedule])
+    expect(read.data.scheduleSubjects).toEqual([subject])
+
+    const bad = (changes: Record<string, unknown>) =>
+      codeOf(
+        manifestWith({ schedules: [schedule], scheduleSubjects: [{ ...subject, ...changes }] }),
+      )
+    expect(bad({ days: [] })).toBe('corrupt')
+    expect(bad({ days: [0] })).toBe('corrupt')
+    expect(bad({ days: [8] })).toBe('corrupt')
+    expect(bad({ days: [1, 1] })).toBe('corrupt')
+    expect(bad({ days: 'lunes' })).toBe('corrupt')
+    expect(bad({ kind: 'exam' })).toBe('corrupt')
+    expect(bad({ modality: 'hybrid' })).toBe('corrupt')
+    expect(bad({ startMinutes: 480, endMinutes: null })).toBe('corrupt')
+    expect(bad({ startMinutes: 600, endMinutes: 600 })).toBe('corrupt')
+    expect(bad({ startMinutes: 600, endMinutes: 500 })).toBe('corrupt')
+    expect(bad({ startMinutes: 1440, endMinutes: 1441 })).toBe('corrupt')
+    expect(bad({ startMinutes: 1.5, endMinutes: 600 })).toBe('corrupt')
+    expect(bad({ color: 'url(http://x)' })).toBe('corrupt')
+    expect(bad({ color: 'blue' })).toBe('corrupt')
+    expect(bad({ scheduleId: '../x' })).toBe('corrupt')
+    expect(bad({ name: 5 })).toBe('corrupt')
+    expect(bad({ updatedAt: -1 })).toBe('corrupt')
+    expect(codeOf(manifestWith({ schedules: [schedule, schedule] }))).toBe('corrupt')
+    expect(codeOf(manifestWith({ schedules: [{ ...schedule, name: null }] }))).toBe('corrupt')
+    expect(codeOf(manifestWith({ schedules: 'x' }))).toBe('corrupt')
+    expect(codeOf(manifestWith({ scheduleSubjects: [subject, subject] }))).toBe('corrupt')
   })
 
   it('refuses a backup.json that is not JSON', () => {

@@ -1,6 +1,12 @@
 import type { AccountStore } from '../account/accountStore'
 import { db } from '../notes/db'
-import { declineAccount, getLinkGate, linkAccount, queueExistingPictures } from './link'
+import {
+  declineAccount,
+  getLinkGate,
+  linkAccount,
+  queueExistingPictures,
+  queueExistingSchedules,
+} from './link'
 import { pullChanges } from './pull'
 import { pushPending } from './push'
 import type { RemoteStore } from './remote'
@@ -99,6 +105,8 @@ export function createSyncEngine({
     update({ status: 'syncing' })
     // Pictures saved before they could sync are written down once, so they are sent too.
     await queueExistingPictures(now())
+    // The same for the schedules made before they could sync.
+    await queueExistingSchedules(now())
     const device = await getDevice()
     // Sending goes first, so a change made here is not held up by what comes in.
     const pushed = await pushPending(remote, device)

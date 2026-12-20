@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Folder } from '../folders/types'
 import type { Pin } from '../pins/types'
+import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
 import type { VersionEntry } from '../updates/versionHistory'
 import type { NoteImage } from '../images/types'
@@ -39,6 +40,8 @@ export class JustNotesDatabase extends Dexie {
   tags!: EntityTable<Tag, 'id'>
   pins!: EntityTable<Pin, 'noteId'>
   versionHistory!: EntityTable<VersionEntry, 'version'>
+  schedules!: EntityTable<Schedule, 'id'>
+  scheduleSubjects!: EntityTable<ScheduleSubject, 'id'>
 
   constructor(name = 'justnotes') {
     super(name)
@@ -113,6 +116,12 @@ export class JustNotesDatabase extends Dexie {
     this.version(11).stores({ versionHistory: 'version, firstRunAt' })
     // The pinned notes. A new table: no note, folder or tag is touched.
     this.version(12).stores({ pins: 'noteId' })
+    // The schedules and their subjects. Two new tables: no note, folder, tag or picture is touched.
+    // `deletedAt` is not indexed, like in the other tables.
+    this.version(13).stores({
+      schedules: 'id, updatedAt',
+      scheduleSubjects: 'id, scheduleId, updatedAt',
+    })
   }
 }
 

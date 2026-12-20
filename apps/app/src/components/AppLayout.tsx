@@ -15,10 +15,19 @@ export type AppLayoutProps = {
   banner?: ReactNode
   // Next to the name of the app, in the top bar of a phone.
   headerAction?: ReactNode
+  // The bar of tabs, above what is shown.
+  tabs?: ReactNode
   children?: ReactNode
 }
 
-export function AppLayout({ sidebar, menuLabel, banner, headerAction, children }: AppLayoutProps) {
+export function AppLayout({
+  sidebar,
+  menuLabel,
+  banner,
+  headerAction,
+  tabs,
+  children,
+}: AppLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const sidebarId = useId()
 
@@ -70,6 +79,8 @@ export function AppLayout({ sidebar, menuLabel, banner, headerAction, children }
           <span className="font-semibold">JustNotes</span>
           {headerAction}
         </header>
+
+        {tabs}
 
         <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </div>

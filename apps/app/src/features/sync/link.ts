@@ -20,6 +20,10 @@ export const IMAGES_CURSOR_KEY = 'cursor.images'
 export const PURGES_CURSOR_KEY = 'cursor.purges'
 export const TAGS_CURSOR_KEY = 'cursor.tags'
 export const PINS_CURSOR_KEY = 'cursor.pins'
+export const SCHEDULES_CURSOR_KEY = 'cursor.schedules'
+export const SUBJECTS_CURSOR_KEY = 'cursor.scheduleSubjects'
+// Set once the schedules that were on the device before they could sync have been written down.
+const SCHEDULES_QUEUED_KEY = 'schedulesQueued'
 
 export type LinkGate =
   // This device is already linked to this account: changes go and come as usual.
@@ -61,6 +65,12 @@ async function enqueueEverything(now: number): Promise<void> {
   for (const id of await db.pins.toCollection().primaryKeys()) {
     await recordChange('pin', id, now)
   }
+  for (const id of await db.schedules.toCollection().primaryKeys()) {
+    await recordChange('schedule', id, now)
+  }
+  for (const id of await db.scheduleSubjects.toCollection().primaryKeys()) {
+    await recordChange('scheduleSubject', id, now)
+  }
 }
 
 // Links this device to the account and sends everything that is here. Nothing is deleted: the
@@ -75,6 +85,8 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
       db.folders,
       db.tags,
       db.pins,
+      db.schedules,
+      db.scheduleSubjects,
       db.images,
       db.pending,
       db.serverRevisions,
@@ -92,6 +104,8 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
         IMAGES_CURSOR_KEY,
         TAGS_CURSOR_KEY,
         PINS_CURSOR_KEY,
+        SCHEDULES_CURSOR_KEY,
+        SUBJECTS_CURSOR_KEY,
       ])
       await db.pending.clear()
       // The versions kept for conflicts belonged to the other account too.
@@ -100,6 +114,7 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
       await db.syncState.put({ key: LINKED_KEY, value: account })
       // Everything, pictures included, was written down just above.
       await db.syncState.put({ key: PICTURES_QUEUED_KEY, value: '1' })
+      await db.syncState.put({ key: SCHEDULES_QUEUED_KEY, value: '1' })
       await db.syncState.delete(DECLINED_KEY)
     },
   )
@@ -117,6 +132,29 @@ export async function queueExistingPictures(now: number = Date.now()): Promise<v
     }
     await db.syncState.put({ key: PICTURES_QUEUED_KEY, value: '1' })
   })
+}
+
+// Schedules made before they could sync were never written down to be sent, so a device that was
+// linked before has them only here. This writes them down, once. After that, every change to a
+// schedule or a subject is written down when it is made.
+export async function queueExistingSchedules(now: number = Date.now()): Promise<void> {
+  await db.transaction(
+    'rw',
+    [db.schedules, db.scheduleSubjects, db.pending, db.syncState],
+    async () => {
+      if (await db.syncState.get(SCHEDULES_QUEUED_KEY)) return
+      for (const id of await db.schedules.toCollection().primaryKeys()) {
+        // One that is already waiting keeps its place.
+        if (!(await db.pending.get(['schedule', id]))) await recordChange('schedule', id, now)
+      }
+      for (const id of await db.scheduleSubjects.toCollection().primaryKeys()) {
+        if (!(await db.pending.get(['scheduleSubject', id]))) {
+          await recordChange('scheduleSubject', id, now)
+        }
+      }
+      await db.syncState.put({ key: SCHEDULES_QUEUED_KEY, value: '1' })
+    },
+  )
 }
 
 // The user does not want the notes of this device in this account. Nothing is sent, and the sync

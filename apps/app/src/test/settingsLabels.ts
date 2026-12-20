@@ -217,6 +217,8 @@ export const settingsLabels: SettingsLabels = {
       tags: 'Tags',
       images: 'Pictures',
       pins: 'Pinned notes',
+      schedules: 'Schedules',
+      subjects: 'Subjects',
     },
     counts: (counts) =>
       `${counts.added} new, ${counts.updated} updated, ${counts.unchanged} already here${counts.skipped > 0 ? `, ${counts.skipped} skipped` : ''}`,

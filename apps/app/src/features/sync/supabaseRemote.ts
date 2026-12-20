@@ -6,6 +6,8 @@ import {
   parseNoteRow,
   parsePinRow,
   parsePurgeRow,
+  parseScheduleRow,
+  parseScheduleSubjectRow,
   parseTagRow,
 } from './rows'
 
@@ -20,7 +22,15 @@ export type RpcClient = {
   rpc: (name: string, args: Record<string, unknown>) => Promise<RpcAnswer>
   // The rows of a table whose place in the order of changes is after `afterSeq`, oldest first.
   rows: (
-    table: 'notes' | 'folders' | 'images' | 'purged_notes' | 'tags' | 'pins',
+    table:
+      | 'notes'
+      | 'folders'
+      | 'images'
+      | 'purged_notes'
+      | 'tags'
+      | 'pins'
+      | 'schedules'
+      | 'schedule_subjects',
     afterSeq: number,
     limit: number,
   ) => Promise<RpcAnswer>
@@ -241,6 +251,34 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
     async pullPins(afterSeq, limit) {
       const data = await call(() => client.rows('pins', afterSeq, limit))
       return readRows(data).map(parsePinRow).filter(present)
+    },
+    async pushSchedule(row) {
+      const data = await call(() => client.rpc('sync_push_schedule', { p_row: row }))
+      const saved =
+        typeof data === 'object' && data !== null ? (data as { row?: unknown }).row : undefined
+      const remote = parseScheduleRow(saved)
+      if (remote === null) {
+        throw new RemoteError('server', 'The server sent a row that is not valid')
+      }
+      return remote
+    },
+    async pullSchedules(afterSeq, limit) {
+      const data = await call(() => client.rows('schedules', afterSeq, limit))
+      return readRows(data).map(parseScheduleRow).filter(present)
+    },
+    async pushScheduleSubject(row) {
+      const data = await call(() => client.rpc('sync_push_schedule_subject', { p_row: row }))
+      const saved =
+        typeof data === 'object' && data !== null ? (data as { row?: unknown }).row : undefined
+      const remote = parseScheduleSubjectRow(saved)
+      if (remote === null) {
+        throw new RemoteError('server', 'The server sent a row that is not valid')
+      }
+      return remote
+    },
+    async pullScheduleSubjects(afterSeq, limit) {
+      const data = await call(() => client.rows('schedule_subjects', afterSeq, limit))
+      return readRows(data).map(parseScheduleSubjectRow).filter(present)
     },
     async pullFolders(afterSeq, limit) {
       const data = await call(() => client.rows('folders', afterSeq, limit))

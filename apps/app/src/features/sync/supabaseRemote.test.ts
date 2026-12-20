@@ -2,7 +2,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { RemoteError } from './remote'
 import { createSupabaseRemote } from './supabaseRemote'
 import type { RpcClient } from './supabaseRemote'
-import { toFolderRow, toImageRow, toNoteRow, toTagRow } from './rows'
+import {
+  toFolderRow,
+  toImageRow,
+  toNoteRow,
+  toScheduleRow,
+  toScheduleSubjectRow,
+  toTagRow,
+} from './rows'
 
 const device = { id: 'd1', name: 'Windows' }
 const note = {
@@ -335,5 +342,87 @@ describe('createSupabaseRemote with notes deleted for good', () => {
     expect(await kindOf(createSupabaseRemote(rpc).pushFolder(toFolderRow(folder, device), 0))).toBe(
       'server',
     )
+  })
+})
+
+describe('createSupabaseRemote: schedules', () => {
+  const schedule = { id: 's1', name: 'Semester', createdAt: 1, updatedAt: 2, deletedAt: null }
+  const subject = {
+    id: 'u1',
+    scheduleId: 's1',
+    name: 'Math',
+    days: [1, 3] as (1 | 3)[],
+    kind: null,
+    modality: null,
+    startMinutes: 480,
+    endMinutes: 600,
+    room: '',
+    teacher: '',
+    color: '#2563eb',
+    createdAt: 1,
+    updatedAt: 2,
+    deletedAt: null,
+  }
+
+  it('calls the functions of the schedule and of the subject, and reads what the server keeps', async () => {
+    const scheduleRpc = client({
+      data: { row: { ...toScheduleRow(schedule, device), ...server } },
+      error: null,
+      status: 200,
+    })
+    const savedSchedule = await createSupabaseRemote(scheduleRpc).pushSchedule(
+      toScheduleRow(schedule, device),
+    )
+    expect(scheduleRpc.rpc).toHaveBeenCalledWith('sync_push_schedule', {
+      p_row: toScheduleRow(schedule, device),
+    })
+    expect(savedSchedule.schedule.name).toBe('Semester')
+    expect(savedSchedule.meta).toEqual({ revision: 4, changeSeq: 9 })
+
+    const subjectRpc = client({
+      data: { row: { ...toScheduleSubjectRow(subject, device), ...server } },
+      error: null,
+      status: 200,
+    })
+    const savedSubject = await createSupabaseRemote(subjectRpc).pushScheduleSubject(
+      toScheduleSubjectRow(subject, device),
+    )
+    expect(subjectRpc.rpc).toHaveBeenCalledWith('sync_push_schedule_subject', {
+      p_row: toScheduleSubjectRow(subject, device),
+    })
+    expect(savedSubject.subject.days).toEqual([1, 3])
+  })
+
+  it('says the server answered wrongly when the row is not valid, or the call fails', async () => {
+    const wrong = client({ data: { row: { id: 'x' } }, error: null, status: 200 })
+    expect(
+      await kindOf(createSupabaseRemote(wrong).pushSchedule(toScheduleRow(schedule, device))),
+    ).toBe('server')
+    const broken = client({
+      data: null,
+      error: { message: 'function not found', code: 'PGRST202' },
+      status: 404,
+    })
+    expect(
+      await kindOf(
+        createSupabaseRemote(broken).pushScheduleSubject(toScheduleSubjectRow(subject, device)),
+      ),
+    ).toBe('server')
+  })
+
+  it('reads the rows of the two tables and leaves out the ones that are not valid', async () => {
+    const rows = vi.fn(async (table: string) => ({
+      data:
+        table === 'schedules'
+          ? [{ ...toScheduleRow(schedule, device), ...server }, { id: 'broken' }]
+          : [{ ...toScheduleSubjectRow(subject, device), ...server }, { id: 'broken' }],
+      error: null,
+      status: 200,
+    }))
+    const remote = createSupabaseRemote({ rows } as unknown as RpcClient)
+    expect((await remote.pullSchedules(5, 100)).map((row) => row.schedule.id)).toEqual(['s1'])
+    expect((await remote.pullScheduleSubjects(7, 50)).map((row) => row.subject.id)).toEqual(['u1'])
+    expect(rows).toHaveBeenCalledWith('schedules', 5, 100)
+    expect(rows).toHaveBeenCalledWith('schedule_subjects', 7, 50)
   })
 })

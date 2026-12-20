@@ -1,6 +1,8 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
 import type { Pin } from '../pins/types'
+import type { Schedule, ScheduleSubject, Weekday } from '../schedules/types'
+import { WEEKDAYS } from '../schedules/types'
 import type { Tag } from '../tags/types'
 import { BackupError } from './types'
 
@@ -111,6 +113,79 @@ export function readPin(value: unknown): Pin {
     rank: finite(raw, 'rank', 'pin'),
     updatedAt: time(raw, 'updatedAt', 'pin'),
     deletedAt: nullableTime(raw, 'deletedAt', 'pin'),
+  }
+}
+
+export function readSchedule(value: unknown): Schedule {
+  const raw = asRecord(value, 'a schedule')
+  return {
+    id: id(raw, 'id', 'schedule'),
+    name: text(raw, 'name', 'schedule'),
+    createdAt: time(raw, 'createdAt', 'schedule'),
+    updatedAt: time(raw, 'updatedAt', 'schedule'),
+    deletedAt: nullableTime(raw, 'deletedAt', 'schedule'),
+  }
+}
+
+// The color of a block is used as a style, so only a plain hex is accepted.
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
+
+function oneOf<T extends string>(
+  raw: Raw,
+  key: string,
+  what: string,
+  options: readonly T[],
+): T | null {
+  const value = raw[key]
+  if (value === null) return null
+  if (typeof value !== 'string' || !(options as readonly string[]).includes(value)) {
+    fail(`${what}.${key}`)
+  }
+  return value as T
+}
+
+function minutes(raw: Raw, key: string, what: string, max: number): number | null {
+  const value = raw[key]
+  if (value === null) return null
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > max) {
+    fail(`${what}.${key}`)
+  }
+  return value
+}
+
+export function readScheduleSubject(value: unknown): ScheduleSubject {
+  const raw = asRecord(value, 'a subject')
+  const days = asArray(raw.days, 'subject.days').map((day) => {
+    if (typeof day !== 'number' || !(WEEKDAYS as readonly number[]).includes(day)) {
+      fail('subject.days')
+    }
+    return day as Weekday
+  })
+  if (days.length === 0 || new Set(days).size !== days.length) fail('subject.days')
+  const startMinutes = minutes(raw, 'startMinutes', 'subject', 24 * 60 - 1)
+  const endMinutes = minutes(raw, 'endMinutes', 'subject', 24 * 60)
+  // The hours come as a pair, and the end is after the start.
+  if ((startMinutes === null) !== (endMinutes === null)) fail('subject.startMinutes')
+  if (startMinutes !== null && endMinutes !== null && endMinutes <= startMinutes) {
+    fail('subject.endMinutes')
+  }
+  const color = text(raw, 'color', 'subject')
+  if (!HEX_COLOR.test(color)) fail('subject.color')
+  return {
+    id: id(raw, 'id', 'subject'),
+    scheduleId: id(raw, 'scheduleId', 'subject'),
+    name: text(raw, 'name', 'subject'),
+    days,
+    kind: oneOf(raw, 'kind', 'subject', ['class', 'lab'] as const),
+    modality: oneOf(raw, 'modality', 'subject', ['in-person', 'virtual'] as const),
+    startMinutes,
+    endMinutes,
+    room: text(raw, 'room', 'subject'),
+    teacher: text(raw, 'teacher', 'subject'),
+    color,
+    createdAt: time(raw, 'createdAt', 'subject'),
+    updatedAt: time(raw, 'updatedAt', 'subject'),
+    deletedAt: nullableTime(raw, 'deletedAt', 'subject'),
   }
 }
 

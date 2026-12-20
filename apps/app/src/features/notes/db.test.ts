@@ -412,3 +412,105 @@ describe('database version 12', () => {
     await upgraded.delete()
   })
 })
+
+describe('database version 13', () => {
+  it('adds the tables of the schedules and leaves every note, folder, tag, picture, pin and change as it was', async () => {
+    const legacy = new Dexie('legacy-before-schedules')
+    legacy.version(12).stores({
+      notes: 'id, updatedAt, *tagIds',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+      serverRevisions: '[kind+id]',
+      conflicts: '[kind+id]',
+      purges: 'id',
+      tags: 'id, updatedAt',
+      versionHistory: 'version, firstRunAt',
+      pins: 'noteId',
+    })
+    const note = {
+      id: 'a',
+      title: 'Mine',
+      content: '{"type":"doc","content":[{"type":"table","content":[]}]}',
+      folderId: 'f',
+      tagIds: ['t'],
+      createdAt: 1,
+      updatedAt: 2,
+      deletedAt: null,
+    }
+    const trashed = { ...note, id: 'b', title: 'In the trash', deletedAt: 9 }
+    const folder = {
+      id: 'f',
+      name: 'Work',
+      parentId: null,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    }
+    const tag = { id: 't', name: 'idea', createdAt: 1, updatedAt: 1, deletedAt: null }
+    const picture = {
+      id: 'p',
+      noteId: 'a',
+      mimeType: 'image/png',
+      width: 1,
+      height: 1,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    }
+    const pin = { noteId: 'a', rank: 0, updatedAt: 4, deletedAt: null }
+    await legacy.table('notes').bulkPut([note, trashed])
+    await legacy.table('folders').put(folder)
+    await legacy.table('tags').put(tag)
+    await legacy.table('images').put(picture)
+    await legacy.table('pins').put(pin)
+    await legacy.table('pending').put({ kind: 'note', id: 'a', changedAt: 3 })
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-schedules')
+    expect(await upgraded.notes.get('a')).toEqual(note)
+    expect(await upgraded.notes.get('b')).toEqual(trashed)
+    expect(await upgraded.folders.get('f')).toEqual(folder)
+    expect(await upgraded.tags.get('t')).toEqual(tag)
+    expect(await upgraded.images.get('p')).toEqual(picture)
+    expect(await upgraded.pins.get('a')).toEqual(pin)
+    expect(await upgraded.pending.count()).toBe(1)
+    expect(await upgraded.schedules.count()).toBe(0)
+    expect(await upgraded.scheduleSubjects.count()).toBe(0)
+
+    // The new tables work, and the subjects of a schedule are found by its id.
+    await upgraded.schedules.put({
+      id: 's1',
+      name: 'Semester 1',
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    })
+    await upgraded.scheduleSubjects.bulkPut(
+      ['x', 'y'].map((id, index) => ({
+        id,
+        scheduleId: index === 0 ? 's1' : 's2',
+        name: id,
+        days: [1],
+        kind: null,
+        modality: null,
+        startMinutes: null,
+        endMinutes: null,
+        room: '',
+        teacher: '',
+        color: '#2563eb',
+        createdAt: 1,
+        updatedAt: 1,
+        deletedAt: null,
+      })),
+    )
+    expect((await upgraded.schedules.get('s1'))?.name).toBe('Semester 1')
+    expect(
+      (await upgraded.scheduleSubjects.where('scheduleId').equals('s1').toArray()).map(
+        (subject) => subject.id,
+      ),
+    ).toEqual(['x'])
+    await upgraded.delete()
+  })
+})
