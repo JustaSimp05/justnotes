@@ -695,6 +695,56 @@ export const fr: NotesScreenLabels = {
         corrupt: 'Cette copie est endommagée ou trop volumineuse ; rien n’a été importé.',
         unknown: 'Une erreur s’est produite. Rien n’a été modifié.',
       },
+      restorePoints: {
+        title: 'Points de restauration',
+        description:
+          'L’app enregistre des copies de vos notes sur cet appareil pour que vous puissiez revenir en arrière en cas de problème. Elles ne restent qu’ici : si vous désinstallez l’app ou effacez ses données, elles sont perdues. Pour emporter une copie, utilisez Exporter la copie.',
+        autoTitle: 'Faire des copies automatiques',
+        autoHint:
+          'La désactivation n’arrête que les copies automatiques. Une copie de sécurité est toujours enregistrée avant d’importer une copie ou de supprimer définitivement.',
+        keepTitle: 'Combien de copies automatiques conserver',
+        keepOption: (count) => `Les ${count} dernières`,
+        everyTitle: 'À quelle fréquence',
+        every: {
+          open: 'À chaque ouverture de l’app',
+          day: 'Une fois par jour',
+          week: 'Une fois par semaine',
+        },
+        listTitle: 'Copies enregistrées',
+        empty: 'Aucune copie enregistrée pour le moment.',
+        reasons: {
+          automatic: 'Automatique',
+          'before-import': 'Avant une importation',
+          'before-delete': 'Avant une suppression définitive',
+          'before-restore': 'Avant une restauration',
+        },
+        contents: (counts) =>
+          `${counts.notes} notes, ${counts.folders} dossiers, ${counts.tags} étiquettes, ${counts.schedules} emplois du temps`,
+        restore: 'Restaurer',
+        remove: 'Supprimer',
+        restoreTitle: (when) => `Restaurer la copie du ${when} ?`,
+        restoreMessage:
+          'Ce que vous avez supprimé depuis revient. Si vous avez modifié une note, elle garde votre texte actuel et la version de l’époque est ajoutée comme une autre note. Rien n’est supprimé ni remplacé. Une copie de l’état actuel est enregistrée avant, pour pouvoir annuler. Les images des notes supprimées définitivement ne peuvent pas être récupérées.',
+        restoreConfirm: 'Restaurer',
+        deleteTitle: (when) => `Supprimer la copie du ${when} ?`,
+        deleteMessage: 'Seule cette copie est supprimée. Vos notes ne changent pas.',
+        deleteConfirm: 'Supprimer la copie',
+        cancel: 'Annuler',
+        working: 'En cours…',
+        restoredTitle: 'Terminé. Voici ce qui est revenu :',
+        restoredKinds: {
+          notesBack: 'Notes récupérées',
+          notesCopied: 'Versions précédentes ajoutées comme notes',
+          folders: 'Dossiers',
+          tags: 'Étiquettes',
+          schedules: 'Emplois du temps',
+          subjects: 'Matières',
+        },
+        nothingToRestore:
+          'Il n’y avait rien à récupérer : tout ce qui est dans cette copie est déjà ici.',
+        copyTitle: (title, when) => `${title} (version du ${when})`,
+        failed: 'La restauration a échoué. Aucune note n’a été modifiée.',
+      },
     },
     language: {
       title: 'Langue',

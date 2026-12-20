@@ -70,6 +70,7 @@ import { folderLockState, hiddenFolderIds } from '../lock/folderLocked'
 import type { FolderLockState } from '../lock/folderLocked'
 import type { LockScreenLabels } from '../lock/LockScreen'
 import { useFolderLocks } from '../lock/useFolderLocks'
+import { makeSafetyPoint } from '../restorePoints/triggers'
 import { ProfileButton } from '../account/ProfileButton'
 import type { ProfileLabels } from '../account/ProfileButton'
 import { SettingsWindow } from '../settings/SettingsWindow'
@@ -181,6 +182,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const folders = useFolders()
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
+  const [restoreKeep] = useSetting('restorePointsKeep')
+  // Deleting for good cannot be undone, so a copy of what is on the device is made first.
+  const deleteForeverAfterCopy = async (remove: () => Promise<unknown>) => {
+    await makeSafetyPoint('before-delete', folderLockSnapshot, restoreKeep)
+    await remove()
+  }
   // The notes that are open as tabs, and the one shown.
   // They come back as they were the last time the app was open.
   const [tabsState, setTabsState] = useState<TabsState>(() => loadTabs(window.localStorage))
@@ -718,8 +725,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
         language={language}
         now={trashOpenedAt}
         onRestore={(noteId) => void restoreNote(noteId)}
-        onDeleteForever={(noteId) => void purgeNote(noteId)}
-        onEmpty={() => void emptyTrash()}
+        onDeleteForever={(noteId) => void deleteForeverAfterCopy(() => purgeNote(noteId))}
+        onEmpty={() => void deleteForeverAfterCopy(() => emptyTrash())}
       />
 
       <TagManagerDialog

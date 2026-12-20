@@ -122,6 +122,7 @@ const labels: NotesScreenLabels = {
 }
 
 beforeEach(async () => {
+  await db.restorePoints.clear()
   await db.notes.clear()
   await db.table('folders').clear()
   await db.conflicts.clear()
@@ -429,6 +430,25 @@ describe('NotesScreen', () => {
     expect(await within(trash).findByText('The trash is empty')).toBeInTheDocument()
     expect(await getNote(a.id)).toBeUndefined()
     expect(await getNote(b.id)).toBeUndefined()
+  })
+
+  it('keeps a restore point of what was there before deleting for good', async () => {
+    const user = userEvent.setup()
+    const a = await addNote({ title: 'Ideas' })
+    await deleteNote(a.id)
+    render(<NotesScreen labels={labels} />)
+    await screen.findByText('No notes yet')
+    await user.click(screen.getByRole('button', { name: 'Profile and account' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Trash' }))
+    const trash = await screen.findByRole('dialog', { name: 'Trash' })
+    await user.click(await within(trash).findByRole('button', { name: 'Empty trash' }))
+    const ask = await screen.findByRole('dialog', { name: 'Empty the trash?' })
+    await user.click(within(ask).getByRole('button', { name: 'Empty trash' }))
+    expect(await within(trash).findByText('The trash is empty')).toBeInTheDocument()
+    const [point] = await db.restorePoints.toArray()
+    expect(point?.reason).toBe('before-delete')
+    // The note was still in the trash when the copy was made.
+    expect(point?.data.notes.map((item) => item.id)).toEqual([a.id])
   })
 
   it('shows an empty trash when nothing was deleted', async () => {

@@ -675,6 +675,52 @@ export const ja: NotesScreenLabels = {
         corrupt: 'このコピーは壊れているか大きすぎるため、何も読み込まれませんでした。',
         unknown: '問題が発生しました。何も変更されていません。',
       },
+      restorePoints: {
+        title: '復元ポイント',
+        description:
+          'アプリはこの端末にノートのコピーを保存し、問題が起きたときに元に戻せるようにします。コピーはここにだけあります。アプリをアンインストールしたりデータを消去したりすると失われます。コピーを持ち出すには「コピーをエクスポート」を使ってください。',
+        autoTitle: '自動でコピーを作る',
+        autoHint:
+          'オフにすると自動コピーだけが止まります。コピーのインポートや完全な削除の前には、安全のためのコピーが引き続き保存されます。',
+        keepTitle: '残す自動コピーの数',
+        keepOption: (count) => `直近の ${count} 件`,
+        everyTitle: '頻度',
+        every: { open: 'アプリを開くたび', day: '1 日に 1 回', week: '1 週間に 1 回' },
+        listTitle: '保存されたコピー',
+        empty: '保存されたコピーはまだありません。',
+        reasons: {
+          automatic: '自動',
+          'before-import': 'インポートの前',
+          'before-delete': '完全な削除の前',
+          'before-restore': '復元の前',
+        },
+        contents: (counts) =>
+          `ノート ${counts.notes} 件、フォルダ ${counts.folders} 件、タグ ${counts.tags} 件、時間割 ${counts.schedules} 件`,
+        restore: '復元',
+        remove: '削除',
+        restoreTitle: (when) => `${when} のコピーを復元しますか？`,
+        restoreMessage:
+          'その後に削除したものが戻ります。ノートを編集していた場合は現在の文章が残り、そのときの版は別のノートとして追加されます。削除や置き換えは一切行われません。元に戻せるよう、先に今の状態のコピーが保存されます。完全に削除したノートの画像は復元できません。',
+        restoreConfirm: '復元',
+        deleteTitle: (when) => `${when} のコピーを削除しますか？`,
+        deleteMessage: 'このコピーだけが削除されます。ノートは変わりません。',
+        deleteConfirm: 'コピーを削除',
+        cancel: 'キャンセル',
+        working: '処理中…',
+        restoredTitle: '完了しました。戻ったもの：',
+        restoredKinds: {
+          notesBack: '取り戻したノート',
+          notesCopied: 'ノートとして追加した以前の版',
+          folders: 'フォルダ',
+          tags: 'タグ',
+          schedules: '時間割',
+          subjects: '科目',
+        },
+        nothingToRestore:
+          '取り戻すものはありませんでした。そのコピーの内容はすべてここにあります。',
+        copyTitle: (title, when) => `${title}（${when} の版）`,
+        failed: '復元できませんでした。ノートは変更されていません。',
+      },
     },
     language: {
       title: '言語',

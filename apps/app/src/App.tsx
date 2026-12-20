@@ -1,6 +1,7 @@
 import { LABELS } from './i18n'
 import { AppLockGate } from './features/lock/LockScreen'
 import { NotesScreen } from './features/notes/NotesScreen'
+import { RestorePointMaker } from './features/restorePoints/RestorePointMaker'
 import { useApplyAppearance, useLanguage } from './features/settings/useSettings'
 import { ConflictColor } from './features/sync/ConflictColor'
 import { SyncRunner } from './features/sync/SyncRunner'
@@ -17,6 +18,7 @@ export default function App() {
       <SyncRunner />
       <ConflictColor />
       <TrashSweeper />
+      <RestorePointMaker />
       <WhatsNew labels={labels.settings.versions} />
       <UpdateRunner />
       <UpdateDialog labels={labels.settings.versions} />
