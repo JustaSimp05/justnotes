@@ -16,6 +16,7 @@ const TABLES = [
   'images',
   'purged_notes',
   'pins',
+  'tags',
   'schedules',
   'schedule_subjects',
 ] as const
