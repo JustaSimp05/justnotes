@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.7] - 2026-12-19
+
+### Added
+
+- Tabs: notes open in tabs at the top, like in a browser. Each tab has its own close button, a tab can be picked with the arrow keys, and on the phone the bar slides sideways. The tabs that were open come back when the app is opened again.
+- Schedules: a calendar button above "All notes" opens the new Schedules section. With no schedules it shows a guide in three steps. A schedule is created with a name, can be renamed or deleted from its menu, and opens in a tab.
+- Weekly calendar: each schedule shows the week from Monday to Sunday, with the hours of the day, today highlighted, and a colored block for each subject. The hours grow when a subject starts earlier or ends later, and the calendar slides sideways on the phone.
+- Subjects: a button adds a subject to the schedule. Only the name and the days are needed (it can be on several days); the type (class or lab), the modality, the start and end hours, the room, the teacher and the color are optional. Pressing a block shows everything about the subject, with buttons to edit or delete it.
+- No two subjects can be at the same day and hour: when they clash, the subject is not saved and the message says which subject, which days and which hours.
+- Schedules are part of the backup: exporting saves them and importing adds them without ever deleting or hiding anything.
+- Schedules sync between your devices like the notes do. Schedules made before this version are sent the first time the app syncs.
+
+### Notes
+
+- Update from inside the app. Your notes are kept. The database gets two new tables for the schedules and their subjects; nothing that exists is changed.
+- To sync schedules, the file `supabase/migrations/008_schedules.sql` has to be run once in the Supabase SQL editor. Until then the schedules stay on the device, waiting to be sent, and everything else syncs as usual.
+- Schedules and tabs have not been tried on a phone or in the Windows app yet.
+
 ## [0.9.0-alpha.6] - 2026-12-19
 
 ### Added
@@ -14,7 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Table lines: choose which lines are drawn (all, horizontal only, outline only, none), their thickness (1 to 4) and their color.
 - Table cells: select a row or a column from the menu, merge and split cells, give cells a background color, and align their text horizontally and vertically.
 - Column width: drag the edge of a column with the mouse, or choose automatic, narrow, normal or wide from the menu. A wide table scrolls inside the note.
-- Paste tables: a table copied from ChatGPT, Claude, a web page, Word or a spreadsheet becomes a real table with the style of the app. Merged cells and alignment are kept; the colors and lines of the source are not. Pasting without formatting keeps the text.
+- Paste tables: a table copied from an AI chat, a web page, Word or a spreadsheet becomes a real table with the style of the app. Merged cells and alignment are kept; the colors and lines of the source are not. Pasting without formatting keeps the text.
 - Export to PDF: a button next to Export to Markdown opens the print window of the system, where you choose Save as PDF. The page has the title and the note with its tables, formulas and pictures, always in light colors. It works on the computer and on the phone.
 - Markdown export writes tables as real markdown tables (merged cells are written once and the cells they cover are left empty).
 
