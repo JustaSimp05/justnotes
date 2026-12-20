@@ -117,6 +117,15 @@ export function TrashDialog({
   // What is waiting for the answer to "are you sure?": one note, or the whole trash.
   const [asking, setAsking] = useState<{ noteId: string } | 'all' | null>(null)
   const close = () => setAsking(null)
+  // The name of the note that is about to be deleted for good, so it is clear which one it is.
+  const asked =
+    asking !== null && asking !== 'all' ? notes?.find((n) => n.id === asking.noteId) : undefined
+  const askedName =
+    asked === undefined
+      ? ''
+      : asked.folderId !== null && hiddenFolderIds.has(asked.folderId)
+        ? labels.lockedNote
+        : asked.title.trim() || labels.untitled
 
   function confirm() {
     if (asking === 'all') onEmpty()
@@ -184,7 +193,17 @@ export function TrashDialog({
         }
       >
         <p className="text-ink-muted">
-          {asking === 'all' ? labels.emptyTrashMessage : labels.deleteForeverMessage}
+          {asking === 'all' ? (
+            labels.emptyTrashMessage
+          ) : (
+            <>
+              <span dir="auto" className="font-medium text-ink">
+                {askedName}
+              </span>
+              {' — '}
+              {labels.deleteForeverMessage}
+            </>
+          )}
         </p>
       </Modal>
     </>

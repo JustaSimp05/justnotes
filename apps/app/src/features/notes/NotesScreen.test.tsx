@@ -374,6 +374,17 @@ describe('NotesScreen', () => {
     expect(screen.queryByRole('button', { name: /Ideas/ })).not.toBeInTheDocument()
   })
 
+  it('says the name of the note it is about to delete', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Ideas' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: /Ideas/ }))
+    await user.click(await screen.findByRole('button', { name: 'Delete note' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Delete this note?' })
+    expect(within(dialog).getByText('Ideas')).toBeInTheDocument()
+    expect(within(dialog).getByText(/The note will leave your list\./)).toBeInTheDocument()
+  })
+
   it('sends the deleted note to the trash, and restores it from there', async () => {
     const user = userEvent.setup()
     await addNote({ title: 'Ideas' })

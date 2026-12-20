@@ -199,6 +199,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null)
   const [folderDialog, setFolderDialog] = useState<FolderDialog | null>(null)
   const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null)
+  const deletingNote = notes?.find((note) => note.id === deletingNoteId)
   const [resolving, setResolving] = useState<ConflictTarget | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [trashOpen, setTrashOpen] = useState(false)
@@ -627,7 +628,17 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           </>
         }
       >
-        <p className="text-ink-muted">{labels.deleteMessage}</p>
+        <p className="text-ink-muted">
+          <span dir="auto" className="font-medium text-ink">
+            {deletingNote === undefined
+              ? ''
+              : deletingNote.title.trim() === ''
+                ? labels.noteList.untitled
+                : deletingNote.title}
+          </span>
+          {' — '}
+          {labels.deleteMessage}
+        </p>
       </Modal>
 
       {creatingFolder ? (
