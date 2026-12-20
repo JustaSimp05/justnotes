@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Folder } from '../folders/types'
 import type { Pin } from '../pins/types'
+import type { RestorePoint } from '../restorePoints/types'
 import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
 import type { VersionEntry } from '../updates/versionHistory'
@@ -42,6 +43,7 @@ export class JustNotesDatabase extends Dexie {
   versionHistory!: EntityTable<VersionEntry, 'version'>
   schedules!: EntityTable<Schedule, 'id'>
   scheduleSubjects!: EntityTable<ScheduleSubject, 'id'>
+  restorePoints!: EntityTable<RestorePoint, 'id'>
 
   constructor(name = 'justnotes') {
     super(name)
@@ -122,6 +124,9 @@ export class JustNotesDatabase extends Dexie {
       schedules: 'id, updatedAt',
       scheduleSubjects: 'id, scheduleId, updatedAt',
     })
+    // The restore points the app makes by itself. One new table, only on this device (it is not
+    // synced): no note, folder, tag, picture, pin or schedule is touched.
+    this.version(14).stores({ restorePoints: 'id, createdAt' })
   }
 }
 

@@ -514,3 +514,83 @@ describe('database version 13', () => {
     await upgraded.delete()
   })
 })
+
+describe('database version 14', () => {
+  it('adds the table of the restore points and leaves every note, folder, tag, picture, pin, schedule and change as it was', async () => {
+    const legacy = new Dexie('legacy-before-restore-points')
+    legacy.version(13).stores({
+      notes: 'id, updatedAt, *tagIds',
+      folders: 'id, updatedAt',
+      images: 'id, noteId',
+      pending: '[kind+id]',
+      syncState: 'key',
+      serverRevisions: '[kind+id]',
+      conflicts: '[kind+id]',
+      purges: 'id',
+      tags: 'id, updatedAt',
+      versionHistory: 'version, firstRunAt',
+      pins: 'noteId',
+      schedules: 'id, updatedAt',
+      scheduleSubjects: 'id, scheduleId, updatedAt',
+    })
+    const note = {
+      id: 'a',
+      title: 'Mine',
+      content: '{"type":"doc","content":[]}',
+      folderId: 'f',
+      tagIds: ['t'],
+      createdAt: 1,
+      updatedAt: 2,
+      deletedAt: null,
+    }
+    const trashed = { ...note, id: 'b', title: 'In the trash', deletedAt: 9 }
+    const folder = {
+      id: 'f',
+      name: 'Work',
+      parentId: null,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    }
+    const tag = { id: 't', name: 'idea', createdAt: 1, updatedAt: 1, deletedAt: null }
+    const schedule = { id: 's', name: 'Semester', createdAt: 1, updatedAt: 1, deletedAt: null }
+    const pin = { noteId: 'a', rank: 0, updatedAt: 4, deletedAt: null }
+    await legacy.table('notes').bulkPut([note, trashed])
+    await legacy.table('folders').put(folder)
+    await legacy.table('tags').put(tag)
+    await legacy.table('schedules').put(schedule)
+    await legacy.table('pins').put(pin)
+    await legacy.table('pending').put({ kind: 'note', id: 'a', changedAt: 3 })
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-restore-points')
+    expect(await upgraded.notes.get('a')).toEqual(note)
+    expect(await upgraded.notes.get('b')).toEqual(trashed)
+    expect(await upgraded.folders.get('f')).toEqual(folder)
+    expect(await upgraded.tags.get('t')).toEqual(tag)
+    expect(await upgraded.schedules.get('s')).toEqual(schedule)
+    expect(await upgraded.pins.get('a')).toEqual(pin)
+    expect(await upgraded.pending.count()).toBe(1)
+    expect(await upgraded.restorePoints.count()).toBe(0)
+
+    // The new table works, and its points come out newest first.
+    const data = { notes: [], folders: [], tags: [], schedules: [], scheduleSubjects: [] }
+    const counts = { notes: 0, folders: 0, tags: 0, schedules: 0, subjects: 0 }
+    await upgraded.restorePoints.bulkPut(
+      [10, 30, 20].map((createdAt) => ({
+        id: `p${createdAt}`,
+        createdAt,
+        reason: 'automatic' as const,
+        stamp: '',
+        counts,
+        data,
+      })),
+    )
+    expect(
+      (await upgraded.restorePoints.orderBy('createdAt').reverse().toArray()).map(
+        (point) => point.id,
+      ),
+    ).toEqual(['p30', 'p20', 'p10'])
+    await upgraded.delete()
+  })
+})
