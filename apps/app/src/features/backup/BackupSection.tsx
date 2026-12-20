@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { useFolderLocks } from '../lock/useFolderLocks'
+import { RestorePointsSection } from '../restorePoints/RestorePointsSection'
+import type { RestorePointsLabels } from '../restorePoints/RestorePointsSection'
 import { makeSafetyPoint } from '../restorePoints/triggers'
-import { useSetting } from '../settings/useSettings'
+import { useLanguage, useSetting } from '../settings/useSettings'
 import { defaultBackupFiles } from './files'
 import type { PickBackupFile, SaveBackupFile } from './files'
 import type { ImportResult } from './operations'
@@ -43,6 +45,8 @@ export type BackupLabels = {
   cancel: string
   imported: string
   errors: Record<BackupErrorCode | 'unknown', string>
+  // The restore points the app keeps on the device.
+  restorePoints: RestorePointsLabels
 }
 
 type Step =
@@ -76,6 +80,7 @@ export function BackupSection({
 }) {
   const { snapshot } = useFolderLocks()
   const [restoreKeep] = useSetting('restorePointsKeep')
+  const appLanguage = useLanguage()
   const [step, setStep] = useState<Step>({ name: 'idle' })
   const busy = step.name === 'working'
 
@@ -212,6 +217,8 @@ export function BackupSection({
                 ? labels.errors[step.code]
                 : ''}
       </p>
+
+      <RestorePointsSection labels={labels.restorePoints} language={language ?? appLanguage} />
     </div>
   )
 }

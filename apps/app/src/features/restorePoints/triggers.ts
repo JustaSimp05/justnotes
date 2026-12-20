@@ -1,7 +1,8 @@
 import { hiddenFolderIds } from '../lock/folderLocked'
 import type { FolderLockSnapshot } from '../lock/folderLockStore'
 import type { RestorePointsEvery } from '../settings/settings'
-import { createRestorePoint } from './operations'
+import { createRestorePoint, restoreFromPoint } from './operations'
+import type { RestoreOptions, RestoreResult } from './operations'
 import { listAllFolders, listPoints } from './storage'
 import type { RestorePoint } from './types'
 
@@ -71,4 +72,14 @@ export async function makeSafetyPoint(
   } catch {
     return null
   }
+}
+
+// Restores a point, taking the locks as the app has them now (what is in a locked folder is not
+// in the points, and it is not touched).
+export async function restorePointForLocks(
+  id: string,
+  locks: FolderLockSnapshot,
+  options: RestoreOptions,
+): Promise<RestoreResult | null> {
+  return restoreFromPoint(id, await hiddenFor(locks), options)
 }
