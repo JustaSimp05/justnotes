@@ -210,6 +210,7 @@ export const hi: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'नोट हटाएँ',
+  noteOptions: 'नोट के विकल्प',
   exportMarkdown: {
     button: 'Markdown में निर्यात करें',
     working: 'निर्यात हो रहा है…',

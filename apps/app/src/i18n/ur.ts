@@ -210,6 +210,7 @@ export const ur: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'نوٹ حذف کریں',
+  noteOptions: 'نوٹ کے اختیارات',
   exportMarkdown: {
     button: 'Markdown میں برآمد کریں',
     working: 'برآمد ہو رہا ہے…',

@@ -210,6 +210,7 @@ export const ja: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'ノートを削除',
+  noteOptions: 'ノートのオプション',
   exportMarkdown: {
     button: 'Markdown に書き出す',
     working: '書き出し中…',

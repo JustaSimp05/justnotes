@@ -218,6 +218,7 @@ export const es: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Borrar nota',
+  noteOptions: 'Opciones de la nota',
   exportMarkdown: {
     button: 'Exportar a Markdown',
     working: 'Exportando…',

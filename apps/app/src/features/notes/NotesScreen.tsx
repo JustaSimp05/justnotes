@@ -21,7 +21,6 @@ import type { FolderTreeContents } from '../folders/folderActions'
 import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
 import type { ColorPickerLabels } from '../colors/ColorPicker'
-import { NoteTags } from '../tags/NoteTags'
 import type { TagLabels } from '../tags/NoteTags'
 import {
   addTagNamedToNote,
@@ -47,14 +46,11 @@ import { SearchBox } from '../search/SearchBox'
 import type { SearchLabels } from '../search/SearchBox'
 import { createSearchIndex, parseQuery } from '../search/search'
 import { addRecentColor } from '../colors/recentColors'
-import { ExportNoteButton } from '../export/ExportNoteButton'
 import { movePinnedNote, pinNote, unpinNote } from '../pins/operations'
 import { pinnedFirst } from '../pins/pin'
-import { PinNoteButton } from '../pins/PinNoteButton'
 import { usePins } from '../pins/usePins'
 import { useNow } from './useNow'
 import type { ExportNoteLabels } from '../export/ExportNoteButton'
-import { ExportPdfButton } from '../export/ExportPdfButton'
 import { ScheduleDialogs } from '../schedules/ScheduleDialogs'
 import type { ScheduleDialog } from '../schedules/ScheduleDialogs'
 import { ScheduleGuide } from '../schedules/ScheduleGuide'
@@ -70,7 +66,7 @@ import { loadTabs, saveTabs } from '../tabs/tabsStorage'
 import type { TabsState } from '../tabs/tabs'
 import type { ExportPdfLabels } from '../export/ExportPdfButton'
 import type { Note } from './types'
-import { NoteEditor } from './NoteEditor'
+import { NoteWithMenu } from './NoteWithMenu'
 import { NoteSidebarList } from './NoteSidebarList'
 import { sortNotes } from './noteOrder'
 import { useLanguage, useSetting } from '../settings/useSettings'
@@ -138,6 +134,8 @@ export type NotesScreenLabels = {
   editorToolbar: EditorToolbarLabels
   editorMath: MathLabels
   deleteNote: string
+  // The button next to the title of the open note, which opens its options.
+  noteOptions: string
   exportMarkdown: ExportNoteLabels
   exportPdf: ExportPdfLabels
   tabs: TabBarLabels
@@ -680,45 +678,25 @@ export function NotesScreen({ labels }: NotesScreenProps) {
       {activeSchedule ? (
         <ScheduleView key={activeSchedule.id} schedule={activeSchedule} labels={labels.schedules} />
       ) : selectedNote ? (
-        <NoteEditor
+        <NoteWithMenu
           key={selectedNote.id}
           note={selectedNote}
+          labels={labels}
           onChange={(changes) => editNote(selectedNote.id, changes)}
           onDelete={() => setDeletingNoteId(selectedNote.id)}
-          titleLabel={labels.title}
-          contentLabel={labels.content}
-          toolbarLabels={labels.editorToolbar}
-          mathLabels={labels.editorMath}
-          deleteLabel={labels.deleteNote}
-          actions={
-            <>
-              {selectedNote.folderId !== null ? (
-                <PinNoteButton noteId={selectedNote.id} labels={labels.noteList} />
-              ) : null}
-              <ExportNoteButton noteId={selectedNote.id} labels={labels.exportMarkdown} />
-              <ExportPdfButton noteId={selectedNote.id} labels={labels.exportPdf} />
-            </>
-          }
+          tags={tags ?? []}
+          recentColors={recentColors}
+          onAddTag={(name) => addTagNamedToNote(selectedNote.id, name)}
+          onRemoveTag={(tagId) => void removeTagFromNote(selectedNote.id, tagId)}
+          onChooseTagColor={(tagId, hex) => {
+            void changeTagColor(tagId, hex)
+            setRecentColors(addRecentColor(recentColors, hex))
+          }}
           conflictNotice={
             conflictIds.notes.has(selectedNote.id) ? labels.conflicts.editorNotice : undefined
           }
           resolveLabel={labels.conflicts.resolve}
           onResolve={() => setResolving({ kind: 'note', id: selectedNote.id })}
-          tags={
-            <NoteTags
-              tagIds={selectedNote.tagIds}
-              tags={tags ?? []}
-              labels={labels.tags}
-              pickerLabels={labels.colorPicker}
-              recentColors={recentColors}
-              onAdd={(name) => addTagNamedToNote(selectedNote.id, name)}
-              onRemove={(tagId) => void removeTagFromNote(selectedNote.id, tagId)}
-              onChooseColor={(tagId, hex) => {
-                void changeTagColor(tagId, hex)
-                setRecentColors(addRecentColor(recentColors, hex))
-              }}
-            />
-          }
         />
       ) : section === 'schedules' && schedules?.length === 0 ? (
         <ScheduleGuide

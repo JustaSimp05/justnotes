@@ -247,6 +247,7 @@ export const ru: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Удалить заметку',
+  noteOptions: 'Параметры заметки',
   exportMarkdown: {
     button: 'Экспорт в Markdown',
     working: 'Экспорт…',

@@ -209,6 +209,7 @@ export const zh: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: '删除笔记',
+  noteOptions: '笔记选项',
   exportMarkdown: {
     button: '导出为 Markdown',
     working: '正在导出…',

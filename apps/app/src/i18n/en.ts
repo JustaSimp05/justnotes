@@ -215,6 +215,7 @@ export const en: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Delete note',
+  noteOptions: 'Note options',
   exportMarkdown: {
     button: 'Export to Markdown',
     working: 'Exporting…',
