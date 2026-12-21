@@ -22,6 +22,22 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `A pasta “${folder.name}” será excluída. O conteúdo (${parts.join(' e ')}) não se perde: ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(pluralForm('pt', inside.notes, { one: 'nota', other: 'notas' }))
+  if (inside.folders > 0) {
+    parts.push(pluralForm('pt', inside.folders, { one: 'subpasta', other: 'subpastas' }))
+  }
+  const content = parts.join(' e ')
+  if (locked)
+    return `A pasta “${folder.name}” tem ${content}, mas uma de suas subpastas tem PIN. O conteúdo dela não pode ser excluído daqui, então será mantido: vai para o nível acima.`
+  return `A pasta “${folder.name}” tem ${content}. Quer excluir também? As notas vão para a lixeira, onde você pode restaurá-las, e as subpastas serão excluídas. Se mantiver, elas vão para o nível acima.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Seletor de cor',
   area: 'Saturação e brilho',
@@ -307,6 +323,9 @@ export const pt: NotesScreenLabels = {
     label: 'Pastas',
     allNotes: 'Todas as notas',
     newFolder: 'Nova pasta',
+    newSubfolder: 'Nova subpasta',
+    moveTo: 'Mover para…',
+    topLevel: 'Nível principal',
     folderOptions: 'Opções da pasta',
     rename: 'Renomear',
     delete: 'Excluir pasta',
@@ -316,6 +335,10 @@ export const pt: NotesScreenLabels = {
     lockNow: 'Bloquear agora',
     locked: 'Bloqueada',
     changeColor: 'Mudar a cor',
+  },
+  folderPath: {
+    path: 'Caminho da pasta',
+    subfolders: 'Pastas dentro',
   },
   lock: {
     title: 'O JustNotes está bloqueado',
@@ -850,12 +873,17 @@ export const pt: NotesScreenLabels = {
     emptyName: 'Digite um nome para a pasta.',
     notFound: 'Essa pasta não existe mais.',
     createTitle: 'Criar pasta',
+    createSubfolderTitle: 'Criar subpasta',
     create: 'Criar',
     renameTitle: 'Renomear pasta',
     save: 'Salvar',
     deleteTitle: 'Excluir esta pasta?',
     deleteConfirm: 'Excluir',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'Excluir também o que está dentro?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Manter o conteúdo',
+    deleteContent: 'Excluir também o conteúdo',
     colorTitle: 'Cor da pasta',
     colorDone: 'Concluído',
   },

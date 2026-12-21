@@ -23,6 +23,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `Se borrará la carpeta «${folder.name}». Su contenido (${parts.join(' y ')}) no se pierde: ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(countLabel(inside.notes, 'nota', 'notas'))
+  if (inside.folders > 0) parts.push(countLabel(inside.folders, 'subcarpeta', 'subcarpetas'))
+  const content = parts.join(' y ')
+  if (locked)
+    return `La carpeta «${folder.name}» tiene dentro ${content}, pero una de sus subcarpetas tiene PIN. Su contenido no se puede borrar desde aquí, así que se conservará: pasa al nivel de arriba.`
+  return `La carpeta «${folder.name}» tiene dentro ${content}. ¿Quieres borrarlo también? Las notas irán a la papelera, donde podrás restaurarlas, y las subcarpetas se borrarán. Si lo conservas, pasa al nivel de arriba.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Selector de color',
   area: 'Saturación y brillo',
@@ -308,6 +322,9 @@ export const es: NotesScreenLabels = {
     label: 'Carpetas',
     allNotes: 'Todas las notas',
     newFolder: 'Nueva carpeta',
+    newSubfolder: 'Nueva subcarpeta',
+    moveTo: 'Mover a…',
+    topLevel: 'Nivel principal',
     folderOptions: 'Opciones de la carpeta',
     rename: 'Renombrar',
     delete: 'Borrar carpeta',
@@ -317,6 +334,10 @@ export const es: NotesScreenLabels = {
     lockNow: 'Bloquear ahora',
     locked: 'Bloqueada',
     changeColor: 'Cambiar color',
+  },
+  folderPath: {
+    path: 'Ruta de la carpeta',
+    subfolders: 'Carpetas dentro',
   },
   lock: {
     title: 'JustNotes está bloqueado',
@@ -852,12 +873,17 @@ export const es: NotesScreenLabels = {
     emptyName: 'Escribe un nombre para la carpeta.',
     notFound: 'Esa carpeta ya no existe.',
     createTitle: 'Crear carpeta',
+    createSubfolderTitle: 'Crear subcarpeta',
     create: 'Crear',
     renameTitle: 'Renombrar carpeta',
     save: 'Guardar',
     deleteTitle: '¿Borrar esta carpeta?',
     deleteConfirm: 'Borrar',
     deleteMessage: folderDeleteMessage,
+    contentTitle: '¿Borrar también lo de dentro?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Conservar el contenido',
+    deleteContent: 'Borrar también el contenido',
     colorTitle: 'Color de la carpeta',
     colorDone: 'Listo',
   },

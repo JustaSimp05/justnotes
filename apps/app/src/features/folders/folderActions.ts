@@ -1,4 +1,5 @@
 import { listNotesInFolder } from '../notes/storage'
+import { descendantIds } from './folderTree'
 import { addFolder, addSubfolder, updateFolderName } from './operations'
 import { listFolders } from './storage'
 import type { Folder } from './types'
@@ -39,4 +40,16 @@ export async function countFolderContents(folderId: string): Promise<FolderConte
     notes: notes.length,
     subfolders: folders.filter((folder) => folder.parentId === folderId).length,
   }
+}
+
+// What is inside a folder at any depth: the notes (not in the trash), the folders in it, and
+// their ids, so the user can be told what deleting all of it would take.
+export type FolderTreeContents = { notes: number; folders: number; folderIds: string[] }
+
+export async function countFolderTree(folderId: string): Promise<FolderTreeContents> {
+  const folders = await listFolders()
+  const inside = descendantIds(folders, folderId)
+  let notes = (await listNotesInFolder(folderId)).length
+  for (const id of inside) notes += (await listNotesInFolder(id)).length
+  return { notes, folders: inside.length, folderIds: inside }
 }

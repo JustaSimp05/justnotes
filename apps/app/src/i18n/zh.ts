@@ -16,6 +16,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `文件夹“${folder.name}”将被删除。其中的内容（${parts.join('和')}）不会丢失：${destination}。`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(`${inside.notes} 条笔记`)
+  if (inside.folders > 0) parts.push(`${inside.folders} 个子文件夹`)
+  const content = parts.join('和')
+  if (locked)
+    return `文件夹“${folder.name}”里有${content}，但其中一个子文件夹设有 PIN。无法从这里删除它的内容，因此会保留：移到上一级。`
+  return `文件夹“${folder.name}”里有${content}。要一并删除吗？笔记会移入回收站，你可以在那里恢复，子文件夹会被删除。如果保留，它们会移到上一级。`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: '颜色选择器',
   area: '饱和度和亮度',
@@ -301,6 +315,9 @@ export const zh: NotesScreenLabels = {
     label: '文件夹',
     allNotes: '所有笔记',
     newFolder: '新建文件夹',
+    newSubfolder: '新建子文件夹',
+    moveTo: '移动到…',
+    topLevel: '主层级',
     folderOptions: '文件夹选项',
     rename: '重命名',
     delete: '删除文件夹',
@@ -310,6 +327,10 @@ export const zh: NotesScreenLabels = {
     lockNow: '立即锁定',
     locked: '已锁定',
     changeColor: '更改颜色',
+  },
+  folderPath: {
+    path: '文件夹路径',
+    subfolders: '里面的文件夹',
   },
   lock: {
     title: 'JustNotes 已锁定',
@@ -812,12 +833,17 @@ export const zh: NotesScreenLabels = {
     emptyName: '请输入文件夹名称。',
     notFound: '该文件夹已不存在。',
     createTitle: '创建文件夹',
+    createSubfolderTitle: '创建子文件夹',
     create: '创建',
     renameTitle: '重命名文件夹',
     save: '保存',
     deleteTitle: '删除此文件夹？',
     deleteConfirm: '删除',
     deleteMessage: folderDeleteMessage,
+    contentTitle: '同时删除里面的内容吗？',
+    contentMessage: folderContentMessage,
+    keepContent: '保留内容',
+    deleteContent: '同时删除内容',
     colorTitle: '文件夹颜色',
     colorDone: '完成',
   },

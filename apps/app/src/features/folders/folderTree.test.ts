@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildFolderTree } from './folderTree'
+import { buildFolderTree, descendantIds } from './folderTree'
 import type { FolderNode } from './folderTree'
 import type { Folder } from './types'
 
@@ -67,5 +67,27 @@ describe('buildFolderTree', () => {
     const folders = [folder('b', 'Beta'), folder('a', 'Alpha')]
     buildFolderTree(folders)
     expect(folders.map((item) => item.id)).toEqual(['b', 'a'])
+  })
+})
+
+describe('descendantIds', () => {
+  const at = (id: string, parentId: string | null): Folder => ({
+    id,
+    name: id,
+    parentId,
+    createdAt: 1,
+    updatedAt: 1,
+    deletedAt: null,
+  })
+
+  it('finds every folder inside, at any depth, and not the folder itself', () => {
+    const folders = [at('a', null), at('b', 'a'), at('c', 'b'), at('d', 'a'), at('x', null)]
+    expect(descendantIds(folders, 'a').sort()).toEqual(['b', 'c', 'd'])
+    expect(descendantIds(folders, 'c')).toEqual([])
+  })
+
+  it('does not loop when damaged data points a folder to itself or in a circle', () => {
+    expect(descendantIds([at('a', 'b'), at('b', 'a')], 'a')).toEqual(['b'])
+    expect(descendantIds([at('a', 'a')], 'a')).toEqual([])
   })
 })

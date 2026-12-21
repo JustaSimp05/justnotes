@@ -1,7 +1,9 @@
 import { db } from '../notes/db'
 import { moveNote } from '../notes/note'
+import { deleteNote } from '../notes/operations'
 import { listNotesInFolder, saveNote } from '../notes/storage'
 import { createFolder, markFolderDeleted, moveFolder, renameFolder } from './folder'
+import { descendantIds } from './folderTree'
 import { getFolder, saveFolder } from './storage'
 import type { Folder, FolderInput } from './types'
 
@@ -94,5 +96,43 @@ export async function moveFolderToParent(
     const moved = moveFolder(folder, parentId, now)
     await saveFolder(moved)
     return moved
+  })
+}
+
+export type DeleteWithContentsResult =
+  | { ok: true; notes: number; folders: number; folderIds: string[] }
+  // A folder inside is locked: its notes cannot be seen, so they are not deleted.
+  | { ok: false; reason: 'locked' | 'not-found' }
+
+// Deletes a folder and everything inside it, at any depth. The notes go to the trash (with their
+// pictures), where they can be restored; the folders are deleted. Nothing is deleted if a folder
+// inside is locked (`hiddenFolderIds`), because its notes could not be seen by the user.
+// Returns how many notes and folders went, the folder itself included in the folders.
+export async function deleteFolderWithContents(
+  id: string,
+  hiddenFolderIds: ReadonlySet<string>,
+  now: number = Date.now(),
+): Promise<DeleteWithContentsResult> {
+  return db.transaction('rw', [db.notes, db.folders, db.images, db.pending], async () => {
+    const folder = await getFolder(id)
+    if (!folder || folder.deletedAt !== null) return { ok: false, reason: 'not-found' }
+    const live = await db.folders.filter((item) => item.deletedAt === null).toArray()
+    const inside = descendantIds(live, id)
+    if (inside.some((folderId) => hiddenFolderIds.has(folderId))) {
+      return { ok: false, reason: 'locked' }
+    }
+
+    let notes = 0
+    for (const folderId of [id, ...inside]) {
+      for (const note of await listNotesInFolder(folderId)) {
+        if (await deleteNote(note.id, now)) notes += 1
+      }
+    }
+    for (const folderId of inside) {
+      const child = await getFolder(folderId)
+      if (child) await saveFolder(markFolderDeleted(child, now))
+    }
+    await saveFolder(markFolderDeleted(folder, now))
+    return { ok: true, notes, folders: inside.length + 1, folderIds: [id, ...inside] }
   })
 }

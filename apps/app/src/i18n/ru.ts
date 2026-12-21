@@ -36,6 +36,38 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `Папка «${folder.name}» будет удалена. Её содержимое (${parts.join(' и ')}) не пропадёт: оно ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) {
+    parts.push(
+      pluralForm('ru', inside.notes, {
+        one: 'заметка',
+        few: 'заметки',
+        many: 'заметок',
+        other: 'заметки',
+      }),
+    )
+  }
+  if (inside.folders > 0) {
+    parts.push(
+      pluralForm('ru', inside.folders, {
+        one: 'вложенная папка',
+        few: 'вложенные папки',
+        many: 'вложенных папок',
+        other: 'вложенной папки',
+      }),
+    )
+  }
+  const content = parts.join(' и ')
+  if (locked)
+    return `В папке «${folder.name}» находится ${content}, но одна из вложенных папок защищена PIN-кодом. Её содержимое нельзя удалить отсюда, поэтому оно сохранится и переместится на уровень выше.`
+  return `В папке «${folder.name}» находится ${content}. Удалить их тоже? Заметки попадут в корзину, откуда их можно восстановить, а вложенные папки будут удалены. Если оставить, они переместятся на уровень выше.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Выбор цвета',
   area: 'Насыщенность и яркость',
@@ -321,6 +353,9 @@ export const ru: NotesScreenLabels = {
     label: 'Папки',
     allNotes: 'Все заметки',
     newFolder: 'Новая папка',
+    newSubfolder: 'Новая вложенная папка',
+    moveTo: 'Переместить в…',
+    topLevel: 'Верхний уровень',
     folderOptions: 'Параметры папки',
     rename: 'Переименовать',
     delete: 'Удалить папку',
@@ -330,6 +365,10 @@ export const ru: NotesScreenLabels = {
     lockNow: 'Заблокировать сейчас',
     locked: 'Заблокирована',
     changeColor: 'Изменить цвет',
+  },
+  folderPath: {
+    path: 'Путь к папке',
+    subfolders: 'Папки внутри',
   },
   lock: {
     title: 'JustNotes заблокирован',
@@ -860,12 +899,17 @@ export const ru: NotesScreenLabels = {
     emptyName: 'Введите название папки.',
     notFound: 'Этой папки больше нет.',
     createTitle: 'Создать папку',
+    createSubfolderTitle: 'Создать вложенную папку',
     create: 'Создать',
     renameTitle: 'Переименовать папку',
     save: 'Сохранить',
     deleteTitle: 'Удалить эту папку?',
     deleteConfirm: 'Удалить',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'Удалить также содержимое?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Сохранить содержимое',
+    deleteContent: 'Удалить и содержимое',
     colorTitle: 'Цвет папки',
     colorDone: 'Готово',
   },

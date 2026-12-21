@@ -22,6 +22,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `The folder “${folder.name}” will be deleted. Its content (${parts.join(' and ')}) is not lost: it ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(countLabel(inside.notes, 'note', 'notes'))
+  if (inside.folders > 0) parts.push(countLabel(inside.folders, 'subfolder', 'subfolders'))
+  const content = parts.join(' and ')
+  if (locked)
+    return `The folder “${folder.name}” has ${content} inside, but one of its subfolders has a PIN. Its content cannot be deleted from here, so it will be kept: it moves up one level.`
+  return `The folder “${folder.name}” has ${content} inside. Do you want to delete them too? The notes go to the trash, where you can restore them, and the subfolders are deleted. If you keep them, they move up one level.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Color picker',
   area: 'Saturation and brightness',
@@ -307,6 +321,9 @@ export const en: NotesScreenLabels = {
     label: 'Folders',
     allNotes: 'All notes',
     newFolder: 'New folder',
+    newSubfolder: 'New subfolder',
+    moveTo: 'Move to…',
+    topLevel: 'Top level',
     folderOptions: 'Folder options',
     rename: 'Rename',
     delete: 'Delete folder',
@@ -316,6 +333,10 @@ export const en: NotesScreenLabels = {
     lockNow: 'Lock now',
     locked: 'Locked',
     changeColor: 'Change color',
+  },
+  folderPath: {
+    path: 'Folder path',
+    subfolders: 'Folders inside',
   },
   lock: {
     title: 'JustNotes is locked',
@@ -848,12 +869,17 @@ export const en: NotesScreenLabels = {
     emptyName: 'Write a name for the folder.',
     notFound: 'That folder no longer exists.',
     createTitle: 'Create folder',
+    createSubfolderTitle: 'Create subfolder',
     create: 'Create',
     renameTitle: 'Rename folder',
     save: 'Save',
     deleteTitle: 'Delete this folder?',
     deleteConfirm: 'Delete',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'Delete what is inside too?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Keep the content',
+    deleteContent: 'Delete the content too',
     colorTitle: 'Folder color',
     colorDone: 'Done',
   },
