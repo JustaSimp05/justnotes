@@ -18,6 +18,8 @@ const labels: NoteSidebarListLabels = {
   unnamedFolder: 'Unnamed folder',
   conflict: 'In conflict',
   deleteNote: 'Delete note',
+  exportMarkdown: 'Export to Markdown',
+  exportPdf: 'Export to PDF',
   pin: 'Pin note',
   unpin: 'Unpin note',
   pinned: 'Pinned note',
@@ -130,6 +132,29 @@ describe('NoteSidebarList', () => {
     expect(await screen.findByRole('menu', { name: 'Note options' })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Move to folder' })).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Delete note' })).toBeInTheDocument()
+  })
+
+  it('exports a note from its menu, without opening it, when the list can', async () => {
+    const user = userEvent.setup()
+    const onExportMarkdown = vi.fn()
+    const onExportPdf = vi.fn()
+    const onSelect = vi.fn()
+    renderList({ onExportMarkdown, onExportPdf, onSelect })
+    await user.click(screen.getAllByRole('button', { name: 'More options' })[0])
+    await user.click(await screen.findByRole('menuitem', { name: 'Export to Markdown' }))
+    expect(onExportMarkdown).toHaveBeenCalledTimes(1)
+    await user.click(screen.getAllByRole('button', { name: 'More options' })[0])
+    await user.click(await screen.findByRole('menuitem', { name: 'Export to PDF' }))
+    expect(onExportPdf).toHaveBeenCalledTimes(1)
+    expect(onExportPdf.mock.calls[0][0]).toBe(onExportMarkdown.mock.calls[0][0])
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('has no export entries when the list cannot export', async () => {
+    renderList()
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Ideas' }))
+    await screen.findByRole('menu', { name: 'Note options' })
+    expect(screen.queryByRole('menuitem', { name: /Export/ })).not.toBeInTheDocument()
   })
 
   it('opens the menu from the more options button', async () => {

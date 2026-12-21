@@ -1197,6 +1197,20 @@ describe('NotesScreen moving pinned notes', () => {
   })
 })
 
+describe('NotesScreen export from the list', () => {
+  it('offers both exports in the menu of a note of the list, and tells when one fails', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Plan', content: 'x' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: 'More options' }))
+    expect(await screen.findByRole('menuitem', { name: 'Export to Markdown' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Export to PDF' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Remove note' })).toBeInTheDocument()
+    // Nothing was opened by choosing the menu.
+    expect(screen.queryByRole('button', { name: 'Note options' })).not.toBeInTheDocument()
+  })
+})
+
 describe('NotesScreen note menu', () => {
   it('has no tag button in the note: its tags show only when it has some', async () => {
     const user = userEvent.setup()

@@ -66,6 +66,8 @@ import { loadTabs, saveTabs } from '../tabs/tabsStorage'
 import type { TabsState } from '../tabs/tabs'
 import type { ExportPdfLabels } from '../export/ExportPdfButton'
 import type { Note } from './types'
+import { useExportNote } from '../export/useExportNote'
+import { useExportPdf } from '../export/useExportPdf'
 import { NoteWithMenu } from './NoteWithMenu'
 import { NoteSidebarList } from './NoteSidebarList'
 import { sortNotes } from './noteOrder'
@@ -100,7 +102,11 @@ import { useConflictIds } from '../sync/useConflicts'
 import { useDeletedNotes, useNotes } from './useNotes'
 
 type FolderRailLabels = ComponentProps<typeof FolderRail>['labels']
-type NoteListLabels = ComponentProps<typeof NoteSidebarList>['labels']
+// The export texts of the list are the ones of the export buttons, so they are not repeated.
+type NoteListLabels = Omit<
+  ComponentProps<typeof NoteSidebarList>['labels'],
+  'exportMarkdown' | 'exportPdf'
+>
 
 export type FolderDialogLabels = {
   nameField: string
@@ -201,6 +207,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
   const [restoreKeep] = useSetting('restorePointsKeep')
+  // The exports started from the menu of a note in the list, which is not always the open one.
+  const listMarkdown = useExportNote(null, labels.exportMarkdown)
+  const listPdf = useExportPdf(null, labels.exportPdf)
   // Deleting for good cannot be undone, so a copy of what is on the device is made first.
   const deleteForeverAfterCopy = async (remove: () => Promise<unknown>) => {
     await makeSafetyPoint('before-delete', folderLockSnapshot, restoreKeep)
@@ -615,8 +624,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                     {labels.conflicts.resolve}
                   </Button>
                 ) : null}
+                {listMarkdown.status}
+                {listPdf.status}
                 {visibleNotes ? (
                   <NoteSidebarList
+                    onExportMarkdown={(noteId) => listMarkdown.run(noteId)}
+                    onExportPdf={(noteId) => listPdf.run(noteId)}
                     notes={visibleNotes}
                     folders={folderChoices}
                     showFolder={filtering}
@@ -651,6 +664,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                     }
                     labels={{
                       ...labels.noteList,
+                      exportMarkdown: labels.exportMarkdown.button,
+                      exportPdf: labels.exportPdf.button,
                       empty:
                         filtering || tagFiltering
                           ? tagFiltering && !searching

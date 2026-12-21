@@ -8,18 +8,19 @@ import { exportNoteAsMarkdown } from './operations'
 type Step = 'idle' | 'working' | 'done' | 'failed'
 
 // The export of a note to a file, apart from the button that starts it, so a menu can start it
-// too. `status` is what has to be told to the user, if anything.
+// too. `status` is what has to be told to the user, if anything. Without a note, `run` takes the
+// id of the note to export (for a list, where the note is not the open one).
 export function useExportNote(
-  noteId: string,
+  noteId: string | null,
   labels: ExportNoteLabels,
   save?: SaveBackupFile,
-): { run: () => void; working: boolean; status: ReactNode } {
+): { run: (id?: string) => void; working: boolean; status: ReactNode } {
   const [step, setStep] = useState<Step>('idle')
 
-  async function handleExport() {
+  async function handleExport(id: string | null) {
     setStep('working')
     try {
-      const exported = await exportNoteAsMarkdown(noteId)
+      const exported = id === null ? null : await exportNoteAsMarkdown(id)
       if (exported === null) {
         setStep('failed')
         return
@@ -33,7 +34,7 @@ export function useExportNote(
   }
 
   return {
-    run: () => void handleExport(),
+    run: (id) => void handleExport(id ?? noteId),
     working: step === 'working',
     status: stepMessage(step, labels),
   }

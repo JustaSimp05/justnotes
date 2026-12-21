@@ -15,6 +15,8 @@ const labels: NoteSidebarListLabels = {
   unnamedFolder: 'Unnamed folder',
   conflict: 'In conflict',
   deleteNote: 'Delete note',
+  exportMarkdown: 'Export to Markdown',
+  exportPdf: 'Export to PDF',
   pin: 'Pin note',
   unpin: 'Unpin note',
   pinned: 'Pinned note',

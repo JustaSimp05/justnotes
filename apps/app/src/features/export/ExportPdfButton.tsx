@@ -27,7 +27,7 @@ export function ExportPdfButton({
   return (
     <>
       {status}
-      <Button variant="secondary" title={labels.hint} onClick={run} disabled={working}>
+      <Button variant="secondary" title={labels.hint} onClick={() => run()} disabled={working}>
         {labels.button}
       </Button>
     </>

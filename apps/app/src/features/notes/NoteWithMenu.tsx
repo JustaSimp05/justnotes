@@ -69,13 +69,13 @@ export function NoteWithMenu({
       id: 'export-markdown',
       label: labels.exportMarkdown.button,
       disabled: markdown.working,
-      onSelect: markdown.run,
+      onSelect: () => markdown.run(),
     },
     {
       id: 'export-pdf',
       label: labels.exportPdf.button,
       disabled: pdf.working,
-      onSelect: pdf.run,
+      onSelect: () => pdf.run(),
     },
     {
       id: 'delete',

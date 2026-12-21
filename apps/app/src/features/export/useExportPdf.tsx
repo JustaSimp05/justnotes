@@ -11,16 +11,16 @@ type Step = 'idle' | 'working' | 'failed'
 
 // The export of a note to a PDF, apart from the button that starts it, so a menu can start it too.
 export function useExportPdf(
-  noteId: string,
+  noteId: string | null,
   labels: ExportPdfLabels,
   print: typeof printHtml = printOnThisDevice,
-): { run: () => void; working: boolean; status: ReactNode } {
+): { run: (id?: string) => void; working: boolean; status: ReactNode } {
   const [step, setStep] = useState<Step>('idle')
 
-  async function handleExport() {
+  async function handleExport(id: string | null) {
     setStep('working')
     try {
-      const note = await getNote(noteId)
+      const note = id === null ? undefined : await getNote(id)
       if (note === undefined) {
         setStep('failed')
         return
@@ -41,7 +41,7 @@ export function useExportPdf(
   }
 
   return {
-    run: () => void handleExport(),
+    run: (id) => void handleExport(id ?? noteId),
     working: step === 'working',
     status:
       step === 'working' ? (

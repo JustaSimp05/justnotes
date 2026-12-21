@@ -25,7 +25,7 @@ export function ExportNoteButton({
   return (
     <>
       {status}
-      <Button variant="secondary" onClick={run} disabled={working}>
+      <Button variant="secondary" onClick={() => run()} disabled={working}>
         {labels.button}
       </Button>
     </>
