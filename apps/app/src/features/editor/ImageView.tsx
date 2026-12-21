@@ -2,6 +2,7 @@ import { NodeViewWrapper } from '@tiptap/react'
 import type { NodeViewProps } from '@tiptap/react'
 import { useEffect, useRef, useState } from 'react'
 import { useImageUrl } from '../images/useImageUrl'
+import { ImageViewer } from './ImageViewer'
 import type { ImageLabels } from './imageExtension'
 import { SIZE_BUTTONS, clampWidth, percentOf, stepWidth, widthFromDrag } from './imageResize'
 
@@ -9,7 +10,14 @@ type Drag = { startX: number; startPx: number; containerPx: number; rtl: boolean
 
 // How a picture of the note looks inside the editor, and how it is resized: with the handle at
 // its corner (a finger works as well as the mouse), with the size buttons, or with the keys.
-export function ImageView({ node, selected, updateAttributes, editor, extension }: NodeViewProps) {
+export function ImageView({
+  node,
+  selected,
+  updateAttributes,
+  editor,
+  extension,
+  getPos,
+}: NodeViewProps) {
   const labels = extension.options.labels as ImageLabels
   const image = useImageUrl(String(node.attrs.imageId ?? ''))
   const saved = typeof node.attrs.width === 'number' ? node.attrs.width : null
@@ -21,6 +29,14 @@ export function ImageView({ node, selected, updateAttributes, editor, extension 
   const drag = useRef<Drag | null>(null)
   const latest = useRef<number | null>(null)
   const canResize = editor.isEditable && image.status === 'ready'
+  // The picture shown big. A tap on the picture opens it; the size and the caption are changed
+  // from the button of its options.
+  const [viewing, setViewing] = useState(false)
+
+  function selectThisImage() {
+    const position = getPos()
+    if (typeof position === 'number') editor.chain().focus().setNodeSelection(position).run()
+  }
 
   // The caption. While it is being written the text is only in the field: it is saved when the
   // field is left, so writing a caption is one step of undo.
@@ -112,9 +128,18 @@ export function ImageView({ node, selected, updateAttributes, editor, extension 
               width={shown === null ? image.width : undefined}
               height={shown === null ? image.height : undefined}
               draggable={false}
-              className={`block h-auto max-w-full rounded-lg ${shown === null ? '' : 'w-full'} ${
-                selected ? 'outline-2 outline-offset-2 outline-accent' : ''
-              }`}
+              tabIndex={0}
+              title={labels.open}
+              onClick={() => setViewing(true)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  setViewing(true)
+                }
+              }}
+              className={`block h-auto max-w-full cursor-zoom-in rounded-lg ${
+                shown === null ? '' : 'w-full'
+              } ${selected ? 'outline-2 outline-offset-2 outline-accent' : ''}`}
             />
           ) : image.status === 'missing' ? (
             <div
@@ -127,6 +152,33 @@ export function ImageView({ node, selected, updateAttributes, editor, extension 
           ) : (
             <div aria-busy="true" className="h-24 rounded-lg bg-accent-soft" />
           )}
+          {canResize && !selected ? (
+            <button
+              type="button"
+              aria-label={labels.options}
+              title={labels.options}
+              contentEditable={false}
+              onClick={selectThisImage}
+              className="absolute end-2 top-2 grid size-8 cursor-pointer place-items-center rounded-lg border border-line bg-surface-raised text-ink shadow-sm hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="4" x2="20" y1="7" y2="7" />
+                <line x1="4" x2="20" y1="17" y2="17" />
+                <circle cx="9" cy="7" r="2.5" fill="currentColor" />
+                <circle cx="15" cy="17" r="2.5" fill="currentColor" />
+              </svg>
+            </button>
+          ) : null}
           {canResize && selected ? (
             <>
               <div
@@ -229,6 +281,19 @@ export function ImageView({ node, selected, updateAttributes, editor, extension 
           </p>
         ) : null}
       </div>
+      {viewing && image.status === 'ready' ? (
+        <ImageViewer
+          url={image.url}
+          alt={labels.alt}
+          labels={{
+            close: labels.viewClose,
+            zoomIn: labels.viewZoomIn,
+            zoomOut: labels.viewZoomOut,
+            reset: labels.viewReset,
+          }}
+          onClose={() => setViewing(false)}
+        />
+      ) : null}
     </NodeViewWrapper>
   )
 }

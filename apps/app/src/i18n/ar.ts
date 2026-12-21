@@ -119,6 +119,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'تغيير حجم الصورة',
     caption: 'تعليق توضيحي',
     captionPlaceholder: 'اكتب تعليقًا توضيحيًا…',
+    open: 'فتح الصورة',
+    options: 'خيارات الصورة',
+    viewClose: 'إغلاق',
+    viewZoomIn: 'تكبير',
+    viewZoomOut: 'تصغير',
+    viewReset: 'عرض الصورة كاملة',
   },
   table: {
     button: 'جدول',

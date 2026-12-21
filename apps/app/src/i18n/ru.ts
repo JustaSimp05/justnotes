@@ -112,6 +112,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'Изменить размер изображения',
     caption: 'Подпись',
     captionPlaceholder: 'Введите подпись…',
+    open: 'Открыть изображение',
+    options: 'Параметры изображения',
+    viewClose: 'Закрыть',
+    viewZoomIn: 'Увеличить',
+    viewZoomOut: 'Уменьшить',
+    viewReset: 'Показать целиком',
   },
   table: {
     button: 'Таблица',

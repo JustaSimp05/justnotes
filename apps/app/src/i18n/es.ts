@@ -83,6 +83,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'Cambiar el tamaño de la imagen',
     caption: 'Pie de foto',
     captionPlaceholder: 'Escribe un pie de foto…',
+    open: 'Abrir la imagen',
+    options: 'Opciones de la imagen',
+    viewClose: 'Cerrar',
+    viewZoomIn: 'Acercar',
+    viewZoomOut: 'Alejar',
+    viewReset: 'Ver completa',
   },
   table: {
     button: 'Tabla',

@@ -75,6 +75,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: '画像のサイズを変更',
     caption: 'キャプション',
     captionPlaceholder: 'キャプションを入力…',
+    open: '画像を開く',
+    options: '画像のオプション',
+    viewClose: '閉じる',
+    viewZoomIn: '拡大',
+    viewZoomOut: '縮小',
+    viewReset: '全体を表示',
   },
   table: {
     button: '表',

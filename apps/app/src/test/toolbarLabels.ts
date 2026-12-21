@@ -20,6 +20,12 @@ export const toolbarLabels: EditorToolbarLabels = {
     resizeHandle: 'Resize image',
     caption: 'Caption',
     captionPlaceholder: 'Write a caption…',
+    open: 'Open image',
+    options: 'Image options',
+    viewClose: 'Close',
+    viewZoomIn: 'Zoom in',
+    viewZoomOut: 'Zoom out',
+    viewReset: 'Show whole image',
   },
   table: {
     button: 'Table',
