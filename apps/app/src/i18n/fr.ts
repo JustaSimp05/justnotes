@@ -24,6 +24,22 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `Le dossier «\u00a0${folder.name}\u00a0» sera supprimé. Son contenu (${parts.join(' et ')}) n’est pas perdu\u00a0: il ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(pluralForm('fr', inside.notes, { one: 'note', other: 'notes' }))
+  if (inside.folders > 0) {
+    parts.push(pluralForm('fr', inside.folders, { one: 'sous-dossier', other: 'sous-dossiers' }))
+  }
+  const content = parts.join(' et ')
+  if (locked)
+    return `Le dossier «\u00a0${folder.name}\u00a0» contient ${content}, mais l’un de ses sous-dossiers a un code PIN. Son contenu ne peut pas être supprimé d’ici, il sera donc conservé\u00a0: il passe au niveau du dessus.`
+  return `Le dossier «\u00a0${folder.name}\u00a0» contient ${content}. Voulez-vous aussi les supprimer\u00a0? Les notes iront dans la corbeille, où vous pourrez les restaurer, et les sous-dossiers seront supprimés. Si vous les conservez, ils passent au niveau du dessus.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Sélecteur de couleur',
   area: 'Saturation et luminosité',
@@ -873,6 +889,10 @@ export const fr: NotesScreenLabels = {
     deleteTitle: 'Supprimer ce dossier\u00a0?',
     deleteConfirm: 'Supprimer',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'Supprimer aussi ce qu’il contient ?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Conserver le contenu',
+    deleteContent: 'Supprimer aussi le contenu',
     colorTitle: 'Couleur du dossier',
     colorDone: 'Terminé',
   },

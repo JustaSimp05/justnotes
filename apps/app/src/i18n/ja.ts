@@ -17,6 +17,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `フォルダ「${folder.name}」を削除します。中身（${parts.join('、')}）は失われません。${destination}。`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(`${inside.notes}件のノート`)
+  if (inside.folders > 0) parts.push(`${inside.folders}個のサブフォルダ`)
+  const content = parts.join('、')
+  if (locked)
+    return `フォルダ「${folder.name}」には${content}が入っていますが、サブフォルダの 1 つに PIN が設定されています。その中身はここから削除できないため残され、1つ上のフォルダに移動します。`
+  return `フォルダ「${folder.name}」には${content}が入っています。これらも削除しますか？ノートはごみ箱に移動し、そこから元に戻せます。サブフォルダは削除されます。残す場合は1つ上のフォルダに移動します。`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'カラーピッカー',
   area: '彩度と明度',
@@ -841,6 +855,10 @@ export const ja: NotesScreenLabels = {
     deleteTitle: 'このフォルダを削除しますか？',
     deleteConfirm: '削除',
     deleteMessage: folderDeleteMessage,
+    contentTitle: '中身も削除しますか？',
+    contentMessage: folderContentMessage,
+    keepContent: '中身を残す',
+    deleteContent: '中身も削除',
     colorTitle: 'フォルダーの色',
     colorDone: '完了',
   },

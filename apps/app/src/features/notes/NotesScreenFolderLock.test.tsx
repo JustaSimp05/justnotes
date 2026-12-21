@@ -117,6 +117,13 @@ const labels: NotesScreenLabels = {
     colorDone: 'Done',
     deleteMessage: (folder, contents) =>
       `${folder.name} has ${contents.notes} notes and ${contents.subfolders} folders.`,
+    contentTitle: 'Delete what is inside too?',
+    contentMessage: (folder, inside, locked) =>
+      locked
+        ? `${folder.name} has a locked folder inside.`
+        : `${folder.name} holds ${inside.notes} notes and ${inside.folders} folders in all.`,
+    keepContent: 'Keep the content',
+    deleteContent: 'Delete the content too',
   },
 }
 
@@ -301,6 +308,8 @@ describe('NotesScreen with a folder that has a PIN', () => {
       await typePin('4821')
       const confirm = await screen.findByRole('dialog', { name: 'Delete folder?' })
       await userEvent.click(within(confirm).getByRole('button', { name: 'Delete' }))
+      const content = await screen.findByRole('dialog', { name: 'Delete what is inside too?' })
+      await userEvent.click(within(content).getByRole('button', { name: 'Keep the content' }))
       await waitFor(async () => expect((await getFolder(secret.id))?.deletedAt).not.toBeNull())
       expect(store.getSnapshot().locks[secret.id]).toBeUndefined()
       // Its notes went up to "All notes".

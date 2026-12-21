@@ -17,6 +17,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `फ़ोल्डर “${folder.name}” हटा दिया जाएगा। इसकी सामग्री (${parts.join(' और ')}) खोएगी नहीं: वह ${destination}।`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(`${inside.notes} नोट`)
+  if (inside.folders > 0) parts.push(`${inside.folders} उप-फ़ोल्डर`)
+  const content = parts.join(' और ')
+  if (locked)
+    return `फ़ोल्डर “${folder.name}” में ${content} हैं, लेकिन उसके एक उप-फ़ोल्डर पर PIN है। उसकी सामग्री यहाँ से हटाई नहीं जा सकती, इसलिए वह रखी जाएगी: एक स्तर ऊपर चली जाएगी।`
+  return `फ़ोल्डर “${folder.name}” में ${content} हैं। क्या इन्हें भी हटाना है? नोट ट्रैश में जाएँगे, जहाँ से आप उन्हें बहाल कर सकते हैं, और उप-फ़ोल्डर हटा दिए जाएँगे। रखने पर वे एक स्तर ऊपर चले जाएँगे।`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'रंग चयनकर्ता',
   area: 'संतृप्ति और चमक',
@@ -829,6 +843,10 @@ export const hi: NotesScreenLabels = {
     deleteTitle: 'यह फ़ोल्डर हटाएँ?',
     deleteConfirm: 'हटाएँ',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'अंदर की चीज़ें भी हटाएँ?',
+    contentMessage: folderContentMessage,
+    keepContent: 'सामग्री रखें',
+    deleteContent: 'सामग्री भी हटाएँ',
     colorTitle: 'फ़ोल्डर का रंग',
     colorDone: 'हो गया',
   },

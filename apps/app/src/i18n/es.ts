@@ -23,6 +23,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `Se borrará la carpeta «${folder.name}». Su contenido (${parts.join(' y ')}) no se pierde: ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(countLabel(inside.notes, 'nota', 'notas'))
+  if (inside.folders > 0) parts.push(countLabel(inside.folders, 'subcarpeta', 'subcarpetas'))
+  const content = parts.join(' y ')
+  if (locked)
+    return `La carpeta «${folder.name}» tiene dentro ${content}, pero una de sus subcarpetas tiene PIN. Su contenido no se puede borrar desde aquí, así que se conservará: pasa al nivel de arriba.`
+  return `La carpeta «${folder.name}» tiene dentro ${content}. ¿Quieres borrarlo también? Las notas irán a la papelera, donde podrás restaurarlas, y las subcarpetas se borrarán. Si lo conservas, pasa al nivel de arriba.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Selector de color',
   area: 'Saturación y brillo',
@@ -858,6 +872,10 @@ export const es: NotesScreenLabels = {
     deleteTitle: '¿Borrar esta carpeta?',
     deleteConfirm: 'Borrar',
     deleteMessage: folderDeleteMessage,
+    contentTitle: '¿Borrar también lo de dentro?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Conservar el contenido',
+    deleteContent: 'Borrar también el contenido',
     colorTitle: 'Color de la carpeta',
     colorDone: 'Listo',
   },

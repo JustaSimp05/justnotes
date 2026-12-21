@@ -46,6 +46,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `سيُحذف المجلد «${folder.name}». محتواه (${parts.join(' و')}) لن يضيع: ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(countNotes(inside.notes))
+  if (inside.folders > 0) parts.push(countSubfolders(inside.folders))
+  const content = parts.join(' و')
+  if (locked)
+    return `يحتوي المجلد «${folder.name}» على ${content}، لكن أحد مجلداته الفرعية له رمز PIN. لا يمكن حذف محتواه من هنا، لذلك سيُحفظ وينتقل إلى المستوى الأعلى.`
+  return `يحتوي المجلد «${folder.name}» على ${content}. هل تريد حذفها أيضًا؟ ستنتقل الملاحظات إلى سلة المحذوفات ويمكنك استعادتها منها، وستُحذف المجلدات الفرعية. وإن أبقيتها فستنتقل إلى المستوى الأعلى.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'منتقي الألوان',
   area: 'التشبع والسطوع',
@@ -857,6 +871,10 @@ export const ar: NotesScreenLabels = {
     deleteTitle: 'حذف هذا المجلد؟',
     deleteConfirm: 'حذف',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'هل تحذف ما بداخله أيضًا؟',
+    contentMessage: folderContentMessage,
+    keepContent: 'الإبقاء على المحتوى',
+    deleteContent: 'حذف المحتوى أيضًا',
     colorTitle: 'لون المجلد',
     colorDone: 'تم',
   },

@@ -13,7 +13,8 @@ import { FolderDeleteDialog } from '../folders/FolderDeleteDialog'
 import { FolderNameDialog } from '../folders/FolderNameDialog'
 import { FolderRail } from '../folders/FolderRail'
 import { groupNotesIntoFolder } from '../folders/groupNotes'
-import { deleteFolder } from '../folders/operations'
+import { deleteFolder, deleteFolderWithContents } from '../folders/operations'
+import type { FolderTreeContents } from '../folders/folderActions'
 import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
 import type { ColorPickerLabels } from '../colors/ColorPicker'
@@ -107,6 +108,11 @@ export type FolderDialogLabels = {
   deleteTitle: string
   deleteConfirm: string
   deleteMessage: (folder: Folder, contents: FolderContents) => string
+  // The second question, when the folder has something inside.
+  contentTitle: string
+  contentMessage: (folder: Folder, inside: FolderTreeContents, locked: boolean) => string
+  keepContent: string
+  deleteContent: string
   colorTitle: string
   colorDone: string
 }
@@ -363,10 +369,23 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     return result
   }
 
-  async function handleConfirmDeleteFolder(folder: Folder) {
-    await deleteFolder(folder.id)
-    folderLocks.forget(folder.id)
-    if (folder.id === selectedFolderId) setSelectedFolderId(null)
+  // `deleteContents` is true when the user also chose to delete what is inside: the notes go to
+  // the trash and the folders inside are deleted. A copy of the device is kept first.
+  async function handleConfirmDeleteFolder(folder: Folder, deleteContents: boolean) {
+    let gone = [folder.id]
+    if (deleteContents) {
+      await makeSafetyPoint('before-delete', folderLockSnapshot, restoreKeep)
+      const result = await deleteFolderWithContents(folder.id, hiddenFolders)
+      if (!result.ok) {
+        setFolderDialog(null)
+        return
+      }
+      gone = result.folderIds
+    } else {
+      await deleteFolder(folder.id)
+    }
+    for (const id of gone) folderLocks.forget(id)
+    if (selectedFolderId !== null && gone.includes(selectedFolderId)) setSelectedFolderId(null)
     setFolderDialog(null)
   }
 
@@ -694,7 +713,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           message={labels.folderDialogs.deleteMessage}
           confirmLabel={labels.folderDialogs.deleteConfirm}
           cancelLabel={labels.cancel}
-          onConfirm={() => handleConfirmDeleteFolder(deletingFolder)}
+          contentTitle={labels.folderDialogs.contentTitle}
+          contentMessage={labels.folderDialogs.contentMessage}
+          keepContentLabel={labels.folderDialogs.keepContent}
+          deleteContentLabel={labels.folderDialogs.deleteContent}
+          hiddenFolderIds={hiddenFolders}
+          onConfirm={(deleteContents) => handleConfirmDeleteFolder(deletingFolder, deleteContents)}
           onClose={closeFolderDialog}
         />
       ) : null}

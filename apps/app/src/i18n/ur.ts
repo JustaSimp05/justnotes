@@ -17,6 +17,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `فولڈر «${folder.name}» حذف کر دیا جائے گا۔ اس کا مواد (${parts.join(' اور ')}) ضائع نہیں ہوگا: وہ ${destination}۔`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(`${inside.notes} نوٹ`)
+  if (inside.folders > 0) parts.push(`${inside.folders} ذیلی فولڈر`)
+  const content = parts.join(' اور ')
+  if (locked)
+    return `فولڈر «${folder.name}» میں ${content} ہیں، لیکن اس کے ایک ذیلی فولڈر پر PIN ہے۔ اس کا مواد یہاں سے حذف نہیں کیا جا سکتا، اس لیے وہ رکھا جائے گا: ایک سطح اوپر چلا جائے گا۔`
+  return `فولڈر «${folder.name}» میں ${content} ہیں۔ کیا انہیں بھی حذف کرنا ہے؟ نوٹس ٹریش میں جائیں گے، جہاں سے آپ انہیں بحال کر سکتے ہیں، اور ذیلی فولڈر حذف ہو جائیں گے۔ رکھنے پر وہ ایک سطح اوپر چلے جائیں گے۔`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'رنگ منتخب کنندہ',
   area: 'سیچوریشن اور چمک',
@@ -844,6 +858,10 @@ export const ur: NotesScreenLabels = {
     deleteTitle: 'یہ فولڈر حذف کریں؟',
     deleteConfirm: 'حذف کریں',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'اندر کا مواد بھی حذف کریں؟',
+    contentMessage: folderContentMessage,
+    keepContent: 'مواد رکھیں',
+    deleteContent: 'مواد بھی حذف کریں',
     colorTitle: 'فولڈر کا رنگ',
     colorDone: 'ہو گیا',
   },

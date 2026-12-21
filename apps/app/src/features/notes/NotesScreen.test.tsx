@@ -17,7 +17,7 @@ import { trashLabels } from '../../test/trashLabels'
 import { SettingsProvider } from '../settings/SettingsProvider'
 import { createSettingsStore } from '../settings/settingsStore'
 import { mathLabels, toolbarLabels } from '../../test/toolbarLabels'
-import { addFolder } from '../folders/operations'
+import { addFolder, addSubfolder } from '../folders/operations'
 import { pinNote } from '../pins/operations'
 import { getFolder } from '../folders/storage'
 import { addTagNamedToNote, deleteTag } from '../tags/operations'
@@ -118,6 +118,13 @@ const labels: NotesScreenLabels = {
     colorDone: 'Done',
     deleteMessage: (folder, contents) =>
       `${folder.name} has ${contents.notes} notes and ${contents.subfolders} folders.`,
+    contentTitle: 'Delete what is inside too?',
+    contentMessage: (folder, inside, locked) =>
+      locked
+        ? `${folder.name} has a locked folder inside.`
+        : `${folder.name} holds ${inside.notes} notes and ${inside.folders} folders in all.`,
+    keepContent: 'Keep the content',
+    deleteContent: 'Delete the content too',
   },
 }
 
@@ -590,6 +597,8 @@ describe('NotesScreen', () => {
       await within(dialog).findByText('Projects has 1 notes and 0 folders.'),
     ).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
+    const content = await screen.findByRole('dialog', { name: 'Delete what is inside too?' })
+    await user.click(within(content).getByRole('button', { name: 'Keep the content' }))
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Projects' })).not.toBeInTheDocument(),
     )
@@ -599,6 +608,62 @@ describe('NotesScreen', () => {
     )
     expect(await screen.findByRole('button', { name: /Plan/ })).toBeInTheDocument()
     expect((await getNote(note.id))?.folderId).toBeNull()
+  })
+
+  it('asks whether to delete what is inside, and keeps it when the user says keep', async () => {
+    const user = userEvent.setup()
+    const folder = await addFolder({ name: 'Projects' })
+    const note = await addNote({ title: 'Plan', folderId: folder.id })
+    render(<NotesScreen labels={labels} />)
+    const projects = await screen.findByRole('button', { name: 'Projects' })
+    fireEvent.contextMenu(projects)
+    const menu = await screen.findByRole('menu', { name: 'Folder options' })
+    await user.click(within(menu).getByRole('menuitem', { name: 'Delete folder' }))
+    const first = await screen.findByRole('dialog', { name: 'Delete folder?' })
+    await user.click(within(first).getByRole('button', { name: 'Delete' }))
+    const second = await screen.findByRole('dialog', { name: 'Delete what is inside too?' })
+    expect(
+      within(second).getByText('Projects holds 1 notes and 0 folders in all.'),
+    ).toBeInTheDocument()
+    await user.click(within(second).getByRole('button', { name: 'Keep the content' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Projects' })).not.toBeInTheDocument(),
+    )
+    expect((await getNote(note.id))?.folderId).toBeNull()
+    expect((await getNote(note.id))?.deletedAt).toBeNull()
+  })
+
+  it('deletes the folder with its notes and subfolders when the user says so, and keeps a copy first', async () => {
+    const user = userEvent.setup()
+    const folder = await addFolder({ name: 'Projects' })
+    const inner = await addSubfolder(folder.id, { name: 'Inner' })
+    const note = await addNote({ title: 'Plan', folderId: folder.id })
+    const deep = await addNote({ title: 'Deep', folderId: inner?.id ?? null })
+    const outside = await addNote({ title: 'Outside' })
+    render(<NotesScreen labels={labels} />)
+    const projects = await screen.findByRole('button', { name: 'Projects' })
+    fireEvent.contextMenu(projects)
+    const menu = await screen.findByRole('menu', { name: 'Folder options' })
+    await user.click(within(menu).getByRole('menuitem', { name: 'Delete folder' }))
+    const first = await screen.findByRole('dialog', { name: 'Delete folder?' })
+    await user.click(within(first).getByRole('button', { name: 'Delete' }))
+    const second = await screen.findByRole('dialog', { name: 'Delete what is inside too?' })
+    expect(
+      within(second).getByText('Projects holds 2 notes and 1 folders in all.'),
+    ).toBeInTheDocument()
+    await user.click(within(second).getByRole('button', { name: 'Delete the content too' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Projects' })).not.toBeInTheDocument(),
+    )
+    await waitFor(async () => expect((await getNote(note.id))?.deletedAt).not.toBeNull())
+    expect((await getNote(deep.id))?.deletedAt).not.toBeNull()
+    expect((await getNote(outside.id))?.deletedAt).toBeNull()
+    expect((await db.folders.get(inner?.id ?? ''))?.deletedAt).not.toBeNull()
+    const [copy] = await db.restorePoints.toArray()
+    expect(copy?.reason).toBe('before-delete')
+    expect(copy?.data.notes.map((item) => item.id).sort()).toEqual(
+      [note.id, deep.id, outside.id].sort(),
+    )
   })
 
   it('moves a note to a folder from its menu', async () => {

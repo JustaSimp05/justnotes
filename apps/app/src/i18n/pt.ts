@@ -22,6 +22,22 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `A pasta “${folder.name}” será excluída. O conteúdo (${parts.join(' e ')}) não se perde: ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(pluralForm('pt', inside.notes, { one: 'nota', other: 'notas' }))
+  if (inside.folders > 0) {
+    parts.push(pluralForm('pt', inside.folders, { one: 'subpasta', other: 'subpastas' }))
+  }
+  const content = parts.join(' e ')
+  if (locked)
+    return `A pasta “${folder.name}” tem ${content}, mas uma de suas subpastas tem PIN. O conteúdo dela não pode ser excluído daqui, então será mantido: vai para o nível acima.`
+  return `A pasta “${folder.name}” tem ${content}. Quer excluir também? As notas vão para a lixeira, onde você pode restaurá-las, e as subpastas serão excluídas. Se mantiver, elas vão para o nível acima.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Seletor de cor',
   area: 'Saturação e brilho',
@@ -856,6 +872,10 @@ export const pt: NotesScreenLabels = {
     deleteTitle: 'Excluir esta pasta?',
     deleteConfirm: 'Excluir',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'Excluir também o que está dentro?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Manter o conteúdo',
+    deleteContent: 'Excluir também o conteúdo',
     colorTitle: 'Cor da pasta',
     colorDone: 'Concluído',
   },
