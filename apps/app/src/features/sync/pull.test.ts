@@ -6,7 +6,7 @@ import { addImage } from '../images/operations'
 import { addNote, deleteNote, editNote } from '../notes/operations'
 import { linkAccount, NOTES_CURSOR_KEY, PURGES_CURSOR_KEY } from './link'
 import { listPending } from './pending'
-import { PULL_OVERLAP, PULL_PAGE_SIZE, pullChanges } from './pull'
+import { PULL_OVERLAP, PULL_PAGE_SIZE, pullChanges, pullGroupOfTable } from './pull'
 import { pushPending } from './push'
 import { RemoteError } from './remote'
 import { toFolderRow, toNoteRow } from './rows'
@@ -40,6 +40,47 @@ beforeEach(async () => {
   await db.pending.clear()
   await db.serverRevisions.clear()
   await db.syncState.clear()
+})
+
+describe('pullChanges with only some parts', () => {
+  it('asks only for the parts it is told to, and leaves the rest for another round', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A note'))
+    server.writePin({
+      id: 'n1',
+      pin_rank: 1,
+      updated_at: 3000,
+      deleted_at: null,
+      device_id: 'd',
+      device_name: 'D',
+    })
+
+    const calls = server.state.calls
+    await pullChanges(server.remote, new Set(['pins']))
+    // One request for the pins, none for the notes.
+    expect(server.state.calls - calls).toBe(1)
+    expect(await db.notes.get('n1')).toBeUndefined()
+    expect(await db.pins.get('n1')).toBeDefined()
+
+    await pullChanges(server.remote, new Set(['notes']))
+    expect(await db.notes.get('n1')).toBeDefined()
+  })
+
+  it('asks for everything without a list', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A note'))
+    await pullChanges(server.remote)
+    expect(await db.notes.get('n1')).toBeDefined()
+  })
+
+  it('knows which part each table of the server belongs to', () => {
+    expect(pullGroupOfTable('notes')).toBe('notes')
+    expect(pullGroupOfTable('schedule_subjects')).toBe('schedules')
+    expect(pullGroupOfTable('schedules')).toBe('schedules')
+    expect(pullGroupOfTable('purged_notes')).toBe('purges')
+    expect(pullGroupOfTable('images')).toBe('images')
+    expect(pullGroupOfTable('something_new')).toBeNull()
+  })
 })
 
 describe('pullChanges', () => {

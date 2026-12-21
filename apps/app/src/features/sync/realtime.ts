@@ -1,13 +1,15 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js'
 import type { AccountStore } from '../account/accountStore'
 import type { SyncEngine } from './engine'
+import { pullGroupOfTable } from './pull'
+import type { PullGroup } from './pull'
 
 // Something that says "something changed in the account" while the app is open.
 export type ChangeFeed = {
   // Starts listening. `onChange` is called when a note, a folder or a picture of the account
-  // changes, and again when the connection comes back (changes may have been missed meanwhile).
-  // Returns a function that stops listening.
-  listen: (onChange: () => void) => () => void
+  // changes, with the table that changed, and again without it when the connection comes back
+  // (changes may have been missed in any table meanwhile). Returns a function that stops listening.
+  listen: (onChange: (table?: string) => void) => () => void
 }
 
 const TABLES = [
@@ -45,7 +47,7 @@ export function createSupabaseChangeFeed(client: SupabaseClient): ChangeFeed {
         let next = client.channel('justnotes-changes')
         for (const table of TABLES) {
           next = next.on('postgres_changes', { event: '*', schema: 'public', table }, () =>
-            onChange(),
+            onChange(table),
           )
         }
         let connectedBefore = false
@@ -87,10 +89,22 @@ export function startRealtime(
   let stopListening: (() => void) | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  // Several changes together (a note and its pictures) make one round.
-  const knock = () => {
+  // What the next round has to ask for: everything ('all') or the parts that were heard.
+  let heard: 'all' | Set<PullGroup> = new Set()
+
+  // Several changes together (a note and its pictures) make one round, which asks only for the
+  // parts that changed. A knock that does not say where (the connection came back), or from a table
+  // that is not known, asks for everything.
+  const knock = (table?: string) => {
+    const group = table === undefined ? null : pullGroupOfTable(table)
+    if (group === null) heard = 'all'
+    else if (heard !== 'all') heard.add(group)
     clearTimeout(timer)
-    timer = setTimeout(() => void engine.syncNow(), debounceMs)
+    timer = setTimeout(() => {
+      const scope = heard
+      heard = new Set()
+      void (scope === 'all' ? engine.syncNow() : engine.syncNow(scope))
+    }, debounceMs)
   }
 
   function follow() {
@@ -101,6 +115,7 @@ export function startRealtime(
       stopListening()
       stopListening = null
       clearTimeout(timer)
+      heard = new Set()
     }
   }
 

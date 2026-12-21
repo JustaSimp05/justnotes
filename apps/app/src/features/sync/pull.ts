@@ -38,6 +38,33 @@ export const PULL_OVERLAP = 1000
 
 export type PullStop = 'offline' | 'auth' | 'error'
 
+// The parts of the account that can be asked for apart from the rest.
+export type PullGroup = 'tags' | 'folders' | 'notes' | 'pins' | 'schedules' | 'purges' | 'images'
+
+// The part of the account that a table of the server belongs to, or null for a table this app does
+// not know (then everything is asked for, to be safe).
+export function pullGroupOfTable(table: string): PullGroup | null {
+  switch (table) {
+    case 'tags':
+      return 'tags'
+    case 'folders':
+      return 'folders'
+    case 'notes':
+      return 'notes'
+    case 'pins':
+      return 'pins'
+    case 'schedules':
+    case 'schedule_subjects':
+      return 'schedules'
+    case 'purged_notes':
+      return 'purges'
+    case 'images':
+      return 'images'
+    default:
+      return null
+  }
+}
+
 export type PullSummary = {
   // Notes and folders written on this device because they are new or changed on the server.
   applied: number
@@ -465,50 +492,58 @@ async function pullSchedules(remote: RemoteStore, summary: PullSummary): Promise
 // Brings to this device what changed in the account. A thing that changed here and there is never
 // overwritten: it is held back (see applyOne). If the connection fails in the middle, what was
 // applied stays, the place it got to is saved, and the next time goes on from there.
-export async function pullChanges(remote: RemoteStore): Promise<PullSummary> {
+// With `only`, just those parts are asked for (a change that was heard in real time says where it
+// is, so there is no need to ask for the rest). Without it, everything is.
+export async function pullChanges(
+  remote: RemoteStore,
+  only?: ReadonlySet<PullGroup>,
+): Promise<PullSummary> {
   const summary: PullSummary = { applied: 0, conflicts: 0, stopped: null }
+  const wants = (group: PullGroup) => only === undefined || only.has(group)
   try {
-    await pullTags(remote, summary)
-    await pullTable(
-      FOLDERS_CURSOR_KEY,
-      (after, limit) => remote.pullFolders(after, limit),
-      (row) =>
-        applyOne(
-          'folder',
-          row,
-          row.folder,
-          (id) => db.folders.get(id),
-          (folder) => db.folders.put(folder),
-          sameFolder,
-        ),
-      summary,
-    )
-    await pullTable(
-      NOTES_CURSOR_KEY,
-      (after, limit) => remote.pullNotes(after, limit),
-      async (row) => {
-        // A server that was not updated yet says nothing of tags: the note keeps the ones it has.
-        const note = row.hasTags
-          ? row.note
-          : { ...row.note, tagIds: (await db.notes.get(row.note.id))?.tagIds ?? [] }
-        return applyOne(
-          'note',
-          { ...row, note },
-          note,
-          (id) => db.notes.get(id),
-          (saved) => db.notes.put(saved),
-          sameNote,
-        )
-      },
-      summary,
-    )
-    await pullPins(remote, summary)
-    await pullSchedules(remote, summary)
+    if (wants('tags')) await pullTags(remote, summary)
+    if (wants('folders'))
+      await pullTable(
+        FOLDERS_CURSOR_KEY,
+        (after, limit) => remote.pullFolders(after, limit),
+        (row) =>
+          applyOne(
+            'folder',
+            row,
+            row.folder,
+            (id) => db.folders.get(id),
+            (folder) => db.folders.put(folder),
+            sameFolder,
+          ),
+        summary,
+      )
+    if (wants('notes'))
+      await pullTable(
+        NOTES_CURSOR_KEY,
+        (after, limit) => remote.pullNotes(after, limit),
+        async (row) => {
+          // A server that was not updated yet says nothing of tags: the note keeps the ones it has.
+          const note = row.hasTags
+            ? row.note
+            : { ...row.note, tagIds: (await db.notes.get(row.note.id))?.tagIds ?? [] }
+          return applyOne(
+            'note',
+            { ...row, note },
+            note,
+            (id) => db.notes.get(id),
+            (saved) => db.notes.put(saved),
+            sameNote,
+          )
+        },
+        summary,
+      )
+    if (wants('pins')) await pullPins(remote, summary)
+    if (wants('schedules')) await pullSchedules(remote, summary)
     // The notes deleted for good on other devices, before the pictures so none is downloaded for a
     // note that is going away.
-    await pullPurgeTable(remote, summary)
+    if (wants('purges')) await pullPurgeTable(remote, summary)
     // Pictures last, so the notes that show them are already here.
-    await pullImageTable(remote, summary)
+    if (wants('images')) await pullImageTable(remote, summary)
   } catch (error) {
     summary.stopped = stopFor(error)
   }

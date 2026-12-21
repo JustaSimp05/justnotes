@@ -37,7 +37,7 @@ function accountApi() {
 }
 
 function fakeFeed() {
-  const state = { listening: 0, stopped: 0, knock: () => {} }
+  const state = { listening: 0, stopped: 0, knock: (() => {}) as (table?: string) => void }
   const feed: ChangeFeed = {
     listen(onChange) {
       state.listening += 1
@@ -120,6 +120,40 @@ describe('startRealtime', () => {
     expect(syncNow).not.toHaveBeenCalled()
     vi.advanceTimersByTime(1)
     expect(syncNow).toHaveBeenCalledTimes(1)
+    stop()
+  })
+
+  it('asks only for the parts that changed, and for everything when it cannot tell', () => {
+    const { engine, syncNow } = fakeEngine()
+    const { api, emit } = accountApi()
+    const { feed, state } = fakeFeed()
+    const stop = startRealtime(engine, {
+      account: createAccountStore(api, { getItem: () => null }),
+      feed,
+      debounceMs: 1000,
+    })
+    emit('ana@example.com')
+
+    state.knock('notes')
+    state.knock('schedule_subjects')
+    state.knock('notes')
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).toHaveBeenCalledTimes(1)
+    expect(syncNow).toHaveBeenLastCalledWith(new Set(['notes', 'schedules']))
+
+    // The connection came back: any table may have changed.
+    state.knock()
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).toHaveBeenLastCalledWith()
+
+    // A table this app does not know also asks for everything, and the lists do not carry over.
+    state.knock('notes')
+    state.knock('something_new')
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).toHaveBeenLastCalledWith()
+    state.knock('tags')
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).toHaveBeenLastCalledWith(new Set(['tags']))
     stop()
   })
 
