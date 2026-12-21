@@ -84,6 +84,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: "Redimensionner l'image",
     caption: 'Légende',
     captionPlaceholder: 'Écrire une légende…',
+    open: 'Ouvrir l’image',
+    options: 'Options de l’image',
+    viewClose: 'Fermer',
+    viewZoomIn: 'Zoom avant',
+    viewZoomOut: 'Zoom arrière',
+    viewReset: 'Voir en entier',
   },
   table: {
     button: 'Tableau',
@@ -213,6 +219,7 @@ export const fr: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Supprimer la note',
+  noteOptions: 'Options de la note',
   exportMarkdown: {
     button: 'Exporter en Markdown',
     working: 'Exportation…',

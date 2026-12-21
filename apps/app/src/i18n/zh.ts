@@ -74,6 +74,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: '调整图片大小',
     caption: '图片说明',
     captionPlaceholder: '输入图片说明…',
+    open: '打开图片',
+    options: '图片选项',
+    viewClose: '关闭',
+    viewZoomIn: '放大',
+    viewZoomOut: '缩小',
+    viewReset: '显示完整图片',
   },
   table: {
     button: '表格',
@@ -203,6 +209,7 @@ export const zh: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: '删除笔记',
+  noteOptions: '笔记选项',
   exportMarkdown: {
     button: '导出为 Markdown',
     working: '正在导出…',

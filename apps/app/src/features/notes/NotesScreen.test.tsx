@@ -39,6 +39,7 @@ const labels: NotesScreenLabels = {
   editorToolbar: toolbarLabels,
   editorMath: mathLabels,
   deleteNote: 'Delete note',
+  noteOptions: 'Note options',
   exportMarkdown: {
     button: 'Export to Markdown',
     working: 'Exporting…',
@@ -400,7 +401,7 @@ describe('NotesScreen', () => {
     await addNote({ title: 'Ideas' })
     render(<NotesScreen labels={labels} />)
     await user.click(await screen.findByRole('button', { name: /Ideas/ }))
-    await user.click(await screen.findByRole('button', { name: 'Delete note' }))
+    await chooseFromNoteMenu(user, 'Delete note')
     const dialog = await screen.findByRole('dialog', { name: 'Delete this note?' })
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
     expect(await screen.findByText('No notes yet')).toBeInTheDocument()
@@ -412,7 +413,7 @@ describe('NotesScreen', () => {
     await addNote({ title: 'Ideas' })
     render(<NotesScreen labels={labels} />)
     await user.click(await screen.findByRole('button', { name: /Ideas/ }))
-    await user.click(await screen.findByRole('button', { name: 'Delete note' }))
+    await chooseFromNoteMenu(user, 'Delete note')
     const dialog = await screen.findByRole('dialog', { name: 'Delete this note?' })
     expect(within(dialog).getByText('Ideas')).toBeInTheDocument()
     expect(within(dialog).getByText(/The note will leave your list\./)).toBeInTheDocument()
@@ -423,7 +424,7 @@ describe('NotesScreen', () => {
     await addNote({ title: 'Ideas' })
     render(<NotesScreen labels={labels} />)
     await user.click(await screen.findByRole('button', { name: /Ideas/ }))
-    await user.click(await screen.findByRole('button', { name: 'Delete note' }))
+    await chooseFromNoteMenu(user, 'Delete note')
     const confirm = await screen.findByRole('dialog', { name: 'Delete this note?' })
     await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
     expect(await screen.findByText('No notes yet')).toBeInTheDocument()
@@ -511,7 +512,7 @@ describe('NotesScreen', () => {
     await addNote({ title: 'Ideas' })
     render(<NotesScreen labels={labels} />)
     await user.click(await screen.findByRole('button', { name: /Ideas/ }))
-    await user.click(await screen.findByRole('button', { name: 'Delete note' }))
+    await chooseFromNoteMenu(user, 'Delete note')
     const dialog = await screen.findByRole('dialog', { name: 'Delete this note?' })
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     expect(
@@ -1079,12 +1080,19 @@ describe('NotesScreen choosing the color of a folder', () => {
   })
 })
 
+async function chooseFromNoteMenu(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(await screen.findByRole('button', { name: 'Note options' }))
+  await user.click(await screen.findByRole('menuitem', { name }))
+}
+
 describe('NotesScreen export', () => {
-  it('has a visible button to export the open note to markdown', async () => {
+  it('offers to export the open note in its menu', async () => {
     await addNote({ title: 'Plan', content: 'x' })
     render(<NotesScreen labels={labels} />)
     await userEvent.click(await screen.findByRole('button', { name: /Plan/ }))
-    expect(await screen.findByRole('button', { name: 'Export to Markdown' })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'Note options' }))
+    expect(await screen.findByRole('menuitem', { name: 'Export to Markdown' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Export to Markdown' })).not.toBeInTheDocument()
   })
 })
 
@@ -1094,7 +1102,7 @@ describe('NotesScreen pins', () => {
       .getAllByRole('listitem')
       .map((item) => item.textContent ?? '')
 
-  it('puts a pinned note first inside its folder, whatever the order', async () => {
+  it('puts a pinned note first inside its folder, whatever the order, and unpins it', async () => {
     const user = userEvent.setup()
     const folder = await addFolder({ name: 'Projects' })
     await addNote({ title: 'Old', folderId: folder.id })
@@ -1104,12 +1112,13 @@ describe('NotesScreen pins', () => {
     await user.click(await screen.findByRole('button', { name: 'Projects' }))
     await waitFor(() => expect(rowsOf()[0]).toContain('New'))
 
-    await user.click(screen.getByRole('button', { name: /Old/ }))
-    await user.click(await screen.findByRole('button', { name: 'Pin note' }))
+    await user.click(screen.getAllByRole('button', { name: 'More options' })[1])
+    await user.click(await screen.findByRole('menuitem', { name: 'Pin note' }))
     await waitFor(() => expect(rowsOf()[0]).toContain('Old'))
     expect(screen.getByRole('img', { name: 'Pinned note' })).toBeInTheDocument()
 
-    await user.click(await screen.findByRole('button', { name: 'Unpin note' }))
+    await user.click(screen.getAllByRole('button', { name: 'More options' })[0])
+    await user.click(await screen.findByRole('menuitem', { name: 'Unpin note' }))
     await waitFor(() => expect(rowsOf()[0]).toContain('New'))
     expect(screen.queryByRole('img', { name: 'Pinned note' })).not.toBeInTheDocument()
   })
@@ -1143,12 +1152,16 @@ describe('NotesScreen pins', () => {
     expect(screen.queryByRole('menuitem', { name: /Pin note/ })).not.toBeInTheDocument()
   })
 
-  it('does not offer to pin a note that is in no folder', async () => {
+  it('does not offer to pin a note inside the note, in a folder or not', async () => {
     const user = userEvent.setup()
-    await addNote({ title: 'Loose' })
+    const folder = await addFolder({ name: 'Projects' })
+    await addNote({ title: 'Filed', folderId: folder.id })
     render(<NotesScreen labels={labels} />)
-    await user.click(await screen.findByRole('button', { name: /Loose/ }))
-    await screen.findByRole('button', { name: 'Export to Markdown' })
+    await user.click(await screen.findByRole('button', { name: 'Projects' }))
+    await user.click(await screen.findByRole('button', { name: /Filed/ }))
+    await user.click(await screen.findByRole('button', { name: 'Note options' }))
+    await screen.findByRole('menuitem', { name: 'Export to Markdown' })
+    expect(screen.queryByRole('menuitem', { name: /Pin note/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pin note' })).not.toBeInTheDocument()
   })
 })
@@ -1181,5 +1194,57 @@ describe('NotesScreen moving pinned notes', () => {
     await user.click(screen.getAllByRole('button', { name: 'More options' })[2])
     await screen.findByRole('menuitem', { name: 'Move to folder' })
     expect(screen.queryByRole('menuitem', { name: /Move (up|down)/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('NotesScreen export from the list', () => {
+  it('offers both exports in the menu of a note of the list, and tells when one fails', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Plan', content: 'x' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: 'More options' }))
+    expect(await screen.findByRole('menuitem', { name: 'Export to Markdown' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Export to PDF' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Remove note' })).toBeInTheDocument()
+    // Nothing was opened by choosing the menu.
+    expect(screen.queryByRole('button', { name: 'Note options' })).not.toBeInTheDocument()
+  })
+})
+
+describe('NotesScreen note menu', () => {
+  it('has no tag button in the note: its tags show only when it has some', async () => {
+    const user = userEvent.setup()
+    const note = await addNote({ title: 'Plain' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: /Plain/ }))
+    await screen.findByRole('button', { name: 'Note options' })
+    expect(screen.queryByRole('button', { name: labels.tags.add })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: labels.tags.region })).not.toBeInTheDocument()
+
+    await addTagNamedToNote(note.id, 'Travel')
+    expect(await screen.findByRole('region', { name: labels.tags.region })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: labels.tags.add })).not.toBeInTheDocument()
+  })
+
+  it('adds a tag from the menu', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Plain' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: /Plain/ }))
+    await chooseFromNoteMenu(user, labels.tags.add)
+    const field = await screen.findByRole('combobox', { name: labels.tags.nameField })
+    await user.type(field, 'Travel{Enter}')
+    const region = await screen.findByRole('region', { name: labels.tags.region })
+    await waitFor(() => expect(within(region).getByText('Travel')).toBeInTheDocument())
+  })
+
+  it('keeps delete in the menu, apart from the other options', async () => {
+    const user = userEvent.setup()
+    await addNote({ title: 'Plain' })
+    render(<NotesScreen labels={labels} />)
+    await user.click(await screen.findByRole('button', { name: /Plain/ }))
+    await user.click(await screen.findByRole('button', { name: 'Note options' }))
+    const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
+    expect(items).toEqual([labels.tags.add, 'Export to Markdown', 'Export to PDF', 'Delete note'])
   })
 })

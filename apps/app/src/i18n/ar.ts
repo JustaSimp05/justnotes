@@ -119,6 +119,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'تغيير حجم الصورة',
     caption: 'تعليق توضيحي',
     captionPlaceholder: 'اكتب تعليقًا توضيحيًا…',
+    open: 'فتح الصورة',
+    options: 'خيارات الصورة',
+    viewClose: 'إغلاق',
+    viewZoomIn: 'تكبير',
+    viewZoomOut: 'تصغير',
+    viewReset: 'عرض الصورة كاملة',
   },
   table: {
     button: 'جدول',
@@ -248,6 +254,7 @@ export const ar: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'حذف الملاحظة',
+  noteOptions: 'خيارات الملاحظة',
   exportMarkdown: {
     button: 'تصدير إلى Markdown',
     working: 'جارٍ التصدير…',

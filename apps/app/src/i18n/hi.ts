@@ -75,6 +75,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'चित्र का आकार बदलें',
     caption: 'कैप्शन',
     captionPlaceholder: 'कैप्शन लिखें…',
+    open: 'चित्र खोलें',
+    options: 'चित्र के विकल्प',
+    viewClose: 'बंद करें',
+    viewZoomIn: 'ज़ूम इन',
+    viewZoomOut: 'ज़ूम आउट',
+    viewReset: 'पूरा चित्र दिखाएँ',
   },
   table: {
     button: 'तालिका',
@@ -204,6 +210,7 @@ export const hi: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'नोट हटाएँ',
+  noteOptions: 'नोट के विकल्प',
   exportMarkdown: {
     button: 'Markdown में निर्यात करें',
     working: 'निर्यात हो रहा है…',

@@ -80,6 +80,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'Resize image',
     caption: 'Caption',
     captionPlaceholder: 'Write a caption…',
+    open: 'Open image',
+    options: 'Image options',
+    viewClose: 'Close',
+    viewZoomIn: 'Zoom in',
+    viewZoomOut: 'Zoom out',
+    viewReset: 'Show whole image',
   },
   table: {
     button: 'Table',
@@ -209,6 +215,7 @@ export const en: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Delete note',
+  noteOptions: 'Note options',
   exportMarkdown: {
     button: 'Export to Markdown',
     working: 'Exporting…',

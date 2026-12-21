@@ -21,6 +21,12 @@ const NO_LABELS = {
   resizeHandle: '',
   caption: '',
   captionPlaceholder: '',
+  open: '',
+  options: '',
+  viewClose: '',
+  viewZoomIn: '',
+  viewZoomOut: '',
+  viewReset: '',
 }
 
 function readAsDataUrl(blob: Blob): Promise<string> {

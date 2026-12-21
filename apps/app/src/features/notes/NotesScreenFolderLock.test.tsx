@@ -38,6 +38,7 @@ const labels: NotesScreenLabels = {
   editorToolbar: toolbarLabels,
   editorMath: mathLabels,
   deleteNote: 'Delete note',
+  noteOptions: 'Note options',
   exportMarkdown: {
     button: 'Export to Markdown',
     working: 'Exporting…',

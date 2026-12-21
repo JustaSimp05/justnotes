@@ -112,6 +112,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'Изменить размер изображения',
     caption: 'Подпись',
     captionPlaceholder: 'Введите подпись…',
+    open: 'Открыть изображение',
+    options: 'Параметры изображения',
+    viewClose: 'Закрыть',
+    viewZoomIn: 'Увеличить',
+    viewZoomOut: 'Уменьшить',
+    viewReset: 'Показать целиком',
   },
   table: {
     button: 'Таблица',
@@ -241,6 +247,7 @@ export const ru: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Удалить заметку',
+  noteOptions: 'Параметры заметки',
   exportMarkdown: {
     button: 'Экспорт в Markdown',
     working: 'Экспорт…',

@@ -1,0 +1,124 @@
+import { useState } from 'react'
+import type { MenuItem } from '../../components/ui/ContextMenu'
+import type { ColorPickerLabels } from '../colors/ColorPicker'
+import type { EditorToolbarLabels } from '../editor/EditorToolbar'
+import type { MathLabels } from '../editor/RichTextEditor'
+import { useExportNote } from '../export/useExportNote'
+import type { ExportNoteLabels } from '../export/ExportNoteButton'
+import { useExportPdf } from '../export/useExportPdf'
+import type { ExportPdfLabels } from '../export/ExportPdfButton'
+import type { NoteTagResult } from '../tags/operations'
+import { NoteTags } from '../tags/NoteTags'
+import type { TagLabels } from '../tags/NoteTags'
+import type { Tag } from '../tags/types'
+import { NoteEditor } from './NoteEditor'
+import type { Note, NoteInput } from './types'
+
+export type NoteWithMenuLabels = {
+  title: string
+  content: string
+  editorToolbar: EditorToolbarLabels
+  editorMath: MathLabels
+  // The button next to the title, and the text of the delete option.
+  noteOptions: string
+  deleteNote: string
+  tags: TagLabels
+  colorPicker: ColorPickerLabels
+  exportMarkdown: ExportNoteLabels
+  exportPdf: ExportPdfLabels
+}
+
+export type NoteWithMenuProps = {
+  note: Note
+  labels: NoteWithMenuLabels
+  onChange: (changes: Required<NoteInput>) => void
+  onDelete: () => void
+  tags: readonly Tag[]
+  recentColors: readonly string[]
+  onAddTag: (name: string) => Promise<NoteTagResult>
+  onRemoveTag: (tagId: string) => void
+  onChooseTagColor: (tagId: string, hex: string) => void
+  conflictNotice?: string
+  resolveLabel?: string
+  onResolve?: () => void
+}
+
+// The open note with all its options in one menu next to the title (add a tag, export, delete), so
+// the screen is left to the text. Use key={note.id} so each note starts with a fresh editor.
+export function NoteWithMenu({
+  note,
+  labels,
+  onChange,
+  onDelete,
+  tags,
+  recentColors,
+  onAddTag,
+  onRemoveTag,
+  onChooseTagColor,
+  conflictNotice,
+  resolveLabel,
+  onResolve,
+}: NoteWithMenuProps) {
+  const [addingTag, setAddingTag] = useState(false)
+  const markdown = useExportNote(note.id, labels.exportMarkdown)
+  const pdf = useExportPdf(note.id, labels.exportPdf)
+
+  const menuItems: MenuItem[] = [
+    { id: 'tag', label: labels.tags.add, onSelect: () => setAddingTag(true) },
+    {
+      id: 'export-markdown',
+      label: labels.exportMarkdown.button,
+      disabled: markdown.working,
+      onSelect: () => markdown.run(),
+    },
+    {
+      id: 'export-pdf',
+      label: labels.exportPdf.button,
+      disabled: pdf.working,
+      onSelect: () => pdf.run(),
+    },
+    {
+      id: 'delete',
+      label: labels.deleteNote,
+      danger: true,
+      separatorBefore: true,
+      onSelect: onDelete,
+    },
+  ]
+
+  return (
+    <NoteEditor
+      note={note}
+      onChange={onChange}
+      titleLabel={labels.title}
+      contentLabel={labels.content}
+      toolbarLabels={labels.editorToolbar}
+      mathLabels={labels.editorMath}
+      menuLabel={labels.noteOptions}
+      menuItems={menuItems}
+      status={
+        <>
+          {markdown.status}
+          {pdf.status}
+        </>
+      }
+      conflictNotice={conflictNotice}
+      resolveLabel={resolveLabel}
+      onResolve={onResolve}
+      tags={
+        <NoteTags
+          tagIds={note.tagIds}
+          tags={tags}
+          labels={labels.tags}
+          pickerLabels={labels.colorPicker}
+          recentColors={recentColors}
+          onAdd={onAddTag}
+          onRemove={onRemoveTag}
+          onChooseColor={onChooseTagColor}
+          adding={addingTag}
+          onAddingChange={setAddingTag}
+        />
+      }
+    />
+  )
+}
