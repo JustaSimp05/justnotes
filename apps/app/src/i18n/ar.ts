@@ -343,6 +343,8 @@ export const ar: NotesScreenLabels = {
     allNotes: 'كل الملاحظات',
     newFolder: 'مجلد جديد',
     newSubfolder: 'مجلد فرعي جديد',
+    moveTo: 'نقل إلى…',
+    topLevel: 'المستوى الرئيسي',
     folderOptions: 'خيارات المجلد',
     rename: 'إعادة تسمية',
     delete: 'حذف المجلد',

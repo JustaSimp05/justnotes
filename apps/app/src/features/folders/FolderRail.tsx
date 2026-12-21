@@ -7,6 +7,7 @@ import { ScheduleIcon } from '../schedules/ScheduleIcon'
 import { getFolderColor, getFolderInitial } from './folderStyle'
 import type { FolderLockState } from '../lock/folderLocked'
 import { buildFolderMenuItems } from './folderMenu'
+import type { FolderMenuActions } from './folderMenu'
 import { getDraggedNoteId, isNoteDrag } from './noteDrag'
 import type { Folder } from './types'
 
@@ -15,6 +16,8 @@ export type FolderRailLabels = {
   allNotes: string
   newFolder: string
   newSubfolder: string
+  moveTo: string
+  topLevel: string
   folderOptions: string
   rename: string
   delete: string
@@ -38,6 +41,8 @@ export type FolderRailProps = {
   onCreate: () => void
   // Asks for the window where a folder is created inside the given one.
   onNewSubfolder: (folder: Folder) => void
+  moveTargets: FolderMenuActions['moveTargets']
+  onMove: FolderMenuActions['onMove']
   onRename: (folder: Folder) => void
   onDelete: (folder: Folder) => void
   // Asks for the window where the color of the folder is chosen.
@@ -76,6 +81,8 @@ export function FolderRail({
   onSelect,
   onCreate,
   onNewSubfolder,
+  moveTargets,
+  onMove,
   onRename,
   onDelete,
   onChangeColor,
@@ -138,6 +145,8 @@ export function FolderRail({
   function buildMenuItems(folder: Folder): MenuItem[] {
     return buildFolderMenuItems(folder, lockStates[folder.id] ?? 'none', labels, {
       onNewSubfolder,
+      moveTargets,
+      onMove,
       onRename,
       onDelete,
       onChangeColor,

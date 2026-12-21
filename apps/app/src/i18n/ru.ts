@@ -354,6 +354,8 @@ export const ru: NotesScreenLabels = {
     allNotes: 'Все заметки',
     newFolder: 'Новая папка',
     newSubfolder: 'Новая вложенная папка',
+    moveTo: 'Переместить в…',
+    topLevel: 'Верхний уровень',
     folderOptions: 'Параметры папки',
     rename: 'Переименовать',
     delete: 'Удалить папку',

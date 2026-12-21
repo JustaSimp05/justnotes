@@ -323,6 +323,8 @@ export const es: NotesScreenLabels = {
     allNotes: 'Todas las notas',
     newFolder: 'Nueva carpeta',
     newSubfolder: 'Nueva subcarpeta',
+    moveTo: 'Mover a…',
+    topLevel: 'Nivel principal',
     folderOptions: 'Opciones de la carpeta',
     rename: 'Renombrar',
     delete: 'Borrar carpeta',

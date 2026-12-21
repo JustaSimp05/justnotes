@@ -3,6 +3,8 @@ import type { FolderLockState } from '../lock/folderLocked'
 import type { Folder } from './types'
 
 export type FolderMenuLabels = {
+  moveTo: string
+  topLevel: string
   newSubfolder: string
   rename: string
   delete: string
@@ -14,6 +16,10 @@ export type FolderMenuLabels = {
 }
 
 export type FolderMenuActions = {
+  // The folders this one can go inside (never itself or one of its own folders), with their path.
+  moveTargets: (folder: Folder) => { id: string; label: string }[]
+  // `parentId` is null to take the folder to the top level.
+  onMove: (folder: Folder, parentId: string | null) => void
   onNewSubfolder: (folder: Folder) => void
   onRename: (folder: Folder) => void
   onDelete: (folder: Folder) => void
@@ -55,6 +61,24 @@ export function buildFolderMenuItems(
       id: 'new-subfolder',
       label: labels.newSubfolder,
       onSelect: () => actions.onNewSubfolder(folder),
+    },
+    {
+      id: 'move',
+      label: labels.moveTo,
+      items: [
+        {
+          id: 'top-level',
+          label: labels.topLevel,
+          checked: folder.parentId === null,
+          onSelect: () => actions.onMove(folder, null),
+        },
+        ...actions.moveTargets(folder).map((target) => ({
+          id: target.id,
+          label: target.label,
+          checked: folder.parentId === target.id,
+          onSelect: () => actions.onMove(folder, target.id),
+        })),
+      ],
     },
     { id: 'rename', label: labels.rename, onSelect: () => actions.onRename(folder) },
     ...lockItems.map((item, index) => ({ ...item, separatorBefore: index === 0 })),

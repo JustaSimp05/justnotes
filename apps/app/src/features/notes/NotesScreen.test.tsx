@@ -79,6 +79,8 @@ const labels: NotesScreenLabels = {
     allNotes: 'All notes',
     newFolder: 'New folder',
     newSubfolder: 'New subfolder',
+    moveTo: 'Move to…',
+    topLevel: 'Top level',
     folderOptions: 'Folder options',
     rename: 'Rename',
     delete: 'Delete folder',

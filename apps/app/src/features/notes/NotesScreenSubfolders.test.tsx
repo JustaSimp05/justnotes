@@ -174,6 +174,47 @@ describe('NotesScreen with folders inside folders', () => {
     ).toBeInTheDocument()
   })
 
+  it('moves a folder inside another one from its menu', async () => {
+    const { work, classes, physics } = await setup()
+    renderApp()
+    await userEvent.click(await screen.findByRole('button', { name: 'Work' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Classes' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Folder options: Physics' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Move to…' }))
+    expect(screen.queryByRole('menuitemradio', { name: 'Work / Classes / Physics' })).toBeNull()
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Work' }))
+    await waitFor(async () =>
+      expect((await db.table('folders').get(physics.id)).parentId).toBe(work.id),
+    )
+    expect(classes.id).not.toBe(work.id)
+    // It left Classes, so the row is no longer in it.
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Physics' })).toBeNull())
+  })
+
+  it('takes a folder to the top level from its menu', async () => {
+    const { classes } = await setup()
+    renderApp()
+    await userEvent.click(await screen.findByRole('button', { name: 'Work' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Folder options: Classes' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Move to…' }))
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Top level' }))
+    await waitFor(async () =>
+      expect((await db.table('folders').get(classes.id)).parentId).toBeNull(),
+    )
+    const rail = screen.getByRole('navigation', { name: 'Folders' })
+    expect(await within(rail).findByRole('button', { name: 'Classes' })).toBeInTheDocument()
+  })
+
+  it('does not offer a folder, or the ones inside it, as a place to move it to', async () => {
+    await setup()
+    renderApp()
+    fireEvent.contextMenu(await screen.findByRole('button', { name: 'Work' }))
+    const menu = await screen.findByRole('menu', { name: 'Folder options' })
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Move to…' }))
+    expect(await screen.findByRole('menuitemradio', { name: 'Top level' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitemradio', { name: /^Work/ })).toBeNull()
+  })
+
   it('asks for the PIN of a locked folder inside, and does not show what is in it', async () => {
     const work = await addFolder({ name: 'Work' })
     const secret = (await addSubfolder(work.id, { name: 'Secret' }))!

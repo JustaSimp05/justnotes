@@ -330,6 +330,8 @@ export const fr: NotesScreenLabels = {
     allNotes: 'Toutes les notes',
     newFolder: 'Nouveau dossier',
     newSubfolder: 'Nouveau sous-dossier',
+    moveTo: 'Déplacer vers…',
+    topLevel: 'Niveau principal',
     folderOptions: 'Options du dossier',
     rename: 'Renommer',
     delete: 'Supprimer le dossier',

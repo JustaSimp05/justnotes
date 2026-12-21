@@ -317,6 +317,8 @@ export const ja: NotesScreenLabels = {
     allNotes: 'すべてのノート',
     newFolder: '新しいフォルダ',
     newSubfolder: '新しいサブフォルダ',
+    moveTo: '移動先…',
+    topLevel: 'トップレベル',
     folderOptions: 'フォルダのオプション',
     rename: '名前を変更',
     delete: 'フォルダを削除',

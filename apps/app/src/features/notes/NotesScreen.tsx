@@ -14,9 +14,9 @@ import { FolderNameDialog } from '../folders/FolderNameDialog'
 import { FolderPath } from '../folders/FolderPath'
 import { FolderRail } from '../folders/FolderRail'
 import { flattenFolderTree } from '../folders/folderOptions'
-import { buildFolderTree } from '../folders/folderTree'
+import { buildFolderTree, descendantIds } from '../folders/folderTree'
 import { groupNotesIntoFolder } from '../folders/groupNotes'
-import { deleteFolder, deleteFolderWithContents } from '../folders/operations'
+import { deleteFolder, deleteFolderWithContents, moveFolderToParent } from '../folders/operations'
 import type { FolderTreeContents } from '../folders/folderActions'
 import type { Folder } from '../folders/types'
 import { useFolders } from '../folders/useFolders'
@@ -356,6 +356,15 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const closeFolderDialog = () => setFolderDialog(null)
   const folderLabel = (folder: Folder) => folder.name || labels.noteList.unnamedFolder
 
+  // The places a folder can be moved to: every folder that can be seen, except itself and the
+  // folders inside it (it would end up inside itself).
+  const moveTargets = (folder: Folder) => {
+    const banned = new Set([folder.id, ...descendantIds(allFolders, folder.id)])
+    return folderChoices
+      .filter((choice) => !banned.has(choice.id))
+      .map((choice) => ({ id: choice.id, label: choice.name || labels.noteList.unnamedFolder }))
+  }
+
   // A new folder inside another one. A locked folder asks for its PIN first, like when it is opened.
   function handleNewSubfolder(folder: Folder) {
     setFolderDialog({ kind: 'create', parentId: folder.id })
@@ -466,6 +475,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
               onSelect={handleSelectFolder}
               onCreate={() => setFolderDialog({ kind: 'create', parentId: null })}
               onNewSubfolder={handleNewSubfolder}
+              moveTargets={moveTargets}
+              onMove={(folder, parentId) => void moveFolderToParent(folder.id, parentId)}
               onRename={(folder) => setFolderDialog({ kind: 'rename', folder })}
               onDelete={handleDeleteFolder}
               onChangeColor={(folder) => setFolderDialog({ kind: 'color', folder })}
@@ -527,6 +538,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                     onOpen={handleSelectFolder}
                     unnamed={labels.noteList.unnamedFolder}
                     onNewSubfolder={handleNewSubfolder}
+                    moveTargets={moveTargets}
+                    onMove={(folder, parentId) => void moveFolderToParent(folder.id, parentId)}
                     onRename={(folder) => setFolderDialog({ kind: 'rename', folder })}
                     onDelete={handleDeleteFolder}
                     onChangeColor={(folder) => setFolderDialog({ kind: 'color', folder })}

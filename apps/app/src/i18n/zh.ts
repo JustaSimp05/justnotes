@@ -316,6 +316,8 @@ export const zh: NotesScreenLabels = {
     allNotes: '所有笔记',
     newFolder: '新建文件夹',
     newSubfolder: '新建子文件夹',
+    moveTo: '移动到…',
+    topLevel: '主层级',
     folderOptions: '文件夹选项',
     rename: '重命名',
     delete: '删除文件夹',

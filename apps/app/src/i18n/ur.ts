@@ -317,6 +317,8 @@ export const ur: NotesScreenLabels = {
     allNotes: 'تمام نوٹ',
     newFolder: 'نیا فولڈر',
     newSubfolder: 'نیا ذیلی فولڈر',
+    moveTo: 'منتقل کریں…',
+    topLevel: 'مرکزی سطح',
     folderOptions: 'فولڈر کے اختیارات',
     rename: 'نام تبدیل کریں',
     delete: 'فولڈر حذف کریں',

@@ -314,6 +314,8 @@ export const hi: NotesScreenLabels = {
     allNotes: 'सभी नोट',
     newFolder: 'नया फ़ोल्डर',
     newSubfolder: 'नया उप-फ़ोल्डर',
+    moveTo: 'यहाँ ले जाएँ…',
+    topLevel: 'मुख्य स्तर',
     folderOptions: 'फ़ोल्डर के विकल्प',
     rename: 'नाम बदलें',
     delete: 'फ़ोल्डर हटाएँ',

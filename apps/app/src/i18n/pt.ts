@@ -324,6 +324,8 @@ export const pt: NotesScreenLabels = {
     allNotes: 'Todas as notas',
     newFolder: 'Nova pasta',
     newSubfolder: 'Nova subpasta',
+    moveTo: 'Mover para…',
+    topLevel: 'Nível principal',
     folderOptions: 'Opções da pasta',
     rename: 'Renomear',
     delete: 'Excluir pasta',
