@@ -13,10 +13,20 @@ export function SyncRunner({ feed }: { feed?: ChangeFeed | null } = {}) {
   useEffect(() => {
     // Without a service of accounts there is nothing to keep in step.
     if (account.getSnapshot().status === 'unavailable') return
-    const stopAuto = startAutoSync(engine, { account })
+    // Whether the changes of other devices are being heard right now: the timer waits longer then.
+    let live = false
+    const stopAuto = startAutoSync(engine, { account, isLive: () => live })
     // Changes made on another device arrive at once; without a feed only the timer is used.
     const changes = feed === undefined ? getDefaultChangeFeed() : feed
-    const stopRealtime = changes ? startRealtime(engine, { account, feed: changes }) : null
+    const stopRealtime = changes
+      ? startRealtime(engine, {
+          account,
+          feed: changes,
+          onConnection: (connected) => {
+            live = connected
+          },
+        })
+      : null
     return () => {
       stopAuto()
       stopRealtime?.()

@@ -8,8 +8,12 @@ import type { PullGroup } from './pull'
 export type ChangeFeed = {
   // Starts listening. `onChange` is called when a note, a folder or a picture of the account
   // changes, with the table that changed, and again without it when the connection comes back
-  // (changes may have been missed in any table meanwhile). Returns a function that stops listening.
-  listen: (onChange: (table?: string) => void) => () => void
+  // (changes may have been missed in any table meanwhile). `onConnection` says whether the feed is
+  // connected right now. Returns a function that stops listening.
+  listen: (
+    onChange: (table?: string) => void,
+    onConnection?: (connected: boolean) => void,
+  ) => () => void
 }
 
 const TABLES = [
@@ -28,7 +32,7 @@ const TABLES = [
 // rules of each table, so only the rows of the signed-in user are heard.
 export function createSupabaseChangeFeed(client: SupabaseClient): ChangeFeed {
   return {
-    listen(onChange) {
+    listen(onChange, onConnection) {
       let stopped = false
       let channel: RealtimeChannel | null = null
 
@@ -55,6 +59,8 @@ export function createSupabaseChangeFeed(client: SupabaseClient): ChangeFeed {
           if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
             console.warn(`Real time changes are not available right now (${status}).`)
           }
+          // The timer of the sync only waits longer while the feed is really connected.
+          onConnection?.(status === 'SUBSCRIBED')
           if (status !== 'SUBSCRIBED') return
           // The first time the round that starts the app already looks for changes.
           if (connectedBefore) onChange()
@@ -66,6 +72,7 @@ export function createSupabaseChangeFeed(client: SupabaseClient): ChangeFeed {
       return () => {
         stopped = true
         if (channel) void client.removeChannel(channel)
+        onConnection?.(false)
       }
     },
   }
@@ -77,6 +84,8 @@ export type RealtimeOptions = {
   account: AccountStore
   feed: ChangeFeed
   debounceMs?: number
+  // Told whether the feed is connected, or not any more.
+  onConnection?: (connected: boolean) => void
 }
 
 // Keeps a round of sync coming a moment after the account changes somewhere else, while somebody
@@ -84,7 +93,7 @@ export type RealtimeOptions = {
 // the connection of the feed fails nothing is lost: it is only slower. Returns a stop function.
 export function startRealtime(
   engine: SyncEngine,
-  { account, feed, debounceMs = REALTIME_DEBOUNCE_MS }: RealtimeOptions,
+  { account, feed, debounceMs = REALTIME_DEBOUNCE_MS, onConnection }: RealtimeOptions,
 ): () => void {
   let stopListening: (() => void) | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -110,12 +119,13 @@ export function startRealtime(
   function follow() {
     const signedIn = account.getSnapshot().status === 'signedIn'
     if (signedIn && stopListening === null) {
-      stopListening = feed.listen(knock)
+      stopListening = feed.listen(knock, onConnection)
     } else if (!signedIn && stopListening !== null) {
       stopListening()
       stopListening = null
       clearTimeout(timer)
       heard = new Set()
+      onConnection?.(false)
     }
   }
 
@@ -127,5 +137,6 @@ export function startRealtime(
     stopListening?.()
     stopListening = null
     clearTimeout(timer)
+    onConnection?.(false)
   }
 }

@@ -137,6 +137,40 @@ describe('startAutoSync', () => {
     stop()
   })
 
+  it('waits longer between the rounds of the timer while changes are heard in real time', () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const { engine, syncNow } = fakeEngine()
+    const { api } = accountApi()
+    let time = 0
+    let live = true
+    const stop = startAutoSync(engine, {
+      account: createAccountStore(api, { getItem: () => null }),
+      intervalMs: 1000,
+      liveIntervalMs: 3000,
+      isLive: () => live,
+      now: () => time,
+    })
+    syncNow.mockClear()
+
+    // Ticks before the long wait is over do nothing.
+    time = 1000
+    vi.advanceTimersByTime(1000)
+    time = 2000
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).not.toHaveBeenCalled()
+    // Once it is over, there is a round.
+    time = 3000
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).toHaveBeenCalledTimes(1)
+
+    // If the feed is not connected any more, the short wait is back.
+    live = false
+    time = 4000
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).toHaveBeenCalledTimes(2)
+    stop()
+  })
+
   it('syncs a moment after a change on this device, once for several changes', async () => {
     const { engine, syncNow } = fakeEngine()
     const { api } = accountApi()

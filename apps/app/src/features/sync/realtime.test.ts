@@ -157,6 +157,29 @@ describe('startRealtime', () => {
     stop()
   })
 
+  it('passes on whether the feed is connected, and says it is not when it stops', () => {
+    const { engine } = fakeEngine()
+    const { api, emit } = accountApi()
+    const connections: boolean[] = []
+    let report: (connected: boolean) => void = () => {}
+    const feed: ChangeFeed = {
+      listen(_onChange, onConnection) {
+        report = onConnection ?? (() => {})
+        return () => {}
+      },
+    }
+    const stop = startRealtime(engine, {
+      account: createAccountStore(api, { getItem: () => null }),
+      feed,
+      onConnection: (connected) => connections.push(connected),
+    })
+    emit('ana@example.com')
+    report(true)
+    emit(null)
+    expect(connections).toEqual([true, false])
+    stop()
+  })
+
   it('does not start a round after the user signed out or it was stopped', () => {
     const { engine, syncNow } = fakeEngine()
     const { api, emit } = accountApi()
@@ -277,6 +300,22 @@ describe('createSupabaseChangeFeed', () => {
     fake.status('CHANNEL_ERROR')
     fake.status('SUBSCRIBED')
     expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('says whether it is connected', async () => {
+    const fake = fakeClient()
+    const onConnection = vi.fn()
+    const stop = createSupabaseChangeFeed(fake.client).listen(() => {}, onConnection)
+    await ready()
+
+    fake.status('SUBSCRIBED')
+    expect(onConnection).toHaveBeenLastCalledWith(true)
+    fake.status('CHANNEL_ERROR')
+    expect(onConnection).toHaveBeenLastCalledWith(false)
+    fake.status('SUBSCRIBED')
+    expect(onConnection).toHaveBeenLastCalledWith(true)
+    stop()
+    expect(onConnection).toHaveBeenLastCalledWith(false)
   })
 
   it('closes the channel when it stops listening', async () => {

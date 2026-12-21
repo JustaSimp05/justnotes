@@ -4,6 +4,9 @@ import { db } from '../notes/db'
 import type { SyncEngine } from './engine'
 
 export const SYNC_INTERVAL_MS = 5 * 60 * 1000
+// While the changes of other devices are heard right away, the timer is only a safety net for a
+// message that got lost, so it can wait longer and the phone and the network are left in peace.
+export const SYNC_LIVE_INTERVAL_MS = 15 * 60 * 1000
 // A little wait after a change, so a note is not sent at every key.
 export const SYNC_DEBOUNCE_MS = 3000
 // How long to wait before trying again when there was no connection (or the round failed): it
@@ -14,6 +17,11 @@ export const RETRY_STEPS_MS = [5000, 10000, 20000, 40000, 60000]
 export type AutoSyncOptions = {
   account: AccountStore
   intervalMs?: number
+  // How long to wait between the rounds of the timer while `isLive` says the changes of other
+  // devices are heard in real time.
+  liveIntervalMs?: number
+  isLive?: () => boolean
+  now?: () => number
   debounceMs?: number
   // The waits between the tries after a round that could not go through.
   retryStepsMs?: readonly number[]
@@ -31,6 +39,9 @@ export function startAutoSync(
   {
     account,
     intervalMs = SYNC_INTERVAL_MS,
+    liveIntervalMs = SYNC_LIVE_INTERVAL_MS,
+    isLive = () => false,
+    now = Date.now,
     debounceMs = SYNC_DEBOUNCE_MS,
     retryStepsMs = RETRY_STEPS_MS,
     win = window,
@@ -61,7 +72,12 @@ export function startAutoSync(
     }, wait)
   }
 
-  const run = () => void engine.syncNow().then(afterRound)
+  // When the last round was started, for the timer to tell whether it is time for another.
+  let lastRun = now()
+  const run = () => {
+    lastRun = now()
+    void engine.syncNow().then(afterRound)
+  }
 
   const stopAccount = account.subscribe(() => {
     if (account.getSnapshot().status === 'signedIn') run()
@@ -76,7 +92,10 @@ export function startAutoSync(
   doc.addEventListener('visibilitychange', onVisible)
 
   const interval = setInterval(() => {
-    if (doc.visibilityState !== 'hidden') run()
+    if (doc.visibilityState === 'hidden') return
+    // Heard in real time: the timer only has to be there for what could have been missed.
+    if (isLive() && now() - lastRun < liveIntervalMs) return
+    run()
   }, intervalMs)
 
   // A change on this device is on the list of pending changes. Only what can be sent counts, so
