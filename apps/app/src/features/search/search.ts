@@ -51,7 +51,8 @@ export type SearchIndex = {
   // The notes that have all the words, the best matches first. Notes that match equally keep the
   // order they came in, so the order chosen by the user still counts. Nothing is found for an
   // empty search.
-  search: (notes: Note[], query: string) => SearchHit[]
+  // With `titleOnly` the words are looked for in the titles only.
+  search: (notes: Note[], query: string, options?: { titleOnly?: boolean }) => SearchHit[]
 }
 
 type Entry = {
@@ -89,7 +90,8 @@ export function createSearchIndex(): SearchIndex {
   }
 
   return {
-    search(notes, query) {
+    search(notes, query, options) {
+      const titleOnly = options?.titleOnly ?? false
       const terms = parseQuery(query)
       if (terms.length === 0) return []
       const live = new Set<string>()
@@ -100,7 +102,7 @@ export function createSearchIndex(): SearchIndex {
         let score = 0
         let all = true
         for (const term of terms) {
-          const found = scoreTerm(term, foldedTitle, body)
+          const found = scoreTerm(term, foldedTitle, titleOnly ? '' : body)
           if (found === 0) {
             all = false
             break

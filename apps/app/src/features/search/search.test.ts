@@ -238,3 +238,19 @@ describe('matchSnippet', () => {
     expect(shown.slice(1)).toMatch(/^abcdefghij /)
   })
 })
+
+describe('search in the titles only', () => {
+  it('does not find a word that is only in the text', () => {
+    const notes = [note('a', 'Groceries', 'buy milk'), note('b', 'Milk run')]
+    const index = createSearchIndex()
+    expect(
+      index
+        .search(notes, 'milk')
+        .map((hit) => hit.note.id)
+        .sort(),
+    ).toEqual(['a', 'b'])
+    expect(index.search(notes, 'milk', { titleOnly: true }).map((hit) => hit.note.id)).toEqual([
+      'b',
+    ])
+  })
+})

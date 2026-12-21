@@ -57,6 +57,9 @@ export type NoteSidebarListProps = {
   // The words of a search (as parseQuery gives them): they are marked in the titles, and each note
   // shows the part of its text where they are.
   highlight?: readonly string[]
+  // Whether each note shows the part of its text where the words are. Off for a search that
+  // looks only at the titles.
+  snippets?: boolean
   // Every tag that exists: the tags of each note are shown under its title.
   tags?: readonly Tag[]
   // The notes that are pinned, to mark them. Without it nothing is marked.
@@ -86,6 +89,7 @@ export function NoteSidebarList({
   preview,
   showFolder = false,
   highlight = [],
+  snippets = true,
   tags = [],
   pinnedIds,
   onTogglePin,
@@ -268,7 +272,9 @@ export function NoteSidebarList({
           const titleView =
             note.title.trim() === '' ? title : <Highlighted text={title} terms={highlight} />
           const snippet =
-            highlight.length > 0 ? matchSnippet(contentToPlainText(note.content), highlight) : null
+            snippets && highlight.length > 0
+              ? matchSnippet(contentToPlainText(note.content), highlight)
+              : null
           return (
             <li
               key={note.id}
