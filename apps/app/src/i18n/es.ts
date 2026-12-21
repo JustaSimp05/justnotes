@@ -32,9 +32,11 @@ const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage']
   if (inside.notes > 0) parts.push(countLabel(inside.notes, 'nota', 'notas'))
   if (inside.folders > 0) parts.push(countLabel(inside.folders, 'subcarpeta', 'subcarpetas'))
   const content = parts.join(' y ')
+  const destination =
+    folder.parentId === null ? 'pasa al nivel principal' : 'pasa a la carpeta de arriba'
   if (locked)
-    return `La carpeta «${folder.name}» tiene dentro ${content}, pero una de sus subcarpetas tiene PIN. Su contenido no se puede borrar desde aquí, así que se conservará: pasa al nivel de arriba.`
-  return `La carpeta «${folder.name}» tiene dentro ${content}. ¿Quieres borrarlo también? Las notas irán a la papelera, donde podrás restaurarlas, y las subcarpetas se borrarán. Si lo conservas, pasa al nivel de arriba.`
+    return `La carpeta «${folder.name}» tiene dentro ${content}, pero una de sus subcarpetas tiene PIN. Su contenido no se puede borrar desde aquí, así que se conservará: ${destination}.`
+  return `La carpeta «${folder.name}» tiene dentro ${content}. ¿Quieres borrarlo también? Las notas irán a la papelera, donde podrás restaurarlas, y las subcarpetas se borrarán. Si lo conservas, ${destination}.`
 }
 
 const colorPicker: NotesScreenLabels['colorPicker'] = {
@@ -234,7 +236,7 @@ export const es: NotesScreenLabels = {
     emptyList: 'Aún no tienes horarios',
     options: 'Opciones del horario',
     moreOptions: 'Más opciones del horario',
-    rename: 'Cambiar nombre',
+    rename: 'Renombrar',
     delete: 'Borrar',
     pickOne: 'Elige un horario de la lista.',
     guide: {
@@ -253,7 +255,7 @@ export const es: NotesScreenLabels = {
     },
     dialogs: {
       createTitle: 'Nuevo horario',
-      renameTitle: 'Cambiar el nombre del horario',
+      renameTitle: 'Renombrar horario',
       nameField: 'Nombre del horario',
       create: 'Crear',
       save: 'Guardar',
@@ -454,7 +456,7 @@ export const es: NotesScreenLabels = {
     titleOnly: 'Solo en los títulos',
     withImages: 'Solo notas con imágenes',
     pinnedOnly: 'Solo notas fijadas',
-    dateField: 'Fecha que se mira',
+    dateField: 'Fecha a usar',
     fieldUpdated: 'Última edición',
     fieldCreated: 'Creación',
     period: 'Período',
@@ -736,7 +738,7 @@ export const es: NotesScreenLabels = {
         autoHint:
           'Apagarlo detiene solo las copias automáticas. Antes de importar una copia o de borrar para siempre se sigue guardando una de seguridad.',
         keepTitle: 'Cuántas copias automáticas conservar',
-        keepOption: (count) => `Las últimas ${count}`,
+        keepOption: (count) => `Las últimas ${count} copias`,
         everyTitle: 'Cada cuánto',
         every: {
           open: 'Cada vez que abro la app',
@@ -752,7 +754,12 @@ export const es: NotesScreenLabels = {
           'before-restore': 'Antes de restaurar',
         },
         contents: (counts) =>
-          `${counts.notes} notas, ${counts.folders} carpetas, ${counts.tags} etiquetas, ${counts.schedules} horarios`,
+          [
+            countLabel(counts.notes, 'nota', 'notas'),
+            countLabel(counts.folders, 'carpeta', 'carpetas'),
+            countLabel(counts.tags, 'etiqueta', 'etiquetas'),
+            countLabel(counts.schedules, 'horario', 'horarios'),
+          ].join(', '),
         restore: 'Restaurar',
         remove: 'Borrar',
         restoreTitle: (when) => `¿Restaurar la copia del ${when}?`,

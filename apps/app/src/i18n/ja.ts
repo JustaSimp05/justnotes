@@ -7,14 +7,14 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   contents,
 ) => {
   if (contents.notes === 0 && contents.subfolders === 0) {
-    return `フォルダ「${folder.name}」は空なので削除されます。`
+    return `フォルダー「${folder.name}」は空なので削除されます。`
   }
   const parts: string[] = []
   if (contents.notes > 0) parts.push(`${contents.notes}件のノート`)
-  if (contents.subfolders > 0) parts.push(`${contents.subfolders}個のサブフォルダ`)
+  if (contents.subfolders > 0) parts.push(`${contents.subfolders}個のサブフォルダー`)
   const destination =
-    folder.parentId === null ? 'トップレベルに移動します' : '1つ上のフォルダに移動します'
-  return `フォルダ「${folder.name}」を削除します。中身（${parts.join('、')}）は失われません。${destination}。`
+    folder.parentId === null ? 'トップレベルに移動します' : '1つ上のフォルダーに移動します'
+  return `フォルダー「${folder.name}」を削除します。中身（${parts.join('、')}）は失われません。${destination}。`
 }
 
 const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
@@ -24,11 +24,11 @@ const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage']
 ) => {
   const parts: string[] = []
   if (inside.notes > 0) parts.push(`${inside.notes}件のノート`)
-  if (inside.folders > 0) parts.push(`${inside.folders}個のサブフォルダ`)
+  if (inside.folders > 0) parts.push(`${inside.folders}個のサブフォルダー`)
   const content = parts.join('、')
   if (locked)
-    return `フォルダ「${folder.name}」には${content}が入っていますが、サブフォルダの 1 つに PIN が設定されています。その中身はここから削除できないため残され、1つ上のフォルダに移動します。`
-  return `フォルダ「${folder.name}」には${content}が入っています。これらも削除しますか？ノートはごみ箱に移動し、そこから元に戻せます。サブフォルダは削除されます。残す場合は1つ上のフォルダに移動します。`
+    return `フォルダー「${folder.name}」には${content}が入っていますが、サブフォルダーの 1 つに PIN が設定されています。その中身はここから削除できないため残され、1つ上のフォルダーに移動します。`
+  return `フォルダー「${folder.name}」には${content}が入っています。これらも削除しますか？ノートはごみ箱に移動し、そこから元に戻せます。サブフォルダーは削除されます。残す場合は1つ上のフォルダーに移動します。`
 }
 
 const colorPicker: NotesScreenLabels['colorPicker'] = {
@@ -151,7 +151,7 @@ export const ja: NotesScreenLabels = {
   menu: 'メニューを開く',
   newNote: '新しいノート',
   emptyList: 'ノートはまだありません',
-  emptyFolder: 'このフォルダは空です',
+  emptyFolder: 'このフォルダーは空です',
   noNoteSelected: 'ノートを選ぶか、新しく作成してください。',
   title: 'タイトル',
   content: '内容',
@@ -310,18 +310,18 @@ export const ja: NotesScreenLabels = {
   deleteMessage: 'ノートはごみ箱に移動します。そこから元に戻せます。',
   confirmDelete: '削除',
   cancel: 'キャンセル',
-  newFolderName: '新しいフォルダ',
+  newFolderName: '新しいフォルダー',
   rail: {
     conflict: '競合中',
-    label: 'フォルダ',
+    label: 'フォルダー',
     allNotes: 'すべてのノート',
-    newFolder: '新しいフォルダ',
-    newSubfolder: '新しいサブフォルダ',
+    newFolder: '新しいフォルダー',
+    newSubfolder: '新しいサブフォルダー',
     moveTo: '移動先…',
     topLevel: 'トップレベル',
-    folderOptions: 'フォルダのオプション',
+    folderOptions: 'フォルダーのオプション',
     rename: '名前を変更',
-    delete: 'フォルダを削除',
+    delete: 'フォルダーを削除',
     setPin: 'PIN を設定',
     changePin: 'PIN を変更',
     removePin: 'PIN を削除',
@@ -330,8 +330,8 @@ export const ja: NotesScreenLabels = {
     changeColor: '色を変更',
   },
   folderPath: {
-    path: 'フォルダのパス',
-    subfolders: '中のフォルダ',
+    path: 'フォルダーのパス',
+    subfolders: '中のフォルダー',
   },
   lock: {
     title: 'JustNotes はロックされています',
@@ -439,11 +439,11 @@ export const ja: NotesScreenLabels = {
   searchFilters: {
     button: 'フィルタ',
     panel: '検索フィルタ',
-    inFolder: 'このフォルダ内のみ',
-    inFolderHint: 'このフィルタを使うにはフォルダを開いてください。',
+    inFolder: 'このフォルダー内のみ',
+    inFolderHint: 'このフィルタを使うにはフォルダーを開いてください。',
     titleOnly: 'タイトルのみ',
     withImages: '画像のあるノートのみ',
-    pinnedOnly: 'ピン留めしたノートのみ',
+    pinnedOnly: '固定したノートのみ',
     dateField: '対象の日付',
     fieldUpdated: '最終更新',
     fieldCreated: '作成日',
@@ -462,7 +462,7 @@ export const ja: NotesScreenLabels = {
     hint: '削除したノートは30日間ここに残り、画像ごと元に戻せます。',
     empty: 'ごみ箱は空です',
     untitled: '無題',
-    lockedNote: 'ロックされたフォルダのノート',
+    lockedNote: 'ロックされたフォルダーのノート',
     deletedOn: (date) => `${date} に削除`,
     expires: (when) => `${when}に完全に削除されます`,
     restore: '元に戻す',
@@ -625,7 +625,7 @@ export const ja: NotesScreenLabels = {
           error: '同期できませんでした。自動で再試行します。',
         },
         lastSync: (time) => `最終同期：${time}`,
-        held: (count) => `競合しているノートまたはフォルダ：${count}`,
+        held: (count) => `競合しているノートまたはフォルダー：${count}`,
         heldHint:
           '2つの端末で変更されました。両方のバージョンが保存されていて、何も失われません。競合を解決する機能は今後のバージョンで追加されます。',
         choose: {
@@ -684,9 +684,9 @@ export const ja: NotesScreenLabels = {
       exportButton: 'バックアップを書き出す',
       exporting: 'コピーを作成中…',
       exported: (counts) =>
-        `コピーを保存しました：ノート ${counts.notes} 件、フォルダ ${counts.folders} 件、タグ ${counts.tags} 件、画像 ${counts.images} 枚。`,
+        `コピーを保存しました：ノート ${counts.notes} 件、フォルダー ${counts.folders} 件、タグ ${counts.tags} 件、画像 ${counts.images} 枚。`,
       leftOut: (counts) =>
-        `フォルダの PIN により含まれなかったもの：フォルダ ${counts.folders} 件、ノート ${counts.notes} 件。ロックを解除してもう一度書き出すと含まれます。`,
+        `フォルダーの PIN により含まれなかったもの：フォルダー ${counts.folders} 件、ノート ${counts.notes} 件。ロックを解除してもう一度書き出すと含まれます。`,
       importTitle: 'コピーから戻す',
       importHint:
         '読み込みで何かが削除されることはありません。ノートは、コピー側のほうが新しい場合にのみ置き換えられます。',
@@ -695,7 +695,7 @@ export const ja: NotesScreenLabels = {
       previewTitle: (madeOn) => `${madeOn} に作成されたコピーです。読み込むと次のようになります：`,
       kinds: {
         notes: 'ノート',
-        folders: 'フォルダ',
+        folders: 'フォルダー',
         tags: 'タグ',
         images: '画像',
         pins: '固定したノート',
@@ -737,7 +737,7 @@ export const ja: NotesScreenLabels = {
           'before-restore': '復元の前',
         },
         contents: (counts) =>
-          `ノート ${counts.notes} 件、フォルダ ${counts.folders} 件、タグ ${counts.tags} 件、時間割 ${counts.schedules} 件`,
+          `ノート ${counts.notes} 件、フォルダー ${counts.folders} 件、タグ ${counts.tags} 件、時間割 ${counts.schedules} 件`,
         restore: '復元',
         remove: '削除',
         restoreTitle: (when) => `${when} のコピーを復元しますか？`,
@@ -753,7 +753,7 @@ export const ja: NotesScreenLabels = {
         restoredKinds: {
           notesBack: '取り戻したノート',
           notesCopied: 'ノートとして追加した以前の版',
-          folders: 'フォルダ',
+          folders: 'フォルダー',
           tags: 'タグ',
           schedules: '時間割',
           subjects: '科目',
@@ -832,18 +832,18 @@ export const ja: NotesScreenLabels = {
     resolve: '解決',
     dialog: {
       noteTitle: 'ノートの競合を解決',
-      folderTitle: 'フォルダの競合を解決',
+      folderTitle: 'フォルダーの競合を解決',
       noteIntro:
         'このノートは2つの端末で変更されました。2つのバージョンを比べて、どうするか選んでください。あなたが決めるまで何も削除されません。',
       folderIntro:
-        'このフォルダは2つの端末で変更されました。2つのバージョンを比べて、残す方を選んでください。',
+        'このフォルダーは2つの端末で変更されました。2つのバージョンを比べて、残す方を選んでください。',
       mine: 'このバージョン（この端末）',
       theirs: (device) => `もう一方のバージョン（${device}）`,
       unknownDevice: '別の端末',
       edited: (when) => `編集日時：${when}`,
       untitled: '無題',
       noText: 'テキストなし',
-      unnamedFolder: '名前のないフォルダ',
+      unnamedFolder: '名前のないフォルダー',
       deleted: '削除済み',
       keepMine: 'こちらを残す',
       keepMineHint: 'このバージョンがアカウントに送られ、もう一方は破棄されます。',
@@ -862,9 +862,9 @@ export const ja: NotesScreenLabels = {
     untitled: '無題',
     options: 'ノートのオプション',
     moreOptions: 'ノートのその他のオプション',
-    moveToFolder: 'フォルダに移動',
-    noFolder: 'フォルダなし',
-    unnamedFolder: '名前のないフォルダ',
+    moveToFolder: 'フォルダーに移動',
+    noFolder: 'フォルダーなし',
+    unnamedFolder: '名前のないフォルダー',
     deleteNote: 'ノートを削除',
     pin: 'ノートを固定',
     unpin: '固定を解除',
@@ -874,14 +874,14 @@ export const ja: NotesScreenLabels = {
   },
   folderDialogs: {
     nameField: '名前',
-    emptyName: 'フォルダの名前を入力してください。',
-    notFound: 'このフォルダはもう存在しません。',
-    createTitle: 'フォルダを作成',
-    createSubfolderTitle: 'サブフォルダを作成',
+    emptyName: 'フォルダーの名前を入力してください。',
+    notFound: 'このフォルダーはもう存在しません。',
+    createTitle: 'フォルダーを作成',
+    createSubfolderTitle: 'サブフォルダーを作成',
     create: '作成',
-    renameTitle: 'フォルダの名前を変更',
+    renameTitle: 'フォルダーの名前を変更',
     save: '保存',
-    deleteTitle: 'このフォルダを削除しますか？',
+    deleteTitle: 'このフォルダーを削除しますか？',
     deleteConfirm: '削除',
     deleteMessage: folderDeleteMessage,
     contentTitle: '中身も削除しますか？',

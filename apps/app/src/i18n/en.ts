@@ -739,7 +739,7 @@ export const en: NotesScreenLabels = {
         autoHint:
           'Turning this off only stops the automatic copies. A safety copy is still saved before importing a copy or deleting for good.',
         keepTitle: 'How many automatic copies to keep',
-        keepOption: (count) => `The last ${count}`,
+        keepOption: (count) => `The last ${count} copies`,
         everyTitle: 'How often',
         every: { open: 'Every time I open the app', day: 'Once a day', week: 'Once a week' },
         listTitle: 'Saved copies',
@@ -751,7 +751,12 @@ export const en: NotesScreenLabels = {
           'before-restore': 'Before restoring',
         },
         contents: (counts) =>
-          `${counts.notes} notes, ${counts.folders} folders, ${counts.tags} tags, ${counts.schedules} schedules`,
+          [
+            countLabel(counts.notes, 'note', 'notes'),
+            countLabel(counts.folders, 'folder', 'folders'),
+            countLabel(counts.tags, 'tag', 'tags'),
+            countLabel(counts.schedules, 'schedule', 'schedules'),
+          ].join(', '),
         restore: 'Restore',
         remove: 'Delete',
         restoreTitle: (when) => `Restore the copy from ${when}?`,

@@ -300,7 +300,7 @@ export const fr: NotesScreenLabels = {
         room: 'Salle',
         teacher: 'Enseignant',
       },
-      deleteTitle: 'Supprimer cette matière\\u00a0?',
+      deleteTitle: 'Supprimer cette matière\u00a0?',
       deleteMessage: 'Elle sera retirée de cet emploi du temps.',
       deleteConfirm: 'Supprimer',
       errors: {
@@ -310,7 +310,7 @@ export const fr: NotesScreenLabels = {
         badTime: 'L’heure de fin doit être après l’heure de début.',
         notFound: 'Cette matière n’existe plus.',
         clash:
-          'Non enregistré\\u00a0: elle chevauche une autre matière le même jour et à la même heure.',
+          'Non enregistré\u00a0: elle chevauche une autre matière le même jour et à la même heure.',
         clashLine: (name, days, time) => `«\u00a0${name}\u00a0»\u00a0: ${days}, ${time}`,
       },
     },
@@ -454,12 +454,12 @@ export const fr: NotesScreenLabels = {
   searchFilters: {
     button: 'Filtres',
     panel: 'Filtres de recherche',
-    inFolder: 'Seulement dans ce dossier',
+    inFolder: 'Uniquement dans ce dossier',
     inFolderHint: 'Ouvrez un dossier pour utiliser ce filtre.',
-    titleOnly: 'Seulement dans les titres',
-    withImages: 'Seulement les notes avec des images',
-    pinnedOnly: 'Seulement les notes épinglées',
-    dateField: 'Date à regarder',
+    titleOnly: 'Uniquement dans les titres',
+    withImages: 'Uniquement les notes avec des images',
+    pinnedOnly: 'Uniquement les notes épinglées',
+    dateField: 'Date prise en compte',
     fieldUpdated: 'Dernière modification',
     fieldCreated: 'Création',
     period: 'Période',
@@ -747,7 +747,7 @@ export const fr: NotesScreenLabels = {
         autoHint:
           'La désactivation n’arrête que les copies automatiques. Une copie de sécurité est toujours enregistrée avant d’importer une copie ou de supprimer définitivement.',
         keepTitle: 'Combien de copies automatiques conserver',
-        keepOption: (count) => `Les ${count} dernières`,
+        keepOption: (count) => `Les ${count} dernières copies`,
         everyTitle: 'À quelle fréquence',
         every: {
           open: 'À chaque ouverture de l’app',
@@ -763,7 +763,15 @@ export const fr: NotesScreenLabels = {
           'before-restore': 'Avant une restauration',
         },
         contents: (counts) =>
-          `${counts.notes} notes, ${counts.folders} dossiers, ${counts.tags} étiquettes, ${counts.schedules} emplois du temps`,
+          [
+            pluralForm('fr', counts.notes, { one: 'note', other: 'notes' }),
+            pluralForm('fr', counts.folders, { one: 'dossier', other: 'dossiers' }),
+            pluralForm('fr', counts.tags, { one: 'étiquette', other: 'étiquettes' }),
+            pluralForm('fr', counts.schedules, {
+              one: 'emploi du temps',
+              other: 'emplois du temps',
+            }),
+          ].join(', '),
         restore: 'Restaurer',
         remove: 'Supprimer',
         restoreTitle: (when) => `Restaurer la copie du ${when} ?`,

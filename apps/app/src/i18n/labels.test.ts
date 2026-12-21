@@ -123,7 +123,7 @@ describe('LABELS', () => {
       deletedAt: null,
     }
     expect(LABELS.zh.folderDialogs.deleteMessage(folder, { notes: 2, subfolders: 1 })).toContain(
-      '2 条笔记和1 个子文件夹',
+      '2 条笔记和 1 个子文件夹',
     )
     expect(LABELS.hi.folderDialogs.deleteMessage(folder, { notes: 2, subfolders: 1 })).toContain(
       '2 नोट और 1 उप-फ़ोल्डर',
