@@ -38,6 +38,11 @@ import type { TagManagerLabels } from '../tags/TagManagerDialog'
 import { countNotesPerTag } from '../tags/tag'
 import type { TagFilterLabels } from '../tags/TagFilter'
 import { existingTagIds, filterByTags, toggleTagId } from '../tags/filterByTags'
+import { useNoteIdsWithImages } from '../images/useNoteIdsWithImages'
+import { applyFilters, narrowsList, noFilters } from '../search/filters'
+import type { SearchFilters } from '../search/filters'
+import { SearchFilterPanel } from '../search/SearchFilterPanel'
+import type { SearchFilterLabels } from '../search/SearchFilterPanel'
 import { SearchBox } from '../search/SearchBox'
 import type { SearchLabels } from '../search/SearchBox'
 import { createSearchIndex, parseQuery } from '../search/search'
@@ -47,6 +52,7 @@ import { movePinnedNote, pinNote, unpinNote } from '../pins/operations'
 import { pinnedFirst } from '../pins/pin'
 import { PinNoteButton } from '../pins/PinNoteButton'
 import { usePins } from '../pins/usePins'
+import { useNow } from './useNow'
 import type { ExportNoteLabels } from '../export/ExportNoteButton'
 import { ExportPdfButton } from '../export/ExportPdfButton'
 import { ScheduleDialogs } from '../schedules/ScheduleDialogs'
@@ -161,6 +167,7 @@ export type NotesScreenLabels = {
   tagFilter: TagFilterLabels
   tagManager: TagManagerLabels
   search: SearchLabels
+  searchFilters: SearchFilterLabels
   trash: TrashLabels
   profile: ProfileLabels
   settings: SettingsLabels
@@ -220,6 +227,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [query, setQuery] = useState('')
   // The tags the list is filtered by.
   const [filterTagIds, setFilterTagIds] = useState<string[]>([])
+  const [filters, setFilters] = useState<SearchFilters>(noFilters)
+  const imageNoteIds = useNoteIdsWithImages()
+  const now = useNow()
   // What was read from the notes is kept between letters typed.
   const [searchIndex] = useState(createSearchIndex)
   // When the trash was opened, to count the days left of each note.
@@ -276,22 +286,43 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const activeTagIds = existingTagIds(filterTagIds, tags ?? [])
   const tagFiltering = activeTagIds.length > 0
   // Only the notes that have every chosen tag, in a folder or in a search.
-  const filteredNotes = shownNotes ? filterByTags(shownNotes, activeTagIds) : undefined
-  // A search looks in every note that can be seen, whatever folder is open.
+  const pinnedIds = new Set((pins ?? []).map((pin) => pin.noteId))
+  // The filters of the search: the date, the pictures, the pins, and the open folder.
+  const hasOpenFolder = activeFolderId !== null
+  const filtersNarrow = narrowsList(filters, hasOpenFolder)
+  const filtering = searching || filtersNarrow
+  const filterContext = {
+    now,
+    folderIds:
+      activeFolderId === null
+        ? null
+        : new Set([activeFolderId, ...descendantIds(allFolders, activeFolderId)]),
+    withImageIds: imageNoteIds ?? new Set<string>(),
+    pinnedIds,
+  }
+  const filteredNotes = shownNotes
+    ? applyFilters(filterByTags(shownNotes, activeTagIds), filters, filterContext)
+    : undefined
+  // A search looks in every note that can be seen, whatever folder is open. So does a list that
+  // is filtered, unless the filter asks for the open folder.
   const visibleNotes = filteredNotes
     ? searching
       ? searchIndex
-          .search(sortNotes(filteredNotes, noteSort, language), query)
+          .search(sortNotes(filteredNotes, noteSort, language), query, {
+            titleOnly: filters.titleOnly,
+          })
           .map((hit) => hit.note)
-      : pinnedOnTop(
-          sortNotes(
-            filteredNotes.filter(
-              (note) => activeFolderId === null || note.folderId === activeFolderId,
+      : filtersNarrow
+        ? sortNotes(filteredNotes, noteSort, language)
+        : pinnedOnTop(
+            sortNotes(
+              filteredNotes.filter(
+                (note) => activeFolderId === null || note.folderId === activeFolderId,
+              ),
+              noteSort,
+              language,
             ),
-            noteSort,
-            language,
-          ),
-        )
+          )
     : undefined
   // A tab whose note cannot be shown (in a locked folder, or deleted) is left out. The state keeps
   // it, so it comes back when the folder is unlocked; the view is what the screen shows.
@@ -334,8 +365,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     setTabsState((state) => closeTab(state, { kind: 'schedule', id }))
   // The pin marks and the pin entry show only where the pins order the list: in a folder, and
   // not in a search.
-  const pinsApply = activeFolderId !== null && !searching
-  const pinnedIds = new Set((pins ?? []).map((pin) => pin.noteId))
+  const pinsApply = activeFolderId !== null && !filtering
   // Only what the user can see is counted, so a locked folder does not give itself away.
   const noteConflicts = (shownNotes ?? []).filter((note) => conflictIds.notes.has(note.id))
   const folderConflicts = openFolders.filter((folder) => conflictIds.folders.has(folder.id))
@@ -523,13 +553,13 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             ) : (
               <>
                 <p className="truncate px-1 pt-1 text-lg font-semibold">
-                  {searching
+                  {filtering
                     ? labels.search.results
                     : activeFolder
                       ? activeFolder.name || labels.noteList.unnamedFolder
                       : labels.rail.allNotes}
                 </p>
-                {activeFolder && !searching ? (
+                {activeFolder && !filtering ? (
                   <FolderPath
                     path={folderPath}
                     subfolders={subfolders}
@@ -561,6 +591,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                   onChange={setQuery}
                   onShortcut={openSidebar}
                 />
+                <SearchFilterPanel
+                  filters={filters}
+                  onChange={setFilters}
+                  hasOpenFolder={hasOpenFolder}
+                  labels={labels.searchFilters}
+                />
                 <TagFilter
                   tags={tags ?? []}
                   selected={activeTagIds}
@@ -585,8 +621,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                   <NoteSidebarList
                     notes={visibleNotes}
                     folders={folderChoices}
-                    showFolder={searching}
+                    showFolder={filtering}
                     highlight={searching ? parseQuery(query) : undefined}
+                    snippets={!filters.titleOnly}
                     tags={tags ?? []}
                     pinnedIds={pinsApply ? pinnedIds : undefined}
                     onTogglePin={
@@ -617,7 +654,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                     labels={{
                       ...labels.noteList,
                       empty:
-                        searching || tagFiltering
+                        filtering || tagFiltering
                           ? tagFiltering && !searching
                             ? labels.tagFilter.noResults
                             : labels.search.noResults
