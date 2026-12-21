@@ -12,8 +12,8 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   const parts: string[] = []
   if (contents.notes > 0) parts.push(`${contents.notes} 条笔记`)
   if (contents.subfolders > 0) parts.push(`${contents.subfolders} 个子文件夹`)
-  const destination = folder.parentId === null ? '会移到主层级' : '会移到上一级文件夹'
-  return `文件夹“${folder.name}”将被删除。其中的内容（${parts.join('和')}）不会丢失：${destination}。`
+  const destination = folder.parentId === null ? '会移到顶层' : '会移到上一级文件夹'
+  return `文件夹“${folder.name}”将被删除。其中的内容（${parts.join('和 ')}）不会丢失：${destination}。`
 }
 
 const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
@@ -24,10 +24,10 @@ const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage']
   const parts: string[] = []
   if (inside.notes > 0) parts.push(`${inside.notes} 条笔记`)
   if (inside.folders > 0) parts.push(`${inside.folders} 个子文件夹`)
-  const content = parts.join('和')
+  const content = parts.join('和 ')
   if (locked)
-    return `文件夹“${folder.name}”里有${content}，但其中一个子文件夹设有 PIN。无法从这里删除它的内容，因此会保留：移到上一级。`
-  return `文件夹“${folder.name}”里有${content}。要一并删除吗？笔记会移入回收站，你可以在那里恢复，子文件夹会被删除。如果保留，它们会移到上一级。`
+    return `文件夹“${folder.name}”里有 ${content}，但其中一个子文件夹设有 PIN。无法从这里删除它的内容，因此会保留：移到上一级。`
+  return `文件夹“${folder.name}”里有 ${content}。要一并删除吗？笔记会移入回收站，你可以在那里恢复，子文件夹会被删除。如果保留，它们会移到上一级。`
 }
 
 const colorPicker: NotesScreenLabels['colorPicker'] = {
@@ -317,7 +317,7 @@ export const zh: NotesScreenLabels = {
     newFolder: '新建文件夹',
     newSubfolder: '新建子文件夹',
     moveTo: '移动到…',
-    topLevel: '主层级',
+    topLevel: '顶层',
     folderOptions: '文件夹选项',
     rename: '重命名',
     delete: '删除文件夹',
@@ -701,7 +701,7 @@ export const zh: NotesScreenLabels = {
         unknown: '出了点问题。未做任何更改。',
       },
       restorePoints: {
-        title: '还原点',
+        title: '恢复点',
         description:
           '应用会在此设备上保存笔记的副本，以便在出问题时可以回退。副本只保存在这里：卸载应用或清除其数据后，副本会丢失。若要带走一份副本，请使用“导出副本”。',
         autoTitle: '自动创建副本',
@@ -716,16 +716,16 @@ export const zh: NotesScreenLabels = {
           automatic: '自动',
           'before-import': '导入之前',
           'before-delete': '永久删除之前',
-          'before-restore': '还原之前',
+          'before-restore': '恢复之前',
         },
         contents: (counts) =>
           `${counts.notes} 篇笔记、${counts.folders} 个文件夹、${counts.tags} 个标签、${counts.schedules} 个课程表`,
-        restore: '还原',
+        restore: '恢复',
         remove: '删除',
-        restoreTitle: (when) => `还原 ${when} 的副本？`,
+        restoreTitle: (when) => `恢复 ${when} 的副本？`,
         restoreMessage:
           '此后被删除的内容会恢复。如果你编辑过某篇笔记，它会保留当前的文字，而当时的版本会作为另一篇笔记添加。不会删除或替换任何内容。还原之前会先保存当前状态的副本，以便撤销。永久删除的笔记的图片无法恢复。',
-        restoreConfirm: '还原',
+        restoreConfirm: '恢复',
         deleteTitle: (when) => `删除 ${when} 的副本？`,
         deleteMessage: '只会删除这份副本，你的笔记不会改变。',
         deleteConfirm: '删除副本',
@@ -742,7 +742,7 @@ export const zh: NotesScreenLabels = {
         },
         nothingToRestore: '没有需要找回的内容：该副本中的一切都已在这里。',
         copyTitle: (title, when) => `${title}（${when} 的版本）`,
-        failed: '无法还原。没有任何笔记被更改。',
+        failed: '无法恢复。没有任何笔记被更改。',
       },
     },
     language: {

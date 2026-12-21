@@ -264,7 +264,7 @@ export const ru: NotesScreenLabels = {
     newSchedule: 'Новое расписание',
     emptyList: 'У вас пока нет расписаний',
     options: 'Параметры расписания',
-    moreOptions: 'Ещё параметры расписания',
+    moreOptions: 'Дополнительные параметры расписания',
     rename: 'Переименовать',
     delete: 'Удалить',
     pickOne: 'Выберите расписание из списка.',
@@ -766,7 +766,8 @@ export const ru: NotesScreenLabels = {
         autoHint:
           'Если выключить, остановятся только автоматические копии. Страховая копия по-прежнему сохраняется перед импортом копии и перед окончательным удалением.',
         keepTitle: 'Сколько автоматических копий хранить',
-        keepOption: (count) => `Последние ${count}`,
+        keepOption: (count) =>
+          `Последние ${pluralForm('ru', count, { one: 'копия', few: 'копии', many: 'копий', other: 'копии' })}`,
         everyTitle: 'Как часто',
         every: { open: 'При каждом открытии приложения', day: 'Раз в день', week: 'Раз в неделю' },
         listTitle: 'Сохранённые копии',
@@ -930,7 +931,7 @@ export const ru: NotesScreenLabels = {
     contentTitle: 'Удалить также содержимое?',
     contentMessage: folderContentMessage,
     keepContent: 'Сохранить содержимое',
-    deleteContent: 'Удалить и содержимое',
+    deleteContent: 'Удалить также содержимое',
     colorTitle: 'Цвет папки',
     colorDone: 'Готово',
   },

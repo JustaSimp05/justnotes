@@ -10,7 +10,7 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
     return `فولڈر «${folder.name}» خالی ہے اور حذف کر دیا جائے گا۔`
   }
   const parts: string[] = []
-  if (contents.notes > 0) parts.push(`${contents.notes} نوٹ`)
+  if (contents.notes > 0) parts.push(`${contents.notes} ${contents.notes === 1 ? 'نوٹ' : 'نوٹس'}`)
   if (contents.subfolders > 0) parts.push(`${contents.subfolders} ذیلی فولڈر`)
   const destination =
     folder.parentId === null ? 'مرکزی سطح پر آ جائے گا' : 'ایک سطح اوپر والے فولڈر میں چلا جائے گا'
@@ -23,7 +23,7 @@ const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage']
   locked,
 ) => {
   const parts: string[] = []
-  if (inside.notes > 0) parts.push(`${inside.notes} نوٹ`)
+  if (inside.notes > 0) parts.push(`${inside.notes} ${inside.notes === 1 ? 'نوٹ' : 'نوٹس'}`)
   if (inside.folders > 0) parts.push(`${inside.folders} ذیلی فولڈر`)
   const content = parts.join(' اور ')
   if (locked)
@@ -442,8 +442,8 @@ export const ur: NotesScreenLabels = {
     inFolder: 'صرف اس فولڈر میں',
     inFolderHint: 'یہ فلٹر استعمال کرنے کے لیے کوئی فولڈر کھولیں۔',
     titleOnly: 'صرف عنوانات میں',
-    withImages: 'صرف تصویروں والے نوٹ',
-    pinnedOnly: 'صرف پن کیے گئے نوٹ',
+    withImages: 'صرف تصویروں والے نوٹس',
+    pinnedOnly: 'صرف پن کیے گئے نوٹس',
     dateField: 'کون سی تاریخ دیکھنی ہے',
     fieldUpdated: 'آخری ترمیم',
     fieldCreated: 'تخلیق',
@@ -728,7 +728,7 @@ export const ur: NotesScreenLabels = {
         autoHint:
           'اسے بند کرنے سے صرف خودکار کاپیاں رکتی ہیں۔ کاپی امپورٹ کرنے یا ہمیشہ کے لیے حذف کرنے سے پہلے حفاظتی کاپی پھر بھی محفوظ کی جاتی ہے۔',
         keepTitle: 'کتنی خودکار کاپیاں رکھیں',
-        keepOption: (count) => `آخری ${count}`,
+        keepOption: (count) => `آخری ${count} کاپیاں`,
         everyTitle: 'کتنی بار',
         every: { open: 'ہر بار ایپ کھولنے پر', day: 'دن میں ایک بار', week: 'ہفتے میں ایک بار' },
         listTitle: 'محفوظ کاپیاں',

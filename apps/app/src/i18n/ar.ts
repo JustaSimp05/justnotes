@@ -4,12 +4,27 @@ import type { NotesScreenLabels } from '../features/notes/NotesScreen'
 const plural = new Intl.PluralRules('ar')
 
 // Arabic has six plural forms, and the number is left out for one and two ("ملاحظتان" is "two notes").
-function countNotes(count: number): string {
+// The forms are: one, two, few (3 to 10) and the rest. The number is left out for one and two.
+function arabicCount(count: number, forms: [string, string, string, string]): string {
+  switch (plural.select(count)) {
+    case 'one':
+      return forms[0]
+    case 'two':
+      return forms[1]
+    case 'few':
+      return `${count} ${forms[2]}`
+    default:
+      return `${count} ${forms[3]}`
+  }
+}
+
+// After a preposition ("على") the two of something ends in "ين", not in "ان".
+function countNotes(count: number, afterPreposition = false): string {
   switch (plural.select(count)) {
     case 'one':
       return 'ملاحظة واحدة'
     case 'two':
-      return 'ملاحظتان'
+      return afterPreposition ? 'ملاحظتين' : 'ملاحظتان'
     case 'few':
       return `${count} ملاحظات`
     default:
@@ -17,12 +32,12 @@ function countNotes(count: number): string {
   }
 }
 
-function countSubfolders(count: number): string {
+function countSubfolders(count: number, afterPreposition = false): string {
   switch (plural.select(count)) {
     case 'one':
       return 'مجلد فرعي واحد'
     case 'two':
-      return 'مجلدان فرعيان'
+      return afterPreposition ? 'مجلدين فرعيين' : 'مجلدان فرعيان'
     case 'few':
       return `${count} مجلدات فرعية`
     default:
@@ -52,8 +67,8 @@ const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage']
   locked,
 ) => {
   const parts: string[] = []
-  if (inside.notes > 0) parts.push(countNotes(inside.notes))
-  if (inside.folders > 0) parts.push(countSubfolders(inside.folders))
+  if (inside.notes > 0) parts.push(countNotes(inside.notes, true))
+  if (inside.folders > 0) parts.push(countSubfolders(inside.folders, true))
   const content = parts.join(' و')
   if (locked)
     return `يحتوي المجلد «${folder.name}» على ${content}، لكن أحد مجلداته الفرعية له رمز PIN. لا يمكن حذف محتواه من هنا، لذلك سيُحفظ وينتقل إلى المستوى الأعلى.`
@@ -351,7 +366,7 @@ export const ar: NotesScreenLabels = {
     setPin: 'تعيين رمز PIN',
     changePin: 'تغيير رمز PIN',
     removePin: 'إزالة رمز PIN',
-    lockNow: 'اقفل الآن',
+    lockNow: 'قفل الآن',
     locked: 'مقفل',
     changeColor: 'تغيير اللون',
   },
@@ -466,7 +481,7 @@ export const ar: NotesScreenLabels = {
     button: 'عوامل التصفية',
     panel: 'عوامل تصفية البحث',
     inFolder: 'في هذا المجلد فقط',
-    inFolderHint: 'افتح مجلدًا لاستخدام هذا الفلتر.',
+    inFolderHint: 'افتح مجلدًا لاستخدام عامل التصفية هذا.',
     titleOnly: 'في العناوين فقط',
     withImages: 'الملاحظات التي فيها صور فقط',
     pinnedOnly: 'الملاحظات المثبتة فقط',
@@ -744,7 +759,7 @@ export const ar: NotesScreenLabels = {
         autoHint:
           'إيقافه يوقف النسخ التلقائية فقط. وتُحفظ نسخة أمان قبل استيراد نسخة أو الحذف النهائي.',
         keepTitle: 'عدد النسخ التلقائية التي يتم الاحتفاظ بها',
-        keepOption: (count) => `آخر ${count}`,
+        keepOption: (count) => `آخر ${arabicCount(count, ['نسخة واحدة', 'نسختان', 'نسخ', 'نسخة'])}`,
         everyTitle: 'كم مرة',
         every: { open: 'في كل مرة أفتح فيها التطبيق', day: 'مرة في اليوم', week: 'مرة في الأسبوع' },
         listTitle: 'النسخ المحفوظة',
@@ -756,7 +771,12 @@ export const ar: NotesScreenLabels = {
           'before-restore': 'قبل الاستعادة',
         },
         contents: (counts) =>
-          `${counts.notes} ملاحظات، ${counts.folders} مجلدات، ${counts.tags} وسوم، ${counts.schedules} جداول`,
+          [
+            countNotes(counts.notes),
+            arabicCount(counts.folders, ['مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا']),
+            arabicCount(counts.tags, ['وسم واحد', 'وسمان', 'وسوم', 'وسمًا']),
+            arabicCount(counts.schedules, ['جدول واحد', 'جدولان', 'جداول', 'جدولًا']),
+          ].join('، '),
         restore: 'استعادة',
         remove: 'حذف',
         restoreTitle: (when) => `استعادة نسخة ${when}؟`,

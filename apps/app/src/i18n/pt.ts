@@ -241,7 +241,7 @@ export const pt: NotesScreenLabels = {
     guide: {
       title: 'Seu primeiro horário',
       intro: 'Organize as aulas da sua semana em três passos.',
-      stepOne: { title: 'Crie um horário', text: 'Dê um nome a ele, por exemplo «Semestre 1».' },
+      stepOne: { title: 'Crie um horário', text: 'Dê um nome a ele, por exemplo “Semestre 1”.' },
       stepTwo: {
         title: 'Adicione suas disciplinas',
         text: 'Escolha os dias e, se quiser, o horário, a sala, a modalidade e o professor.',
@@ -276,7 +276,7 @@ export const pt: NotesScreenLabels = {
       kinds: { class: 'Aula', lab: 'Laboratório' },
       modality: 'Modalidade',
       start: 'Hora de início',
-      end: 'Hora de fim',
+      end: 'Hora de término',
       timeHint: 'Opcional. Informe as duas horas ou nenhuma.',
       room: 'Sala',
       teacher: 'Professor',
@@ -338,7 +338,7 @@ export const pt: NotesScreenLabels = {
   },
   folderPath: {
     path: 'Caminho da pasta',
-    subfolders: 'Pastas dentro',
+    subfolders: 'Pastas internas',
   },
   lock: {
     title: 'O JustNotes está bloqueado',
@@ -738,7 +738,7 @@ export const pt: NotesScreenLabels = {
         autoHint:
           'Desativar só interrompe as cópias automáticas. Uma cópia de segurança continua sendo guardada antes de importar uma cópia ou apagar para sempre.',
         keepTitle: 'Quantas cópias automáticas manter',
-        keepOption: (count) => `As últimas ${count}`,
+        keepOption: (count) => `As últimas ${count} cópias`,
         everyTitle: 'Com que frequência',
         every: {
           open: 'Toda vez que abro o app',
@@ -754,7 +754,12 @@ export const pt: NotesScreenLabels = {
           'before-restore': 'Antes de restaurar',
         },
         contents: (counts) =>
-          `${counts.notes} notas, ${counts.folders} pastas, ${counts.tags} etiquetas, ${counts.schedules} horários`,
+          [
+            pluralForm('pt', counts.notes, { one: 'nota', other: 'notas' }),
+            pluralForm('pt', counts.folders, { one: 'pasta', other: 'pastas' }),
+            pluralForm('pt', counts.tags, { one: 'etiqueta', other: 'etiquetas' }),
+            pluralForm('pt', counts.schedules, { one: 'horário', other: 'horários' }),
+          ].join(', '),
         restore: 'Restaurar',
         remove: 'Apagar',
         restoreTitle: (when) => `Restaurar a cópia de ${when}?`,
