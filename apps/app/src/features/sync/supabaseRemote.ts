@@ -1,8 +1,9 @@
 import { RemoteError } from './remote'
-import type { PurgedAnswer, PurgeResult, PushResult, RemoteStore } from './remote'
+import type { PullTable, PurgedAnswer, PurgeResult, PushResult, RemoteStore } from './remote'
 import {
   parseFolderRow,
   parseImageRow,
+  parseIndexRow,
   parseNoteRow,
   parsePinRow,
   parsePurgeRow,
@@ -33,7 +34,12 @@ export type RpcClient = {
       | 'schedule_subjects',
     afterSeq: number,
     limit: number,
+    // Only the rows with these ids, wherever they are in the order of changes.
+    ids?: readonly string[],
   ) => Promise<RpcAnswer>
+  // Only the id, the version and the place in the order of changes of the rows of a table that
+  // are after `afterSeq` and up to `upToSeq`.
+  index: (table: PullTable, afterSeq: number, upToSeq: number, limit: number) => Promise<RpcAnswer>
   // The id of the signed-in user, which names the folder of their files. null: nobody is signed in.
   userId: () => Promise<string | null>
   // Files of pictures. The path is "<user id>/<picture id>".
@@ -85,6 +91,23 @@ function readStatus(data: unknown): { status: 'saved' | 'conflict' | 'purged'; r
 function withRemote<T>(status: 'saved' | 'conflict', remote: T | null): PushResult<T> {
   if (remote === null) throw new RemoteError('server', 'The server sent a row that is not valid')
   return { status, remote }
+}
+
+// The most rows of the index that one question brings: the stretch of the order of changes that is
+// looked at again (see PULL_OVERLAP in pull.ts) never has more rows than this.
+const INDEX_LIMIT = 1000
+
+// The rows of a table. The ids are only passed on when there are some.
+function rowsOf(
+  client: RpcClient,
+  table: Parameters<RpcClient['rows']>[0],
+  afterSeq: number,
+  limit: number,
+  ids?: readonly string[],
+) {
+  return ids === undefined
+    ? client.rows(table, afterSeq, limit)
+    : client.rows(table, afterSeq, limit, ids)
 }
 
 function readRows(data: unknown): unknown[] {
@@ -215,8 +238,12 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
         throw new RemoteError('server', 'The server answered something unexpected')
       return withRemote(status, parseFolderRow(saved))
     },
-    async pullNotes(afterSeq, limit) {
-      const data = await call(() => client.rows('notes', afterSeq, limit))
+    async pullIndex(table, afterSeq, upToSeq) {
+      const data = await call(() => client.index(table, afterSeq, upToSeq, INDEX_LIMIT))
+      return readRows(data).map(parseIndexRow).filter(present)
+    },
+    async pullNotes(afterSeq, limit, ids) {
+      const data = await call(() => rowsOf(client, 'notes', afterSeq, limit, ids))
       // A row that is not valid is left out instead of stopping everything.
       return readRows(data).map(parseNoteRow).filter(present)
     },
@@ -234,8 +261,8 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
       }
       return remote
     },
-    async pullTags(afterSeq, limit) {
-      const data = await call(() => client.rows('tags', afterSeq, limit))
+    async pullTags(afterSeq, limit, ids) {
+      const data = await call(() => rowsOf(client, 'tags', afterSeq, limit, ids))
       return readRows(data).map(parseTagRow).filter(present)
     },
     async pushPin(row) {
@@ -248,8 +275,8 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
       }
       return remote
     },
-    async pullPins(afterSeq, limit) {
-      const data = await call(() => client.rows('pins', afterSeq, limit))
+    async pullPins(afterSeq, limit, ids) {
+      const data = await call(() => rowsOf(client, 'pins', afterSeq, limit, ids))
       return readRows(data).map(parsePinRow).filter(present)
     },
     async pushSchedule(row) {
@@ -262,8 +289,8 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
       }
       return remote
     },
-    async pullSchedules(afterSeq, limit) {
-      const data = await call(() => client.rows('schedules', afterSeq, limit))
+    async pullSchedules(afterSeq, limit, ids) {
+      const data = await call(() => rowsOf(client, 'schedules', afterSeq, limit, ids))
       return readRows(data).map(parseScheduleRow).filter(present)
     },
     async pushScheduleSubject(row) {
@@ -276,12 +303,12 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
       }
       return remote
     },
-    async pullScheduleSubjects(afterSeq, limit) {
-      const data = await call(() => client.rows('schedule_subjects', afterSeq, limit))
+    async pullScheduleSubjects(afterSeq, limit, ids) {
+      const data = await call(() => rowsOf(client, 'schedule_subjects', afterSeq, limit, ids))
       return readRows(data).map(parseScheduleSubjectRow).filter(present)
     },
-    async pullFolders(afterSeq, limit) {
-      const data = await call(() => client.rows('folders', afterSeq, limit))
+    async pullFolders(afterSeq, limit, ids) {
+      const data = await call(() => rowsOf(client, 'folders', afterSeq, limit, ids))
       return readRows(data).map(parseFolderRow).filter(present)
     },
   }

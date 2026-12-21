@@ -13,6 +13,14 @@ function fakeClient() {
       calls.push(`gt ${column} ${value}`)
       return query
     }),
+    lte: vi.fn((column: string, value: number) => {
+      calls.push(`lte ${column} ${value}`)
+      return query
+    }),
+    in: vi.fn((column: string, values: string[]) => {
+      calls.push(`in ${column} ${values.join(',')}`)
+      return query
+    }),
     order: vi.fn((column: string, options: { ascending: boolean }) => {
       calls.push(`order ${column} ${options.ascending ? 'asc' : 'desc'}`)
       return query
@@ -44,6 +52,28 @@ describe('rpcClientOf', () => {
       'limit 200',
     ])
     expect(answer).toEqual({ data: [{ id: 'a' }], error: null, status: 200 })
+  })
+
+  it('reads only some rows of a table by their ids', async () => {
+    const { client, calls } = fakeClient()
+    await rpcClientOf(client).rows('notes', 12, 50, ['a', 'b'])
+    expect(calls).toContain('select *')
+    expect(calls.some((call) => call.startsWith('in id'))).toBe(true)
+    expect(calls).toContain('limit 50')
+    expect(calls.some((call) => call.startsWith('gt'))).toBe(false)
+  })
+
+  it('reads only the id, the version and the place of a stretch of a table', async () => {
+    const { client, calls } = fakeClient()
+    await rpcClientOf(client).index('notes', 12, 40, 1000)
+    expect(calls).toEqual([
+      'from notes',
+      'select id,revision,change_seq',
+      'gt change_seq 12',
+      'lte change_seq 40',
+      'order change_seq asc',
+      'limit 1000',
+    ])
   })
 
   it('calls a function with its arguments', async () => {

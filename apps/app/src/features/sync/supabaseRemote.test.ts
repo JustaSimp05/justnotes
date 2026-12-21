@@ -174,6 +174,32 @@ describe('createSupabaseRemote pulling', () => {
     expect(result).toEqual([{ id: 'n1', changeSeq: 12 }])
   })
 
+  it('asks for some notes by their ids', async () => {
+    const client = rowsClient({
+      data: [{ ...toNoteRow(note, device), ...server }],
+      error: null,
+      status: 200,
+    })
+    await createSupabaseRemote(client).pullNotes(0, 2, ['n1', 'n2'])
+    expect(client.rows).toHaveBeenCalledWith('notes', 0, 2, ['n1', 'n2'])
+  })
+
+  it('asks for the index of a stretch of a table and leaves out the rows that are not valid', async () => {
+    const index = vi.fn(async () => ({
+      data: [
+        { id: 'n1', revision: 3, change_seq: 10 },
+        { id: 'n2', revision: 'x', change_seq: 11 },
+        { revision: 1, change_seq: 12 },
+      ],
+      error: null,
+      status: 200,
+    }))
+    const client = { index } as unknown as RpcClient
+    const result = await createSupabaseRemote(client).pullIndex('notes', 5, 40)
+    expect(index).toHaveBeenCalledWith('notes', 5, 40, 1000)
+    expect(result).toEqual([{ id: 'n1', revision: 3, changeSeq: 10 }])
+  })
+
   it('asks for the folders', async () => {
     const client = rowsClient({
       data: [{ ...toFolderRow(folder, device), ...server }],
