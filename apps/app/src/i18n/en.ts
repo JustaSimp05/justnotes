@@ -321,6 +321,7 @@ export const en: NotesScreenLabels = {
     label: 'Folders',
     allNotes: 'All notes',
     newFolder: 'New folder',
+    newSubfolder: 'New subfolder',
     folderOptions: 'Folder options',
     rename: 'Rename',
     delete: 'Delete folder',
@@ -330,6 +331,10 @@ export const en: NotesScreenLabels = {
     lockNow: 'Lock now',
     locked: 'Locked',
     changeColor: 'Change color',
+  },
+  folderPath: {
+    path: 'Folder path',
+    subfolders: 'Folders inside',
   },
   lock: {
     title: 'JustNotes is locked',
@@ -862,6 +867,7 @@ export const en: NotesScreenLabels = {
     emptyName: 'Write a name for the folder.',
     notFound: 'That folder no longer exists.',
     createTitle: 'Create folder',
+    createSubfolderTitle: 'Create subfolder',
     create: 'Create',
     renameTitle: 'Rename folder',
     save: 'Save',

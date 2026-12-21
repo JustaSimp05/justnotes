@@ -6,6 +6,7 @@ import { readableTextColor } from '../colors/colors'
 import { ScheduleIcon } from '../schedules/ScheduleIcon'
 import { getFolderColor, getFolderInitial } from './folderStyle'
 import type { FolderLockState } from '../lock/folderLocked'
+import { buildFolderMenuItems } from './folderMenu'
 import { getDraggedNoteId, isNoteDrag } from './noteDrag'
 import type { Folder } from './types'
 
@@ -13,6 +14,7 @@ export type FolderRailLabels = {
   label: string
   allNotes: string
   newFolder: string
+  newSubfolder: string
   folderOptions: string
   rename: string
   delete: string
@@ -34,6 +36,8 @@ export type FolderRailProps = {
   selectedId: string | null
   onSelect: (folderId: string | null) => void
   onCreate: () => void
+  // Asks for the window where a folder is created inside the given one.
+  onNewSubfolder: (folder: Folder) => void
   onRename: (folder: Folder) => void
   onDelete: (folder: Folder) => void
   // Asks for the window where the color of the folder is chosen.
@@ -71,6 +75,7 @@ export function FolderRail({
   selectedId,
   onSelect,
   onCreate,
+  onNewSubfolder,
   onRename,
   onDelete,
   onChangeColor,
@@ -131,34 +136,16 @@ export function FolderRail({
   }
 
   function buildMenuItems(folder: Folder): MenuItem[] {
-    const lock = lockStates[folder.id] ?? 'none'
-    const lockItems: MenuItem[] =
-      lock === 'none'
-        ? [{ id: 'set-pin', label: labels.setPin, onSelect: () => onSetPin(folder) }]
-        : [
-            { id: 'change-pin', label: labels.changePin, onSelect: () => onChangePin(folder) },
-            { id: 'remove-pin', label: labels.removePin, onSelect: () => onRemovePin(folder) },
-            ...(lock === 'unlocked'
-              ? [{ id: 'lock-now', label: labels.lockNow, onSelect: () => onLockNow(folder) }]
-              : []),
-          ]
-    return [
-      { id: 'rename', label: labels.rename, onSelect: () => onRename(folder) },
-      ...lockItems.map((item, index) => ({ ...item, separatorBefore: index === 0 })),
-      {
-        id: 'color',
-        label: labels.changeColor,
-        separatorBefore: true,
-        onSelect: () => onChangeColor(folder),
-      },
-      {
-        id: 'delete',
-        label: labels.delete,
-        danger: true,
-        separatorBefore: true,
-        onSelect: () => onDelete(folder),
-      },
-    ]
+    return buildFolderMenuItems(folder, lockStates[folder.id] ?? 'none', labels, {
+      onNewSubfolder,
+      onRename,
+      onDelete,
+      onChangeColor,
+      onSetPin,
+      onChangePin,
+      onRemovePin,
+      onLockNow,
+    })
   }
 
   // While the schedules are open, no folder is the one that is open.

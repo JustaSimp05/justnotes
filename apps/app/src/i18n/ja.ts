@@ -316,6 +316,7 @@ export const ja: NotesScreenLabels = {
     label: 'フォルダ',
     allNotes: 'すべてのノート',
     newFolder: '新しいフォルダ',
+    newSubfolder: '新しいサブフォルダ',
     folderOptions: 'フォルダのオプション',
     rename: '名前を変更',
     delete: 'フォルダを削除',
@@ -325,6 +326,10 @@ export const ja: NotesScreenLabels = {
     lockNow: '今すぐロック',
     locked: 'ロック中',
     changeColor: '色を変更',
+  },
+  folderPath: {
+    path: 'フォルダのパス',
+    subfolders: '中のフォルダ',
   },
   lock: {
     title: 'JustNotes はロックされています',
@@ -849,6 +854,7 @@ export const ja: NotesScreenLabels = {
     emptyName: 'フォルダの名前を入力してください。',
     notFound: 'このフォルダはもう存在しません。',
     createTitle: 'フォルダを作成',
+    createSubfolderTitle: 'サブフォルダを作成',
     create: '作成',
     renameTitle: 'フォルダの名前を変更',
     save: '保存',

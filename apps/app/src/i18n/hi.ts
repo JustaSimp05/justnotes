@@ -313,6 +313,7 @@ export const hi: NotesScreenLabels = {
     label: 'फ़ोल्डर',
     allNotes: 'सभी नोट',
     newFolder: 'नया फ़ोल्डर',
+    newSubfolder: 'नया उप-फ़ोल्डर',
     folderOptions: 'फ़ोल्डर के विकल्प',
     rename: 'नाम बदलें',
     delete: 'फ़ोल्डर हटाएँ',
@@ -322,6 +323,10 @@ export const hi: NotesScreenLabels = {
     lockNow: 'अभी लॉक करें',
     locked: 'लॉक है',
     changeColor: 'रंग बदलें',
+  },
+  folderPath: {
+    path: 'फ़ोल्डर का पथ',
+    subfolders: 'अंदर के फ़ोल्डर',
   },
   lock: {
     title: 'JustNotes लॉक है',
@@ -837,6 +842,7 @@ export const hi: NotesScreenLabels = {
     emptyName: 'फ़ोल्डर के लिए नाम लिखें।',
     notFound: 'वह फ़ोल्डर अब मौजूद नहीं है।',
     createTitle: 'फ़ोल्डर बनाएँ',
+    createSubfolderTitle: 'उप-फ़ोल्डर बनाएँ',
     create: 'बनाएँ',
     renameTitle: 'फ़ोल्डर का नाम बदलें',
     save: 'सहेजें',

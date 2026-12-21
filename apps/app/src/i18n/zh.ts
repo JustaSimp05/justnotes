@@ -315,6 +315,7 @@ export const zh: NotesScreenLabels = {
     label: '文件夹',
     allNotes: '所有笔记',
     newFolder: '新建文件夹',
+    newSubfolder: '新建子文件夹',
     folderOptions: '文件夹选项',
     rename: '重命名',
     delete: '删除文件夹',
@@ -324,6 +325,10 @@ export const zh: NotesScreenLabels = {
     lockNow: '立即锁定',
     locked: '已锁定',
     changeColor: '更改颜色',
+  },
+  folderPath: {
+    path: '文件夹路径',
+    subfolders: '里面的文件夹',
   },
   lock: {
     title: 'JustNotes 已锁定',
@@ -826,6 +831,7 @@ export const zh: NotesScreenLabels = {
     emptyName: '请输入文件夹名称。',
     notFound: '该文件夹已不存在。',
     createTitle: '创建文件夹',
+    createSubfolderTitle: '创建子文件夹',
     create: '创建',
     renameTitle: '重命名文件夹',
     save: '保存',

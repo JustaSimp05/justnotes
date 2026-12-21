@@ -322,6 +322,7 @@ export const es: NotesScreenLabels = {
     label: 'Carpetas',
     allNotes: 'Todas las notas',
     newFolder: 'Nueva carpeta',
+    newSubfolder: 'Nueva subcarpeta',
     folderOptions: 'Opciones de la carpeta',
     rename: 'Renombrar',
     delete: 'Borrar carpeta',
@@ -331,6 +332,10 @@ export const es: NotesScreenLabels = {
     lockNow: 'Bloquear ahora',
     locked: 'Bloqueada',
     changeColor: 'Cambiar color',
+  },
+  folderPath: {
+    path: 'Ruta de la carpeta',
+    subfolders: 'Carpetas dentro',
   },
   lock: {
     title: 'JustNotes está bloqueado',
@@ -866,6 +871,7 @@ export const es: NotesScreenLabels = {
     emptyName: 'Escribe un nombre para la carpeta.',
     notFound: 'Esa carpeta ya no existe.',
     createTitle: 'Crear carpeta',
+    createSubfolderTitle: 'Crear subcarpeta',
     create: 'Crear',
     renameTitle: 'Renombrar carpeta',
     save: 'Guardar',

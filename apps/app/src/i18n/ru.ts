@@ -353,6 +353,7 @@ export const ru: NotesScreenLabels = {
     label: 'Папки',
     allNotes: 'Все заметки',
     newFolder: 'Новая папка',
+    newSubfolder: 'Новая вложенная папка',
     folderOptions: 'Параметры папки',
     rename: 'Переименовать',
     delete: 'Удалить папку',
@@ -362,6 +363,10 @@ export const ru: NotesScreenLabels = {
     lockNow: 'Заблокировать сейчас',
     locked: 'Заблокирована',
     changeColor: 'Изменить цвет',
+  },
+  folderPath: {
+    path: 'Путь к папке',
+    subfolders: 'Папки внутри',
   },
   lock: {
     title: 'JustNotes заблокирован',
@@ -892,6 +897,7 @@ export const ru: NotesScreenLabels = {
     emptyName: 'Введите название папки.',
     notFound: 'Этой папки больше нет.',
     createTitle: 'Создать папку',
+    createSubfolderTitle: 'Создать вложенную папку',
     create: 'Создать',
     renameTitle: 'Переименовать папку',
     save: 'Сохранить',

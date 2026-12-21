@@ -342,6 +342,7 @@ export const ar: NotesScreenLabels = {
     label: 'المجلدات',
     allNotes: 'كل الملاحظات',
     newFolder: 'مجلد جديد',
+    newSubfolder: 'مجلد فرعي جديد',
     folderOptions: 'خيارات المجلد',
     rename: 'إعادة تسمية',
     delete: 'حذف المجلد',
@@ -351,6 +352,10 @@ export const ar: NotesScreenLabels = {
     lockNow: 'اقفل الآن',
     locked: 'مقفل',
     changeColor: 'تغيير اللون',
+  },
+  folderPath: {
+    path: 'مسار المجلد',
+    subfolders: 'المجلدات بالداخل',
   },
   lock: {
     title: 'JustNotes مقفل',
@@ -865,6 +870,7 @@ export const ar: NotesScreenLabels = {
     emptyName: 'اكتب اسمًا للمجلد.',
     notFound: 'هذا المجلد لم يعد موجودًا.',
     createTitle: 'إنشاء مجلد',
+    createSubfolderTitle: 'إنشاء مجلد فرعي',
     create: 'إنشاء',
     renameTitle: 'إعادة تسمية المجلد',
     save: 'حفظ',

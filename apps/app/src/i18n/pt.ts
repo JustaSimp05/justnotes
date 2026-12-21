@@ -323,6 +323,7 @@ export const pt: NotesScreenLabels = {
     label: 'Pastas',
     allNotes: 'Todas as notas',
     newFolder: 'Nova pasta',
+    newSubfolder: 'Nova subpasta',
     folderOptions: 'Opções da pasta',
     rename: 'Renomear',
     delete: 'Excluir pasta',
@@ -332,6 +333,10 @@ export const pt: NotesScreenLabels = {
     lockNow: 'Bloquear agora',
     locked: 'Bloqueada',
     changeColor: 'Mudar a cor',
+  },
+  folderPath: {
+    path: 'Caminho da pasta',
+    subfolders: 'Pastas dentro',
   },
   lock: {
     title: 'O JustNotes está bloqueado',
@@ -866,6 +871,7 @@ export const pt: NotesScreenLabels = {
     emptyName: 'Digite um nome para a pasta.',
     notFound: 'Essa pasta não existe mais.',
     createTitle: 'Criar pasta',
+    createSubfolderTitle: 'Criar subpasta',
     create: 'Criar',
     renameTitle: 'Renomear pasta',
     save: 'Salvar',

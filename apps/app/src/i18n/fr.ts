@@ -329,6 +329,7 @@ export const fr: NotesScreenLabels = {
     label: 'Dossiers',
     allNotes: 'Toutes les notes',
     newFolder: 'Nouveau dossier',
+    newSubfolder: 'Nouveau sous-dossier',
     folderOptions: 'Options du dossier',
     rename: 'Renommer',
     delete: 'Supprimer le dossier',
@@ -338,6 +339,10 @@ export const fr: NotesScreenLabels = {
     lockNow: 'Verrouiller maintenant',
     locked: 'Verrouillé',
     changeColor: 'Changer la couleur',
+  },
+  folderPath: {
+    path: 'Chemin du dossier',
+    subfolders: 'Dossiers à l’intérieur',
   },
   lock: {
     title: 'JustNotes est verrouillé',
@@ -883,6 +888,7 @@ export const fr: NotesScreenLabels = {
     emptyName: 'Saisissez un nom pour le dossier.',
     notFound: 'Ce dossier n’existe plus.',
     createTitle: 'Créer un dossier',
+    createSubfolderTitle: 'Créer un sous-dossier',
     create: 'Créer',
     renameTitle: 'Renommer le dossier',
     save: 'Enregistrer',

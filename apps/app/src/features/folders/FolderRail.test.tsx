@@ -10,6 +10,7 @@ const labels: FolderRailLabels = {
   label: 'Folders',
   allNotes: 'All notes',
   newFolder: 'New folder',
+  newSubfolder: 'New subfolder',
   folderOptions: 'Folder options',
   rename: 'Rename',
   delete: 'Delete',
@@ -37,6 +38,7 @@ function renderRail(
   const handlers = {
     onSelect: vi.fn(),
     onCreate: vi.fn(),
+    onNewSubfolder: vi.fn(),
     onRename: vi.fn(),
     onDelete: vi.fn(),
     onChangeColor: vi.fn(),
