@@ -77,7 +77,7 @@ export function NoteEditor({
   }
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-[var(--editor-max-width)] flex-col gap-4">
+    <div className="mx-auto flex h-full w-full max-w-[var(--editor-max-width)] flex-col gap-2 md:gap-4">
       {conflictNotice ? (
         <p
           role="status"
@@ -95,6 +95,7 @@ export function NoteEditor({
         <div className="min-w-0 flex-1">
           <TextField
             label={titleLabel}
+            hideLabel
             value={title}
             onChange={(event) => handleTitleChange(event.target.value)}
           />
