@@ -6,6 +6,7 @@ import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
 import type { VersionEntry } from '../updates/versionHistory'
 import type { NoteImage } from '../images/types'
+import type { NoteSubject } from '../noteSubjects/types'
 import type {
   ChangeKind,
   ConflictRecord,
@@ -40,6 +41,7 @@ export class JustNotesDatabase extends Dexie {
   purges!: EntityTable<PurgeEntry, 'id'>
   tags!: EntityTable<Tag, 'id'>
   pins!: EntityTable<Pin, 'noteId'>
+  noteSubjects!: EntityTable<NoteSubject, 'noteId'>
   versionHistory!: EntityTable<VersionEntry, 'version'>
   schedules!: EntityTable<Schedule, 'id'>
   scheduleSubjects!: EntityTable<ScheduleSubject, 'id'>
@@ -127,6 +129,8 @@ export class JustNotesDatabase extends Dexie {
     // The restore points the app makes by itself. One new table, only on this device (it is not
     // synced): no note, folder, tag, picture, pin or schedule is touched.
     this.version(14).stores({ restorePoints: 'id, createdAt' })
+    // The subject of each note. A new table: nothing that is already kept is touched.
+    this.version(15).stores({ noteSubjects: 'noteId, subjectId' })
   }
 }
 
