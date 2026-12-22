@@ -1,5 +1,5 @@
 import { isValidCode, isValidEmail, isValidPassword } from './validate'
-import { readStoredEmail } from './storedAccount'
+import { readStoredEmail, readStoredUserId } from './storedAccount'
 import type { AccountStorage } from './storedAccount'
 import type { AccountApi, AccountError, Done, SignUpResult } from './types'
 
@@ -15,6 +15,8 @@ export type AccountSnapshot = {
 export type AccountStore = {
   // The same object until something changes, as React needs.
   getSnapshot: () => AccountSnapshot
+  // The id of the account that is in, or null when it is not known.
+  getUserId: () => string | null
   subscribe: (listener: () => void) => () => void
   signUp: (email: string, password: string) => Promise<SignUpResult>
   confirmSignUp: (email: string, code: string) => Promise<Done>
@@ -62,6 +64,7 @@ export function createAccountStore(api: AccountApi | null, storage: AccountStora
 
   return {
     getSnapshot: () => snapshot,
+    getUserId: () => (snapshot.email === null ? null : readStoredUserId(storage)),
     subscribe(listener) {
       listeners.add(listener)
       return () => {

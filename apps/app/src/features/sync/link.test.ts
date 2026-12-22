@@ -168,3 +168,30 @@ describe('declineAccount', () => {
     expect(await db.notes.count()).toBe(1)
   })
 })
+
+describe('the account is remembered by its id', () => {
+  it('stays linked when the email of the account changes', async () => {
+    await linkAccount('ana@example.com', 1000, 'user-1')
+    expect(await getLinkGate('new@example.com', 'user-1')).toBe('ready')
+  })
+
+  it('takes over a link made by email without sending everything again', async () => {
+    await addNote({ title: 'Mine' })
+    await linkAccount('ana@example.com', 1000)
+    await db.pending.clear()
+    await db.syncState.put({ key: NOTES_CURSOR_KEY, value: '7' })
+
+    expect(await getLinkGate('Ana@example.com', 'user-1')).toBe('ready')
+
+    expect(await listPending()).toEqual([])
+    expect((await db.syncState.get(NOTES_CURSOR_KEY))?.value).toBe('7')
+    expect(await getLinkGate('new@example.com', 'user-1')).toBe('ready')
+  })
+
+  it('still asks for another account', async () => {
+    await linkAccount('ana@example.com', 1000, 'user-1')
+    expect(await getLinkGate('eva@example.com', 'user-2')).toBe('choose')
+    await declineAccount('eva@example.com', 'user-2')
+    expect(await getLinkGate('eva@example.com', 'user-2')).toBe('declined')
+  })
+})

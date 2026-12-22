@@ -5,14 +5,26 @@ export const ACCOUNT_STORAGE_KEY = 'justnotes.account'
 
 export type AccountStorage = Pick<Storage, 'getItem'>
 
-export function readStoredEmail(storage: AccountStorage): string | null {
+function readStoredUser(storage: AccountStorage): { id?: unknown; email?: unknown } | null {
   try {
     const raw = storage.getItem(ACCOUNT_STORAGE_KEY)
     if (!raw) return null
-    const session = JSON.parse(raw) as { user?: { email?: unknown } } | null
-    const email = session?.user?.email
-    return typeof email === 'string' && email !== '' ? email : null
+    const session = JSON.parse(raw) as { user?: { id?: unknown; email?: unknown } } | null
+    return session?.user ?? null
   } catch {
     return null
   }
+}
+
+function text(value: unknown): string | null {
+  return typeof value === 'string' && value !== '' ? value : null
+}
+
+export function readStoredEmail(storage: AccountStorage): string | null {
+  return text(readStoredUser(storage)?.email)
+}
+
+// The id of the account. Unlike the email, it never changes.
+export function readStoredUserId(storage: AccountStorage): string | null {
+  return text(readStoredUser(storage)?.id)
 }
