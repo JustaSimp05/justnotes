@@ -11,6 +11,8 @@ import { createContentExtensions } from './contentExtensions'
 import { createEchoTracker } from './echoTracker'
 import { EditorToolbar } from './EditorToolbar'
 import { FindBar } from './FindBar'
+import { ScanTextDialog } from '../ocr/ScanTextDialog'
+import { textToParagraphs } from '../ocr/textToParagraphs'
 import { FindInNote } from './findExtension'
 import { YouTubePlayers } from './videoExtension'
 import { insertImage } from './imageActions'
@@ -85,6 +87,8 @@ export function RichTextEditor({
   const [recentColors, setRecentColors] = useSetting('recentColors')
   // The bar that looks for words in the note.
   const [findOpen, setFindOpen] = useState(false)
+  // The window that reads the text of a photo.
+  const [scanOpen, setScanOpen] = useState(false)
   // What went wrong when a picture could not be added. It goes away with the next try.
   const [imageError, setImageError] = useState<string | null>(null)
 
@@ -248,6 +252,7 @@ export function RichTextEditor({
               if (findOpen) editor.commands.focus()
             },
           }}
+          scan={{ onOpen: () => setScanOpen(true) }}
           image={
             noteId === undefined ? undefined : { onFiles: (files) => void addImageFiles(files) }
           }
@@ -316,6 +321,19 @@ export function RichTextEditor({
             setCellColorDialog(false)
           }}
           onClose={closeCellColorDialog}
+        />
+      ) : null}
+      {scanOpen ? (
+        <ScanTextDialog
+          labels={toolbarLabels.scan}
+          onInsert={(text) => {
+            setScanOpen(false)
+            editor.chain().focus().insertContent(textToParagraphs(text)).run()
+          }}
+          onClose={() => {
+            setScanOpen(false)
+            editor.commands.focus()
+          }}
         />
       ) : null}
       {linkEdit ? (

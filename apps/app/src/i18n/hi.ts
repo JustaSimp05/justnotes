@@ -137,6 +137,16 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'ऊपर', middle: 'मध्य', bottom: 'नीचे' },
     },
   },
+  scan: {
+    button: 'टेक्स्ट स्कैन करें',
+    choose: 'फ़ोटो चुनें',
+    reading: (percent) => `फ़ोटो पढ़ी जा रही है… ${percent}%`,
+    result: 'मिला टेक्स्ट',
+    insert: 'नोट में डालें',
+    cancel: 'रद्द करें',
+    nothing: 'फ़ोटो में कोई टेक्स्ट नहीं मिला',
+    failed: 'फ़ोटो पढ़ी नहीं जा सकी',
+  },
   video: {
     play: 'वीडियो चलाएँ',
     open: 'YouTube में खोलें',

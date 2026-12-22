@@ -11,6 +11,7 @@ import {
 import type { FindLabels } from './FindBar'
 import type { VideoLabels } from './videoExtension'
 import type { ImageLabels } from './imageExtension'
+import type { ScanTextLabels } from '../ocr/ScanTextDialog'
 import type { LinkLabels } from './LinkDialog'
 import { insertMath } from './mathActions'
 import type { MathKind } from './mathActions'
@@ -31,6 +32,8 @@ export type EditorToolbarLabels = {
   find: FindLabels
   // The link button and its dialog.
   link: LinkLabels
+  // The button that reads the text of a photo, and its window.
+  scan: ScanTextLabels
   // The player of the videos linked in the note.
   video: VideoLabels
   // How the pictures of the note are described.
@@ -69,6 +72,8 @@ export type EditorToolbarProps = {
   labels: EditorToolbarLabels
   // The link button. Without it the toolbar has no link button.
   link?: EditorToolbarLink
+  // The button that reads text from a photo. Without it the toolbar has none.
+  scan?: { onOpen: () => void }
   // The search button. Without it the toolbar has no search.
   find?: { open: boolean; onToggle: () => void }
   // The image button. Without it the toolbar has no image button.
@@ -239,6 +244,7 @@ export function EditorToolbar({
   labels,
   link,
   find,
+  scan,
   image,
   math,
   table,
@@ -341,6 +347,23 @@ export function EditorToolbar({
             <Icon>
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-4-4" />
+            </Icon>
+          </button>
+        </div>
+      ) : null}
+      {scan ? (
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button
+            type="button"
+            aria-label={labels.scan.button}
+            title={labels.scan.button}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={scan.onOpen}
+            className={BUTTON_CLASS}
+          >
+            <Icon>
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+              <path d="M7 8h10M7 12h10M7 16h6" />
             </Icon>
           </button>
         </div>
