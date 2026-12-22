@@ -181,6 +181,16 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'أعلى', middle: 'منتصف', bottom: 'أسفل' },
     },
   },
+  scan: {
+    button: 'مسح النص',
+    choose: 'اختيار صورة',
+    reading: (percent) => `جارٍ قراءة الصورة… ${percent}%`,
+    result: 'النص الموجود',
+    insert: 'إدراج في الملاحظة',
+    cancel: 'إلغاء',
+    nothing: 'لم يُعثر على نص في الصورة',
+    failed: 'تعذّرت قراءة الصورة',
+  },
   video: {
     play: 'تشغيل الفيديو',
     open: 'فتح في YouTube',

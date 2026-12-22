@@ -174,6 +174,16 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'Сверху', middle: 'Посередине', bottom: 'Снизу' },
     },
   },
+  scan: {
+    button: 'Сканировать текст',
+    choose: 'Выбрать фото',
+    reading: (percent) => `Чтение фото… ${percent}%`,
+    result: 'Найденный текст',
+    insert: 'Вставить в заметку',
+    cancel: 'Отмена',
+    nothing: 'Текст на фото не найден',
+    failed: 'Не удалось прочитать фото',
+  },
   video: {
     play: 'Воспроизвести видео',
     open: 'Открыть на YouTube',

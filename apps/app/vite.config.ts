@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import tailwindcss from '@tailwindcss/vite'
+import { ocrFiles } from './vite.ocr.ts'
 
 // The version of the app is the one in package.json, so there is a single place to change it.
 const { version } = JSON.parse(
@@ -12,7 +13,7 @@ const { version } = JSON.parse(
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), ocrFiles()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   test: {
     environment: 'jsdom',

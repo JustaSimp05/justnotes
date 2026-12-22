@@ -1,2 +1,5 @@
 packages:
   - 'apps/*'
+# The install script of tesseract.js only prints a request for donations.
+allowBuilds:
+  tesseract.js: false

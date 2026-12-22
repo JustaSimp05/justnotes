@@ -137,6 +137,16 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: '上', middle: '中央', bottom: '下' },
     },
   },
+  scan: {
+    button: 'テキストをスキャン',
+    choose: '写真を選ぶ',
+    reading: (percent) => `写真を読み取り中… ${percent}%`,
+    result: '読み取った文字',
+    insert: 'ノートに挿入',
+    cancel: 'キャンセル',
+    nothing: '写真に文字が見つかりません',
+    failed: '写真を読み取れませんでした',
+  },
   video: {
     play: '動画を再生',
     open: 'YouTube で開く',

@@ -136,6 +136,16 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: '顶部', middle: '中间', bottom: '底部' },
     },
   },
+  scan: {
+    button: '扫描文字',
+    choose: '选择照片',
+    reading: (percent) => `正在读取照片… ${percent}%`,
+    result: '识别出的文字',
+    insert: '插入笔记',
+    cancel: '取消',
+    nothing: '照片中没有找到文字',
+    failed: '无法读取照片',
+  },
   video: {
     play: '播放视频',
     open: '在 YouTube 中打开',
