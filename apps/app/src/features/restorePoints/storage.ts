@@ -24,19 +24,25 @@ export async function forgetPoints(ids: readonly string[]): Promise<void> {
 export async function readPointData(
   hiddenFolderIds: ReadonlySet<string>,
 ): Promise<RestorePointData> {
-  const [notes, folders, tags, schedules, scheduleSubjects] = await Promise.all([
+  const [notes, folders, tags, schedules, scheduleSubjects, noteSubjects] = await Promise.all([
     db.notes.toArray(),
     db.folders.toArray(),
     db.tags.toArray(),
     db.schedules.toArray(),
     db.scheduleSubjects.toArray(),
+    db.noteSubjects.toArray(),
   ])
+  const shown = notes.filter(
+    (note) => note.folderId === null || !hiddenFolderIds.has(note.folderId),
+  )
+  const shownIds = new Set(shown.map((note) => note.id))
   return {
-    notes: notes.filter((note) => note.folderId === null || !hiddenFolderIds.has(note.folderId)),
+    notes: shown,
     folders: folders.filter((folder) => !hiddenFolderIds.has(folder.id)),
     tags,
     schedules,
     scheduleSubjects,
+    noteSubjects: noteSubjects.filter((link) => shownIds.has(link.noteId)),
   }
 }
 

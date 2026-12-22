@@ -259,6 +259,7 @@ export const settingsLabels: SettingsLabels = {
       tags: 'Tags',
       images: 'Pictures',
       pins: 'Pinned notes',
+      noteSubjects: 'Subjects of notes',
       schedules: 'Schedules',
       subjects: 'Subjects',
     },

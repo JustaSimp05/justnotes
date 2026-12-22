@@ -790,6 +790,7 @@ export const pt: NotesScreenLabels = {
         tags: 'Etiquetas',
         images: 'Imagens',
         pins: 'Notas fixadas',
+        noteSubjects: 'Matérias das notas',
         schedules: 'Horários',
         subjects: 'Disciplinas',
       },

@@ -766,6 +766,7 @@ export const hi: NotesScreenLabels = {
         tags: 'टैग',
         images: 'चित्र',
         pins: 'पिन किए गए नोट',
+        noteSubjects: 'नोट के विषय',
         schedules: 'समय-सारणियाँ',
         subjects: 'विषय',
       },

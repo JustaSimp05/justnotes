@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
+import type { NoteSubject } from '../noteSubjects/types'
 import type { Pin } from '../pins/types'
 import type { Schedule, ScheduleSubject, Weekday } from '../schedules/types'
 import { WEEKDAYS } from '../schedules/types'
@@ -113,6 +114,16 @@ export function readPin(value: unknown): Pin {
     rank: finite(raw, 'rank', 'pin'),
     updatedAt: time(raw, 'updatedAt', 'pin'),
     deletedAt: nullableTime(raw, 'deletedAt', 'pin'),
+  }
+}
+
+export function readNoteSubject(value: unknown): NoteSubject {
+  const raw = asRecord(value, 'the subject of a note')
+  return {
+    noteId: id(raw, 'noteId', 'subject of a note'),
+    subjectId: id(raw, 'subjectId', 'subject of a note'),
+    updatedAt: time(raw, 'updatedAt', 'subject of a note'),
+    deletedAt: nullableTime(raw, 'deletedAt', 'subject of a note'),
   }
 }
 

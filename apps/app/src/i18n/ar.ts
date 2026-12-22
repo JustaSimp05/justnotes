@@ -808,6 +808,7 @@ export const ar: NotesScreenLabels = {
         tags: 'الوسوم',
         images: 'الصور',
         pins: 'الملاحظات المثبتة',
+        noteSubjects: 'مواد الملاحظات',
         schedules: 'الجداول',
         subjects: 'المواد',
       },

@@ -56,6 +56,7 @@ const data: BackupData = {
     { noteId: 'n1', rank: 2.5, updatedAt: 7, deletedAt: null },
     { noteId: 'n2', rank: -1, updatedAt: 8, deletedAt: 8 },
   ],
+  noteSubjects: [{ noteId: 'n1', subjectId: 'u1', updatedAt: 7, deletedAt: null }],
   schedules: [{ id: 's1', name: 'Semestre 1 📚', createdAt: 1, updatedAt: 2, deletedAt: null }],
   scheduleSubjects: [
     {
@@ -133,6 +134,7 @@ describe('packBackup and unpackBackup', () => {
       tags: [],
       images: [],
       pins: [],
+      noteSubjects: [],
       schedules: [],
       scheduleSubjects: [],
     }

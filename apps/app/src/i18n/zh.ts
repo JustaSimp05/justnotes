@@ -757,6 +757,7 @@ export const zh: NotesScreenLabels = {
         tags: '标签',
         images: '图片',
         pins: '置顶笔记',
+        noteSubjects: '笔记的科目',
         schedules: '课程表',
         subjects: '科目',
       },

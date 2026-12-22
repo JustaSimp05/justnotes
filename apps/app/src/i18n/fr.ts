@@ -799,6 +799,7 @@ export const fr: NotesScreenLabels = {
         tags: 'Étiquettes',
         images: 'Images',
         pins: 'Notes épinglées',
+        noteSubjects: 'Matières des notes',
         schedules: 'Emplois du temps',
         subjects: 'Matières',
       },

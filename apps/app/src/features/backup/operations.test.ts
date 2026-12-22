@@ -55,6 +55,7 @@ const pack = (data: Partial<BackupData>) =>
       tags: [],
       images: [],
       pins: [],
+      noteSubjects: [],
       schedules: [],
       scheduleSubjects: [],
       ...data,

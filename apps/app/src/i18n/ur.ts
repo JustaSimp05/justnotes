@@ -780,6 +780,7 @@ export const ur: NotesScreenLabels = {
         tags: 'ٹیگ',
         images: 'تصاویر',
         pins: 'پن کیے ہوئے نوٹس',
+        noteSubjects: 'نوٹس کے مضامین',
         schedules: 'ٹائم ٹیبل',
         subjects: 'مضامین',
       },

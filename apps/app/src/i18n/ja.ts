@@ -774,6 +774,7 @@ export const ja: NotesScreenLabels = {
         tags: 'タグ',
         images: '画像',
         pins: '固定したノート',
+        noteSubjects: 'ノートの科目',
         schedules: '時間割',
         subjects: '科目',
       },

@@ -817,6 +817,7 @@ export const ru: NotesScreenLabels = {
         tags: 'Теги',
         images: 'Изображения',
         pins: 'Закреплённые заметки',
+        noteSubjects: 'Предметы заметок',
         schedules: 'Расписания',
         subjects: 'Предметы',
       },
