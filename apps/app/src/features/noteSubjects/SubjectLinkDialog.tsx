@@ -14,23 +14,35 @@ export type SubjectLinkLabels = {
   close: string
 }
 
-// Chooses the subject of a note.
+// Chooses the subject of a note, or of several at once.
 export function SubjectLinkDialog({
-  noteId,
+  noteIds,
   labels,
   onClose,
 }: {
-  noteId: string
+  noteIds: readonly string[]
   labels: SubjectLinkLabels
   onClose: () => void
 }) {
   const groups = useSubjectGroups()
-  const link = useLiveQuery(() => getNoteSubject(noteId), [noteId])
-  const linked = link && link.deletedAt === null ? link.subjectId : null
-  // A subject that was deleted leaves the note without one.
-  const inSubject = groups?.some((group) =>
-    group.subjects.some((subject) => linked !== null && subject.ids.includes(linked)),
+  const links = useLiveQuery(
+    () => Promise.all(noteIds.map((id) => getNoteSubject(id))),
+    [noteIds.join()],
   )
+  const linkedIds = (links ?? []).flatMap((link) =>
+    link && link.deletedAt === null ? [link.subjectId] : [],
+  )
+  const all = groups?.flatMap((group) => group.subjects) ?? []
+  // A subject that was deleted leaves the note without one.
+  const inSubject = all.some((subject) => linkedIds.some((id) => subject.ids.includes(id)))
+  // Marked only when every note is in it.
+  const shared = (ids: string[]) =>
+    linkedIds.length === noteIds.length && linkedIds.every((id) => ids.includes(id))
+
+  async function apply(change: (noteId: string) => Promise<unknown>) {
+    for (const id of noteIds) await change(id)
+    onClose()
+  }
 
   return (
     <Modal
@@ -41,10 +53,7 @@ export function SubjectLinkDialog({
       footer={
         <>
           {inSubject ? (
-            <Button
-              variant="secondary"
-              onClick={() => void removeNoteSubject(noteId).then(onClose)}
-            >
+            <Button variant="secondary" onClick={() => void apply(removeNoteSubject)}>
               {labels.remove}
             </Button>
           ) : null}
@@ -64,8 +73,8 @@ export function SubjectLinkDialog({
             <button
               key={subject.id}
               type="button"
-              aria-pressed={linked !== null && subject.ids.includes(linked)}
-              onClick={() => void setNoteSubject(noteId, subject.id).then(onClose)}
+              aria-pressed={shared(subject.ids)}
+              onClick={() => void apply((noteId) => setNoteSubject(noteId, subject.id))}
               className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-start text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent aria-pressed:bg-accent-soft aria-pressed:font-semibold"
             >
               <span
