@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
+import type { NoteSubject } from '../noteSubjects/types'
 import type { Pin } from '../pins/types'
 import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
@@ -27,6 +28,8 @@ export type BackupData = {
   tags: Tag[]
   images: BackupImage[]
   pins: Pin[]
+  // The subject of each note.
+  noteSubjects: NoteSubject[]
   schedules: Schedule[]
   scheduleSubjects: ScheduleSubject[]
 }

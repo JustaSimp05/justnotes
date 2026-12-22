@@ -271,6 +271,15 @@ export const ar: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'حذف الملاحظة',
   noteOptions: 'خيارات الملاحظة',
+  subjectLink: {
+    filter: 'تصفية حسب المادة',
+    all: 'كل المواد',
+    noResults: 'لا توجد ملاحظات في هذه المادة',
+    menu: 'ربط بمادة',
+    none: 'لا توجد مواد بعد. أضفها في الجداول.',
+    remove: 'إزالة من المادة',
+    close: 'إغلاق',
+  },
   exportMarkdown: {
     button: 'تصدير إلى Markdown',
     working: 'جارٍ التصدير…',
@@ -325,6 +334,8 @@ export const ar: NotesScreenLabels = {
     modalities: { inPerson: 'حضوري', virtual: 'عن بُعد' },
     subject: {
       add: 'إضافة مادة',
+      viewNotes: 'عرض الملاحظات',
+      viewDetails: 'عرض التفاصيل',
       addTitle: 'مادة جديدة',
       editTitle: 'تعديل المادة',
       name: 'الاسم',
@@ -797,6 +808,7 @@ export const ar: NotesScreenLabels = {
         tags: 'الوسوم',
         images: 'الصور',
         pins: 'الملاحظات المثبتة',
+        noteSubjects: 'مواد الملاحظات',
         schedules: 'الجداول',
         subjects: 'المواد',
       },

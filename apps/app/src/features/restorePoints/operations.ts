@@ -62,7 +62,16 @@ export async function restoreFromPoint(
 
   const summary = await db.transaction(
     'rw',
-    [db.notes, db.folders, db.tags, db.images, db.schedules, db.scheduleSubjects, db.pending],
+    [
+      db.notes,
+      db.folders,
+      db.tags,
+      db.images,
+      db.schedules,
+      db.scheduleSubjects,
+      db.noteSubjects,
+      db.pending,
+    ],
     async () => {
       const plan = planRestore(
         {
@@ -95,6 +104,10 @@ export async function restoreFromPoint(
       for (const note of plan.addNotes) {
         await db.notes.put(note)
         await recordChange('note', note.id, now)
+      }
+      for (const link of plan.putNoteSubjects) {
+        await db.noteSubjects.put(link)
+        await recordChange('noteSubject', link.noteId, now)
       }
       return plan.summary
     },

@@ -35,6 +35,7 @@ export type BackupLabels = {
     tags: string
     images: string
     pins: string
+    noteSubjects: string
     schedules: string
     subjects: string
   }
@@ -57,7 +58,16 @@ type Step =
   | { name: 'imported' }
   | { name: 'failed'; code: BackupErrorCode | 'unknown' }
 
-const KINDS = ['notes', 'folders', 'tags', 'images', 'pins', 'schedules', 'subjects'] as const
+const KINDS = [
+  'notes',
+  'folders',
+  'tags',
+  'images',
+  'pins',
+  'noteSubjects',
+  'schedules',
+  'subjects',
+] as const
 
 function hasChanges(counts: MergeCounts): boolean {
   return counts.added + counts.updated > 0

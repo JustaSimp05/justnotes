@@ -226,6 +226,15 @@ export const zh: NotesScreenLabels = {
   editorToolbar,
   deleteNote: '删除笔记',
   noteOptions: '笔记选项',
+  subjectLink: {
+    filter: '按科目筛选',
+    all: '全部科目',
+    noResults: '该科目没有笔记',
+    menu: '关联到科目',
+    none: '还没有科目。请在课程表中添加。',
+    remove: '从科目中移除',
+    close: '关闭',
+  },
   exportMarkdown: {
     button: '导出为 Markdown',
     working: '正在导出…',
@@ -283,6 +292,8 @@ export const zh: NotesScreenLabels = {
     modalities: { inPerson: '线下', virtual: '线上' },
     subject: {
       add: '添加科目',
+      viewNotes: '查看笔记',
+      viewDetails: '查看详情',
       addTitle: '新科目',
       editTitle: '编辑科目',
       name: '名称',
@@ -746,6 +757,7 @@ export const zh: NotesScreenLabels = {
         tags: '标签',
         images: '图片',
         pins: '置顶笔记',
+        noteSubjects: '笔记的科目',
         schedules: '课程表',
         subjects: '科目',
       },

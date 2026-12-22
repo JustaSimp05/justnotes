@@ -234,6 +234,15 @@ export const pt: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'Excluir nota',
   noteOptions: 'Opções da nota',
+  subjectLink: {
+    filter: 'Filtrar por matéria',
+    all: 'Todas as matérias',
+    noResults: 'Esta matéria não tem notas',
+    menu: 'Vincular a uma matéria',
+    none: 'Ainda não há matérias. Adicione-as em Horários.',
+    remove: 'Remover da matéria',
+    close: 'Fechar',
+  },
   exportMarkdown: {
     button: 'Exportar para Markdown',
     working: 'Exportando…',
@@ -291,6 +300,8 @@ export const pt: NotesScreenLabels = {
     modalities: { inPerson: 'Presencial', virtual: 'Virtual' },
     subject: {
       add: 'Adicionar disciplina',
+      viewNotes: 'Ver notas',
+      viewDetails: 'Ver detalhes',
       addTitle: 'Nova disciplina',
       editTitle: 'Editar disciplina',
       name: 'Nome',
@@ -779,6 +790,7 @@ export const pt: NotesScreenLabels = {
         tags: 'Etiquetas',
         images: 'Imagens',
         pins: 'Notas fixadas',
+        noteSubjects: 'Matérias das notas',
         schedules: 'Horários',
         subjects: 'Disciplinas',
       },

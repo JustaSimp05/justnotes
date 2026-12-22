@@ -186,3 +186,36 @@ describe('folders, tags and schedules', () => {
     expect(result.putSubjects).toEqual([])
   })
 })
+
+describe('the subject of a restored note', () => {
+  it('goes with a note that comes back under a new id', () => {
+    const note = {
+      id: 'gone',
+      title: 'Limits',
+      content: 'text',
+      folderId: null,
+      tagIds: [],
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+    }
+    const link = { noteId: 'gone', subjectId: 'math', updatedAt: 1, deletedAt: null }
+    const empty = { folders: [], tags: [], schedules: [], scheduleSubjects: [] }
+    const data = { ...empty, notes: [note], noteSubjects: [link] }
+
+    const plan = planRestore(
+      { ...empty, notes: [] },
+      {
+        id: 'p',
+        createdAt: 1,
+        reason: 'automatic',
+        stamp: '',
+        counts: { notes: 1, folders: 0, tags: 0, schedules: 0, subjects: 0 },
+        data,
+      },
+      { now: 9, newId: () => 'new', copyTitle: (title) => title },
+    )
+
+    expect(plan.putNoteSubjects).toEqual([{ ...link, noteId: 'new', updatedAt: 9 }])
+  })
+})

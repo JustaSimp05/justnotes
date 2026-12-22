@@ -227,6 +227,15 @@ export const hi: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'नोट हटाएँ',
   noteOptions: 'नोट के विकल्प',
+  subjectLink: {
+    filter: 'विषय के अनुसार छाँटें',
+    all: 'सभी विषय',
+    noResults: 'इस विषय में कोई नोट नहीं है',
+    menu: 'विषय से जोड़ें',
+    none: 'अभी कोई विषय नहीं है। उन्हें समय-सारणी में जोड़ें।',
+    remove: 'विषय से हटाएँ',
+    close: 'बंद करें',
+  },
   exportMarkdown: {
     button: 'Markdown में निर्यात करें',
     working: 'निर्यात हो रहा है…',
@@ -281,6 +290,8 @@ export const hi: NotesScreenLabels = {
     modalities: { inPerson: 'आमने-सामने', virtual: 'वर्चुअल' },
     subject: {
       add: 'विषय जोड़ें',
+      viewNotes: 'नोट देखें',
+      viewDetails: 'विवरण देखें',
       addTitle: 'नया विषय',
       editTitle: 'विषय संपादित करें',
       name: 'नाम',
@@ -755,6 +766,7 @@ export const hi: NotesScreenLabels = {
         tags: 'टैग',
         images: 'चित्र',
         pins: 'पिन किए गए नोट',
+        noteSubjects: 'नोट के विषय',
         schedules: 'समय-सारणियाँ',
         subjects: 'विषय',
       },

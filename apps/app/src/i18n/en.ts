@@ -232,6 +232,15 @@ export const en: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'Delete note',
   noteOptions: 'Note options',
+  subjectLink: {
+    filter: 'Filter by subject',
+    all: 'All subjects',
+    noResults: 'This subject has no notes',
+    menu: 'Link to a subject',
+    none: 'You have no subjects yet. Add them in Schedules.',
+    remove: 'Remove from the subject',
+    close: 'Close',
+  },
   exportMarkdown: {
     button: 'Export to Markdown',
     working: 'Exporting…',
@@ -289,6 +298,8 @@ export const en: NotesScreenLabels = {
     modalities: { inPerson: 'In person', virtual: 'Virtual' },
     subject: {
       add: 'Add subject',
+      viewNotes: 'View notes',
+      viewDetails: 'View details',
       addTitle: 'New subject',
       editTitle: 'Edit subject',
       name: 'Name',
@@ -778,6 +789,7 @@ export const en: NotesScreenLabels = {
         tags: 'Tags',
         images: 'Pictures',
         pins: 'Pinned notes',
+        noteSubjects: 'Subjects of notes',
         schedules: 'Schedules',
         subjects: 'Subjects',
       },

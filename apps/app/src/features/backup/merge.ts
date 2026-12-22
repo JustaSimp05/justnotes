@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
+import type { NoteSubject } from '../noteSubjects/types'
 import type { Pin } from '../pins/types'
 import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
@@ -27,6 +28,7 @@ export type ImportSummary = {
   tags: MergeCounts
   images: MergeCounts
   pins: MergeCounts
+  noteSubjects: MergeCounts
   schedules: MergeCounts
   subjects: MergeCounts
 }
@@ -45,6 +47,8 @@ export type LocalState = {
   images: ReadonlyMap<string, { updatedAt: number; deletedAt: number | null }>
   // The pins of the backup that are also here.
   pins: ReadonlyMap<string, Pin>
+  // The subjects of notes of the backup that are also here.
+  noteSubjects: ReadonlyMap<string, NoteSubject>
   // The schedules of the backup that are also here.
   schedules: ReadonlyMap<string, Schedule>
   // Every schedule id on the device.
@@ -59,6 +63,7 @@ export type MergePlan = {
   tags: Tag[]
   images: BackupImage[]
   pins: Pin[]
+  noteSubjects: NoteSubject[]
   schedules: Schedule[]
   scheduleSubjects: ScheduleSubject[]
   summary: ImportSummary
@@ -104,6 +109,7 @@ export function planMerge(local: LocalState, incoming: BackupData): MergePlan {
     tags: none(),
     images: none(),
     pins: none(),
+    noteSubjects: none(),
     schedules: none(),
     subjects: none(),
   }
@@ -184,6 +190,18 @@ export function planMerge(local: LocalState, incoming: BackupData): MergePlan {
     if (result !== 'keep') pins.push(pin)
   }
 
+  // The subject of a note follows its note, like a pin.
+  const noteSubjects: NoteSubject[] = []
+  for (const link of incoming.noteSubjects) {
+    if (!knownNoteIds.has(link.noteId) || local.purgedNoteIds.has(link.noteId)) {
+      summary.noteSubjects.skipped += 1
+      continue
+    }
+    const result = wins(local.noteSubjects.get(link.noteId), link)
+    count(summary.noteSubjects, result)
+    if (result !== 'keep') noteSubjects.push(link)
+  }
+
   // The schedules follow the same rule: a live one is never hidden by a backup.
   const schedules: Schedule[] = []
   const knownScheduleIds = new Set(local.scheduleIds)
@@ -207,5 +225,15 @@ export function planMerge(local: LocalState, incoming: BackupData): MergePlan {
     if (result !== 'keep') scheduleSubjects.push(subject)
   }
 
-  return { notes, folders: fixedFolders, tags, images, pins, schedules, scheduleSubjects, summary }
+  return {
+    notes,
+    folders: fixedFolders,
+    tags,
+    images,
+    pins,
+    noteSubjects,
+    schedules,
+    scheduleSubjects,
+    summary,
+  }
 }

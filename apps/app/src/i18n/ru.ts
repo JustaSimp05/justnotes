@@ -264,6 +264,15 @@ export const ru: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'Удалить заметку',
   noteOptions: 'Параметры заметки',
+  subjectLink: {
+    filter: 'Фильтр по предмету',
+    all: 'Все предметы',
+    noResults: 'По этому предмету нет заметок',
+    menu: 'Привязать к предмету',
+    none: 'Пока нет предметов. Добавьте их в расписании.',
+    remove: 'Отвязать от предмета',
+    close: 'Закрыть',
+  },
   exportMarkdown: {
     button: 'Экспорт в Markdown',
     working: 'Экспорт…',
@@ -321,6 +330,8 @@ export const ru: NotesScreenLabels = {
     modalities: { inPerson: 'Очно', virtual: 'Онлайн' },
     subject: {
       add: 'Добавить предмет',
+      viewNotes: 'Заметки',
+      viewDetails: 'Подробности',
       addTitle: 'Новый предмет',
       editTitle: 'Изменить предмет',
       name: 'Название',
@@ -806,6 +817,7 @@ export const ru: NotesScreenLabels = {
         tags: 'Теги',
         images: 'Изображения',
         pins: 'Закреплённые заметки',
+        noteSubjects: 'Предметы заметок',
         schedules: 'Расписания',
         subjects: 'Предметы',
       },

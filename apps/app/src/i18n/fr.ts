@@ -236,6 +236,15 @@ export const fr: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'Supprimer la note',
   noteOptions: 'Options de la note',
+  subjectLink: {
+    filter: 'Filtrer par matière',
+    all: 'Toutes les matières',
+    noResults: "Cette matière n'a pas de notes",
+    menu: 'Lier à une matière',
+    none: 'Aucune matière pour le moment. Ajoutez-les dans Horaires.',
+    remove: 'Retirer de la matière',
+    close: 'Fermer',
+  },
   exportMarkdown: {
     button: 'Exporter en Markdown',
     working: 'Exportation…',
@@ -296,6 +305,8 @@ export const fr: NotesScreenLabels = {
     modalities: { inPerson: 'En présentiel', virtual: 'À distance' },
     subject: {
       add: 'Ajouter une matière',
+      viewNotes: 'Voir les notes',
+      viewDetails: 'Voir les détails',
       addTitle: 'Nouvelle matière',
       editTitle: 'Modifier la matière',
       name: 'Nom',
@@ -788,6 +799,7 @@ export const fr: NotesScreenLabels = {
         tags: 'Étiquettes',
         images: 'Images',
         pins: 'Notes épinglées',
+        noteSubjects: 'Matières des notes',
         schedules: 'Emplois du temps',
         subjects: 'Matières',
       },

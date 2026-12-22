@@ -1,5 +1,5 @@
-import { useEffect, useId, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useEffect, useId, useImperativeHandle, useState } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { Button } from './ui/Button'
 
 export type SidebarControls = {
@@ -18,6 +18,8 @@ export type AppLayoutProps = {
   // The bar of tabs, above what is shown.
   tabs?: ReactNode
   children?: ReactNode
+  // Lets what is outside the sidebar open and close it.
+  controlsRef?: Ref<SidebarControls>
 }
 
 export function AppLayout({
@@ -27,12 +29,22 @@ export function AppLayout({
   headerAction,
   tabs,
   children,
+  controlsRef,
 }: AppLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const sidebarId = useId()
 
   const closeSidebar = () => setSidebarOpen(false)
   const openSidebar = () => setSidebarOpen(true)
+
+  useImperativeHandle(
+    controlsRef,
+    () => ({
+      closeSidebar: () => setSidebarOpen(false),
+      openSidebar: () => setSidebarOpen(true),
+    }),
+    [],
+  )
 
   useEffect(() => {
     if (!sidebarOpen) return

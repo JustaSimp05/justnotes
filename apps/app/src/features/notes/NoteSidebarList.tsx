@@ -24,6 +24,8 @@ export type NoteSidebarListLabels = {
   noFolder: string
   unnamedFolder: string
   deleteNote: string
+  // Chooses the subject of a note.
+  linkSubject: string
   // The export options of a note.
   exportMarkdown: string
   exportPdf: string
@@ -46,6 +48,8 @@ export type NoteListPreview = {
 }
 
 export type NoteSidebarListProps = {
+  // Opens the window to choose the subject of a note. Without it the menu has no such entry.
+  onLinkSubject?: (noteId: string) => void
   notes: Note[]
   // The folders a note can be moved to.
   folders: Folder[]
@@ -230,6 +234,7 @@ export function NoteSidebarList({
   onExportMarkdown,
   onExportPdf,
   onDropNoteOnNote,
+  onLinkSubject,
 }: NoteSidebarListProps) {
   const now = useNow()
   const [menu, setMenu] = useState<OpenMenu | null>(null)
@@ -289,6 +294,9 @@ export function NoteSidebarList({
               onSelect: () => onReorderPinned(note.id, place + 1),
             },
           ]
+        : []),
+      ...(onLinkSubject
+        ? [{ id: 'subject', label: labels.linkSubject, onSelect: () => onLinkSubject(note.id) }]
         : []),
       {
         id: 'move',

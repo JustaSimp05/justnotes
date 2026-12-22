@@ -227,6 +227,15 @@ export const ur: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'نوٹ حذف کریں',
   noteOptions: 'نوٹ کے اختیارات',
+  subjectLink: {
+    filter: 'مضمون کے مطابق چھانٹیں',
+    all: 'تمام مضامین',
+    noResults: 'اس مضمون میں کوئی نوٹ نہیں',
+    menu: 'مضمون سے جوڑیں',
+    none: 'ابھی کوئی مضمون نہیں۔ انہیں ٹائم ٹیبل میں شامل کریں۔',
+    remove: 'مضمون سے ہٹائیں',
+    close: 'بند کریں',
+  },
   exportMarkdown: {
     button: 'Markdown میں برآمد کریں',
     working: 'برآمد ہو رہا ہے…',
@@ -284,6 +293,8 @@ export const ur: NotesScreenLabels = {
     modalities: { inPerson: 'بالمشافہ', virtual: 'ورچوئل' },
     subject: {
       add: 'مضمون شامل کریں',
+      viewNotes: 'نوٹس دیکھیں',
+      viewDetails: 'تفصیلات دیکھیں',
       addTitle: 'نیا مضمون',
       editTitle: 'مضمون میں ترمیم کریں',
       name: 'نام',
@@ -769,6 +780,7 @@ export const ur: NotesScreenLabels = {
         tags: 'ٹیگ',
         images: 'تصاویر',
         pins: 'پن کیے ہوئے نوٹس',
+        noteSubjects: 'نوٹس کے مضامین',
         schedules: 'ٹائم ٹیبل',
         subjects: 'مضامین',
       },

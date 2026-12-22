@@ -227,6 +227,15 @@ export const ja: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'ノートを削除',
   noteOptions: 'ノートのオプション',
+  subjectLink: {
+    filter: '科目で絞り込む',
+    all: 'すべての科目',
+    noResults: 'この科目のノートはありません',
+    menu: '科目に関連付ける',
+    none: 'まだ科目がありません。時間割で追加してください。',
+    remove: '科目から外す',
+    close: '閉じる',
+  },
   exportMarkdown: {
     button: 'Markdown に書き出す',
     working: '書き出し中…',
@@ -284,6 +293,8 @@ export const ja: NotesScreenLabels = {
     modalities: { inPerson: '対面', virtual: 'オンライン' },
     subject: {
       add: '科目を追加',
+      viewNotes: 'ノートを見る',
+      viewDetails: '詳細を見る',
       addTitle: '新しい科目',
       editTitle: '科目を編集',
       name: '名前',
@@ -763,6 +774,7 @@ export const ja: NotesScreenLabels = {
         tags: 'タグ',
         images: '画像',
         pins: '固定したノート',
+        noteSubjects: 'ノートの科目',
         schedules: '時間割',
         subjects: '科目',
       },
