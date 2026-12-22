@@ -13,6 +13,7 @@ import { matchSnippet } from '../search/search'
 import { formatNoteDate, notePreview } from './noteOrder'
 import { useHoldToReorder } from './useHoldToReorder'
 import type { Note } from './types'
+import { SelectionBar } from './SelectionBar'
 import { useNow } from './useNow'
 
 export type NoteSidebarListLabels = {
@@ -26,6 +27,12 @@ export type NoteSidebarListLabels = {
   deleteNote: string
   // Chooses the subject of a note.
   linkSubject: string
+  // Selecting several notes to act on all of them.
+  select: string
+  selectAll: string
+  cancelSelection: string
+  selectedCount: (count: number) => string
+  deleteSelectedMessage: (count: number) => string
   // The export options of a note.
   exportMarkdown: string
   exportPdf: string
@@ -48,6 +55,9 @@ export type NoteListPreview = {
 }
 
 export type NoteSidebarListProps = {
+  // Several notes at once. Without `onDeleteNotes` they cannot be selected.
+  onDeleteNotes?: (noteIds: string[]) => void
+  onLinkSubjects?: (noteIds: string[]) => void
   // Opens the window to choose the subject of a note. Without it the menu has no such entry.
   onLinkSubject?: (noteId: string) => void
   notes: Note[]
@@ -235,9 +245,13 @@ export function NoteSidebarList({
   onExportPdf,
   onDropNoteOnNote,
   onLinkSubject,
+  onDeleteNotes,
+  onLinkSubjects,
 }: NoteSidebarListProps) {
   const now = useNow()
   const [menu, setMenu] = useState<OpenMenu | null>(null)
+  // The notes marked to act on all of them, or null when not selecting.
+  const [marked, setMarked] = useState<ReadonlySet<string> | null>(null)
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dropTargetId, setDropTargetId] = useState<string | null>(null)
 
@@ -264,10 +278,22 @@ export function NoteSidebarList({
     })
   }
 
+  // Only what is shown is acted on: a filter may have hidden a note that was marked.
+  const markedIds = notes.filter((note) => marked?.has(note.id)).map((note) => note.id)
+
+  function toggleMarked(noteId: string) {
+    const next = new Set(marked)
+    if (!next.delete(noteId)) next.add(noteId)
+    setMarked(next)
+  }
+
   function buildItems(note: Note): MenuItem[] {
     const pinned = pinnedIds?.has(note.id) ?? false
     const place = pinnedOrder.indexOf(note.id)
     return [
+      ...(onDeleteNotes
+        ? [{ id: 'select', label: labels.select, onSelect: () => setMarked(new Set([note.id])) }]
+        : []),
       ...(onTogglePin
         ? [
             {
@@ -348,6 +374,7 @@ export function NoteSidebarList({
   // Right click, the menu key or Shift+F10 on a note.
   function openAtPointer(note: Note, event: MouseEvent<HTMLElement>) {
     event.preventDefault()
+    if (marked) return
     // A long press that moves a pinned note is not a request for the menu.
     if (reorder.shouldBlockMenu()) return
     const rect = event.currentTarget.getBoundingClientRect()
@@ -402,12 +429,40 @@ export function NoteSidebarList({
 
   return (
     <>
+      {marked && onDeleteNotes ? (
+        <SelectionBar
+          count={markedIds.length}
+          labels={labels}
+          folders={[
+            { id: null, name: labels.noFolder },
+            ...folders.map((folder) => ({ id: folder.id, name: folderNames.get(folder.id) ?? '' })),
+          ]}
+          onSelectAll={() => setMarked(new Set(notes.map((note) => note.id)))}
+          onCancel={() => setMarked(null)}
+          onMove={(folderId) => {
+            for (const noteId of markedIds) onMoveToFolder(noteId, folderId)
+            setMarked(null)
+          }}
+          onLinkSubject={onLinkSubjects ? () => onLinkSubjects(markedIds) : undefined}
+          onDelete={() => onDeleteNotes(markedIds)}
+        />
+      ) : onDeleteNotes ? (
+        <button
+          type="button"
+          onClick={() => setMarked(new Set())}
+          className="self-end rounded-md px-2 py-1 text-xs text-ink-muted outline-none hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {labels.select}
+        </button>
+      ) : null}
       <ul className="flex flex-col gap-1">
         {notes.map((note) => {
           const selected = note.id === selectedId
           const inConflict = conflictIds?.has(note.id) ?? false
           // A pinned note is moved by holding it, so it is not dragged to a folder the usual way.
-          const movable = onReorderPinned !== undefined && (pinnedIds?.has(note.id) ?? false)
+          const movable =
+            !marked && onReorderPinned !== undefined && (pinnedIds?.has(note.id) ?? false)
+          const isMarked = marked?.has(note.id) ?? false
           const moving = reorder.active?.noteId === note.id
           const movingOver =
             reorder.active !== null && !moving && pinnedOrder[reorder.active.toIndex] === note.id
@@ -422,7 +477,7 @@ export function NoteSidebarList({
                   event.preventDefault()
                 }
               }}
-              draggable={!movable}
+              draggable={!movable && !marked}
               onDragStart={(event) => handleDragStart(note, event)}
               onDragEnd={handleDragEnd}
               onDragOver={(event) => handleDragOver(note, event)}
@@ -442,9 +497,20 @@ export function NoteSidebarList({
               <button
                 type="button"
                 aria-current={selected ? 'true' : undefined}
-                onClick={() => onSelect(note.id)}
+                aria-pressed={marked ? isMarked : undefined}
+                onClick={() => (marked ? toggleMarked(note.id) : onSelect(note.id))}
                 className="min-w-0 flex-1 rounded-lg px-3 py-2 text-start text-sm text-ink outline-none focus-visible:outline-2 focus-visible:outline-accent"
               >
+                {marked ? (
+                  <span
+                    aria-hidden="true"
+                    className={`float-start me-2 flex size-4 items-center justify-center rounded border text-xs ${
+                      isMarked ? 'border-accent bg-accent text-on-accent' : 'border-line'
+                    }`}
+                  >
+                    {isMarked ? '✓' : ''}
+                  </span>
+                ) : null}
                 <NoteRowText
                   title={note.title}
                   content={note.content}
@@ -466,11 +532,12 @@ export function NoteSidebarList({
               </button>
               <button
                 type="button"
+                hidden={marked !== null}
                 aria-label={labels.moreOptions}
                 aria-haspopup="menu"
                 data-no-reorder
                 onClick={(event) => openFromButton(note, event)}
-                className="me-1 flex size-7 shrink-0 items-center justify-center rounded-md text-ink-muted outline-none hover:bg-line focus-visible:outline-2 focus-visible:outline-accent"
+                className="me-1 flex size-7 [&[hidden]]:hidden shrink-0 items-center justify-center rounded-md text-ink-muted outline-none hover:bg-line focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <span aria-hidden="true">⋯</span>
               </button>

@@ -37,7 +37,7 @@ describe('SubjectLinkDialog', () => {
     ])
     const onClose = vi.fn()
     const user = userEvent.setup()
-    render(<SubjectLinkDialog noteId="n" labels={labels} onClose={onClose} />)
+    render(<SubjectLinkDialog noteIds={['n']} labels={labels} onClose={onClose} />)
 
     await user.click(await screen.findByRole('button', { name: 'Math' }))
     await waitFor(() => expect(onClose).toHaveBeenCalled())
@@ -48,7 +48,7 @@ describe('SubjectLinkDialog', () => {
   })
 
   it('says when there are no subjects', async () => {
-    render(<SubjectLinkDialog noteId="n" labels={labels} onClose={() => {}} />)
+    render(<SubjectLinkDialog noteIds={['n']} labels={labels} onClose={() => {}} />)
     expect(await screen.findByText(labels.none)).toBeInTheDocument()
   })
 })

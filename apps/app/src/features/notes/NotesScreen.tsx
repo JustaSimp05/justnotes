@@ -212,8 +212,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const tags = useTags()
   const schedules = useSchedules()
   const pins = usePins()
-  // The note whose subject is being chosen.
-  const [linkingNoteId, setLinkingNoteId] = useState<string | null>(null)
+  // The notes whose subject is being chosen.
+  const [linkingNoteIds, setLinkingNoteIds] = useState<string[]>([])
+  // The selected notes that are about to go to the trash. The number of the list makes it start
+  // over, without a selection, once they are gone.
+  const [deletingNoteIds, setDeletingNoteIds] = useState<string[]>([])
+  const [listRound, setListRound] = useState(0)
   const folders = useFolders()
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
@@ -464,6 +468,15 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     closeSidebar()
   }
 
+  async function handleConfirmDeleteSelected() {
+    for (const noteId of deletingNoteIds) await deleteNote(noteId)
+    setTabsState((state) =>
+      deletingNoteIds.reduce((next, id) => closeTab(next, { kind: 'note', id }), state),
+    )
+    setDeletingNoteIds([])
+    setListRound((round) => round + 1)
+  }
+
   async function handleConfirmDeleteNote() {
     if (deletingNoteId !== null) await deleteNote(deletingNoteId)
     if (deletingNoteId !== null) closeNoteTab(deletingNoteId)
@@ -663,9 +676,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 {listPdf.status}
                 {visibleNotes ? (
                   <NoteSidebarList
+                    key={listRound}
+                    onDeleteNotes={setDeletingNoteIds}
+                    onLinkSubjects={setLinkingNoteIds}
                     onExportMarkdown={(noteId) => listMarkdown.run(noteId)}
                     onExportPdf={(noteId) => listPdf.run(noteId)}
-                    onLinkSubject={setLinkingNoteId}
+                    onLinkSubject={(noteId) => setLinkingNoteIds([noteId])}
                     notes={visibleNotes}
                     folders={folderChoices}
                     showFolder={filtering}
@@ -752,7 +768,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           labels={labels}
           onChange={(changes) => editNote(selectedNote.id, changes)}
           onDelete={() => setDeletingNoteId(selectedNote.id)}
-          onLinkSubject={() => setLinkingNoteId(selectedNote.id)}
+          onLinkSubject={() => setLinkingNoteIds([selectedNote.id])}
           tags={tags ?? []}
           recentColors={recentColors}
           onAddTag={(name) => addTagNamedToNote(selectedNote.id, name)}
@@ -915,11 +931,31 @@ export function NotesScreen({ labels }: NotesScreenProps) {
         />
       ) : null}
 
-      {linkingNoteId ? (
+      <Modal
+        open={deletingNoteIds.length > 0}
+        onClose={() => setDeletingNoteIds([])}
+        title={labels.deleteTitle}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeletingNoteIds([])}>
+              {labels.cancel}
+            </Button>
+            <Button onClick={() => void handleConfirmDeleteSelected()}>
+              {labels.confirmDelete}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-ink-muted">
+          {labels.noteList.deleteSelectedMessage(deletingNoteIds.length)}
+        </p>
+      </Modal>
+
+      {linkingNoteIds.length > 0 ? (
         <SubjectLinkDialog
-          noteId={linkingNoteId}
+          noteIds={linkingNoteIds}
           labels={labels.subjectLink}
-          onClose={() => setLinkingNoteId(null)}
+          onClose={() => setLinkingNoteIds([])}
         />
       ) : null}
 
