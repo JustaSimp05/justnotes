@@ -7,6 +7,8 @@ import { useDeviceName } from '../sync/useDeviceName'
 import { SyncPanel } from '../sync/SyncPanel'
 import type { SyncLabels } from '../sync/SyncPanel'
 import { useAccount } from './useAccount'
+import { ProfilePhotoForm } from './ProfilePhotoForm'
+import type { ProfilePhotoLabels } from './ProfilePhotoForm'
 import { cleanName, MAX_NAME_LENGTH } from './profile'
 import { ChangeEmailForm } from './ChangeEmailForm'
 import type { EmailChangeLabels } from './ChangeEmailForm'
@@ -25,6 +27,7 @@ export type AccountLabels = {
   signedInNotice: string
   signOut: string
   sync: SyncLabels
+  photo: ProfilePhotoLabels
   // The name of the person.
   profileName: string
   profileNameHint: string
@@ -173,6 +176,7 @@ function SignedIn({ labels }: { labels: AccountLabels }) {
       ) : null}
       <p className="text-sm font-medium break-all">{labels.signedInAs(snapshot.email ?? '')}</p>
       <p className="text-sm text-ink-muted">{labels.signedInNotice}</p>
+      <ProfilePhotoForm labels={labels} />
       <ProfileNameForm labels={labels} />
       <SyncPanel labels={labels.sync} email={snapshot.email ?? ''} />
       <DeviceNameForm labels={labels} />

@@ -631,6 +631,12 @@ export const pt: NotesScreenLabels = {
       signedInNotice:
         'Suas notas são salvas primeiro neste dispositivo e funcionam sem internet. Com sua conta, elas são sincronizadas com seus outros dispositivos.',
       signOut: 'Sair',
+      photo: {
+        choose: 'Escolher foto',
+        change: 'Alterar foto',
+        remove: 'Remover foto',
+        unreadable: 'Não foi possível ler essa imagem.',
+      },
       profileName: 'Seu nome',
       profileNameHint: 'Aparece no seu perfil, em todos os seus dispositivos.',
       profileNameSave: 'Salvar meu nome',

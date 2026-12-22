@@ -653,6 +653,12 @@ export const ar: NotesScreenLabels = {
       signedInNotice:
         'تُحفظ ملاحظاتك أولًا على هذا الجهاز وتعمل بدون إنترنت. ومع حسابك تتم مزامنتها مع أجهزتك الأخرى.',
       signOut: 'تسجيل الخروج',
+      photo: {
+        choose: 'اختيار صورة',
+        change: 'تغيير الصورة',
+        remove: 'إزالة الصورة',
+        unreadable: 'تعذّرت قراءة هذه الصورة.',
+      },
       profileName: 'اسمك',
       profileNameHint: 'يظهر في ملفك الشخصي على جميع أجهزتك.',
       profileNameSave: 'حفظ اسمي',

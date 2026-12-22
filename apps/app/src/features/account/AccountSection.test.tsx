@@ -7,6 +7,7 @@ import { defaultDeviceName, getDeviceName } from '../sync/device'
 import { settingsLabels } from '../../test/settingsLabels'
 import { AccountProvider } from './AccountProvider'
 import { AccountSection } from './AccountSection'
+import { AvatarContext } from './avatarContext'
 import { createAccountStore } from './accountStore'
 import { ACCOUNT_STORAGE_KEY } from './storedAccount'
 import type { AccountApi } from './types'
@@ -425,5 +426,27 @@ describe('AccountSection name of the person', () => {
     await user.click(screen.getByRole('button', { name: labels.profileNameSave }))
     expect(await screen.findByText(labels.errors.offline)).toBeInTheDocument()
     expect(screen.getByLabelText(labels.profileName)).toHaveValue('Ana')
+  })
+})
+
+describe('AccountSection profile picture', () => {
+  it('sends the chosen picture and says it when it cannot be read', async () => {
+    const change = vi.fn().mockResolvedValue({ ok: false, reason: 'unreadable' })
+    const avatar = { getSnapshot: () => null, subscribe: () => () => {}, change, remove: vi.fn() }
+    const account = createAccountStore({ onChange: () => () => {} } as unknown as AccountApi, {
+      getItem: () => JSON.stringify({ user: { email: 'ana@example.com' } }),
+    })
+    const user = userEvent.setup()
+    const { container } = render(
+      <AccountProvider store={account}>
+        <AvatarContext.Provider value={avatar}>
+          <AccountSection labels={labels} />
+        </AvatarContext.Provider>
+      </AccountProvider>,
+    )
+    const file = new File(['x'], 'me.png', { type: 'image/png' })
+    await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, file)
+    expect(change).toHaveBeenCalledWith(file)
+    expect(await screen.findByText(labels.photo.unreadable)).toBeInTheDocument()
   })
 })
