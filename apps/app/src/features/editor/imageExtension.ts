@@ -18,6 +18,14 @@ export type ImageLabels = {
   // The caption button of a selected picture, and the empty field of the caption.
   caption: string
   captionPlaceholder: string
+  // Open a picture big (the tooltip of the picture), and the button with its options.
+  open: string
+  options: string
+  // The buttons of the viewer of a picture.
+  viewClose: string
+  viewZoomIn: string
+  viewZoomOut: string
+  viewReset: string
 }
 
 // A picture in its own block. The note only keeps the id of the picture: the file is in the
@@ -40,6 +48,12 @@ export const NoteImageNode = Node.create<{ labels: ImageLabels }>({
         resizeHandle: '',
         caption: '',
         captionPlaceholder: '',
+        open: '',
+        options: '',
+        viewClose: '',
+        viewZoomIn: '',
+        viewZoomOut: '',
+        viewReset: '',
       },
     }
   },

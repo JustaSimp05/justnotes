@@ -11,14 +11,18 @@ const labels = {
   contentLabel: 'Content',
   toolbarLabels,
   mathLabels,
-  deleteLabel: 'Delete',
+  menuLabel: 'Note options',
 }
 
 function renderEditor(content = 'Buy milk') {
   const onChange = vi.fn()
   const onDelete = vi.fn()
+  const menuItems = [
+    { id: 'delete', label: 'Delete', danger: true, onSelect: onDelete },
+    { id: 'other', label: 'Other', onSelect: vi.fn() },
+  ]
   const note = createNote({ title: 'Ideas', content }, 1000, 'a')
-  render(<NoteEditor note={note} onChange={onChange} onDelete={onDelete} {...labels} />)
+  render(<NoteEditor note={note} onChange={onChange} menuItems={menuItems} {...labels} />)
   return { onChange, onDelete }
 }
 
@@ -53,16 +57,30 @@ describe('NoteEditor', () => {
     expect(onChange).toHaveBeenLastCalledWith({ title: 'Ideas!', content: 'Buy milk' })
   })
 
-  it('calls onDelete when the delete button is clicked', async () => {
+  it('has the options of the note in a menu next to the title, and no other buttons under it', async () => {
     const user = userEvent.setup()
     const { onDelete } = renderEditor()
-    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+    const button = screen.getByRole('button', { name: 'Note options' })
+    expect(button).toHaveAttribute('aria-haspopup', 'menu')
+    await user.click(button)
+    expect(screen.getByRole('menuitem', { name: 'Other' })).toBeInTheDocument()
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
     expect(onDelete).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
+  it('shows what has to be told about the options under the title', () => {
+    const note = createNote({ title: 'Ideas', content: 'x' }, 1000, 'a')
+    render(
+      <NoteEditor note={note} onChange={vi.fn()} menuItems={[]} status="Exporting…" {...labels} />,
+    )
+    expect(screen.getByText('Exporting…')).toBeInTheDocument()
   })
 })
 
 describe('NoteEditor with changes that come from another device', () => {
-  const props = { onDelete: vi.fn(), ...labels }
+  const props = { menuItems: [], ...labels }
 
   function content(value: string) {
     return JSON.stringify({

@@ -29,6 +29,14 @@ export type NoteSort = 'edited' | 'created' | 'title'
 // What each note of the list shows: its title alone, or also its date and the start of its text.
 export type NoteListView = 'title' | 'preview'
 
+// How many automatic restore points are kept (the oldest are forgotten first).
+export const RESTORE_POINTS_KEEP_CHOICES = [3, 7, 14, 30] as const
+export type RestorePointsKeep = (typeof RESTORE_POINTS_KEEP_CHOICES)[number]
+
+// How often the app makes an automatic restore point: every time it opens, once a day or once a
+// week. A point is only made when something changed since the last one.
+export type RestorePointsEvery = 'open' | 'day' | 'week'
+
 // The colors the user can pick for the accent. Yellow is not here on purpose: it is reserved for
 // notes in conflict. The colors themselves are in index.css.
 export const ACCENT_CHOICES = ['red', 'orange', 'green', 'teal', 'blue', 'violet', 'pink'] as const
@@ -50,6 +58,12 @@ export type SettingsValues = {
   shortcuts: ShortcutOverrides
   // The colors the user chose lately for folders, the last one first.
   recentColors: string[]
+  // Whether the app makes restore points by itself. Off stops only those: the safety copies made
+  // before an import, a deletion for good or a restore are made anyway, and so are the ones that
+  // already exist kept.
+  restorePointsOn: boolean
+  restorePointsKeep: RestorePointsKeep
+  restorePointsEvery: RestorePointsEvery
 }
 
 export type SettingKey = keyof SettingsValues
@@ -67,6 +81,9 @@ export const DEFAULT_SETTINGS: SettingsValues = {
   language: 'es',
   shortcuts: {},
   recentColors: [],
+  restorePointsOn: true,
+  restorePointsKeep: 7,
+  restorePointsEvery: 'day',
 }
 
 // What is kept on the device: only the settings the user changed.
@@ -94,6 +111,11 @@ const ACCEPTED_VALUES: { [K in SettingKey]: (value: unknown) => value is Setting
   shortcuts: (value): value is ShortcutOverrides =>
     isRecord(value) && Object.values(value).every((shortcut) => typeof shortcut === 'string'),
   recentColors: (value): value is string[] => Array.isArray(value) && value.every(isHexColor),
+  restorePointsOn: (value): value is boolean => typeof value === 'boolean',
+  restorePointsKeep: (value): value is RestorePointsKeep =>
+    RESTORE_POINTS_KEEP_CHOICES.some((choice) => choice === value),
+  restorePointsEvery: (value): value is RestorePointsEvery =>
+    value === 'open' || value === 'day' || value === 'week',
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -146,6 +168,12 @@ export function parseStoredSettings(text: string | null): StoredSettings {
   if (shortcuts) stored.shortcuts = shortcuts
   const recentColors = readSetting('recentColors', raw)
   if (recentColors) stored.recentColors = recentColors
+  const restorePointsOn = readSetting('restorePointsOn', raw)
+  if (restorePointsOn) stored.restorePointsOn = restorePointsOn
+  const restorePointsKeep = readSetting('restorePointsKeep', raw)
+  if (restorePointsKeep) stored.restorePointsKeep = restorePointsKeep
+  const restorePointsEvery = readSetting('restorePointsEvery', raw)
+  if (restorePointsEvery) stored.restorePointsEvery = restorePointsEvery
   return stored
 }
 
@@ -164,6 +192,9 @@ export function resolveSettings(stored: StoredSettings): SettingsValues {
     language: stored.language?.value ?? DEFAULT_SETTINGS.language,
     shortcuts: stored.shortcuts?.value ?? DEFAULT_SETTINGS.shortcuts,
     recentColors: stored.recentColors?.value ?? DEFAULT_SETTINGS.recentColors,
+    restorePointsOn: stored.restorePointsOn?.value ?? DEFAULT_SETTINGS.restorePointsOn,
+    restorePointsKeep: stored.restorePointsKeep?.value ?? DEFAULT_SETTINGS.restorePointsKeep,
+    restorePointsEvery: stored.restorePointsEvery?.value ?? DEFAULT_SETTINGS.restorePointsEvery,
   }
 }
 

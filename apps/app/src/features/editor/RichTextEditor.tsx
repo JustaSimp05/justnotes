@@ -217,10 +217,10 @@ export function RichTextEditor({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1.5">
-      <span id={labelId} className="text-sm font-medium text-ink">
+      <span id={labelId} className="sr-only">
         {label}
       </span>
-      <div className="flex min-h-48 flex-1 flex-col overflow-y-auto rounded-lg border border-line bg-surface-raised focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+      <div className="flex min-h-48 flex-1 flex-col rounded-lg border border-line bg-surface-raised focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
         <EditorToolbar
           editor={editor}
           labels={toolbarLabels}
@@ -245,7 +245,10 @@ export function RichTextEditor({
             {imageError}
           </p>
         ) : null}
-        <EditorContent editor={editor} className="flex flex-1 flex-col" />
+        {/* Only the text scrolls: the toolbar stays in place, on the phone just above the keyboard. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <EditorContent editor={editor} className="flex flex-1 flex-col" />
+        </div>
       </div>
       {tableDialog ? (
         <TableInsertDialog

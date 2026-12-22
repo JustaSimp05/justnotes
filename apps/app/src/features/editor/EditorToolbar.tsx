@@ -284,7 +284,7 @@ export function EditorToolbar({
     <div
       role="toolbar"
       aria-label={labels.label}
-      className="sticky top-0 z-10 flex shrink-0 items-center gap-0.5 overflow-x-auto border-b border-line bg-surface-raised p-1.5"
+      className="z-10 flex shrink-0 items-center gap-0.5 overflow-x-auto border-line bg-surface-raised p-1.5 max-md:order-last max-md:border-t md:border-b"
     >
       {EDITOR_ACTIONS.map((action) => {
         const name = labels.actions[action.id]

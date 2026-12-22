@@ -4,12 +4,27 @@ import type { NotesScreenLabels } from '../features/notes/NotesScreen'
 const plural = new Intl.PluralRules('ar')
 
 // Arabic has six plural forms, and the number is left out for one and two ("ملاحظتان" is "two notes").
-function countNotes(count: number): string {
+// The forms are: one, two, few (3 to 10) and the rest. The number is left out for one and two.
+function arabicCount(count: number, forms: [string, string, string, string]): string {
+  switch (plural.select(count)) {
+    case 'one':
+      return forms[0]
+    case 'two':
+      return forms[1]
+    case 'few':
+      return `${count} ${forms[2]}`
+    default:
+      return `${count} ${forms[3]}`
+  }
+}
+
+// After a preposition ("على") the two of something ends in "ين", not in "ان".
+function countNotes(count: number, afterPreposition = false): string {
   switch (plural.select(count)) {
     case 'one':
       return 'ملاحظة واحدة'
     case 'two':
-      return 'ملاحظتان'
+      return afterPreposition ? 'ملاحظتين' : 'ملاحظتان'
     case 'few':
       return `${count} ملاحظات`
     default:
@@ -17,12 +32,12 @@ function countNotes(count: number): string {
   }
 }
 
-function countSubfolders(count: number): string {
+function countSubfolders(count: number, afterPreposition = false): string {
   switch (plural.select(count)) {
     case 'one':
       return 'مجلد فرعي واحد'
     case 'two':
-      return 'مجلدان فرعيان'
+      return afterPreposition ? 'مجلدين فرعيين' : 'مجلدان فرعيان'
     case 'few':
       return `${count} مجلدات فرعية`
     default:
@@ -44,6 +59,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   const destination =
     folder.parentId === null ? 'سينتقل إلى المستوى الرئيسي' : 'سينتقل إلى المجلد الأعلى'
   return `سيُحذف المجلد «${folder.name}». محتواه (${parts.join(' و')}) لن يضيع: ${destination}.`
+}
+
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(countNotes(inside.notes, true))
+  if (inside.folders > 0) parts.push(countSubfolders(inside.folders, true))
+  const content = parts.join(' و')
+  if (locked)
+    return `يحتوي المجلد «${folder.name}» على ${content}، لكن أحد مجلداته الفرعية له رمز PIN. لا يمكن حذف محتواه من هنا، لذلك سيُحفظ وينتقل إلى المستوى الأعلى.`
+  return `يحتوي المجلد «${folder.name}» على ${content}. هل تريد حذفها أيضًا؟ ستنتقل الملاحظات إلى سلة المحذوفات ويمكنك استعادتها منها، وستُحذف المجلدات الفرعية. وإن أبقيتها فستنتقل إلى المستوى الأعلى.`
 }
 
 const colorPicker: NotesScreenLabels['colorPicker'] = {
@@ -90,6 +119,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'تغيير حجم الصورة',
     caption: 'تعليق توضيحي',
     captionPlaceholder: 'اكتب تعليقًا توضيحيًا…',
+    open: 'فتح الصورة',
+    options: 'خيارات الصورة',
+    viewClose: 'إغلاق',
+    viewZoomIn: 'تكبير',
+    viewZoomOut: 'تصغير',
+    viewReset: 'عرض الصورة كاملة',
   },
   table: {
     button: 'جدول',
@@ -219,6 +254,7 @@ export const ar: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'حذف الملاحظة',
+  noteOptions: 'خيارات الملاحظة',
   exportMarkdown: {
     button: 'تصدير إلى Markdown',
     working: 'جارٍ التصدير…',
@@ -328,15 +364,22 @@ export const ar: NotesScreenLabels = {
     label: 'المجلدات',
     allNotes: 'كل الملاحظات',
     newFolder: 'مجلد جديد',
+    newSubfolder: 'مجلد فرعي جديد',
+    moveTo: 'نقل إلى…',
+    topLevel: 'المستوى الرئيسي',
     folderOptions: 'خيارات المجلد',
     rename: 'إعادة تسمية',
     delete: 'حذف المجلد',
     setPin: 'تعيين رمز PIN',
     changePin: 'تغيير رمز PIN',
     removePin: 'إزالة رمز PIN',
-    lockNow: 'اقفل الآن',
+    lockNow: 'قفل الآن',
     locked: 'مقفل',
     changeColor: 'تغيير اللون',
+  },
+  folderPath: {
+    path: 'مسار المجلد',
+    subfolders: 'المجلدات بالداخل',
   },
   lock: {
     title: 'JustNotes مقفل',
@@ -440,6 +483,27 @@ export const ar: NotesScreenLabels = {
     clear: 'مسح البحث',
     results: 'نتائج البحث',
     noResults: 'لم يتم العثور على ملاحظات',
+  },
+  searchFilters: {
+    button: 'عوامل التصفية',
+    panel: 'عوامل تصفية البحث',
+    inFolder: 'في هذا المجلد فقط',
+    inFolderHint: 'افتح مجلدًا لاستخدام عامل التصفية هذا.',
+    titleOnly: 'في العناوين فقط',
+    withImages: 'الملاحظات التي فيها صور فقط',
+    pinnedOnly: 'الملاحظات المثبتة فقط',
+    dateField: 'التاريخ المعتمد',
+    fieldUpdated: 'آخر تعديل',
+    fieldCreated: 'الإنشاء',
+    period: 'الفترة',
+    anyTime: 'أي وقت',
+    today: 'اليوم',
+    week: 'آخر 7 أيام',
+    month: 'آخر 30 يومًا',
+    custom: 'اختيار تواريخ',
+    from: 'من',
+    to: 'إلى',
+    clear: 'إزالة عوامل التصفية',
   },
   trash: {
     title: 'سلة المحذوفات',
@@ -694,6 +758,56 @@ export const ar: NotesScreenLabels = {
         corrupt: 'هذه النسخة تالفة أو كبيرة جدًا، لذلك لم يُستورد شيء.',
         unknown: 'حدث خطأ ما. لم يتغير شيء.',
       },
+      restorePoints: {
+        title: 'نقاط الاستعادة',
+        description:
+          'يحفظ التطبيق نسخًا من ملاحظاتك على هذا الجهاز لتتمكن من الرجوع إذا حدث خطأ ما. تبقى هنا فقط: إذا حذفت التطبيق أو مسحت بياناته فستضيع. لأخذ نسخة معك استخدم «تصدير نسخة».',
+        autoTitle: 'إنشاء نسخ تلقائية',
+        autoHint:
+          'إيقافه يوقف النسخ التلقائية فقط. وتُحفظ نسخة أمان قبل استيراد نسخة أو الحذف النهائي.',
+        keepTitle: 'عدد النسخ التلقائية التي يتم الاحتفاظ بها',
+        keepOption: (count) => `آخر ${arabicCount(count, ['نسخة واحدة', 'نسختان', 'نسخ', 'نسخة'])}`,
+        everyTitle: 'كم مرة',
+        every: { open: 'في كل مرة أفتح فيها التطبيق', day: 'مرة في اليوم', week: 'مرة في الأسبوع' },
+        listTitle: 'النسخ المحفوظة',
+        empty: 'لا توجد نسخ محفوظة بعد.',
+        reasons: {
+          automatic: 'تلقائية',
+          'before-import': 'قبل الاستيراد',
+          'before-delete': 'قبل الحذف النهائي',
+          'before-restore': 'قبل الاستعادة',
+        },
+        contents: (counts) =>
+          [
+            countNotes(counts.notes),
+            arabicCount(counts.folders, ['مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا']),
+            arabicCount(counts.tags, ['وسم واحد', 'وسمان', 'وسوم', 'وسمًا']),
+            arabicCount(counts.schedules, ['جدول واحد', 'جدولان', 'جداول', 'جدولًا']),
+          ].join('، '),
+        restore: 'استعادة',
+        remove: 'حذف',
+        restoreTitle: (when) => `استعادة نسخة ${when}؟`,
+        restoreMessage:
+          'يعود ما حذفته منذ ذلك الوقت. وإذا عدّلت ملاحظة فإنها تحتفظ بنصك الحالي وتُضاف نسخة ذلك الوقت كملاحظة أخرى. لا يُحذف شيء ولا يُستبدل. تُحفظ أولًا نسخة من الحالة الحالية ليمكن التراجع. لا يمكن استرجاع صور الملاحظات المحذوفة نهائيًا.',
+        restoreConfirm: 'استعادة',
+        deleteTitle: (when) => `حذف نسخة ${when}؟`,
+        deleteMessage: 'تُحذف هذه النسخة فقط. ملاحظاتك لا تتغير.',
+        deleteConfirm: 'حذف النسخة',
+        cancel: 'إلغاء',
+        working: 'جارٍ العمل…',
+        restoredTitle: 'تم. هذا ما عاد:',
+        restoredKinds: {
+          notesBack: 'ملاحظات تمت استعادتها',
+          notesCopied: 'إصدارات سابقة أُضيفت كملاحظات',
+          folders: 'المجلدات',
+          tags: 'الوسوم',
+          schedules: 'الجداول',
+          subjects: 'المواد',
+        },
+        nothingToRestore: 'لم يكن هناك ما يُستعاد: كل ما في تلك النسخة موجود هنا بالفعل.',
+        copyTitle: (title, when) => `${title} (إصدار ${when})`,
+        failed: 'تعذّرت الاستعادة. لم تتغير أي ملاحظة.',
+      },
     },
     language: {
       title: 'اللغة',
@@ -806,12 +920,17 @@ export const ar: NotesScreenLabels = {
     emptyName: 'اكتب اسمًا للمجلد.',
     notFound: 'هذا المجلد لم يعد موجودًا.',
     createTitle: 'إنشاء مجلد',
+    createSubfolderTitle: 'إنشاء مجلد فرعي',
     create: 'إنشاء',
     renameTitle: 'إعادة تسمية المجلد',
     save: 'حفظ',
     deleteTitle: 'حذف هذا المجلد؟',
     deleteConfirm: 'حذف',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'هل تحذف ما بداخله أيضًا؟',
+    contentMessage: folderContentMessage,
+    keepContent: 'الإبقاء على المحتوى',
+    deleteContent: 'حذف المحتوى أيضًا',
     colorTitle: 'لون المجلد',
     colorDone: 'تم',
   },

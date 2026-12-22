@@ -158,6 +158,65 @@ describe('a round', () => {
   })
 })
 
+describe('syncNow with only some parts', () => {
+  it('pulls only those parts, and joins the ones asked for while a round runs', async () => {
+    const { engine, server } = setup()
+    server.writeNote(
+      toNoteRow(
+        {
+          id: 'r1',
+          title: 'Remote',
+          content: 'x',
+          folderId: null,
+          tagIds: [],
+          createdAt: 1,
+          updatedAt: 2,
+          deletedAt: null,
+        },
+        { id: 'other', name: 'Phone' },
+      ),
+    )
+    await engine.syncNow(new Set(['pins']))
+    expect(await db.notes.get('r1')).toBeUndefined()
+    await engine.syncNow(new Set(['notes']))
+    expect(await db.notes.get('r1')).toBeDefined()
+  })
+
+  it('does a full round when any of the calls that wait asked for everything', async () => {
+    const { engine, server } = setup()
+    let release: () => void = () => {}
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    await addNote({ title: 'Local' })
+    const original = server.remote.pushNote
+    server.remote.pushNote = async (row, base) => {
+      await gate
+      return original(row, base)
+    }
+    server.writeNote(
+      toNoteRow(
+        {
+          id: 'r2',
+          title: 'Remote',
+          content: 'x',
+          folderId: null,
+          tagIds: [],
+          createdAt: 1,
+          updatedAt: 2,
+          deletedAt: null,
+        },
+        { id: 'other', name: 'Phone' },
+      ),
+    )
+
+    const first = engine.syncNow(new Set(['pins']))
+    const second = engine.syncNow(new Set(['tags']))
+    const third = engine.syncNow()
+    release()
+    await Promise.all([first, second, third])
+    expect(await db.notes.get('r2')).toBeDefined()
+  })
+})
+
 describe('when it cannot', () => {
   it('is offline when the device has no connection, and does not even try', async () => {
     const { engine, server } = setup({ isOnline: () => false })

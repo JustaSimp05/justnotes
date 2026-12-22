@@ -59,6 +59,18 @@ describe('editNote', () => {
     expect(await editNote('missing', { title: 'New' })).toBeUndefined()
   })
 
+  it('does not undo a change that is written while the edit is being saved', async () => {
+    await saveNote(createNote({ title: 'Old', content: 'Text' }, 1000, 'a'))
+
+    // The other change (for example one that the sync brings) is asked for after the edit has
+    // started and before it has finished.
+    const edit = editNote('a', { title: 'New' }, 2000)
+    const other = db.notes.update('a', { content: 'From another device' })
+    await Promise.all([edit, other])
+
+    expect(await getNote('a')).toMatchObject({ title: 'New', content: 'From another device' })
+  })
+
   it('does not edit a deleted note', async () => {
     const note = createNote({ title: 'Old' }, 1000, 'a')
     await saveNote(markNoteDeleted(note, 2000))

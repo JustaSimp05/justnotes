@@ -23,6 +23,22 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `Se borrará la carpeta «${folder.name}». Su contenido (${parts.join(' y ')}) no se pierde: ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(countLabel(inside.notes, 'nota', 'notas'))
+  if (inside.folders > 0) parts.push(countLabel(inside.folders, 'subcarpeta', 'subcarpetas'))
+  const content = parts.join(' y ')
+  const destination =
+    folder.parentId === null ? 'pasa al nivel principal' : 'pasa a la carpeta de arriba'
+  if (locked)
+    return `La carpeta «${folder.name}» tiene dentro ${content}, pero una de sus subcarpetas tiene PIN. Su contenido no se puede borrar desde aquí, así que se conservará: ${destination}.`
+  return `La carpeta «${folder.name}» tiene dentro ${content}. ¿Quieres borrarlo también? Las notas irán a la papelera, donde podrás restaurarlas, y las subcarpetas se borrarán. Si lo conservas, ${destination}.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Selector de color',
   area: 'Saturación y brillo',
@@ -67,6 +83,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'Cambiar el tamaño de la imagen',
     caption: 'Pie de foto',
     captionPlaceholder: 'Escribe un pie de foto…',
+    open: 'Abrir la imagen',
+    options: 'Opciones de la imagen',
+    viewClose: 'Cerrar',
+    viewZoomIn: 'Acercar',
+    viewZoomOut: 'Alejar',
+    viewReset: 'Ver completa',
   },
   table: {
     button: 'Tabla',
@@ -196,6 +218,7 @@ export const es: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Borrar nota',
+  noteOptions: 'Opciones de la nota',
   exportMarkdown: {
     button: 'Exportar a Markdown',
     working: 'Exportando…',
@@ -220,7 +243,7 @@ export const es: NotesScreenLabels = {
     emptyList: 'Aún no tienes horarios',
     options: 'Opciones del horario',
     moreOptions: 'Más opciones del horario',
-    rename: 'Cambiar nombre',
+    rename: 'Renombrar',
     delete: 'Borrar',
     pickOne: 'Elige un horario de la lista.',
     guide: {
@@ -239,7 +262,7 @@ export const es: NotesScreenLabels = {
     },
     dialogs: {
       createTitle: 'Nuevo horario',
-      renameTitle: 'Cambiar el nombre del horario',
+      renameTitle: 'Renombrar horario',
       nameField: 'Nombre del horario',
       create: 'Crear',
       save: 'Guardar',
@@ -308,6 +331,9 @@ export const es: NotesScreenLabels = {
     label: 'Carpetas',
     allNotes: 'Todas las notas',
     newFolder: 'Nueva carpeta',
+    newSubfolder: 'Nueva subcarpeta',
+    moveTo: 'Mover a…',
+    topLevel: 'Nivel principal',
     folderOptions: 'Opciones de la carpeta',
     rename: 'Renombrar',
     delete: 'Borrar carpeta',
@@ -317,6 +343,10 @@ export const es: NotesScreenLabels = {
     lockNow: 'Bloquear ahora',
     locked: 'Bloqueada',
     changeColor: 'Cambiar color',
+  },
+  folderPath: {
+    path: 'Ruta de la carpeta',
+    subfolders: 'Carpetas dentro',
   },
   lock: {
     title: 'JustNotes está bloqueado',
@@ -424,6 +454,27 @@ export const es: NotesScreenLabels = {
     clear: 'Borrar la búsqueda',
     results: 'Resultados de la búsqueda',
     noResults: 'No se encontró ninguna nota',
+  },
+  searchFilters: {
+    button: 'Filtros',
+    panel: 'Filtros de la búsqueda',
+    inFolder: 'Solo en esta carpeta',
+    inFolderHint: 'Abre una carpeta para usar este filtro.',
+    titleOnly: 'Solo en los títulos',
+    withImages: 'Solo notas con imágenes',
+    pinnedOnly: 'Solo notas fijadas',
+    dateField: 'Fecha a usar',
+    fieldUpdated: 'Última edición',
+    fieldCreated: 'Creación',
+    period: 'Período',
+    anyTime: 'Cualquier fecha',
+    today: 'Hoy',
+    week: 'Últimos 7 días',
+    month: 'Últimos 30 días',
+    custom: 'Elegir fechas',
+    from: 'Desde',
+    to: 'Hasta',
+    clear: 'Quitar filtros',
   },
   trash: {
     title: 'Papelera',
@@ -686,6 +737,60 @@ export const es: NotesScreenLabels = {
         corrupt: 'Esta copia está dañada o es demasiado grande, así que no se importó nada.',
         unknown: 'Algo salió mal. No se cambió nada.',
       },
+      restorePoints: {
+        title: 'Puntos de restauración',
+        description:
+          'La app guarda copias de tus notas en este dispositivo para que puedas volver atrás si algo sale mal. Solo están aquí: si desinstalas la app o borras sus datos, se pierden. Para llevarte una copia, usa Exportar copia.',
+        autoTitle: 'Hacer copias automáticas',
+        autoHint:
+          'Apagarlo detiene solo las copias automáticas. Antes de importar una copia o de borrar para siempre se sigue guardando una de seguridad.',
+        keepTitle: 'Cuántas copias automáticas conservar',
+        keepOption: (count) => `Las últimas ${count} copias`,
+        everyTitle: 'Cada cuánto',
+        every: {
+          open: 'Cada vez que abro la app',
+          day: 'Una vez al día',
+          week: 'Una vez a la semana',
+        },
+        listTitle: 'Copias guardadas',
+        empty: 'Todavía no hay copias guardadas.',
+        reasons: {
+          automatic: 'Automática',
+          'before-import': 'Antes de importar',
+          'before-delete': 'Antes de borrar para siempre',
+          'before-restore': 'Antes de restaurar',
+        },
+        contents: (counts) =>
+          [
+            countLabel(counts.notes, 'nota', 'notas'),
+            countLabel(counts.folders, 'carpeta', 'carpetas'),
+            countLabel(counts.tags, 'etiqueta', 'etiquetas'),
+            countLabel(counts.schedules, 'horario', 'horarios'),
+          ].join(', '),
+        restore: 'Restaurar',
+        remove: 'Borrar',
+        restoreTitle: (when) => `¿Restaurar la copia del ${when}?`,
+        restoreMessage:
+          'Vuelve lo que borraste desde entonces. Si editaste una nota, se queda con tu texto actual y la versión de entonces se añade como otra nota. No se borra ni se reemplaza nada. Antes se guarda una copia de cómo está todo ahora, para poder deshacerlo. Las imágenes de notas borradas para siempre no se pueden recuperar.',
+        restoreConfirm: 'Restaurar',
+        deleteTitle: (when) => `¿Borrar la copia del ${when}?`,
+        deleteMessage: 'Solo se borra esta copia. Tus notas no cambian.',
+        deleteConfirm: 'Borrar copia',
+        cancel: 'Cancelar',
+        working: 'Trabajando…',
+        restoredTitle: 'Listo. Esto volvió:',
+        restoredKinds: {
+          notesBack: 'Notas recuperadas',
+          notesCopied: 'Versiones anteriores añadidas como notas',
+          folders: 'Carpetas',
+          tags: 'Etiquetas',
+          schedules: 'Horarios',
+          subjects: 'Asignaturas',
+        },
+        nothingToRestore: 'No había nada que recuperar: todo lo de esa copia ya está aquí.',
+        copyTitle: (title, when) => `${title} (versión del ${when})`,
+        failed: 'No se pudo restaurar. No se cambió ninguna nota.',
+      },
     },
     language: {
       title: 'Idioma',
@@ -803,12 +908,17 @@ export const es: NotesScreenLabels = {
     emptyName: 'Escribe un nombre para la carpeta.',
     notFound: 'Esa carpeta ya no existe.',
     createTitle: 'Crear carpeta',
+    createSubfolderTitle: 'Crear subcarpeta',
     create: 'Crear',
     renameTitle: 'Renombrar carpeta',
     save: 'Guardar',
     deleteTitle: '¿Borrar esta carpeta?',
     deleteConfirm: 'Borrar',
     deleteMessage: folderDeleteMessage,
+    contentTitle: '¿Borrar también lo de dentro?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Conservar el contenido',
+    deleteContent: 'Borrar también el contenido',
     colorTitle: 'Color de la carpeta',
     colorDone: 'Listo',
   },

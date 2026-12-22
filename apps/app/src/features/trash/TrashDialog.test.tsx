@@ -97,13 +97,14 @@ describe('TrashDialog', () => {
 describe('TrashDialog deleting for good', () => {
   const notes = () => [deleted('Ideas', 'a', 3000), deleted('Plans', 'b', 2000)]
 
-  it('asks first, naming nothing, and deletes the note that was chosen', async () => {
+  it('asks first, naming the note, and deletes the note that was chosen', async () => {
     const { user, onDeleteForever } = setup(notes())
     const buttons = screen.getAllByRole('button', { name: trashLabels.deleteForever })
     await user.click(buttons[1] as HTMLElement)
     expect(onDeleteForever).not.toHaveBeenCalled()
     const ask = screen.getByRole('dialog', { name: trashLabels.deleteForeverTitle })
-    expect(within(ask).getByText(trashLabels.deleteForeverMessage)).toBeInTheDocument()
+    expect(within(ask).getByText('Plans')).toBeInTheDocument()
+    expect(within(ask).getByText(/The note and its pictures/)).toBeInTheDocument()
     await user.click(within(ask).getByRole('button', { name: trashLabels.deleteForever }))
     expect(onDeleteForever).toHaveBeenCalledExactlyOnceWith('b')
   })

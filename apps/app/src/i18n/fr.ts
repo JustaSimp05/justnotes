@@ -24,6 +24,22 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `Le dossier «\u00a0${folder.name}\u00a0» sera supprimé. Son contenu (${parts.join(' et ')}) n’est pas perdu\u00a0: il ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(pluralForm('fr', inside.notes, { one: 'note', other: 'notes' }))
+  if (inside.folders > 0) {
+    parts.push(pluralForm('fr', inside.folders, { one: 'sous-dossier', other: 'sous-dossiers' }))
+  }
+  const content = parts.join(' et ')
+  if (locked)
+    return `Le dossier «\u00a0${folder.name}\u00a0» contient ${content}, mais l’un de ses sous-dossiers a un code PIN. Son contenu ne peut pas être supprimé d’ici, il sera donc conservé\u00a0: il passe au niveau du dessus.`
+  return `Le dossier «\u00a0${folder.name}\u00a0» contient ${content}. Voulez-vous aussi les supprimer\u00a0? Les notes iront dans la corbeille, où vous pourrez les restaurer, et les sous-dossiers seront supprimés. Si vous les conservez, ils passent au niveau du dessus.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Sélecteur de couleur',
   area: 'Saturation et luminosité',
@@ -68,6 +84,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: "Redimensionner l'image",
     caption: 'Légende',
     captionPlaceholder: 'Écrire une légende…',
+    open: 'Ouvrir l’image',
+    options: 'Options de l’image',
+    viewClose: 'Fermer',
+    viewZoomIn: 'Zoom avant',
+    viewZoomOut: 'Zoom arrière',
+    viewReset: 'Voir en entier',
   },
   table: {
     button: 'Tableau',
@@ -197,6 +219,7 @@ export const fr: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Supprimer la note',
+  noteOptions: 'Options de la note',
   exportMarkdown: {
     button: 'Exporter en Markdown',
     working: 'Exportation…',
@@ -284,7 +307,7 @@ export const fr: NotesScreenLabels = {
         room: 'Salle',
         teacher: 'Enseignant',
       },
-      deleteTitle: 'Supprimer cette matière\\u00a0?',
+      deleteTitle: 'Supprimer cette matière\u00a0?',
       deleteMessage: 'Elle sera retirée de cet emploi du temps.',
       deleteConfirm: 'Supprimer',
       errors: {
@@ -294,7 +317,7 @@ export const fr: NotesScreenLabels = {
         badTime: 'L’heure de fin doit être après l’heure de début.',
         notFound: 'Cette matière n’existe plus.',
         clash:
-          'Non enregistré\\u00a0: elle chevauche une autre matière le même jour et à la même heure.',
+          'Non enregistré\u00a0: elle chevauche une autre matière le même jour et à la même heure.',
         clashLine: (name, days, time) => `«\u00a0${name}\u00a0»\u00a0: ${days}, ${time}`,
       },
     },
@@ -313,6 +336,9 @@ export const fr: NotesScreenLabels = {
     label: 'Dossiers',
     allNotes: 'Toutes les notes',
     newFolder: 'Nouveau dossier',
+    newSubfolder: 'Nouveau sous-dossier',
+    moveTo: 'Déplacer vers…',
+    topLevel: 'Niveau principal',
     folderOptions: 'Options du dossier',
     rename: 'Renommer',
     delete: 'Supprimer le dossier',
@@ -322,6 +348,10 @@ export const fr: NotesScreenLabels = {
     lockNow: 'Verrouiller maintenant',
     locked: 'Verrouillé',
     changeColor: 'Changer la couleur',
+  },
+  folderPath: {
+    path: 'Chemin du dossier',
+    subfolders: 'Dossiers à l’intérieur',
   },
   lock: {
     title: 'JustNotes est verrouillé',
@@ -427,6 +457,27 @@ export const fr: NotesScreenLabels = {
     clear: 'Effacer la recherche',
     results: 'Résultats de la recherche',
     noResults: 'Aucune note trouvée',
+  },
+  searchFilters: {
+    button: 'Filtres',
+    panel: 'Filtres de recherche',
+    inFolder: 'Uniquement dans ce dossier',
+    inFolderHint: 'Ouvrez un dossier pour utiliser ce filtre.',
+    titleOnly: 'Uniquement dans les titres',
+    withImages: 'Uniquement les notes avec des images',
+    pinnedOnly: 'Uniquement les notes épinglées',
+    dateField: 'Date prise en compte',
+    fieldUpdated: 'Dernière modification',
+    fieldCreated: 'Création',
+    period: 'Période',
+    anyTime: 'Toutes les dates',
+    today: 'Aujourd’hui',
+    week: '7 derniers jours',
+    month: '30 derniers jours',
+    custom: 'Choisir des dates',
+    from: 'Du',
+    to: 'Au',
+    clear: 'Effacer les filtres',
   },
   trash: {
     title: 'Corbeille',
@@ -695,6 +746,64 @@ export const fr: NotesScreenLabels = {
         corrupt: 'Cette copie est endommagée ou trop volumineuse ; rien n’a été importé.',
         unknown: 'Une erreur s’est produite. Rien n’a été modifié.',
       },
+      restorePoints: {
+        title: 'Points de restauration',
+        description:
+          'L’app enregistre des copies de vos notes sur cet appareil pour que vous puissiez revenir en arrière en cas de problème. Elles ne restent qu’ici : si vous désinstallez l’app ou effacez ses données, elles sont perdues. Pour emporter une copie, utilisez Exporter la copie.',
+        autoTitle: 'Faire des copies automatiques',
+        autoHint:
+          'La désactivation n’arrête que les copies automatiques. Une copie de sécurité est toujours enregistrée avant d’importer une copie ou de supprimer définitivement.',
+        keepTitle: 'Combien de copies automatiques conserver',
+        keepOption: (count) => `Les ${count} dernières copies`,
+        everyTitle: 'À quelle fréquence',
+        every: {
+          open: 'À chaque ouverture de l’app',
+          day: 'Une fois par jour',
+          week: 'Une fois par semaine',
+        },
+        listTitle: 'Copies enregistrées',
+        empty: 'Aucune copie enregistrée pour le moment.',
+        reasons: {
+          automatic: 'Automatique',
+          'before-import': 'Avant une importation',
+          'before-delete': 'Avant une suppression définitive',
+          'before-restore': 'Avant une restauration',
+        },
+        contents: (counts) =>
+          [
+            pluralForm('fr', counts.notes, { one: 'note', other: 'notes' }),
+            pluralForm('fr', counts.folders, { one: 'dossier', other: 'dossiers' }),
+            pluralForm('fr', counts.tags, { one: 'étiquette', other: 'étiquettes' }),
+            pluralForm('fr', counts.schedules, {
+              one: 'emploi du temps',
+              other: 'emplois du temps',
+            }),
+          ].join(', '),
+        restore: 'Restaurer',
+        remove: 'Supprimer',
+        restoreTitle: (when) => `Restaurer la copie du ${when} ?`,
+        restoreMessage:
+          'Ce que vous avez supprimé depuis revient. Si vous avez modifié une note, elle garde votre texte actuel et la version de l’époque est ajoutée comme une autre note. Rien n’est supprimé ni remplacé. Une copie de l’état actuel est enregistrée avant, pour pouvoir annuler. Les images des notes supprimées définitivement ne peuvent pas être récupérées.',
+        restoreConfirm: 'Restaurer',
+        deleteTitle: (when) => `Supprimer la copie du ${when} ?`,
+        deleteMessage: 'Seule cette copie est supprimée. Vos notes ne changent pas.',
+        deleteConfirm: 'Supprimer la copie',
+        cancel: 'Annuler',
+        working: 'En cours…',
+        restoredTitle: 'Terminé. Voici ce qui est revenu :',
+        restoredKinds: {
+          notesBack: 'Notes récupérées',
+          notesCopied: 'Versions précédentes ajoutées comme notes',
+          folders: 'Dossiers',
+          tags: 'Étiquettes',
+          schedules: 'Emplois du temps',
+          subjects: 'Matières',
+        },
+        nothingToRestore:
+          'Il n’y avait rien à récupérer : tout ce qui est dans cette copie est déjà ici.',
+        copyTitle: (title, when) => `${title} (version du ${when})`,
+        failed: 'La restauration a échoué. Aucune note n’a été modifiée.',
+      },
     },
     language: {
       title: 'Langue',
@@ -817,12 +926,17 @@ export const fr: NotesScreenLabels = {
     emptyName: 'Saisissez un nom pour le dossier.',
     notFound: 'Ce dossier n’existe plus.',
     createTitle: 'Créer un dossier',
+    createSubfolderTitle: 'Créer un sous-dossier',
     create: 'Créer',
     renameTitle: 'Renommer le dossier',
     save: 'Enregistrer',
     deleteTitle: 'Supprimer ce dossier\u00a0?',
     deleteConfirm: 'Supprimer',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'Supprimer aussi ce qu’il contient ?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Conserver le contenu',
+    deleteContent: 'Supprimer aussi le contenu',
     colorTitle: 'Couleur du dossier',
     colorDone: 'Terminé',
   },

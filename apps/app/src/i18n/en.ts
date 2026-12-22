@@ -22,6 +22,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `The folder “${folder.name}” will be deleted. Its content (${parts.join(' and ')}) is not lost: it ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(countLabel(inside.notes, 'note', 'notes'))
+  if (inside.folders > 0) parts.push(countLabel(inside.folders, 'subfolder', 'subfolders'))
+  const content = parts.join(' and ')
+  if (locked)
+    return `The folder “${folder.name}” has ${content} inside, but one of its subfolders has a PIN. Its content cannot be deleted from here, so it will be kept: it moves up one level.`
+  return `The folder “${folder.name}” has ${content} inside. Do you want to delete them too? The notes go to the trash, where you can restore them, and the subfolders are deleted. If you keep them, they move up one level.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Color picker',
   area: 'Saturation and brightness',
@@ -66,6 +80,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'Resize image',
     caption: 'Caption',
     captionPlaceholder: 'Write a caption…',
+    open: 'Open image',
+    options: 'Image options',
+    viewClose: 'Close',
+    viewZoomIn: 'Zoom in',
+    viewZoomOut: 'Zoom out',
+    viewReset: 'Show whole image',
   },
   table: {
     button: 'Table',
@@ -195,6 +215,7 @@ export const en: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Delete note',
+  noteOptions: 'Note options',
   exportMarkdown: {
     button: 'Export to Markdown',
     working: 'Exporting…',
@@ -307,6 +328,9 @@ export const en: NotesScreenLabels = {
     label: 'Folders',
     allNotes: 'All notes',
     newFolder: 'New folder',
+    newSubfolder: 'New subfolder',
+    moveTo: 'Move to…',
+    topLevel: 'Top level',
     folderOptions: 'Folder options',
     rename: 'Rename',
     delete: 'Delete folder',
@@ -316,6 +340,10 @@ export const en: NotesScreenLabels = {
     lockNow: 'Lock now',
     locked: 'Locked',
     changeColor: 'Change color',
+  },
+  folderPath: {
+    path: 'Folder path',
+    subfolders: 'Folders inside',
   },
   lock: {
     title: 'JustNotes is locked',
@@ -421,6 +449,27 @@ export const en: NotesScreenLabels = {
     clear: 'Clear search',
     results: 'Search results',
     noResults: 'No notes found',
+  },
+  searchFilters: {
+    button: 'Filters',
+    panel: 'Search filters',
+    inFolder: 'Only in this folder',
+    inFolderHint: 'Open a folder to use this filter.',
+    titleOnly: 'Only in titles',
+    withImages: 'Only notes with pictures',
+    pinnedOnly: 'Only pinned notes',
+    dateField: 'Date to look at',
+    fieldUpdated: 'Last edit',
+    fieldCreated: 'Created',
+    period: 'Period',
+    anyTime: 'Any time',
+    today: 'Today',
+    week: 'Last 7 days',
+    month: 'Last 30 days',
+    custom: 'Choose dates',
+    from: 'From',
+    to: 'To',
+    clear: 'Clear filters',
   },
   trash: {
     title: 'Trash',
@@ -689,6 +738,56 @@ export const en: NotesScreenLabels = {
         corrupt: 'This copy is damaged or too big, so nothing was imported.',
         unknown: 'Something went wrong. Nothing was changed.',
       },
+      restorePoints: {
+        title: 'Restore points',
+        description:
+          'The app saves copies of your notes on this device so you can go back if something goes wrong. They only live here: if you uninstall the app or clear its data, they are lost. To take a copy with you, use Export copy.',
+        autoTitle: 'Make automatic copies',
+        autoHint:
+          'Turning this off only stops the automatic copies. A safety copy is still saved before importing a copy or deleting for good.',
+        keepTitle: 'How many automatic copies to keep',
+        keepOption: (count) => `The last ${count} copies`,
+        everyTitle: 'How often',
+        every: { open: 'Every time I open the app', day: 'Once a day', week: 'Once a week' },
+        listTitle: 'Saved copies',
+        empty: 'There are no saved copies yet.',
+        reasons: {
+          automatic: 'Automatic',
+          'before-import': 'Before importing',
+          'before-delete': 'Before deleting for good',
+          'before-restore': 'Before restoring',
+        },
+        contents: (counts) =>
+          [
+            countLabel(counts.notes, 'note', 'notes'),
+            countLabel(counts.folders, 'folder', 'folders'),
+            countLabel(counts.tags, 'tag', 'tags'),
+            countLabel(counts.schedules, 'schedule', 'schedules'),
+          ].join(', '),
+        restore: 'Restore',
+        remove: 'Delete',
+        restoreTitle: (when) => `Restore the copy from ${when}?`,
+        restoreMessage:
+          'What you deleted since then comes back. If you edited a note, it keeps your current text and the version from then is added as another note. Nothing is deleted or replaced. A copy of how everything is now is saved first, so this can be undone. Pictures of notes deleted for good cannot be recovered.',
+        restoreConfirm: 'Restore',
+        deleteTitle: (when) => `Delete the copy from ${when}?`,
+        deleteMessage: 'Only this copy is deleted. Your notes do not change.',
+        deleteConfirm: 'Delete copy',
+        cancel: 'Cancel',
+        working: 'Working…',
+        restoredTitle: 'Done. This came back:',
+        restoredKinds: {
+          notesBack: 'Notes recovered',
+          notesCopied: 'Earlier versions added as notes',
+          folders: 'Folders',
+          tags: 'Tags',
+          schedules: 'Schedules',
+          subjects: 'Subjects',
+        },
+        nothingToRestore: 'There was nothing to recover: everything in that copy is already here.',
+        copyTitle: (title, when) => `${title} (version from ${when})`,
+        failed: 'It could not be restored. No note was changed.',
+      },
     },
     language: {
       title: 'Language',
@@ -803,12 +902,17 @@ export const en: NotesScreenLabels = {
     emptyName: 'Write a name for the folder.',
     notFound: 'That folder no longer exists.',
     createTitle: 'Create folder',
+    createSubfolderTitle: 'Create subfolder',
     create: 'Create',
     renameTitle: 'Rename folder',
     save: 'Save',
     deleteTitle: 'Delete this folder?',
     deleteConfirm: 'Delete',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'Delete what is inside too?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Keep the content',
+    deleteContent: 'Delete the content too',
     colorTitle: 'Folder color',
     colorDone: 'Done',
   },

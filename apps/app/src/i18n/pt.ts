@@ -22,6 +22,22 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `A pasta “${folder.name}” será excluída. O conteúdo (${parts.join(' e ')}) não se perde: ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(pluralForm('pt', inside.notes, { one: 'nota', other: 'notas' }))
+  if (inside.folders > 0) {
+    parts.push(pluralForm('pt', inside.folders, { one: 'subpasta', other: 'subpastas' }))
+  }
+  const content = parts.join(' e ')
+  if (locked)
+    return `A pasta “${folder.name}” tem ${content}, mas uma de suas subpastas tem PIN. O conteúdo dela não pode ser excluído daqui, então será mantido: vai para o nível acima.`
+  return `A pasta “${folder.name}” tem ${content}. Quer excluir também? As notas vão para a lixeira, onde você pode restaurá-las, e as subpastas serão excluídas. Se mantiver, elas vão para o nível acima.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Seletor de cor',
   area: 'Saturação e brilho',
@@ -66,6 +82,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'Redimensionar a imagem',
     caption: 'Legenda',
     captionPlaceholder: 'Escreva uma legenda…',
+    open: 'Abrir a imagem',
+    options: 'Opções da imagem',
+    viewClose: 'Fechar',
+    viewZoomIn: 'Aproximar',
+    viewZoomOut: 'Afastar',
+    viewReset: 'Ver inteira',
   },
   table: {
     button: 'Tabela',
@@ -195,6 +217,7 @@ export const pt: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Excluir nota',
+  noteOptions: 'Opções da nota',
   exportMarkdown: {
     button: 'Exportar para Markdown',
     working: 'Exportando…',
@@ -225,7 +248,7 @@ export const pt: NotesScreenLabels = {
     guide: {
       title: 'Seu primeiro horário',
       intro: 'Organize as aulas da sua semana em três passos.',
-      stepOne: { title: 'Crie um horário', text: 'Dê um nome a ele, por exemplo «Semestre 1».' },
+      stepOne: { title: 'Crie um horário', text: 'Dê um nome a ele, por exemplo “Semestre 1”.' },
       stepTwo: {
         title: 'Adicione suas disciplinas',
         text: 'Escolha os dias e, se quiser, o horário, a sala, a modalidade e o professor.',
@@ -260,7 +283,7 @@ export const pt: NotesScreenLabels = {
       kinds: { class: 'Aula', lab: 'Laboratório' },
       modality: 'Modalidade',
       start: 'Hora de início',
-      end: 'Hora de fim',
+      end: 'Hora de término',
       timeHint: 'Opcional. Informe as duas horas ou nenhuma.',
       room: 'Sala',
       teacher: 'Professor',
@@ -307,6 +330,9 @@ export const pt: NotesScreenLabels = {
     label: 'Pastas',
     allNotes: 'Todas as notas',
     newFolder: 'Nova pasta',
+    newSubfolder: 'Nova subpasta',
+    moveTo: 'Mover para…',
+    topLevel: 'Nível principal',
     folderOptions: 'Opções da pasta',
     rename: 'Renomear',
     delete: 'Excluir pasta',
@@ -316,6 +342,10 @@ export const pt: NotesScreenLabels = {
     lockNow: 'Bloquear agora',
     locked: 'Bloqueada',
     changeColor: 'Mudar a cor',
+  },
+  folderPath: {
+    path: 'Caminho da pasta',
+    subfolders: 'Pastas internas',
   },
   lock: {
     title: 'O JustNotes está bloqueado',
@@ -421,6 +451,27 @@ export const pt: NotesScreenLabels = {
     clear: 'Limpar a pesquisa',
     results: 'Resultados da pesquisa',
     noResults: 'Nenhuma nota encontrada',
+  },
+  searchFilters: {
+    button: 'Filtros',
+    panel: 'Filtros da busca',
+    inFolder: 'Somente nesta pasta',
+    inFolderHint: 'Abra uma pasta para usar este filtro.',
+    titleOnly: 'Somente nos títulos',
+    withImages: 'Somente notas com imagens',
+    pinnedOnly: 'Somente notas fixadas',
+    dateField: 'Data a considerar',
+    fieldUpdated: 'Última edição',
+    fieldCreated: 'Criação',
+    period: 'Período',
+    anyTime: 'Qualquer data',
+    today: 'Hoje',
+    week: 'Últimos 7 dias',
+    month: 'Últimos 30 dias',
+    custom: 'Escolher datas',
+    from: 'De',
+    to: 'Até',
+    clear: 'Limpar filtros',
   },
   trash: {
     title: 'Lixeira',
@@ -686,6 +737,60 @@ export const pt: NotesScreenLabels = {
         corrupt: 'Esta cópia está danificada ou é grande demais, então nada foi importado.',
         unknown: 'Algo deu errado. Nada foi alterado.',
       },
+      restorePoints: {
+        title: 'Pontos de restauração',
+        description:
+          'O app guarda cópias das suas notas neste dispositivo para que você possa voltar atrás se algo der errado. Elas só ficam aqui: se você desinstalar o app ou apagar seus dados, elas se perdem. Para levar uma cópia, use Exportar cópia.',
+        autoTitle: 'Fazer cópias automáticas',
+        autoHint:
+          'Desativar só interrompe as cópias automáticas. Uma cópia de segurança continua sendo guardada antes de importar uma cópia ou apagar para sempre.',
+        keepTitle: 'Quantas cópias automáticas manter',
+        keepOption: (count) => `As últimas ${count} cópias`,
+        everyTitle: 'Com que frequência',
+        every: {
+          open: 'Toda vez que abro o app',
+          day: 'Uma vez por dia',
+          week: 'Uma vez por semana',
+        },
+        listTitle: 'Cópias guardadas',
+        empty: 'Ainda não há cópias guardadas.',
+        reasons: {
+          automatic: 'Automática',
+          'before-import': 'Antes de importar',
+          'before-delete': 'Antes de apagar para sempre',
+          'before-restore': 'Antes de restaurar',
+        },
+        contents: (counts) =>
+          [
+            pluralForm('pt', counts.notes, { one: 'nota', other: 'notas' }),
+            pluralForm('pt', counts.folders, { one: 'pasta', other: 'pastas' }),
+            pluralForm('pt', counts.tags, { one: 'etiqueta', other: 'etiquetas' }),
+            pluralForm('pt', counts.schedules, { one: 'horário', other: 'horários' }),
+          ].join(', '),
+        restore: 'Restaurar',
+        remove: 'Apagar',
+        restoreTitle: (when) => `Restaurar a cópia de ${when}?`,
+        restoreMessage:
+          'O que você apagou desde então volta. Se você editou uma nota, ela fica com o texto atual e a versão daquela época é adicionada como outra nota. Nada é apagado nem substituído. Antes, é guardada uma cópia de como tudo está agora, para poder desfazer. As imagens de notas apagadas para sempre não podem ser recuperadas.',
+        restoreConfirm: 'Restaurar',
+        deleteTitle: (when) => `Apagar a cópia de ${when}?`,
+        deleteMessage: 'Só esta cópia é apagada. Suas notas não mudam.',
+        deleteConfirm: 'Apagar cópia',
+        cancel: 'Cancelar',
+        working: 'Trabalhando…',
+        restoredTitle: 'Pronto. Isto voltou:',
+        restoredKinds: {
+          notesBack: 'Notas recuperadas',
+          notesCopied: 'Versões anteriores adicionadas como notas',
+          folders: 'Pastas',
+          tags: 'Etiquetas',
+          schedules: 'Horários',
+          subjects: 'Disciplinas',
+        },
+        nothingToRestore: 'Não havia nada a recuperar: tudo o que está nessa cópia já está aqui.',
+        copyTitle: (title, when) => `${title} (versão de ${when})`,
+        failed: 'Não foi possível restaurar. Nenhuma nota foi alterada.',
+      },
     },
     language: {
       title: 'Idioma',
@@ -801,12 +906,17 @@ export const pt: NotesScreenLabels = {
     emptyName: 'Digite um nome para a pasta.',
     notFound: 'Essa pasta não existe mais.',
     createTitle: 'Criar pasta',
+    createSubfolderTitle: 'Criar subpasta',
     create: 'Criar',
     renameTitle: 'Renomear pasta',
     save: 'Salvar',
     deleteTitle: 'Excluir esta pasta?',
     deleteConfirm: 'Excluir',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'Excluir também o que está dentro?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Manter o conteúdo',
+    deleteContent: 'Excluir também o conteúdo',
     colorTitle: 'Cor da pasta',
     colorDone: 'Concluído',
   },

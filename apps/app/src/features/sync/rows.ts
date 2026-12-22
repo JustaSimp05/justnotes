@@ -242,6 +242,13 @@ export type RemotePurge = {
   changeSeq: number
 }
 
+// The least that tells whether this device already has a row: its id and its version.
+export type IndexEntry = {
+  id: string
+  revision: number
+  changeSeq: number
+}
+
 export type RemoteTag = {
   tag: Tag
   meta: RemoteMeta
@@ -535,6 +542,12 @@ export function parseScheduleSubjectRow(value: unknown): RemoteScheduleSubject |
     deletedAt: value.deleted_at,
   }
   return { subject, meta, device: readDevice(value) }
+}
+
+export function parseIndexRow(value: unknown): IndexEntry | null {
+  if (!isRow(value) || !isText(value.id)) return null
+  const meta = readMeta(value)
+  return meta === null ? null : { id: value.id, ...meta }
 }
 
 export function parsePurgeRow(value: unknown): RemotePurge | null {

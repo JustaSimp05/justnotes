@@ -36,6 +36,38 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `Папка «${folder.name}» будет удалена. Её содержимое (${parts.join(' и ')}) не пропадёт: оно ${destination}.`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) {
+    parts.push(
+      pluralForm('ru', inside.notes, {
+        one: 'заметка',
+        few: 'заметки',
+        many: 'заметок',
+        other: 'заметки',
+      }),
+    )
+  }
+  if (inside.folders > 0) {
+    parts.push(
+      pluralForm('ru', inside.folders, {
+        one: 'вложенная папка',
+        few: 'вложенные папки',
+        many: 'вложенных папок',
+        other: 'вложенной папки',
+      }),
+    )
+  }
+  const content = parts.join(' и ')
+  if (locked)
+    return `В папке «${folder.name}» находится ${content}, но одна из вложенных папок защищена PIN-кодом. Её содержимое нельзя удалить отсюда, поэтому оно сохранится и переместится на уровень выше.`
+  return `В папке «${folder.name}» находится ${content}. Удалить их тоже? Заметки попадут в корзину, откуда их можно восстановить, а вложенные папки будут удалены. Если оставить, они переместятся на уровень выше.`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'Выбор цвета',
   area: 'Насыщенность и яркость',
@@ -80,6 +112,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'Изменить размер изображения',
     caption: 'Подпись',
     captionPlaceholder: 'Введите подпись…',
+    open: 'Открыть изображение',
+    options: 'Параметры изображения',
+    viewClose: 'Закрыть',
+    viewZoomIn: 'Увеличить',
+    viewZoomOut: 'Уменьшить',
+    viewReset: 'Показать целиком',
   },
   table: {
     button: 'Таблица',
@@ -209,6 +247,7 @@ export const ru: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'Удалить заметку',
+  noteOptions: 'Параметры заметки',
   exportMarkdown: {
     button: 'Экспорт в Markdown',
     working: 'Экспорт…',
@@ -232,7 +271,7 @@ export const ru: NotesScreenLabels = {
     newSchedule: 'Новое расписание',
     emptyList: 'У вас пока нет расписаний',
     options: 'Параметры расписания',
-    moreOptions: 'Ещё параметры расписания',
+    moreOptions: 'Дополнительные параметры расписания',
     rename: 'Переименовать',
     delete: 'Удалить',
     pickOne: 'Выберите расписание из списка.',
@@ -321,6 +360,9 @@ export const ru: NotesScreenLabels = {
     label: 'Папки',
     allNotes: 'Все заметки',
     newFolder: 'Новая папка',
+    newSubfolder: 'Новая вложенная папка',
+    moveTo: 'Переместить в…',
+    topLevel: 'Верхний уровень',
     folderOptions: 'Параметры папки',
     rename: 'Переименовать',
     delete: 'Удалить папку',
@@ -330,6 +372,10 @@ export const ru: NotesScreenLabels = {
     lockNow: 'Заблокировать сейчас',
     locked: 'Заблокирована',
     changeColor: 'Изменить цвет',
+  },
+  folderPath: {
+    path: 'Путь к папке',
+    subfolders: 'Папки внутри',
   },
   lock: {
     title: 'JustNotes заблокирован',
@@ -433,6 +479,27 @@ export const ru: NotesScreenLabels = {
     clear: 'Очистить поиск',
     results: 'Результаты поиска',
     noResults: 'Заметки не найдены',
+  },
+  searchFilters: {
+    button: 'Фильтры',
+    panel: 'Фильтры поиска',
+    inFolder: 'Только в этой папке',
+    inFolderHint: 'Откройте папку, чтобы использовать этот фильтр.',
+    titleOnly: 'Только в заголовках',
+    withImages: 'Только заметки с изображениями',
+    pinnedOnly: 'Только закреплённые заметки',
+    dateField: 'Какая дата учитывается',
+    fieldUpdated: 'Последнее изменение',
+    fieldCreated: 'Создание',
+    period: 'Период',
+    anyTime: 'За всё время',
+    today: 'Сегодня',
+    week: 'Последние 7 дней',
+    month: 'Последние 30 дней',
+    custom: 'Выбрать даты',
+    from: 'С',
+    to: 'По',
+    clear: 'Сбросить фильтры',
   },
   trash: {
     title: 'Корзина',
@@ -698,6 +765,52 @@ export const ru: NotesScreenLabels = {
         corrupt: 'Копия повреждена или слишком большая, поэтому ничего не импортировано.',
         unknown: 'Что-то пошло не так. Ничего не изменилось.',
       },
+      restorePoints: {
+        title: 'Точки восстановления',
+        description:
+          'Приложение сохраняет копии ваших заметок на этом устройстве, чтобы можно было вернуться назад, если что-то пойдёт не так. Они хранятся только здесь: если удалить приложение или его данные, они пропадут. Чтобы забрать копию с собой, используйте «Экспортировать копию».',
+        autoTitle: 'Делать автоматические копии',
+        autoHint:
+          'Если выключить, остановятся только автоматические копии. Страховая копия по-прежнему сохраняется перед импортом копии и перед окончательным удалением.',
+        keepTitle: 'Сколько автоматических копий хранить',
+        keepOption: (count) =>
+          `Последние ${pluralForm('ru', count, { one: 'копия', few: 'копии', many: 'копий', other: 'копии' })}`,
+        everyTitle: 'Как часто',
+        every: { open: 'При каждом открытии приложения', day: 'Раз в день', week: 'Раз в неделю' },
+        listTitle: 'Сохранённые копии',
+        empty: 'Сохранённых копий пока нет.',
+        reasons: {
+          automatic: 'Автоматическая',
+          'before-import': 'Перед импортом',
+          'before-delete': 'Перед окончательным удалением',
+          'before-restore': 'Перед восстановлением',
+        },
+        contents: (counts) =>
+          `заметок: ${counts.notes}, папок: ${counts.folders}, тегов: ${counts.tags}, расписаний: ${counts.schedules}`,
+        restore: 'Восстановить',
+        remove: 'Удалить',
+        restoreTitle: (when) => `Восстановить копию от ${when}?`,
+        restoreMessage:
+          'Всё, что вы удалили с тех пор, вернётся. Если вы изменили заметку, останется ваш текущий текст, а версия того времени добавится как отдельная заметка. Ничего не удаляется и не заменяется. Перед этим сохраняется копия текущего состояния, чтобы можно было отменить. Изображения заметок, удалённых окончательно, восстановить нельзя.',
+        restoreConfirm: 'Восстановить',
+        deleteTitle: (when) => `Удалить копию от ${when}?`,
+        deleteMessage: 'Удаляется только эта копия. Ваши заметки не меняются.',
+        deleteConfirm: 'Удалить копию',
+        cancel: 'Отмена',
+        working: 'Выполняется…',
+        restoredTitle: 'Готово. Вернулось:',
+        restoredKinds: {
+          notesBack: 'Восстановлено заметок',
+          notesCopied: 'Прежних версий добавлено как заметки',
+          folders: 'Папки',
+          tags: 'Теги',
+          schedules: 'Расписания',
+          subjects: 'Предметы',
+        },
+        nothingToRestore: 'Восстанавливать было нечего: всё из этой копии уже здесь.',
+        copyTitle: (title, when) => `${title} (версия от ${when})`,
+        failed: 'Не удалось восстановить. Ни одна заметка не изменена.',
+      },
     },
     language: {
       title: 'Язык',
@@ -815,12 +928,17 @@ export const ru: NotesScreenLabels = {
     emptyName: 'Введите название папки.',
     notFound: 'Этой папки больше нет.',
     createTitle: 'Создать папку',
+    createSubfolderTitle: 'Создать вложенную папку',
     create: 'Создать',
     renameTitle: 'Переименовать папку',
     save: 'Сохранить',
     deleteTitle: 'Удалить эту папку?',
     deleteConfirm: 'Удалить',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'Удалить также содержимое?',
+    contentMessage: folderContentMessage,
+    keepContent: 'Сохранить содержимое',
+    deleteContent: 'Удалить также содержимое',
     colorTitle: 'Цвет папки',
     colorDone: 'Готово',
   },

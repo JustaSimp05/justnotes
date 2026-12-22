@@ -25,3 +25,12 @@ export async function listNoteImages(noteId: string): Promise<NoteImage[]> {
 export async function listAllNoteImages(noteId: string): Promise<NoteImage[]> {
   return db.images.where('noteId').equals(noteId).toArray()
 }
+
+// The ids of the notes that have at least one picture that is not deleted.
+export async function listNoteIdsWithImages(): Promise<Set<string>> {
+  const ids = new Set<string>()
+  await db.images.each((image) => {
+    if (image.deletedAt === null) ids.add(image.noteId)
+  })
+  return ids
+}

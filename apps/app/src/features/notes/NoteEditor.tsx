@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '../../components/ui/Button'
+import { ContextMenu } from '../../components/ui/ContextMenu'
+import type { MenuItem } from '../../components/ui/ContextMenu'
 import { TextField } from '../../components/ui/TextField'
 import { createEchoTracker } from '../editor/echoTracker'
 import type { EditorToolbarLabels } from '../editor/EditorToolbar'
@@ -11,12 +13,15 @@ import type { Note, NoteInput } from './types'
 export type NoteEditorProps = {
   note: Note
   onChange: (changes: Required<NoteInput>) => void
-  onDelete: () => void
   titleLabel: string
   contentLabel: string
   toolbarLabels: EditorToolbarLabels
   mathLabels: MathLabels
-  deleteLabel: string
+  // The options of the note (tags, export, delete…), in the menu next to the title.
+  menuLabel: string
+  menuItems: MenuItem[]
+  // What has to be told about those options (for example that an export is being prepared).
+  status?: ReactNode
   // Shown when this note was changed on two devices and waits for the user to decide.
   conflictNotice?: string
   // Opens the window that resolves it; it comes with the notice.
@@ -24,8 +29,6 @@ export type NoteEditorProps = {
   onResolve?: () => void
   // The tags of the note, shown under the title.
   tags?: ReactNode
-  // Buttons for the note, shown before the delete button (for example to export it).
-  actions?: ReactNode
 }
 
 // The editor keeps its own copy of the text while the user types.
@@ -33,18 +36,19 @@ export type NoteEditorProps = {
 export function NoteEditor({
   note,
   onChange,
-  onDelete,
   titleLabel,
   contentLabel,
   toolbarLabels,
   mathLabels,
-  deleteLabel,
+  menuLabel,
+  menuItems,
+  status,
   conflictNotice,
   resolveLabel,
   onResolve,
   tags,
-  actions,
 }: NoteEditorProps) {
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   const [title, setTitle] = useState(note.title)
   const [content, setContent] = useState(note.content)
   // A note that arrives with something the fields did not write was changed on another device:
@@ -73,7 +77,7 @@ export function NoteEditor({
   }
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-[var(--editor-max-width)] flex-col gap-4">
+    <div className="mx-auto flex h-full w-full max-w-[var(--editor-max-width)] flex-col gap-2 md:gap-4">
       {conflictNotice ? (
         <p
           role="status"
@@ -87,11 +91,31 @@ export function NoteEditor({
           ) : null}
         </p>
       ) : null}
-      <TextField
-        label={titleLabel}
-        value={title}
-        onChange={(event) => handleTitleChange(event.target.value)}
-      />
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <TextField
+            label={titleLabel}
+            hideLabel
+            value={title}
+            onChange={(event) => handleTitleChange(event.target.value)}
+          />
+        </div>
+        <button
+          type="button"
+          aria-label={menuLabel}
+          title={menuLabel}
+          aria-haspopup="menu"
+          aria-expanded={menu !== null}
+          onClick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect()
+            setMenu({ x: rect.right, y: rect.bottom + 4 })
+          }}
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface-raised text-lg text-ink hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span aria-hidden="true">⋯</span>
+        </button>
+      </div>
+      {status}
       {tags}
       <RichTextEditor
         content={note.content}
@@ -101,12 +125,14 @@ export function NoteEditor({
         mathLabels={mathLabels}
         noteId={note.id}
       />
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {actions}
-        <Button variant="secondary" onClick={onDelete}>
-          {deleteLabel}
-        </Button>
-      </div>
+      <ContextMenu
+        open={menu !== null}
+        x={menu?.x ?? 0}
+        y={menu?.y ?? 0}
+        items={menuItems}
+        label={menuLabel}
+        onClose={() => setMenu(null)}
+      />
     </div>
   )
 }

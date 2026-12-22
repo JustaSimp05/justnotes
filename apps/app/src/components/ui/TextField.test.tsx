@@ -34,3 +34,12 @@ describe('TextField', () => {
     expect(screen.getByLabelText('Title')).not.toHaveAttribute('aria-invalid')
   })
 })
+
+describe('TextField with the label hidden', () => {
+  it('keeps the label for screen readers and shows it as the placeholder', () => {
+    render(<TextField label="Title" hideLabel />)
+    const field = screen.getByLabelText('Title')
+    expect(field).toHaveAttribute('placeholder', 'Title')
+    expect(screen.getByText('Title', { selector: 'label' })).toHaveClass('sr-only')
+  })
+})

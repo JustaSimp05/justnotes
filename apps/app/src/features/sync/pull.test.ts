@@ -6,7 +6,7 @@ import { addImage } from '../images/operations'
 import { addNote, deleteNote, editNote } from '../notes/operations'
 import { linkAccount, NOTES_CURSOR_KEY, PURGES_CURSOR_KEY } from './link'
 import { listPending } from './pending'
-import { PULL_OVERLAP, PULL_PAGE_SIZE, pullChanges } from './pull'
+import { PULL_OVERLAP, PULL_PAGE_SIZE, pullChanges, pullGroupOfTable } from './pull'
 import { pushPending } from './push'
 import { RemoteError } from './remote'
 import { toFolderRow, toNoteRow } from './rows'
@@ -40,6 +40,123 @@ beforeEach(async () => {
   await db.pending.clear()
   await db.serverRevisions.clear()
   await db.syncState.clear()
+})
+
+describe('pullChanges looking back', () => {
+  it('does not bring again the rows it already has', async () => {
+    const server = createFakeRemote()
+    for (let i = 0; i < 30; i += 1) server.writeNote(noteRow(`n${i}`, `Note ${i}`))
+    await pullChanges(server.remote)
+    expect(server.state.rowsPulled).toBe(30)
+
+    server.state.rowsPulled = 0
+    const summary = await pullChanges(server.remote)
+
+    // The look back only asks for their ids and versions: no full row comes.
+    expect(server.state.rowsPulled).toBe(0)
+    expect(summary).toEqual({ applied: 0, conflicts: 0, stopped: null })
+  })
+
+  it('brings only the row that shows up late, not the ones next to it', async () => {
+    const server = createFakeRemote()
+    for (let i = 0; i < 5; i += 1) server.writeNote(noteRow(`n${i}`, `Note ${i}`))
+    await pullChanges(server.remote)
+    const cursor = Number((await db.syncState.get(NOTES_CURSOR_KEY))?.value)
+    server.notes.set('late', {
+      ...noteRow('late', 'Late'),
+      user_id: 'user-1',
+      revision: 1,
+      change_seq: cursor - 1,
+    })
+
+    server.state.rowsPulled = 0
+    const summary = await pullChanges(server.remote)
+
+    expect(server.state.rowsPulled).toBe(1)
+    expect(summary.applied).toBe(1)
+    expect((await db.notes.get('late'))?.title).toBe('Late')
+  })
+
+  it('brings a row whose version is newer than the one this device has seen', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'Old title'))
+    await pullChanges(server.remote)
+    // The server has a newer version, but this device was told an older one by mistake.
+    server.writeNote(
+      toNoteRow(
+        {
+          id: 'n1',
+          title: 'New title',
+          content: 'x',
+          folderId: null,
+          tagIds: [],
+          createdAt: 1000,
+          updatedAt: 3000,
+          deletedAt: null,
+        },
+        other,
+      ),
+    )
+    await db.syncState.put({
+      key: NOTES_CURSOR_KEY,
+      value: String(server.notes.get('n1')!.change_seq + 5),
+    })
+
+    const summary = await pullChanges(server.remote)
+
+    expect(summary.applied).toBe(1)
+    expect((await db.notes.get('n1'))?.title).toBe('New title')
+  })
+
+  it('does not look back on the first round', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A'))
+    server.state.calls = 0
+    await pullChanges(server.remote, new Set(['notes']))
+    // One request for the rows, none for an index.
+    expect(server.state.calls).toBe(1)
+  })
+})
+
+describe('pullChanges with only some parts', () => {
+  it('asks only for the parts it is told to, and leaves the rest for another round', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A note'))
+    server.writePin({
+      id: 'n1',
+      pin_rank: 1,
+      updated_at: 3000,
+      deleted_at: null,
+      device_id: 'd',
+      device_name: 'D',
+    })
+
+    const calls = server.state.calls
+    await pullChanges(server.remote, new Set(['pins']))
+    // One request for the pins, none for the notes.
+    expect(server.state.calls - calls).toBe(1)
+    expect(await db.notes.get('n1')).toBeUndefined()
+    expect(await db.pins.get('n1')).toBeDefined()
+
+    await pullChanges(server.remote, new Set(['notes']))
+    expect(await db.notes.get('n1')).toBeDefined()
+  })
+
+  it('asks for everything without a list', async () => {
+    const server = createFakeRemote()
+    server.writeNote(noteRow('n1', 'A note'))
+    await pullChanges(server.remote)
+    expect(await db.notes.get('n1')).toBeDefined()
+  })
+
+  it('knows which part each table of the server belongs to', () => {
+    expect(pullGroupOfTable('notes')).toBe('notes')
+    expect(pullGroupOfTable('schedule_subjects')).toBe('schedules')
+    expect(pullGroupOfTable('schedules')).toBe('schedules')
+    expect(pullGroupOfTable('purged_notes')).toBe('purges')
+    expect(pullGroupOfTable('images')).toBe('images')
+    expect(pullGroupOfTable('something_new')).toBeNull()
+  })
 })
 
 describe('pullChanges', () => {

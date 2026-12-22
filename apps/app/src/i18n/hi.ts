@@ -17,6 +17,20 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
   return `फ़ोल्डर “${folder.name}” हटा दिया जाएगा। इसकी सामग्री (${parts.join(' और ')}) खोएगी नहीं: वह ${destination}।`
 }
 
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(`${inside.notes} नोट`)
+  if (inside.folders > 0) parts.push(`${inside.folders} उप-फ़ोल्डर`)
+  const content = parts.join(' और ')
+  if (locked)
+    return `फ़ोल्डर “${folder.name}” में ${content} हैं, लेकिन उसके एक उप-फ़ोल्डर पर PIN है। उसकी सामग्री यहाँ से हटाई नहीं जा सकती, इसलिए वह रखी जाएगी: एक स्तर ऊपर चली जाएगी।`
+  return `फ़ोल्डर “${folder.name}” में ${content} हैं। क्या इन्हें भी हटाना है? नोट ट्रैश में जाएँगे, जहाँ से आप उन्हें बहाल कर सकते हैं, और उप-फ़ोल्डर हटा दिए जाएँगे। रखने पर वे एक स्तर ऊपर चले जाएँगे।`
+}
+
 const colorPicker: NotesScreenLabels['colorPicker'] = {
   label: 'रंग चयनकर्ता',
   area: 'संतृप्ति और चमक',
@@ -61,6 +75,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'चित्र का आकार बदलें',
     caption: 'कैप्शन',
     captionPlaceholder: 'कैप्शन लिखें…',
+    open: 'चित्र खोलें',
+    options: 'चित्र के विकल्प',
+    viewClose: 'बंद करें',
+    viewZoomIn: 'ज़ूम इन',
+    viewZoomOut: 'ज़ूम आउट',
+    viewReset: 'पूरा चित्र दिखाएँ',
   },
   table: {
     button: 'तालिका',
@@ -190,6 +210,7 @@ export const hi: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'नोट हटाएँ',
+  noteOptions: 'नोट के विकल्प',
   exportMarkdown: {
     button: 'Markdown में निर्यात करें',
     working: 'निर्यात हो रहा है…',
@@ -299,6 +320,9 @@ export const hi: NotesScreenLabels = {
     label: 'फ़ोल्डर',
     allNotes: 'सभी नोट',
     newFolder: 'नया फ़ोल्डर',
+    newSubfolder: 'नया उप-फ़ोल्डर',
+    moveTo: 'इसमें ले जाएँ…',
+    topLevel: 'मुख्य स्तर',
     folderOptions: 'फ़ोल्डर के विकल्प',
     rename: 'नाम बदलें',
     delete: 'फ़ोल्डर हटाएँ',
@@ -308,6 +332,10 @@ export const hi: NotesScreenLabels = {
     lockNow: 'अभी लॉक करें',
     locked: 'लॉक है',
     changeColor: 'रंग बदलें',
+  },
+  folderPath: {
+    path: 'फ़ोल्डर का पथ',
+    subfolders: 'अंदर के फ़ोल्डर',
   },
   lock: {
     title: 'JustNotes लॉक है',
@@ -411,6 +439,27 @@ export const hi: NotesScreenLabels = {
     clear: 'खोज साफ़ करें',
     results: 'खोज के परिणाम',
     noResults: 'कोई नोट नहीं मिला',
+  },
+  searchFilters: {
+    button: 'फ़िल्टर',
+    panel: 'खोज के फ़िल्टर',
+    inFolder: 'केवल इस फ़ोल्डर में',
+    inFolderHint: 'यह फ़िल्टर इस्तेमाल करने के लिए कोई फ़ोल्डर खोलें।',
+    titleOnly: 'केवल शीर्षकों में',
+    withImages: 'केवल चित्रों वाले नोट',
+    pinnedOnly: 'केवल पिन किए गए नोट',
+    dateField: 'कौन-सी तारीख देखनी है',
+    fieldUpdated: 'आख़िरी बदलाव',
+    fieldCreated: 'बनाने की तारीख',
+    period: 'अवधि',
+    anyTime: 'कोई भी समय',
+    today: 'आज',
+    week: 'पिछले 7 दिन',
+    month: 'पिछले 30 दिन',
+    custom: 'तारीख़ें चुनें',
+    from: 'से',
+    to: 'तक',
+    clear: 'फ़िल्टर हटाएँ',
   },
   trash: {
     title: 'ट्रैश',
@@ -666,6 +715,51 @@ export const hi: NotesScreenLabels = {
         corrupt: 'यह कॉपी क्षतिग्रस्त है या बहुत बड़ी है, इसलिए कुछ भी आयात नहीं हुआ।',
         unknown: 'कुछ गड़बड़ हो गई। कुछ भी नहीं बदला।',
       },
+      restorePoints: {
+        title: 'बहाली पॉइंट',
+        description:
+          'ऐप इस डिवाइस पर आपके नोट्स की प्रतियाँ सहेजता है, ताकि कुछ गलत होने पर आप पीछे लौट सकें। ये सिर्फ़ यहीं रहती हैं: ऐप अनइंस्टॉल करने या उसका डेटा हटाने पर ये खो जाती हैं। प्रति अपने साथ ले जाने के लिए "प्रति निर्यात करें" का उपयोग करें।',
+        autoTitle: 'अपने-आप प्रतियाँ बनाएँ',
+        autoHint:
+          'इसे बंद करने से सिर्फ़ अपने-आप बनने वाली प्रतियाँ रुकती हैं। प्रति आयात करने या हमेशा के लिए हटाने से पहले सुरक्षा प्रति फिर भी सहेजी जाती है।',
+        keepTitle: 'कितनी स्वचालित प्रतियाँ रखें',
+        keepOption: (count) => `पिछली ${count} प्रतियाँ`,
+        everyTitle: 'कितनी बार',
+        every: { open: 'हर बार ऐप खोलने पर', day: 'दिन में एक बार', week: 'हफ़्ते में एक बार' },
+        listTitle: 'सहेजी गई प्रतियाँ',
+        empty: 'अभी कोई सहेजी गई प्रति नहीं है।',
+        reasons: {
+          automatic: 'स्वचालित',
+          'before-import': 'आयात से पहले',
+          'before-delete': 'हमेशा के लिए हटाने से पहले',
+          'before-restore': 'बहाली से पहले',
+        },
+        contents: (counts) =>
+          `${counts.notes} नोट, ${counts.folders} फ़ोल्डर, ${counts.tags} टैग, ${counts.schedules} ${counts.schedules === 1 ? 'समय-सारणी' : 'समय-सारणियाँ'}`,
+        restore: 'बहाल करें',
+        remove: 'हटाएँ',
+        restoreTitle: (when) => `${when} की प्रति बहाल करें?`,
+        restoreMessage:
+          'तब से जो आपने हटाया है वह वापस आ जाएगा। अगर आपने कोई नोट बदला है, तो उसमें आपका मौजूदा टेक्स्ट रहेगा और तब का संस्करण एक अलग नोट के रूप में जुड़ जाएगा। कुछ भी हटाया या बदला नहीं जाता। पहले अभी की स्थिति की एक प्रति सहेजी जाती है, ताकि इसे पूर्ववत किया जा सके। हमेशा के लिए हटाए गए नोट्स की तस्वीरें वापस नहीं आ सकतीं।',
+        restoreConfirm: 'बहाल करें',
+        deleteTitle: (when) => `${when} की प्रति हटाएँ?`,
+        deleteMessage: 'सिर्फ़ यही प्रति हटाई जाएगी। आपके नोट्स नहीं बदलेंगे।',
+        deleteConfirm: 'प्रति हटाएँ',
+        cancel: 'रद्द करें',
+        working: 'काम हो रहा है…',
+        restoredTitle: 'हो गया। यह वापस आया:',
+        restoredKinds: {
+          notesBack: 'वापस मिले नोट्स',
+          notesCopied: 'नोट्स के रूप में जोड़े गए पुराने संस्करण',
+          folders: 'फ़ोल्डर',
+          tags: 'टैग',
+          schedules: 'समय-सारणियाँ',
+          subjects: 'विषय',
+        },
+        nothingToRestore: 'वापस लाने के लिए कुछ नहीं था: उस प्रति में जो है वह पहले से यहाँ है।',
+        copyTitle: (title, when) => `${title} (${when} का संस्करण)`,
+        failed: 'बहाल नहीं हो सका। कोई नोट नहीं बदला गया।',
+      },
     },
     language: {
       title: 'भाषा',
@@ -778,12 +872,17 @@ export const hi: NotesScreenLabels = {
     emptyName: 'फ़ोल्डर के लिए नाम लिखें।',
     notFound: 'वह फ़ोल्डर अब मौजूद नहीं है।',
     createTitle: 'फ़ोल्डर बनाएँ',
+    createSubfolderTitle: 'उप-फ़ोल्डर बनाएँ',
     create: 'बनाएँ',
     renameTitle: 'फ़ोल्डर का नाम बदलें',
     save: 'सहेजें',
     deleteTitle: 'यह फ़ोल्डर हटाएँ?',
     deleteConfirm: 'हटाएँ',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'अंदर की चीज़ें भी हटाएँ?',
+    contentMessage: folderContentMessage,
+    keepContent: 'सामग्री रखें',
+    deleteContent: 'सामग्री भी हटाएँ',
     colorTitle: 'फ़ोल्डर का रंग',
     colorDone: 'हो गया',
   },

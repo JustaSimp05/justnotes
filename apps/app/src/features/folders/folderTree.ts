@@ -36,3 +36,26 @@ export function buildFolderTree(folders: Folder[]): FolderNode[] {
   const lost = folders.filter((folder) => !seen.has(folder.id))
   return [...tree, ...build(lost)]
 }
+
+// The ids of every folder inside `rootId`, at any depth (the folder itself is not included).
+// A loop in damaged data does not make it run for ever.
+export function descendantIds(folders: readonly Folder[], rootId: string): string[] {
+  const childrenOf = new Map<string, string[]>()
+  for (const folder of folders) {
+    if (folder.parentId === null) continue
+    const siblings = childrenOf.get(folder.parentId) ?? []
+    siblings.push(folder.id)
+    childrenOf.set(folder.parentId, siblings)
+  }
+  const found: string[] = []
+  const seen = new Set<string>([rootId])
+  const pending = [...(childrenOf.get(rootId) ?? [])]
+  while (pending.length > 0) {
+    const id = pending.shift() as string
+    if (seen.has(id)) continue
+    seen.add(id)
+    found.push(id)
+    pending.push(...(childrenOf.get(id) ?? []))
+  }
+  return found
+}

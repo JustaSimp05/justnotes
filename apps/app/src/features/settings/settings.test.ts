@@ -3,6 +3,7 @@ import {
   ACCENT_CHOICES,
   DEFAULT_SETTINGS,
   parseStoredSettings,
+  RESTORE_POINTS_KEEP_CHOICES,
   resolveSettings,
   withSetting,
 } from './settings'
@@ -37,6 +38,22 @@ describe('parseStoredSettings', () => {
     ['an unknown note order', JSON.stringify({ noteSort: { value: 'random', updatedAt: 1 } })],
     ['an unknown list layout', JSON.stringify({ noteListView: { value: 'grid', updatedAt: 1 } })],
     ['a theme that is not an object', JSON.stringify({ theme: 'dark' })],
+    [
+      'restore points that are not on or off',
+      JSON.stringify({ restorePointsOn: { value: 'yes', updatedAt: 1 } }),
+    ],
+    [
+      'a number of restore points that is not offered',
+      JSON.stringify({ restorePointsKeep: { value: 5, updatedAt: 1 } }),
+    ],
+    [
+      'a number of restore points that is written as text',
+      JSON.stringify({ restorePointsKeep: { value: '7', updatedAt: 1 } }),
+    ],
+    [
+      'an unknown time between restore points',
+      JSON.stringify({ restorePointsEvery: { value: 'hour', updatedAt: 1 } }),
+    ],
     [
       'colors that are not a list',
       JSON.stringify({ recentColors: { value: '#111111', updatedAt: 1 } }),
@@ -158,5 +175,48 @@ describe('the recent colors', () => {
       recentColors: { value: ['#222222', '#111111'], updatedAt: 4 },
     })
     expect(resolveSettings(parseStoredSettings(text)).recentColors).toEqual(['#222222', '#111111'])
+  })
+})
+
+describe('the restore points', () => {
+  it('are made by themselves by default: on, the last 7, once a day', () => {
+    expect(DEFAULT_SETTINGS.restorePointsOn).toBe(true)
+    expect(DEFAULT_SETTINGS.restorePointsKeep).toBe(7)
+    expect(DEFAULT_SETTINGS.restorePointsEvery).toBe('day')
+    expect(resolveSettings({})).toMatchObject({
+      restorePointsOn: true,
+      restorePointsKeep: 7,
+      restorePointsEvery: 'day',
+    })
+  })
+
+  it('can be turned off, and the choice is read back as it was saved', () => {
+    const text = JSON.stringify({
+      restorePointsOn: { value: false, updatedAt: 2 },
+      restorePointsKeep: { value: 30, updatedAt: 3 },
+      restorePointsEvery: { value: 'week', updatedAt: 4 },
+    })
+    expect(parseStoredSettings(text)).toEqual({
+      restorePointsOn: { value: false, updatedAt: 2 },
+      restorePointsKeep: { value: 30, updatedAt: 3 },
+      restorePointsEvery: { value: 'week', updatedAt: 4 },
+    })
+    expect(resolveSettings(parseStoredSettings(text))).toMatchObject({
+      restorePointsOn: false,
+      restorePointsKeep: 30,
+      restorePointsEvery: 'week',
+    })
+  })
+
+  it('keep the other settings when one changes', () => {
+    const stored = withSetting({}, 'theme', 'dark', 1)
+    expect(withSetting(stored, 'restorePointsOn', false, 2)).toEqual({
+      theme: { value: 'dark', updatedAt: 1 },
+      restorePointsOn: { value: false, updatedAt: 2 },
+    })
+  })
+
+  it('offer 3, 7, 14 and 30 points to keep', () => {
+    expect([...RESTORE_POINTS_KEEP_CHOICES]).toEqual([3, 7, 14, 30])
   })
 })

@@ -1,10 +1,7 @@
-import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
-import { getImage } from '../images/storage'
-import { getNote } from '../notes/storage'
-import { noteToPrintableHtml } from './printableNote'
 import { printOnThisDevice } from './printDevice'
 import type { printHtml } from './printPage'
+import { useExportPdf } from './useExportPdf'
 
 export type ExportPdfLabels = {
   button: string
@@ -13,8 +10,6 @@ export type ExportPdfLabels = {
   working: string
   failed: string
 }
-
-type Step = 'idle' | 'working' | 'failed'
 
 // Opens the print window of the system with the note, where it can be saved as a PDF. Use
 // key={noteId} so each note starts without the message of the last one.
@@ -28,49 +23,11 @@ export function ExportPdfButton({
   // How the page is printed. By default, the print window of the system.
   print?: typeof printHtml
 }) {
-  const [step, setStep] = useState<Step>('idle')
-
-  async function handleExport() {
-    setStep('working')
-    try {
-      const note = await getNote(noteId)
-      if (note === undefined) {
-        setStep('failed')
-        return
-      }
-      const html = await noteToPrintableHtml(note, async (id) => {
-        const image = await getImage(id)
-        return image === undefined || image.deletedAt !== null ? null : image.blob
-      })
-      await print(html, {
-        title: note.title.trim() === '' ? 'JustNotes' : note.title.trim(),
-        lang: document.documentElement.lang || 'en',
-        dir: document.documentElement.dir || 'ltr',
-      })
-      setStep('idle')
-    } catch {
-      setStep('failed')
-    }
-  }
-
+  const { run, working, status } = useExportPdf(noteId, labels, print)
   return (
     <>
-      {step === 'working' ? (
-        <span role="status" className="text-sm text-ink-muted">
-          {labels.working}
-        </span>
-      ) : null}
-      {step === 'failed' ? (
-        <span role="alert" className="text-sm text-accent">
-          {labels.failed}
-        </span>
-      ) : null}
-      <Button
-        variant="secondary"
-        title={labels.hint}
-        onClick={() => void handleExport()}
-        disabled={step === 'working'}
-      >
+      {status}
+      <Button variant="secondary" title={labels.hint} onClick={() => run()} disabled={working}>
         {labels.button}
       </Button>
     </>

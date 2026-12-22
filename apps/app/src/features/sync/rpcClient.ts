@@ -48,11 +48,19 @@ export function rpcClientOf(client: SupabaseClient): RpcClient {
       const { data, error, status } = await client.from('purged_files').delete().in('image_id', ids)
       return { data: data as unknown, error, status }
     },
-    async rows(table, afterSeq, limit) {
+    async rows(table, afterSeq, limit, ids) {
+      const query = client.from(table).select('*')
+      const { data, error, status } = await (ids === undefined
+        ? query.gt('change_seq', afterSeq).order('change_seq', { ascending: true }).limit(limit)
+        : query.in('id', [...ids]).limit(limit))
+      return { data: data as unknown, error, status }
+    },
+    async index(table, afterSeq, upToSeq, limit) {
       const { data, error, status } = await client
         .from(table)
-        .select('*')
+        .select('id,revision,change_seq')
         .gt('change_seq', afterSeq)
+        .lte('change_seq', upToSeq)
         .order('change_seq', { ascending: true })
         .limit(limit)
       return { data: data as unknown, error, status }

@@ -10,11 +10,25 @@ const folderDeleteMessage: NotesScreenLabels['folderDialogs']['deleteMessage'] =
     return `فولڈر «${folder.name}» خالی ہے اور حذف کر دیا جائے گا۔`
   }
   const parts: string[] = []
-  if (contents.notes > 0) parts.push(`${contents.notes} نوٹ`)
+  if (contents.notes > 0) parts.push(`${contents.notes} ${contents.notes === 1 ? 'نوٹ' : 'نوٹس'}`)
   if (contents.subfolders > 0) parts.push(`${contents.subfolders} ذیلی فولڈر`)
   const destination =
     folder.parentId === null ? 'مرکزی سطح پر آ جائے گا' : 'ایک سطح اوپر والے فولڈر میں چلا جائے گا'
   return `فولڈر «${folder.name}» حذف کر دیا جائے گا۔ اس کا مواد (${parts.join(' اور ')}) ضائع نہیں ہوگا: وہ ${destination}۔`
+}
+
+const folderContentMessage: NotesScreenLabels['folderDialogs']['contentMessage'] = (
+  folder,
+  inside,
+  locked,
+) => {
+  const parts: string[] = []
+  if (inside.notes > 0) parts.push(`${inside.notes} ${inside.notes === 1 ? 'نوٹ' : 'نوٹس'}`)
+  if (inside.folders > 0) parts.push(`${inside.folders} ذیلی فولڈر`)
+  const content = parts.join(' اور ')
+  if (locked)
+    return `فولڈر «${folder.name}» میں ${content} ہیں، لیکن اس کے ایک ذیلی فولڈر پر PIN ہے۔ اس کا مواد یہاں سے حذف نہیں کیا جا سکتا، اس لیے وہ رکھا جائے گا: ایک سطح اوپر چلا جائے گا۔`
+  return `فولڈر «${folder.name}» میں ${content} ہیں۔ کیا انہیں بھی حذف کرنا ہے؟ نوٹس ٹریش میں جائیں گے، جہاں سے آپ انہیں بحال کر سکتے ہیں، اور ذیلی فولڈر حذف ہو جائیں گے۔ رکھنے پر وہ ایک سطح اوپر چلے جائیں گے۔`
 }
 
 const colorPicker: NotesScreenLabels['colorPicker'] = {
@@ -61,6 +75,12 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     resizeHandle: 'تصویر کا سائز تبدیل کریں',
     caption: 'کیپشن',
     captionPlaceholder: 'کیپشن لکھیں…',
+    open: 'تصویر کھولیں',
+    options: 'تصویر کے اختیارات',
+    viewClose: 'بند کریں',
+    viewZoomIn: 'بڑا کریں',
+    viewZoomOut: 'چھوٹا کریں',
+    viewReset: 'پوری تصویر دکھائیں',
   },
   table: {
     button: 'جدول',
@@ -190,6 +210,7 @@ export const ur: NotesScreenLabels = {
   },
   editorToolbar,
   deleteNote: 'نوٹ حذف کریں',
+  noteOptions: 'نوٹ کے اختیارات',
   exportMarkdown: {
     button: 'Markdown میں برآمد کریں',
     working: 'برآمد ہو رہا ہے…',
@@ -302,6 +323,9 @@ export const ur: NotesScreenLabels = {
     label: 'فولڈرز',
     allNotes: 'تمام نوٹ',
     newFolder: 'نیا فولڈر',
+    newSubfolder: 'نیا ذیلی فولڈر',
+    moveTo: 'منتقل کریں…',
+    topLevel: 'مرکزی سطح',
     folderOptions: 'فولڈر کے اختیارات',
     rename: 'نام تبدیل کریں',
     delete: 'فولڈر حذف کریں',
@@ -311,6 +335,10 @@ export const ur: NotesScreenLabels = {
     lockNow: 'ابھی لاک کریں',
     locked: 'لاک ہے',
     changeColor: 'رنگ تبدیل کریں',
+  },
+  folderPath: {
+    path: 'فولڈر کا راستہ',
+    subfolders: 'اندر کے فولڈر',
   },
   lock: {
     title: 'JustNotes مقفل ہے',
@@ -414,6 +442,27 @@ export const ur: NotesScreenLabels = {
     clear: 'تلاش صاف کریں',
     results: 'تلاش کے نتائج',
     noResults: 'کوئی نوٹ نہیں ملا',
+  },
+  searchFilters: {
+    button: 'فلٹر',
+    panel: 'تلاش کے فلٹر',
+    inFolder: 'صرف اس فولڈر میں',
+    inFolderHint: 'یہ فلٹر استعمال کرنے کے لیے کوئی فولڈر کھولیں۔',
+    titleOnly: 'صرف عنوانات میں',
+    withImages: 'صرف تصویروں والے نوٹس',
+    pinnedOnly: 'صرف پن کیے گئے نوٹس',
+    dateField: 'کون سی تاریخ دیکھنی ہے',
+    fieldUpdated: 'آخری ترمیم',
+    fieldCreated: 'تخلیق',
+    period: 'مدت',
+    anyTime: 'کوئی بھی وقت',
+    today: 'آج',
+    week: 'پچھلے 7 دن',
+    month: 'پچھلے 30 دن',
+    custom: 'تاریخیں چنیں',
+    from: 'از',
+    to: 'تک',
+    clear: 'فلٹر ہٹائیں',
   },
   trash: {
     title: 'ٹریش',
@@ -678,6 +727,51 @@ export const ur: NotesScreenLabels = {
         corrupt: 'یہ کاپی خراب ہے یا بہت بڑی ہے، اس لیے کچھ درآمد نہیں ہوا۔',
         unknown: 'کچھ غلط ہو گیا۔ کچھ نہیں بدلا۔',
       },
+      restorePoints: {
+        title: 'بحالی کے پوائنٹس',
+        description:
+          'ایپ اس ڈیوائس پر آپ کے نوٹس کی کاپیاں محفوظ کرتی ہے تاکہ کچھ غلط ہونے پر آپ پیچھے جا سکیں۔ یہ صرف یہیں رہتی ہیں: ایپ ان انسٹال کرنے یا اس کا ڈیٹا صاف کرنے پر یہ ختم ہو جاتی ہیں۔ کاپی اپنے ساتھ لے جانے کے لیے "کاپی ایکسپورٹ کریں" استعمال کریں۔',
+        autoTitle: 'خودکار کاپیاں بنائیں',
+        autoHint:
+          'اسے بند کرنے سے صرف خودکار کاپیاں رکتی ہیں۔ کاپی امپورٹ کرنے یا ہمیشہ کے لیے حذف کرنے سے پہلے حفاظتی کاپی پھر بھی محفوظ کی جاتی ہے۔',
+        keepTitle: 'کتنی خودکار کاپیاں رکھیں',
+        keepOption: (count) => `آخری ${count} کاپیاں`,
+        everyTitle: 'کتنی بار',
+        every: { open: 'ہر بار ایپ کھولنے پر', day: 'دن میں ایک بار', week: 'ہفتے میں ایک بار' },
+        listTitle: 'محفوظ کاپیاں',
+        empty: 'ابھی کوئی محفوظ کاپی نہیں ہے۔',
+        reasons: {
+          automatic: 'خودکار',
+          'before-import': 'امپورٹ سے پہلے',
+          'before-delete': 'ہمیشہ کے لیے حذف کرنے سے پہلے',
+          'before-restore': 'بحالی سے پہلے',
+        },
+        contents: (counts) =>
+          `${counts.notes} نوٹس، ${counts.folders} فولڈر، ${counts.tags} ٹیگ، ${counts.schedules} ٹائم ٹیبل`,
+        restore: 'بحال کریں',
+        remove: 'حذف کریں',
+        restoreTitle: (when) => `${when} کی کاپی بحال کریں؟`,
+        restoreMessage:
+          'اس کے بعد جو کچھ آپ نے حذف کیا وہ واپس آ جائے گا۔ اگر آپ نے کوئی نوٹ تبدیل کیا ہے تو اس میں آپ کا موجودہ متن رہے گا اور اس وقت کا ورژن ایک الگ نوٹ کے طور پر شامل ہو جائے گا۔ کچھ بھی حذف یا تبدیل نہیں ہوتا۔ پہلے موجودہ حالت کی ایک کاپی محفوظ کی جاتی ہے تاکہ اسے واپس کیا جا سکے۔ ہمیشہ کے لیے حذف کیے گئے نوٹس کی تصاویر واپس نہیں آ سکتیں۔',
+        restoreConfirm: 'بحال کریں',
+        deleteTitle: (when) => `${when} کی کاپی حذف کریں؟`,
+        deleteMessage: 'صرف یہی کاپی حذف ہوگی۔ آپ کے نوٹس نہیں بدلیں گے۔',
+        deleteConfirm: 'کاپی حذف کریں',
+        cancel: 'منسوخ کریں',
+        working: 'کام جاری ہے…',
+        restoredTitle: 'ہو گیا۔ یہ واپس آیا:',
+        restoredKinds: {
+          notesBack: 'واپس ملے نوٹس',
+          notesCopied: 'نوٹس کے طور پر شامل کیے گئے پرانے ورژن',
+          folders: 'فولڈر',
+          tags: 'ٹیگ',
+          schedules: 'ٹائم ٹیبل',
+          subjects: 'مضامین',
+        },
+        nothingToRestore: 'واپس لانے کے لیے کچھ نہیں تھا: اس کاپی میں جو ہے وہ پہلے سے یہاں ہے۔',
+        copyTitle: (title, when) => `${title} (${when} کا ورژن)`,
+        failed: 'بحال نہیں ہو سکا۔ کوئی نوٹ نہیں بدلا گیا۔',
+      },
     },
     language: {
       title: 'زبان',
@@ -793,12 +887,17 @@ export const ur: NotesScreenLabels = {
     emptyName: 'فولڈر کے لیے نام لکھیں۔',
     notFound: 'وہ فولڈر اب موجود نہیں ہے۔',
     createTitle: 'فولڈر بنائیں',
+    createSubfolderTitle: 'ذیلی فولڈر بنائیں',
     create: 'بنائیں',
     renameTitle: 'فولڈر کا نام تبدیل کریں',
     save: 'محفوظ کریں',
     deleteTitle: 'یہ فولڈر حذف کریں؟',
     deleteConfirm: 'حذف کریں',
     deleteMessage: folderDeleteMessage,
+    contentTitle: 'اندر کا مواد بھی حذف کریں؟',
+    contentMessage: folderContentMessage,
+    keepContent: 'مواد رکھیں',
+    deleteContent: 'مواد بھی حذف کریں',
     colorTitle: 'فولڈر کا رنگ',
     colorDone: 'ہو گیا',
   },

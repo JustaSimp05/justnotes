@@ -1,6 +1,7 @@
-import { LABELS } from './i18n'
+import { useLabels } from './i18n/useLabels'
 import { AppLockGate } from './features/lock/LockScreen'
 import { NotesScreen } from './features/notes/NotesScreen'
+import { RestorePointMaker } from './features/restorePoints/RestorePointMaker'
 import { useApplyAppearance, useLanguage } from './features/settings/useSettings'
 import { ConflictColor } from './features/sync/ConflictColor'
 import { SyncRunner } from './features/sync/SyncRunner'
@@ -11,12 +12,13 @@ import { WhatsNew } from './features/updates/WhatsNew'
 
 export default function App() {
   useApplyAppearance()
-  const labels = LABELS[useLanguage()]
+  const labels = useLabels(useLanguage())
   return (
     <AppLockGate labels={labels.lock}>
       <SyncRunner />
       <ConflictColor />
       <TrashSweeper />
+      <RestorePointMaker />
       <WhatsNew labels={labels.settings.versions} />
       <UpdateRunner />
       <UpdateDialog labels={labels.settings.versions} />

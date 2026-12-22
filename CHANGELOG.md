@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.8] - 2026-12-22
+
+### Added
+
+- Folders inside folders: create them, move a folder into another one from its menu, and find your way with a path bar and a list of the subfolders of the open folder.
+- Deleting a folder now asks what to do with its notes: keep them, or send them to the trash with its subfolders. Locked content is never deleted. Delete confirmations say the name of the note.
+- Search filters: only the open folder, title only, notes with pictures, pinned notes, and a creation or edit date (today, week, month, year or your own range).
+- Restore points: the app keeps copies of your notes on the device, by itself and before importing a backup or deleting for good. Restoring never replaces or deletes anything. In Settings, Backup.
+- Pictures open full screen when tapped, with pinch zoom, dragging and double tap.
+- A menu next to the title of the open note to add a tag, export to Markdown or PDF, and delete. The menu of each note in the list can export it too.
+
+### Changed
+
+- More room for the text on the phone: the row of buttons under the title is gone, margins are smaller and the toolbar sits at the bottom, above the keyboard. Notes are pinned from the menu of the list.
+- Syncing uses less internet: only what changed is downloaded, and rounds are less frequent while real time is connected.
+- The app opens lighter and the note list does less work while you type.
+
+### Fixed
+
+- Pins and tags changed on another device arrive right away.
+- A change arriving from another device while a note is being saved is no longer written over.
+- Plurals, wording and two French texts that showed a code instead of a space.
+
+### Notes
+
+- Update from inside the app. Your notes are kept. The database gets one new table for the restore points; nothing that exists is changed.
+- For pins and tags to arrive right away, the file `supabase/migrations/009_realtime_pins_tags.sql` has to be run once in the Supabase SQL editor.
+- Restore points live only on the device: uninstalling the app removes them.
+- The new features have not been tried on a phone or in the Windows app yet.
+
 ## [0.9.0-alpha.7] - 2026-12-19
 
 ### Added

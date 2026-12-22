@@ -40,6 +40,10 @@ export type NoteTagsProps = {
   onAdd: (name: string) => Promise<NoteTagResult>
   onRemove: (tagId: string) => void
   onChooseColor: (tagId: string, hex: string) => void
+  // When the field to add a tag is opened from outside (for example from a menu), the parent says
+  // if it is open, and the button to add is not shown here. Without them, this has its own button.
+  adding?: boolean
+  onAddingChange?: (adding: boolean) => void
 }
 
 type Option = { kind: 'tag'; tag: Tag } | { kind: 'create'; name: string }
@@ -57,8 +61,16 @@ export function NoteTags({
   onAdd,
   onRemove,
   onChooseColor,
+  adding: addingFromOutside,
+  onAddingChange,
 }: NoteTagsProps) {
-  const [adding, setAdding] = useState(false)
+  const [ownAdding, setOwnAdding] = useState(false)
+  const controlled = onAddingChange !== undefined
+  const adding = controlled ? addingFromOutside === true : ownAdding
+  function setAdding(value: boolean) {
+    if (onAddingChange) onAddingChange(value)
+    else setOwnAdding(value)
+  }
   const [text, setText] = useState('')
   const [active, setActive] = useState(-1)
   const [error, setError] = useState<string | null>(null)
@@ -155,6 +167,9 @@ export function NoteTags({
     else if (typed !== '') void add(typed)
   }
 
+  // Opened from outside, a note without tags has nothing to show until a tag is being added.
+  if (controlled && noteTags.length === 0 && !adding && coloring === null) return null
+
   return (
     <section aria-label={labels.region} className="flex flex-col gap-2">
       <ul className="flex flex-wrap items-center gap-2">
@@ -190,7 +205,7 @@ export function NoteTags({
             </button>
           </li>
         ))}
-        {!adding ? (
+        {!adding && !controlled ? (
           <li>
             <Button variant="secondary" onClick={() => setAdding(true)}>
               {labels.add}
