@@ -8,12 +8,13 @@ import {
   runEditorAction,
   type EditorActionId,
 } from './editorActions'
+import type { FindLabels } from './FindBar'
 import type { ImageLabels } from './imageExtension'
 import type { LinkLabels } from './LinkDialog'
 import { insertMath } from './mathActions'
 import type { MathKind } from './mathActions'
 import { LINK_SHORTCUT } from './linkShortcutExtension'
-import { DEFAULT_SHORTCUTS } from './shortcuts'
+import { DEFAULT_SHORTCUTS, FIND_SHORTCUT } from './shortcuts'
 import type { ShortcutId, ShortcutMap } from './shortcuts'
 import { MathMenu } from './MathMenu'
 import type { MathMenuLabels } from './MathMenu'
@@ -25,6 +26,8 @@ export type EditorToolbarLabels = {
   label: string
   // Name of each button, also shown as its tooltip.
   actions: Record<EditorActionId, string>
+  // The button that looks for words in the note, and its bar.
+  find: FindLabels
   // The link button and its dialog.
   link: LinkLabels
   // How the pictures of the note are described.
@@ -63,6 +66,8 @@ export type EditorToolbarProps = {
   labels: EditorToolbarLabels
   // The link button. Without it the toolbar has no link button.
   link?: EditorToolbarLink
+  // The search button. Without it the toolbar has no search.
+  find?: { open: boolean; onToggle: () => void }
   // The image button. Without it the toolbar has no image button.
   image?: EditorToolbarImage
   // The math button. Without it the toolbar has no math.
@@ -230,6 +235,7 @@ export function EditorToolbar({
   editor,
   labels,
   link,
+  find,
   image,
   math,
   table,
@@ -317,6 +323,25 @@ export function EditorToolbar({
           </div>
         )
       })}
+      {find ? (
+        <div className="flex shrink-0 items-center gap-0.5">
+          <span role="separator" aria-orientation="vertical" className="mx-1 h-5 w-px bg-line" />
+          <button
+            type="button"
+            aria-label={labels.find.button}
+            aria-pressed={find.open}
+            title={`${labels.find.button} (${shortcutOf('find') ?? FIND_SHORTCUT})`}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={find.onToggle}
+            className={BUTTON_CLASS}
+          >
+            <Icon>
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-4-4" />
+            </Icon>
+          </button>
+        </div>
+      ) : null}
       {link || image || math || table ? (
         <div className="flex shrink-0 items-center gap-0.5">
           <span role="separator" aria-orientation="vertical" className="mx-1 h-5 w-px bg-line" />

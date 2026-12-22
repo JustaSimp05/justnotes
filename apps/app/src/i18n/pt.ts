@@ -144,6 +144,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'Topo', middle: 'Meio', bottom: 'Base' },
     },
   },
+  find: {
+    button: 'Localizar na nota',
+    query: 'Localizar',
+    replacement: 'Substituir por',
+    previous: 'Anterior',
+    next: 'Próximo',
+    replace: 'Substituir',
+    replaceAll: 'Substituir tudo',
+    close: 'Fechar',
+    none: 'Nenhum resultado',
+    count: (current, total) => `${current} de ${total}`,
+  },
   link: {
     button: 'Link',
     insertTitle: 'Inserir link',
@@ -886,7 +898,11 @@ export const pt: NotesScreenLabels = {
       title: 'Atalhos de teclado',
       description:
         'Combinações de teclas para formatar suas notas. Você pode trocar cada uma pela que preferir.',
-      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      names: {
+        ...editorToolbar.actions,
+        link: editorToolbar.link.button,
+        find: editorToolbar.find.button,
+      },
       change: 'Alterar',
       recording: 'Pressione as novas teclas…',
       restore: 'Restaurar',

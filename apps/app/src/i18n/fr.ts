@@ -146,6 +146,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'Haut', middle: 'Milieu', bottom: 'Bas' },
     },
   },
+  find: {
+    button: 'Chercher dans la note',
+    query: 'Chercher',
+    replacement: 'Remplacer par',
+    previous: 'Précédent',
+    next: 'Suivant',
+    replace: 'Remplacer',
+    replaceAll: 'Tout remplacer',
+    close: 'Fermer',
+    none: 'Aucun résultat',
+    count: (current, total) => `${current} sur ${total}`,
+  },
   link: {
     button: 'Lien',
     insertTitle: 'Insérer un lien',
@@ -902,7 +914,11 @@ export const fr: NotesScreenLabels = {
       title: 'Raccourcis clavier',
       description:
         'Combinaisons de touches pour mettre en forme vos notes. Vous pouvez changer chacune d’elles.',
-      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      names: {
+        ...editorToolbar.actions,
+        link: editorToolbar.link.button,
+        find: editorToolbar.find.button,
+      },
       change: 'Modifier',
       recording: 'Appuyez sur les nouvelles touches…',
       restore: 'Rétablir',

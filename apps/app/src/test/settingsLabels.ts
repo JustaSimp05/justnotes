@@ -362,7 +362,7 @@ export const settingsLabels: SettingsLabels = {
   shortcuts: {
     title: 'Keyboard shortcuts',
     description: 'Key combinations for the formatting.',
-    names: { ...toolbarLabels.actions, link: 'Link' },
+    names: { ...toolbarLabels.actions, link: 'Link', find: 'Find in note' },
     change: 'Change',
     recording: 'Press the new keys…',
     restore: 'Restore',

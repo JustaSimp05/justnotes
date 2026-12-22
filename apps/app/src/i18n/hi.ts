@@ -137,6 +137,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'ऊपर', middle: 'मध्य', bottom: 'नीचे' },
     },
   },
+  find: {
+    button: 'नोट में खोजें',
+    query: 'खोजें',
+    replacement: 'इससे बदलें',
+    previous: 'पिछला',
+    next: 'अगला',
+    replace: 'बदलें',
+    replaceAll: 'सभी बदलें',
+    close: 'बंद करें',
+    none: 'कोई परिणाम नहीं',
+    count: (current, total) => `${current} / ${total}`,
+  },
   link: {
     button: 'लिंक',
     insertTitle: 'लिंक जोड़ें',
@@ -850,7 +862,11 @@ export const hi: NotesScreenLabels = {
     shortcuts: {
       title: 'कीबोर्ड शॉर्टकट',
       description: 'अपने नोट को फ़ॉर्मैट करने के लिए कुंजी संयोजन। आप हर एक को अपनी पसंद से बदल सकते हैं।',
-      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      names: {
+        ...editorToolbar.actions,
+        link: editorToolbar.link.button,
+        find: editorToolbar.find.button,
+      },
       change: 'बदलें',
       recording: 'नई कुंजियाँ दबाएँ…',
       restore: 'पहले जैसा करें',

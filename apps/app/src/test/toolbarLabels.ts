@@ -82,6 +82,18 @@ export const toolbarLabels: EditorToolbarLabels = {
       verticalAlignments: { top: 'Top', middle: 'Middle', bottom: 'Bottom' },
     },
   },
+  find: {
+    button: 'Find in note',
+    query: 'Find',
+    replacement: 'Replace with',
+    previous: 'Previous',
+    next: 'Next',
+    replace: 'Replace',
+    replaceAll: 'Replace all',
+    close: 'Close',
+    none: 'No results',
+    count: (current, total) => `${current} of ${total}`,
+  },
   link: {
     button: 'Link',
     insertTitle: 'Insert link',
