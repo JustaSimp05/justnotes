@@ -25,6 +25,7 @@ import { findTagByName } from '../tags/storage'
 import { db } from './db'
 import { NotesScreen } from './NotesScreen'
 import type { NotesScreenLabels } from './NotesScreen'
+import { subjectLinkLabels } from '../../test/subjectLinkLabels'
 import { addNote, deleteNote } from './operations'
 import { getNote, listNotesInFolder } from './storage'
 
@@ -40,6 +41,7 @@ const labels: NotesScreenLabels = {
   editorMath: mathLabels,
   deleteNote: 'Delete note',
   noteOptions: 'Note options',
+  subjectLink: subjectLinkLabels,
   exportMarkdown: {
     button: 'Export to Markdown',
     working: 'Exporting…',
@@ -1245,6 +1247,12 @@ describe('NotesScreen note menu', () => {
     await user.click(await screen.findByRole('button', { name: /Plain/ }))
     await user.click(await screen.findByRole('button', { name: 'Note options' }))
     const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
-    expect(items).toEqual([labels.tags.add, 'Export to Markdown', 'Export to PDF', 'Delete note'])
+    expect(items).toEqual([
+      labels.tags.add,
+      labels.subjectLink.menu,
+      'Export to Markdown',
+      'Export to PDF',
+      'Delete note',
+    ])
   })
 })

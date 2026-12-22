@@ -271,6 +271,12 @@ export const ar: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'حذف الملاحظة',
   noteOptions: 'خيارات الملاحظة',
+  subjectLink: {
+    menu: 'ربط بمادة',
+    none: 'لا توجد مواد بعد. أضفها في الجداول.',
+    remove: 'إزالة من المادة',
+    close: 'إغلاق',
+  },
   exportMarkdown: {
     button: 'تصدير إلى Markdown',
     working: 'جارٍ التصدير…',

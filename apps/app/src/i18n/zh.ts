@@ -226,6 +226,12 @@ export const zh: NotesScreenLabels = {
   editorToolbar,
   deleteNote: '删除笔记',
   noteOptions: '笔记选项',
+  subjectLink: {
+    menu: '关联到科目',
+    none: '还没有科目。请在课程表中添加。',
+    remove: '从科目中移除',
+    close: '关闭',
+  },
   exportMarkdown: {
     button: '导出为 Markdown',
     working: '正在导出…',

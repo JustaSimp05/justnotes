@@ -236,6 +236,12 @@ export const fr: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'Supprimer la note',
   noteOptions: 'Options de la note',
+  subjectLink: {
+    menu: 'Lier à une matière',
+    none: 'Aucune matière pour le moment. Ajoutez-les dans Horaires.',
+    remove: 'Retirer de la matière',
+    close: 'Fermer',
+  },
   exportMarkdown: {
     button: 'Exporter en Markdown',
     working: 'Exportation…',

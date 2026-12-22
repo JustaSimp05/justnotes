@@ -227,6 +227,12 @@ export const ur: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'نوٹ حذف کریں',
   noteOptions: 'نوٹ کے اختیارات',
+  subjectLink: {
+    menu: 'مضمون سے جوڑیں',
+    none: 'ابھی کوئی مضمون نہیں۔ انہیں ٹائم ٹیبل میں شامل کریں۔',
+    remove: 'مضمون سے ہٹائیں',
+    close: 'بند کریں',
+  },
   exportMarkdown: {
     button: 'Markdown میں برآمد کریں',
     working: 'برآمد ہو رہا ہے…',

@@ -264,6 +264,12 @@ export const ru: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'Удалить заметку',
   noteOptions: 'Параметры заметки',
+  subjectLink: {
+    menu: 'Привязать к предмету',
+    none: 'Пока нет предметов. Добавьте их в расписании.',
+    remove: 'Отвязать от предмета',
+    close: 'Закрыть',
+  },
   exportMarkdown: {
     button: 'Экспорт в Markdown',
     working: 'Экспорт…',

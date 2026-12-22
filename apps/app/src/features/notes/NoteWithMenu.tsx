@@ -7,6 +7,7 @@ import { useExportNote } from '../export/useExportNote'
 import type { ExportNoteLabels } from '../export/ExportNoteButton'
 import { useExportPdf } from '../export/useExportPdf'
 import type { ExportPdfLabels } from '../export/ExportPdfButton'
+import type { SubjectLinkLabels } from '../noteSubjects/SubjectLinkDialog'
 import type { NoteTagResult } from '../tags/operations'
 import { NoteTags } from '../tags/NoteTags'
 import type { TagLabels } from '../tags/NoteTags'
@@ -21,6 +22,7 @@ export type NoteWithMenuLabels = {
   editorMath: MathLabels
   // The button next to the title, and the text of the delete option.
   noteOptions: string
+  subjectLink: SubjectLinkLabels
   deleteNote: string
   tags: TagLabels
   colorPicker: ColorPickerLabels
@@ -33,6 +35,8 @@ export type NoteWithMenuProps = {
   labels: NoteWithMenuLabels
   onChange: (changes: Required<NoteInput>) => void
   onDelete: () => void
+  // Opens the window to choose the subject of the note.
+  onLinkSubject: () => void
   tags: readonly Tag[]
   recentColors: readonly string[]
   onAddTag: (name: string) => Promise<NoteTagResult>
@@ -50,6 +54,7 @@ export function NoteWithMenu({
   labels,
   onChange,
   onDelete,
+  onLinkSubject,
   tags,
   recentColors,
   onAddTag,
@@ -65,6 +70,7 @@ export function NoteWithMenu({
 
   const menuItems: MenuItem[] = [
     { id: 'tag', label: labels.tags.add, onSelect: () => setAddingTag(true) },
+    { id: 'subject', label: labels.subjectLink.menu, onSelect: onLinkSubject },
     {
       id: 'export-markdown',
       label: labels.exportMarkdown.button,

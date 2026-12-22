@@ -227,6 +227,12 @@ export const ja: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'ノートを削除',
   noteOptions: 'ノートのオプション',
+  subjectLink: {
+    menu: '科目に関連付ける',
+    none: 'まだ科目がありません。時間割で追加してください。',
+    remove: '科目から外す',
+    close: '閉じる',
+  },
   exportMarkdown: {
     button: 'Markdown に書き出す',
     working: '書き出し中…',

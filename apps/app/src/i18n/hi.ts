@@ -227,6 +227,12 @@ export const hi: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'नोट हटाएँ',
   noteOptions: 'नोट के विकल्प',
+  subjectLink: {
+    menu: 'विषय से जोड़ें',
+    none: 'अभी कोई विषय नहीं है। उन्हें समय-सारणी में जोड़ें।',
+    remove: 'विषय से हटाएँ',
+    close: 'बंद करें',
+  },
   exportMarkdown: {
     button: 'Markdown में निर्यात करें',
     working: 'निर्यात हो रहा है…',

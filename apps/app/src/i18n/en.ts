@@ -232,6 +232,12 @@ export const en: NotesScreenLabels = {
   editorToolbar,
   deleteNote: 'Delete note',
   noteOptions: 'Note options',
+  subjectLink: {
+    menu: 'Link to a subject',
+    none: 'You have no subjects yet. Add them in Schedules.',
+    remove: 'Remove from the subject',
+    close: 'Close',
+  },
   exportMarkdown: {
     button: 'Export to Markdown',
     working: 'Exporting…',

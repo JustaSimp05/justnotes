@@ -69,6 +69,8 @@ import type { Note } from './types'
 import { useExportNote } from '../export/useExportNote'
 import { useExportPdf } from '../export/useExportPdf'
 import { NoteWithMenu } from './NoteWithMenu'
+import { SubjectLinkDialog } from '../noteSubjects/SubjectLinkDialog'
+import type { SubjectLinkLabels } from '../noteSubjects/SubjectLinkDialog'
 import { NoteSidebarList } from './NoteSidebarList'
 import { sortNotes } from './noteOrder'
 import { useLanguage, useSetting } from '../settings/useSettings'
@@ -105,7 +107,7 @@ type FolderRailLabels = ComponentProps<typeof FolderRail>['labels']
 // The export texts of the list are the ones of the export buttons, so they are not repeated.
 type NoteListLabels = Omit<
   ComponentProps<typeof NoteSidebarList>['labels'],
-  'exportMarkdown' | 'exportPdf'
+  'exportMarkdown' | 'exportPdf' | 'linkSubject'
 >
 
 export type FolderDialogLabels = {
@@ -142,6 +144,7 @@ export type NotesScreenLabels = {
   deleteNote: string
   // The button next to the title of the open note, which opens its options.
   noteOptions: string
+  subjectLink: SubjectLinkLabels
   exportMarkdown: ExportNoteLabels
   exportPdf: ExportPdfLabels
   tabs: TabBarLabels
@@ -203,6 +206,8 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const tags = useTags()
   const schedules = useSchedules()
   const pins = usePins()
+  // The note whose subject is being chosen.
+  const [linkingNoteId, setLinkingNoteId] = useState<string | null>(null)
   const folders = useFolders()
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
@@ -630,6 +635,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                   <NoteSidebarList
                     onExportMarkdown={(noteId) => listMarkdown.run(noteId)}
                     onExportPdf={(noteId) => listPdf.run(noteId)}
+                    onLinkSubject={setLinkingNoteId}
                     notes={visibleNotes}
                     folders={folderChoices}
                     showFolder={filtering}
@@ -666,6 +672,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                       ...labels.noteList,
                       exportMarkdown: labels.exportMarkdown.button,
                       exportPdf: labels.exportPdf.button,
+                      linkSubject: labels.subjectLink.menu,
                       empty:
                         filtering || tagFiltering
                           ? tagFiltering && !searching
@@ -699,6 +706,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           labels={labels}
           onChange={(changes) => editNote(selectedNote.id, changes)}
           onDelete={() => setDeletingNoteId(selectedNote.id)}
+          onLinkSubject={() => setLinkingNoteId(selectedNote.id)}
           tags={tags ?? []}
           recentColors={recentColors}
           onAddTag={(name) => addTagNamedToNote(selectedNote.id, name)}
@@ -858,6 +866,14 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             }
           }}
           onClose={closeFolderDialog}
+        />
+      ) : null}
+
+      {linkingNoteId ? (
+        <SubjectLinkDialog
+          noteId={linkingNoteId}
+          labels={labels.subjectLink}
+          onClose={() => setLinkingNoteId(null)}
         />
       ) : null}
 
