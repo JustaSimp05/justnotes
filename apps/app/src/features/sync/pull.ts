@@ -1,5 +1,6 @@
 import { db } from '../notes/db'
 import type { Folder } from '../folders/types'
+import type { NoteSubject } from '../noteSubjects/types'
 import type { Pin } from '../pins/types'
 import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
@@ -9,6 +10,7 @@ import {
   FOLDERS_CURSOR_KEY,
   IMAGES_CURSOR_KEY,
   NOTES_CURSOR_KEY,
+  NOTE_SUBJECTS_CURSOR_KEY,
   PINS_CURSOR_KEY,
   PURGES_CURSOR_KEY,
   SCHEDULES_CURSOR_KEY,
@@ -22,6 +24,7 @@ import type {
   RemoteFolder,
   RemoteImage,
   RemoteNote,
+  RemoteNoteSubject,
   RemotePin,
   RemoteSchedule,
   RemoteScheduleSubject,
@@ -39,7 +42,8 @@ export const PULL_OVERLAP = 1000
 export type PullStop = 'offline' | 'auth' | 'error'
 
 // The parts of the account that can be asked for apart from the rest.
-export type PullGroup = 'tags' | 'folders' | 'notes' | 'pins' | 'schedules' | 'purges' | 'images'
+export type PullGroup =
+  'tags' | 'folders' | 'notes' | 'pins' | 'noteSubjects' | 'schedules' | 'purges' | 'images'
 
 // The part of the account that a table of the server belongs to, or null for a table this app does
 // not know (then everything is asked for, to be safe).
@@ -53,6 +57,8 @@ export function pullGroupOfTable(table: string): PullGroup | null {
       return 'notes'
     case 'pins':
       return 'pins'
+    case 'note_subjects':
+      return 'noteSubjects'
     case 'schedules':
     case 'schedule_subjects':
       return 'schedules'
@@ -108,6 +114,10 @@ function sameTag(a: Tag, b: Tag): boolean {
 
 function samePin(a: Pin, b: Pin): boolean {
   return a.rank === b.rank && a.updatedAt === b.updatedAt && a.deletedAt === b.deletedAt
+}
+
+function sameNoteSubject(a: NoteSubject, b: NoteSubject): boolean {
+  return a.subjectId === b.subjectId && a.updatedAt === b.updatedAt && a.deletedAt === b.deletedAt
 }
 
 function sameSchedule(a: Schedule, b: Schedule): boolean {
@@ -196,7 +206,13 @@ const MISSING_CHUNK = 50
 
 async function pullTable<
   T extends
-    RemoteNote | RemoteFolder | RemoteTag | RemotePin | RemoteSchedule | RemoteScheduleSubject,
+    | RemoteNote
+    | RemoteFolder
+    | RemoteTag
+    | RemotePin
+    | RemoteNoteSubject
+    | RemoteSchedule
+    | RemoteScheduleSubject,
 >(
   remote: RemoteStore,
   table: PullTable,
@@ -219,6 +235,7 @@ async function pullTable<
         db.folders,
         db.tags,
         db.pins,
+        db.noteSubjects,
         db.schedules,
         db.scheduleSubjects,
         db.pending,
@@ -459,6 +476,41 @@ async function pullPins(remote: RemoteStore, summary: PullSummary): Promise<void
   }
 }
 
+// The subject of a note that came from the server. The most recent change wins, as for pins.
+async function applyNoteSubject(row: RemoteNoteSubject): Promise<Outcome> {
+  const id = row.link.noteId
+  const known = await db.serverRevisions.get(['noteSubject', id])
+  if (known && row.meta.revision <= known.revision) return 'skipped'
+  await db.serverRevisions.put({ kind: 'noteSubject', id, revision: row.meta.revision })
+  const local = await db.noteSubjects.get(id)
+  if (local && sameNoteSubject(local, row.link)) {
+    await db.pending.delete(['noteSubject', id])
+    return 'skipped'
+  }
+  const waiting = await db.pending.get(['noteSubject', id])
+  if (local && waiting && local.updatedAt >= row.link.updatedAt) return 'skipped'
+  await db.noteSubjects.put(row.link)
+  await db.pending.delete(['noteSubject', id])
+  return 'applied'
+}
+
+// A server without their table refuses the request: that is not an error of the round.
+async function pullNoteSubjects(remote: RemoteStore, summary: PullSummary): Promise<void> {
+  try {
+    await pullTable(
+      remote,
+      'note_subjects',
+      'noteSubject',
+      NOTE_SUBJECTS_CURSOR_KEY,
+      (after, limit, ids) => remote.pullNoteSubjects(after, limit, ids),
+      (row) => applyNoteSubject(row),
+      summary,
+    )
+  } catch (error) {
+    if (!(error instanceof RemoteError && error.kind === 'server')) throw error
+  }
+}
+
 // A schedule or a subject that came from the server. The most recent change wins, as for tags: one
 // of this device that is waiting to be sent and is more recent stays as it is.
 async function applyScheduleRow<T extends { id: string; updatedAt: number }>(
@@ -585,6 +637,7 @@ export async function pullChanges(
       )
     if (wants('pins')) await pullPins(remote, summary)
     if (wants('schedules')) await pullSchedules(remote, summary)
+    if (wants('noteSubjects')) await pullNoteSubjects(remote, summary)
     // The notes deleted for good on other devices, before the pictures so none is downloaded for a
     // note that is going away.
     if (wants('purges')) await pullPurgeTable(remote, summary)

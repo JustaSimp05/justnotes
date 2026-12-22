@@ -8,13 +8,16 @@ import { recordChange } from './pending'
 
 // Drops a note and its pictures from this device, with what was waiting to be sent about them.
 export async function dropPurgedNote(id: string): Promise<void> {
-  await db.transaction('rw', [db.notes, db.images, db.pins, db.pending, db.conflicts], async () => {
+  const tables = [db.notes, db.images, db.pins, db.noteSubjects, db.pending, db.conflicts]
+  await db.transaction('rw', tables, async () => {
     for (const image of await listAllNoteImages(id)) {
       await db.images.delete(image.id)
       await db.pending.delete(['image', image.id])
     }
     await db.pins.delete(id)
     await db.pending.delete(['pin', id])
+    await db.noteSubjects.delete(id)
+    await db.pending.delete(['noteSubject', id])
     await db.notes.delete(id)
     await db.pending.delete(['note', id])
     await db.conflicts.delete(['note', id])
@@ -28,7 +31,7 @@ export async function dropPurgedNote(id: string): Promise<void> {
 export async function keepAsNewNote(id: string, now: number = Date.now()): Promise<string | null> {
   return db.transaction(
     'rw',
-    [db.notes, db.images, db.pins, db.pending, db.conflicts],
+    [db.notes, db.images, db.pins, db.noteSubjects, db.pending, db.conflicts],
     async () => {
       const note = await db.notes.get(id)
       if (!note) return null
@@ -57,6 +60,13 @@ export async function keepAsNewNote(id: string, now: number = Date.now()): Promi
         await db.pending.delete(['pin', id])
         await db.pins.put({ ...pin, noteId: newId, updatedAt: now })
         await recordChange('pin', newId, now)
+      }
+      const link = await db.noteSubjects.get(id)
+      if (link) {
+        await db.noteSubjects.delete(id)
+        await db.pending.delete(['noteSubject', id])
+        await db.noteSubjects.put({ ...link, noteId: newId, updatedAt: now })
+        await recordChange('noteSubject', newId, now)
       }
       return newId
     },

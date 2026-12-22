@@ -107,6 +107,7 @@ export async function purgeNote(id: string, now: number = Date.now()): Promise<b
       await db.pins.delete(id)
       await db.noteSubjects.delete(id)
       await db.pending.delete(['pin', id])
+      await db.pending.delete(['noteSubject', id])
       return true
     },
   )

@@ -5,6 +5,7 @@ import {
   parseFolderRow,
   parseImageRow,
   parseNoteRow,
+  parseNoteSubjectRow,
   parsePinRow,
   parseScheduleRow,
   parseScheduleSubjectRow,
@@ -14,6 +15,7 @@ import type {
   RemoteFolder,
   RemoteImage,
   RemoteNote,
+  RemoteNoteSubject,
   RemotePin,
   RemotePurge,
   RemoteSchedule,
@@ -24,6 +26,7 @@ import type {
   FolderUpload,
   ImageUpload,
   NoteUpload,
+  NoteSubjectUpload,
   PinUpload,
   ScheduleSubjectUpload,
   ScheduleUpload,
@@ -41,6 +44,7 @@ export function createFakeRemote() {
   const images = new Map<string, Stored<ImageUpload>>()
   const tags = new Map<string, Stored<TagUpload>>()
   const pins = new Map<string, Stored<PinUpload>>()
+  const noteSubjects = new Map<string, Stored<NoteSubjectUpload>>()
   const schedules = new Map<string, Stored<ScheduleUpload>>()
   const scheduleSubjects = new Map<string, Stored<ScheduleSubjectUpload>>()
   // The files of the pictures, by picture id.
@@ -64,6 +68,8 @@ export function createFakeRemote() {
     withoutTags: false,
     // Acts like a server that was not updated for pins yet: they are refused.
     withoutPins: false,
+    // Acts like a server without the subjects of the notes.
+    withoutNoteSubjects: false,
     // Acts like a server that was not updated for schedules yet: they are refused.
     withoutSchedules: false,
   }
@@ -190,6 +196,28 @@ export function createFakeRemote() {
       if (remote === null) throw new RemoteError('server', 'bad row')
       return remote
     },
+    // Follows sync_push_note_subject.
+    async pushNoteSubject(row): Promise<RemoteNoteSubject> {
+      check()
+      if (state.withoutNoteSubjects) throw new RemoteError('server', 'function not found')
+      const found = noteSubjects.get(row.id)
+      let stored = found
+      if (!found || row.updated_at > found.updated_at) {
+        const revision = (found?.revision ?? 0) + 1
+        stored = { ...row, user_id: 'user-1', revision, change_seq: ++seq }
+        noteSubjects.set(row.id, stored)
+      }
+      const remote = parseNoteSubjectRow(stored)
+      if (remote === null) throw new RemoteError('server', 'bad row')
+      return remote
+    },
+    async pullNoteSubjects(afterSeq, limit, ids): Promise<RemoteNoteSubject[]> {
+      if (state.withoutNoteSubjects) {
+        check()
+        throw new RemoteError('server', 'relation does not exist')
+      }
+      return changesAfter(noteSubjects, afterSeq, limit, parseNoteSubjectRow, ids)
+    },
     // Follows sync_push_pin, like the tags.
     async pushPin(row): Promise<RemotePin> {
       check()
@@ -279,6 +307,7 @@ export function createFakeRemote() {
         pins,
         schedules,
         schedule_subjects: scheduleSubjects,
+        note_subjects: noteSubjects,
       }[table] as Map<string, { id?: string; revision: number; change_seq: number }>
       return [...source.values()]
         .filter((row) => row.change_seq > afterSeq && row.change_seq <= upToSeq)
