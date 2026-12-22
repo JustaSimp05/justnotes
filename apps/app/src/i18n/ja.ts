@@ -618,6 +618,9 @@ export const ja: NotesScreenLabels = {
       signedInNotice:
         'ノートはまずこの端末に保存され、インターネットなしでも使えます。アカウントを使うと、ほかの端末と同期されます。',
       signOut: 'サインアウト',
+      profileName: 'あなたの名前',
+      profileNameHint: 'すべてのデバイスのプロフィールに表示されます。',
+      profileNameSave: '名前を保存',
       deviceName: 'この端末の名前',
       deviceNameHint: 'ノートが端末間で競合したときに表示されます。',
       deviceNameSave: '名前を保存',

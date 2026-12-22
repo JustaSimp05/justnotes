@@ -612,6 +612,9 @@ export const hi: NotesScreenLabels = {
       signedInNotice:
         'आपके नोट पहले इसी डिवाइस पर सहेजे जाते हैं और बिना इंटरनेट के चलते हैं। खाते के साथ वे आपके दूसरे डिवाइस से सिंक होते हैं।',
       signOut: 'साइन आउट करें',
+      profileName: 'आपका नाम',
+      profileNameHint: 'आपकी प्रोफ़ाइल में, आपके सभी डिवाइस पर दिखता है।',
+      profileNameSave: 'मेरा नाम सहेजें',
       deviceName: 'इस डिवाइस का नाम',
       deviceNameHint: 'अगर किसी नोट का डिवाइसों के बीच टकराव हो तो यह दिखाया जाता है।',
       deviceNameSave: 'नाम सहेजें',

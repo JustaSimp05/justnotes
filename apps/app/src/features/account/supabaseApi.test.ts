@@ -247,3 +247,18 @@ describe('changing the email', () => {
     })
   })
 })
+
+describe('the name of the person', () => {
+  it('is saved in the account and comes with its changes', async () => {
+    const { auth, emit } = fakeAuth()
+    const listener = vi.fn()
+    const api = createSupabaseApi(auth)
+    api.onChange(listener)
+    await api.updateName('Ana')
+    expect(auth.updateUser).toHaveBeenCalledWith({ data: { display_name: 'Ana' } })
+    emit('USER_UPDATED', {
+      user: { email: 'ana@example.com', user_metadata: { display_name: 'Ana' } },
+    } as never)
+    expect(listener).toHaveBeenCalledWith('ana@example.com', 'Ana')
+  })
+})

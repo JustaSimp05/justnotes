@@ -129,6 +129,9 @@ export const settingsLabels: SettingsLabels = {
     signedInNotice:
       'Your notes are saved on this device first and work without internet. With your account they sync with your other devices.',
     signOut: 'Sign out',
+    profileName: 'Your name',
+    profileNameHint: 'Shown in your profile, on all your devices.',
+    profileNameSave: 'Save my name',
     deviceName: 'Name of this device',
     deviceNameHint: 'Shown if a note has a conflict between devices.',
     deviceNameSave: 'Save name',

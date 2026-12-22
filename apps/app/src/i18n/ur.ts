@@ -622,6 +622,9 @@ export const ur: NotesScreenLabels = {
       signedInNotice:
         'آپ کے نوٹس پہلے اسی آلے پر محفوظ ہوتے ہیں اور انٹرنیٹ کے بغیر چلتے ہیں۔ اکاؤنٹ کے ساتھ وہ آپ کے دوسرے آلات سے سنک ہوتے ہیں۔',
       signOut: 'سائن آؤٹ کریں',
+      profileName: 'آپ کا نام',
+      profileNameHint: 'آپ کی تمام ڈیوائسز پر آپ کی پروفائل میں دکھایا جاتا ہے۔',
+      profileNameSave: 'میرا نام محفوظ کریں',
       deviceName: 'اس آلے کا نام',
       deviceNameHint: 'اگر کسی نوٹ میں آلات کے درمیان ٹکراؤ ہو تو یہ دکھایا جاتا ہے۔',
       deviceNameSave: 'نام محفوظ کریں',

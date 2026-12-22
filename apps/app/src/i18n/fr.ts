@@ -638,6 +638,9 @@ export const fr: NotesScreenLabels = {
       signedInNotice:
         'Vos notes sont d’abord enregistrées sur cet appareil et fonctionnent sans internet. Avec votre compte, elles se synchronisent avec vos autres appareils.',
       signOut: 'Se déconnecter',
+      profileName: 'Votre nom',
+      profileNameHint: 'Affiché dans votre profil, sur tous vos appareils.',
+      profileNameSave: 'Enregistrer mon nom',
       deviceName: 'Nom de cet appareil',
       deviceNameHint: 'Affiché si une note est en conflit entre appareils.',
       deviceNameSave: 'Enregistrer le nom',

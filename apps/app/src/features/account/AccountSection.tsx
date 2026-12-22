@@ -7,6 +7,7 @@ import { useDeviceName } from '../sync/useDeviceName'
 import { SyncPanel } from '../sync/SyncPanel'
 import type { SyncLabels } from '../sync/SyncPanel'
 import { useAccount } from './useAccount'
+import { cleanName, MAX_NAME_LENGTH } from './profile'
 import { ChangeEmailForm } from './ChangeEmailForm'
 import type { EmailChangeLabels } from './ChangeEmailForm'
 import { ChangePasswordForm } from './ChangePasswordForm'
@@ -24,6 +25,10 @@ export type AccountLabels = {
   signedInNotice: string
   signOut: string
   sync: SyncLabels
+  // The name of the person.
+  profileName: string
+  profileNameHint: string
+  profileNameSave: string
   // The name of this device, shown when a note has a conflict between devices.
   deviceName: string
   deviceNameHint: string
@@ -114,14 +119,61 @@ function DeviceNameForm({ labels }: { labels: AccountLabels }) {
   )
 }
 
+function ProfileNameForm({ labels }: { labels: AccountLabels }) {
+  const { snapshot, store } = useAccount()
+  // What the user is typing. It is null until they type, so the field shows the saved name.
+  const [draft, setDraft] = useState<string | null>(null)
+  const [error, setError] = useState<AccountError | null>(null)
+  const [busy, setBusy] = useState(false)
+  const saved = snapshot.name ?? ''
+  const changed = draft !== null && cleanName(draft) !== saved
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (busy || !changed) return
+    setBusy(true)
+    setError(null)
+    const result = await store.updateName(draft ?? '')
+    setBusy(false)
+    if (result.ok) setDraft(null)
+    else setError(result.reason)
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <TextField
+        label={labels.profileName}
+        hint={labels.profileNameHint}
+        autoComplete="name"
+        dir="auto"
+        maxLength={MAX_NAME_LENGTH}
+        value={draft ?? saved}
+        error={error === null ? undefined : labels.errors[error]}
+        onChange={(event) => setDraft(event.target.value)}
+      />
+      <div>
+        <Button type="submit" variant="secondary" disabled={busy || !changed}>
+          {labels.profileNameSave}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
 function SignedIn({ labels }: { labels: AccountLabels }) {
   const { snapshot, store } = useAccount()
   const [busy, setBusy] = useState(false)
 
   return (
     <div className="flex flex-col gap-3">
+      {snapshot.name ? (
+        <p dir="auto" className="text-lg font-semibold break-words">
+          {snapshot.name}
+        </p>
+      ) : null}
       <p className="text-sm font-medium break-all">{labels.signedInAs(snapshot.email ?? '')}</p>
       <p className="text-sm text-ink-muted">{labels.signedInNotice}</p>
+      <ProfileNameForm labels={labels} />
       <SyncPanel labels={labels.sync} email={snapshot.email ?? ''} />
       <DeviceNameForm labels={labels} />
       <ChangeEmailForm labels={labels} />

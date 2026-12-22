@@ -653,6 +653,9 @@ export const ar: NotesScreenLabels = {
       signedInNotice:
         'تُحفظ ملاحظاتك أولًا على هذا الجهاز وتعمل بدون إنترنت. ومع حسابك تتم مزامنتها مع أجهزتك الأخرى.',
       signOut: 'تسجيل الخروج',
+      profileName: 'اسمك',
+      profileNameHint: 'يظهر في ملفك الشخصي على جميع أجهزتك.',
+      profileNameSave: 'حفظ اسمي',
       deviceName: 'اسم هذا الجهاز',
       deviceNameHint: 'يظهر إذا حدث تعارض في ملاحظة بين الأجهزة.',
       deviceNameSave: 'حفظ الاسم',

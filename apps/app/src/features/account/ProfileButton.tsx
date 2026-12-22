@@ -40,7 +40,9 @@ export function ProfileButton({
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
 
   const email = account.email
-  const initial = email ? (Array.from(email.trim())[0]?.toUpperCase() ?? null) : null
+  // The name of the person when there is one, or else the email.
+  const who = account.name ?? email
+  const initial = who ? (Array.from(who.trim())[0]?.toUpperCase() ?? null) : null
 
   function handleOpen() {
     const button = buttonRef.current
@@ -70,7 +72,7 @@ export function ProfileButton({
       <button
         ref={buttonRef}
         type="button"
-        title={email ?? labels.open}
+        title={who ?? labels.open}
         aria-label={labels.open}
         aria-haspopup="menu"
         aria-expanded={menu !== null}

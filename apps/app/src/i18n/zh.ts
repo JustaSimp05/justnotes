@@ -605,6 +605,9 @@ export const zh: NotesScreenLabels = {
       signedInNotice:
         '笔记会先保存在此设备上，无需联网即可使用。登录账户后，它们会与你的其他设备同步。',
       signOut: '退出登录',
+      profileName: '你的名字',
+      profileNameHint: '显示在你的个人资料中，所有设备上都能看到。',
+      profileNameSave: '保存我的名字',
       deviceName: '此设备的名称',
       deviceNameHint: '当笔记在设备之间发生冲突时会显示。',
       deviceNameSave: '保存名称',

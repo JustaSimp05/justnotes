@@ -631,6 +631,9 @@ export const es: NotesScreenLabels = {
       signedInNotice:
         'Tus notas se guardan primero en este dispositivo y funcionan sin internet. Con tu cuenta se sincronizan con tus otros dispositivos.',
       signOut: 'Cerrar sesión',
+      profileName: 'Tu nombre',
+      profileNameHint: 'Se muestra en tu perfil, en todos tus dispositivos.',
+      profileNameSave: 'Guardar mi nombre',
       deviceName: 'Nombre de este dispositivo',
       deviceNameHint: 'Se muestra si una nota queda en conflicto entre dispositivos.',
       deviceNameSave: 'Guardar nombre',

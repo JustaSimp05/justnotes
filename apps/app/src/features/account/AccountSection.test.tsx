@@ -36,6 +36,7 @@ function setup(overrides: Partial<AccountApi> = {}, savedEmail: string | null = 
     }),
     signOut: vi.fn().mockResolvedValue({ ok: true }),
     changePassword: vi.fn().mockResolvedValue({ ok: true }),
+    updateName: vi.fn().mockResolvedValue({ ok: true }),
     requestEmailChange: vi.fn().mockResolvedValue({ ok: true }),
     confirmEmailChange: vi.fn().mockResolvedValue({ ok: true, done: true }),
     requestPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
@@ -398,9 +399,31 @@ describe('AccountSection changing the email', () => {
 
   it('says it when the password is wrong and sends no codes', async () => {
     await askForCodes({
+      updateName: vi.fn().mockResolvedValue({ ok: true }),
       requestEmailChange: vi.fn().mockResolvedValue({ ok: false, reason: 'invalid-credentials' }),
     })
     expect(await screen.findByText(labels.passwordChange.wrongCurrent)).toBeInTheDocument()
     expect(screen.getByLabelText(texts.newEmail)).toBeInTheDocument()
+  })
+})
+
+describe('AccountSection name of the person', () => {
+  it('saves the name, without extra spaces, and shows it', async () => {
+    const { api, user } = setup({}, 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.profileName), '  Ana   Ruiz ')
+    await user.click(screen.getByRole('button', { name: labels.profileNameSave }))
+    expect(api.updateName).toHaveBeenCalledWith('Ana Ruiz')
+    expect(await screen.findByText('Ana Ruiz')).toBeInTheDocument()
+  })
+
+  it('keeps what was typed and says it when there is no internet', async () => {
+    const { user } = setup(
+      { updateName: vi.fn().mockResolvedValue({ ok: false, reason: 'offline' }) },
+      'ana@example.com',
+    )
+    await user.type(screen.getByLabelText(labels.profileName), 'Ana')
+    await user.click(screen.getByRole('button', { name: labels.profileNameSave }))
+    expect(await screen.findByText(labels.errors.offline)).toBeInTheDocument()
+    expect(screen.getByLabelText(labels.profileName)).toHaveValue('Ana')
   })
 })

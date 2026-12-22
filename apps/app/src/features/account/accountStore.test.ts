@@ -21,6 +21,7 @@ function fakeApi(overrides: Partial<AccountApi> = {}) {
     signIn: vi.fn().mockResolvedValue({ ok: true }),
     signOut: vi.fn().mockResolvedValue({ ok: true }),
     changePassword: vi.fn().mockResolvedValue({ ok: true }),
+    updateName: vi.fn().mockResolvedValue({ ok: true }),
     requestEmailChange: vi.fn().mockResolvedValue({ ok: true }),
     confirmEmailChange: vi.fn().mockResolvedValue({ ok: true, done: true }),
     requestPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
@@ -216,5 +217,22 @@ describe('changing the email', () => {
     })
     expect(requestEmailChange).not.toHaveBeenCalled()
     expect(await store.requestEmailChange('secret-pass', 'new@example.com')).toEqual({ ok: true })
+  })
+})
+
+describe('the name of the person', () => {
+  const saved = JSON.stringify({
+    user: { email: 'ana@example.com', user_metadata: { display_name: 'Ana' } },
+  })
+
+  it('is read from the saved session, so it shows without internet, and goes with the account', async () => {
+    const api = {
+      onChange: () => () => {},
+      signOut: vi.fn().mockResolvedValue({ ok: true }),
+    } as unknown as AccountApi
+    const store = createAccountStore(api, { getItem: () => saved })
+    expect(store.getSnapshot().name).toBe('Ana')
+    await store.signOut()
+    expect(store.getSnapshot().name).toBeUndefined()
   })
 })

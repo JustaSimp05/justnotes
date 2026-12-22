@@ -33,6 +33,7 @@ function accountApi() {
     signIn: async () => ({ ok: true }),
     signOut: async () => ({ ok: true }),
     changePassword: vi.fn().mockResolvedValue({ ok: true }),
+    updateName: async () => ({ ok: true }),
     requestEmailChange: async () => ({ ok: true }),
     confirmEmailChange: async () => ({ ok: true, done: true }),
     requestPasswordReset: async () => ({ ok: true }),
