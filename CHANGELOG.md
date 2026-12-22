@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.9] - 2026-12-22
+
+### Added
+
+- Change the password of the account from Settings, Account. The current one is checked first.
+- Change the email of the account, confirmed with the codes sent by email.
+- A name and a profile picture. Both are also shown without internet, and the picture button of the folder column shows them.
+- Delete the account and everything of it in the cloud, after entering the password. The notes on the device stay.
+
+### Fixed
+
+- A device remembers its linked account by the account itself and not by its email, so changing the email is not taken for another account.
+
+### Notes
+
+- Update from inside the app. Your notes are kept, and the database on the device does not change.
+- Before changing the email, update every device and let it sync once.
+- The server needs `supabase/migrations/010_avatars.sql` for profile pictures and `011_delete_account.sql` to delete accounts, each run once, and `{{ .Token }}` in the "Change email address" email template.
+- The new account actions have not been tried on a phone or in the Windows app yet.
+
 ## [0.9.0-alpha.8] - 2026-12-22
 
 ### Added
