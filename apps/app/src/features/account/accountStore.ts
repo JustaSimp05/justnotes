@@ -1,7 +1,8 @@
-import { isValidCode, isValidEmail, isValidPassword } from './validate'
-import { readStoredEmail } from './storedAccount'
+import { isValidCode, isValidEmail, isValidPassword, normalizeEmail } from './validate'
+import { cleanName } from './profile'
+import { readStoredEmail, readStoredName, readStoredUserId } from './storedAccount'
 import type { AccountStorage } from './storedAccount'
-import type { AccountApi, AccountError, Done, SignUpResult } from './types'
+import type { AccountApi, AccountError, Done, EmailCodeResult, SignUpResult } from './types'
 
 // 'unavailable': the app has no service of accounts set up, so there is nothing to show.
 export type AccountStatus = 'unavailable' | 'signedOut' | 'signedIn'
@@ -10,11 +11,15 @@ export type AccountSnapshot = {
   status: AccountStatus
   // The email of the user that is in.
   email: string | null
+  // Left out when the user has no name.
+  name?: string
 }
 
 export type AccountStore = {
   // The same object until something changes, as React needs.
   getSnapshot: () => AccountSnapshot
+  // The id of the account that is in, or null when it is not known.
+  getUserId: () => string | null
   subscribe: (listener: () => void) => () => void
   signUp: (email: string, password: string) => Promise<SignUpResult>
   confirmSignUp: (email: string, code: string) => Promise<Done>
@@ -23,6 +28,10 @@ export type AccountStore = {
   signOut: () => Promise<Done>
   requestPasswordReset: (email: string) => Promise<Done>
   resetPassword: (email: string, code: string, password: string) => Promise<Done>
+  changePassword: (current: string, password: string) => Promise<Done>
+  updateName: (name: string) => Promise<Done>
+  requestEmailChange: (password: string, newEmail: string) => Promise<Done>
+  confirmEmailChange: (address: string, code: string) => Promise<EmailCodeResult>
 }
 
 function failure(reason: AccountError): { ok: false; reason: AccountError } {
@@ -36,20 +45,32 @@ export function createAccountStore(api: AccountApi | null, storage: AccountStora
     status: api === null ? 'unavailable' : email === null ? 'signedOut' : 'signedIn',
     email,
   }
+  const storedName = email === null ? null : readStoredName(storage)
+  if (storedName !== null) snapshot.name = storedName
   const listeners = new Set<() => void>()
 
   function update(next: AccountSnapshot) {
-    if (next.status === snapshot.status && next.email === snapshot.email) return
+    const same =
+      next.status === snapshot.status &&
+      next.email === snapshot.email &&
+      next.name === snapshot.name
+    if (same) return
     snapshot = next
     listeners.forEach((listener) => listener())
   }
 
-  api?.onChange((current) =>
-    update({ status: current === null ? 'signedOut' : 'signedIn', email: current }),
+  api?.onChange((current, name) =>
+    update({
+      status: current === null ? 'signedOut' : 'signedIn',
+      email: current,
+      ...(current !== null && name !== undefined ? { name } : {}),
+    }),
   )
 
   // A call that needs accounts. Without them it says so instead of failing in a strange way.
-  async function call<T extends Done | SignUpResult>(run: (api: AccountApi) => Promise<T>) {
+  async function call<T extends Done | SignUpResult | EmailCodeResult>(
+    run: (api: AccountApi) => Promise<T>,
+  ) {
     if (api === null) return failure('unknown') as T
     try {
       return await run(api)
@@ -61,6 +82,7 @@ export function createAccountStore(api: AccountApi | null, storage: AccountStora
 
   return {
     getSnapshot: () => snapshot,
+    getUserId: () => (snapshot.email === null ? null : readStoredUserId(storage)),
     subscribe(listener) {
       listeners.add(listener)
       return () => {
@@ -101,6 +123,36 @@ export function createAccountStore(api: AccountApi | null, storage: AccountStora
       if (!isValidCode(code)) return failure('invalid-code')
       if (!isValidPassword(password)) return failure('weak-password')
       return call((service) => service.resetPassword(email, code, password))
+    },
+    changePassword: async (current, password) => {
+      const { email } = snapshot
+      if (email === null) return failure('unknown')
+      if (current === '') return failure('invalid-credentials')
+      if (!isValidPassword(password)) return failure('weak-password')
+      if (password === current) return failure('same-password')
+      return call((service) => service.changePassword(email, current, password))
+    },
+    updateName: async (name) => {
+      if (snapshot.email === null) return failure('unknown')
+      const clean = cleanName(name)
+      const result = await call((service) => service.updateName(clean))
+      if (result.ok && snapshot.email !== null) {
+        const { status, email } = snapshot
+        update({ status, email, ...(clean ? { name: clean } : {}) })
+      }
+      return result
+    },
+    requestEmailChange: async (password, newEmail) => {
+      const { email } = snapshot
+      if (email === null) return failure('unknown')
+      if (!isValidEmail(newEmail)) return failure('invalid-email')
+      if (normalizeEmail(newEmail) === normalizeEmail(email)) return failure('same-email')
+      if (password === '') return failure('invalid-credentials')
+      return call((service) => service.requestEmailChange(email, password, newEmail))
+    },
+    confirmEmailChange: async (address, code) => {
+      if (!isValidCode(code)) return failure('invalid-code')
+      return call((service) => service.confirmEmailChange(address, code))
     },
   }
 }

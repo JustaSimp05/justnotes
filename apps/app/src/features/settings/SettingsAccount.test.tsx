@@ -16,6 +16,10 @@ const api: AccountApi = {
   resendCode: async () => ({ ok: true }),
   signIn: async () => ({ ok: true }),
   signOut: async () => ({ ok: true }),
+  changePassword: async () => ({ ok: true }),
+  updateName: async () => ({ ok: true }),
+  requestEmailChange: async () => ({ ok: true }),
+  confirmEmailChange: async () => ({ ok: true, done: true }),
   requestPasswordReset: async () => ({ ok: true }),
   resetPassword: async () => ({ ok: true }),
 }

@@ -631,9 +631,50 @@ export const es: NotesScreenLabels = {
       signedInNotice:
         'Tus notas se guardan primero en este dispositivo y funcionan sin internet. Con tu cuenta se sincronizan con tus otros dispositivos.',
       signOut: 'Cerrar sesión',
+      deletion: {
+        title: 'Borrar cuenta',
+        warning:
+          'Se borran de la nube tu cuenta, notas, carpetas, etiquetas, horarios, imágenes y foto. Las notas de este dispositivo se quedan.',
+        understood:
+          'Entiendo que no se puede deshacer y que lo que no esté en este dispositivo se perderá.',
+        confirm: 'Borrar mi cuenta para siempre',
+        syncFailed:
+          'No se pudo sincronizar antes de borrar. No se borró nada. Revisa tu conexión e inténtalo de nuevo.',
+        done: 'Cuenta borrada. Tus notas siguen en este dispositivo.',
+      },
+      photo: {
+        choose: 'Elegir foto',
+        change: 'Cambiar foto',
+        remove: 'Quitar foto',
+        unreadable: 'No se pudo leer esa imagen.',
+      },
+      profileName: 'Tu nombre',
+      profileNameHint: 'Se muestra en tu perfil, en todos tus dispositivos.',
+      profileNameSave: 'Guardar mi nombre',
       deviceName: 'Nombre de este dispositivo',
       deviceNameHint: 'Se muestra si una nota queda en conflicto entre dispositivos.',
       deviceNameSave: 'Guardar nombre',
+      emailChange: {
+        title: 'Cambiar correo',
+        newEmail: 'Correo nuevo',
+        notice:
+          'Antes de cambiarlo, actualiza la app en tus otros dispositivos y deja que sincronicen una vez.',
+        send: 'Enviar códigos',
+        codeNew: (email) => `Código enviado a ${email}`,
+        codeCurrent: (email) => `Código enviado a tu correo actual (${email}), si te llegó`,
+        confirm: 'Confirmar correo',
+        accepted: 'Código aceptado.',
+        needOther: 'Falta el código del otro correo.',
+        done: 'Correo cambiado.',
+      },
+      passwordChange: {
+        title: 'Cambiar contraseña',
+        current: 'Contraseña actual',
+        save: 'Guardar contraseña',
+        cancel: 'Cancelar',
+        wrongCurrent: 'La contraseña actual no es correcta.',
+        done: 'Contraseña cambiada.',
+      },
       sync: {
         title: 'Sincronización',
         syncNow: 'Sincronizar ahora',
@@ -687,6 +728,8 @@ export const es: NotesScreenLabels = {
       errors: {
         'invalid-email': 'Escribe un correo válido.',
         'weak-password': 'La contraseña debe tener al menos 8 caracteres.',
+        'same-password': 'La contraseña nueva debe ser distinta de la actual.',
+        'same-email': 'Ese ya es el correo de tu cuenta.',
         'invalid-credentials': 'Correo o contraseña incorrectos.',
         'email-not-confirmed': 'Primero confirma tu correo.',
         'user-exists': 'Ese correo ya tiene una cuenta.',

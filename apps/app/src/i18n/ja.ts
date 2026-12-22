@@ -618,9 +618,48 @@ export const ja: NotesScreenLabels = {
       signedInNotice:
         'ノートはまずこの端末に保存され、インターネットなしでも使えます。アカウントを使うと、ほかの端末と同期されます。',
       signOut: 'サインアウト',
+      deletion: {
+        title: 'アカウントを削除',
+        warning:
+          'アカウント、ノート、フォルダ、タグ、時間割、画像、写真がクラウドから削除されます。このデバイスのノートは残ります。',
+        understood: '元に戻せないこと、このデバイスにないものは失われることを理解しました。',
+        confirm: 'アカウントを完全に削除',
+        syncFailed:
+          '削除前に同期できませんでした。何も削除されていません。接続を確認してもう一度お試しください。',
+        done: 'アカウントを削除しました。ノートはこのデバイスに残っています。',
+      },
+      photo: {
+        choose: '写真を選ぶ',
+        change: '写真を変更',
+        remove: '写真を削除',
+        unreadable: 'その画像を読み込めませんでした。',
+      },
+      profileName: 'あなたの名前',
+      profileNameHint: 'すべてのデバイスのプロフィールに表示されます。',
+      profileNameSave: '名前を保存',
       deviceName: 'この端末の名前',
       deviceNameHint: 'ノートが端末間で競合したときに表示されます。',
       deviceNameSave: '名前を保存',
+      emailChange: {
+        title: 'メールアドレスを変更',
+        newEmail: '新しいメールアドレス',
+        notice: '変更する前に、ほかのデバイスのアプリを更新して一度同期してください。',
+        send: 'コードを送信',
+        codeNew: (email) => `${email} に送ったコード`,
+        codeCurrent: (email) => `現在のアドレス（${email}）に届いたコード（届いた場合）`,
+        confirm: 'アドレスを確認',
+        accepted: 'コードを確認しました。',
+        needOther: 'もう一方のアドレスのコードがまだ必要です。',
+        done: 'メールアドレスを変更しました。',
+      },
+      passwordChange: {
+        title: 'パスワードを変更',
+        current: '現在のパスワード',
+        save: 'パスワードを保存',
+        cancel: 'キャンセル',
+        wrongCurrent: '現在のパスワードが正しくありません。',
+        done: 'パスワードを変更しました。',
+      },
       sync: {
         title: '同期',
         syncNow: '今すぐ同期',
@@ -674,6 +713,8 @@ export const ja: NotesScreenLabels = {
       errors: {
         'invalid-email': '正しいメールアドレスを入力してください。',
         'weak-password': 'パスワードは8文字以上にしてください。',
+        'same-password': '新しいパスワードは現在のものと異なる必要があります。',
+        'same-email': 'これはすでにアカウントのメールアドレスです。',
         'invalid-credentials': 'メールアドレスまたはパスワードが違います。',
         'email-not-confirmed': '先にメールアドレスを確認してください。',
         'user-exists': 'このメールアドレスにはすでにアカウントがあります。',

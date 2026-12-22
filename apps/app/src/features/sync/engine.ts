@@ -94,10 +94,11 @@ export function createSyncEngine({
       return
     }
 
-    let gate = await getLinkGate(email)
+    const userId = account.getUserId()
+    let gate = await getLinkGate(email, userId)
     // Nobody was linked to this device before, so its notes go to this account.
     if (gate === 'first-time') {
-      await linkAccount(email, now())
+      await linkAccount(email, now(), userId)
       gate = 'ready'
     }
     if (gate === 'choose') return update({ status: 'needs-choice', held: await countHeld() })
@@ -166,13 +167,13 @@ export function createSyncEngine({
     async acceptLink() {
       const { email } = account.getSnapshot()
       if (email === null) return
-      await linkAccount(email, now())
+      await linkAccount(email, now(), account.getUserId())
       await syncNow()
     },
     async declineLink() {
       const { email } = account.getSnapshot()
       if (email === null) return
-      await declineAccount(email)
+      await declineAccount(email, account.getUserId())
       await syncNow()
     },
   }

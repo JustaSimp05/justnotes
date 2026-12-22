@@ -632,9 +632,49 @@ export const en: NotesScreenLabels = {
       signedInNotice:
         'Your notes are saved on this device first and work without internet. With your account they sync with your other devices.',
       signOut: 'Sign out',
+      deletion: {
+        title: 'Delete account',
+        warning:
+          'Your account, notes, folders, tags, schedules, pictures and photo are deleted from the cloud. The notes on this device stay.',
+        understood:
+          'I understand that this cannot be undone and that what is not on this device will be lost.',
+        confirm: 'Delete my account forever',
+        syncFailed:
+          'It could not sync before deleting. Nothing was deleted. Check your connection and try again.',
+        done: 'Account deleted. Your notes are still on this device.',
+      },
+      photo: {
+        choose: 'Choose photo',
+        change: 'Change photo',
+        remove: 'Remove photo',
+        unreadable: 'That picture could not be read.',
+      },
+      profileName: 'Your name',
+      profileNameHint: 'Shown in your profile, on all your devices.',
+      profileNameSave: 'Save my name',
       deviceName: 'Name of this device',
       deviceNameHint: 'Shown if a note has a conflict between devices.',
       deviceNameSave: 'Save name',
+      emailChange: {
+        title: 'Change email',
+        newEmail: 'New email',
+        notice: 'Before changing it, update the app on your other devices and let them sync once.',
+        send: 'Send codes',
+        codeNew: (email) => `Code sent to ${email}`,
+        codeCurrent: (email) => `Code sent to your current email (${email}), if you got one`,
+        confirm: 'Confirm email',
+        accepted: 'Code accepted.',
+        needOther: 'The code from the other email is still missing.',
+        done: 'Email changed.',
+      },
+      passwordChange: {
+        title: 'Change password',
+        current: 'Current password',
+        save: 'Save password',
+        cancel: 'Cancel',
+        wrongCurrent: 'The current password is not correct.',
+        done: 'Password changed.',
+      },
       sync: {
         title: 'Sync',
         syncNow: 'Sync now',
@@ -688,6 +728,8 @@ export const en: NotesScreenLabels = {
       errors: {
         'invalid-email': 'Enter a valid email.',
         'weak-password': 'The password must have at least 8 characters.',
+        'same-password': 'The new password must be different from the current one.',
+        'same-email': 'That is already the email of your account.',
         'invalid-credentials': 'Wrong email or password.',
         'email-not-confirmed': 'Confirm your email first.',
         'user-exists': 'That email already has an account.',

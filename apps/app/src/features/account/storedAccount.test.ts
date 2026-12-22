@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACCOUNT_STORAGE_KEY, readStoredEmail } from './storedAccount'
+import { ACCOUNT_STORAGE_KEY, readStoredEmail, readStoredUserId } from './storedAccount'
 
 function storage(value: string | null) {
   return { getItem: (key: string) => (key === ACCOUNT_STORAGE_KEY ? value : null) }
@@ -39,5 +39,16 @@ describe('readStoredEmail', () => {
 
   it('uses a key of this app, so it does not mix with others', () => {
     expect(ACCOUNT_STORAGE_KEY).toBe('justnotes.account')
+  })
+})
+
+describe('readStoredUserId', () => {
+  const storageWith = (value: string | null) => ({ getItem: () => value })
+
+  it('reads the id of the saved session, or nothing', () => {
+    expect(readStoredUserId(storageWith(JSON.stringify({ user: { id: 'user-1' } })))).toBe('user-1')
+    expect(readStoredUserId(storageWith(JSON.stringify({ user: {} })))).toBeNull()
+    expect(readStoredUserId(storageWith(null))).toBeNull()
+    expect(readStoredUserId(storageWith('not json'))).toBeNull()
   })
 })
