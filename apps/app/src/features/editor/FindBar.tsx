@@ -2,6 +2,7 @@ import { useEditorState } from '@tiptap/react'
 import type { Editor } from '@tiptap/react'
 import { useEffect, useState } from 'react'
 import type { KeyboardEvent } from 'react'
+import { useBackAction } from '../../components/back/useBackAction'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { findState, replaceAllMatches, replaceMatch, searchNote, stepMatch } from './findExtension'
@@ -38,6 +39,8 @@ export function FindBar({
       return { total: state.matches.length, index: state.index }
     },
   })
+
+  useBackAction(true, onClose)
 
   // Nothing stays painted once the bar is closed.
   useEffect(

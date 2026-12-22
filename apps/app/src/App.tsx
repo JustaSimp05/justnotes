@@ -1,4 +1,5 @@
 import { useLabels } from './i18n/useLabels'
+import { AndroidBackButton } from './components/back/AndroidBackButton'
 import { AppLockGate } from './features/lock/LockScreen'
 import { NotesScreen } from './features/notes/NotesScreen'
 import { RestorePointMaker } from './features/restorePoints/RestorePointMaker'
@@ -14,15 +15,19 @@ export default function App() {
   useApplyAppearance()
   const labels = useLabels(useLanguage())
   return (
-    <AppLockGate labels={labels.lock}>
-      <SyncRunner />
-      <ConflictColor />
-      <TrashSweeper />
-      <RestorePointMaker />
-      <WhatsNew labels={labels.settings.versions} />
-      <UpdateRunner />
-      <UpdateDialog labels={labels.settings.versions} />
-      <NotesScreen labels={labels} />
-    </AppLockGate>
+    <>
+      {/* Outside the lock, so "back" also works on the lock screen. */}
+      <AndroidBackButton />
+      <AppLockGate labels={labels.lock}>
+        <SyncRunner />
+        <ConflictColor />
+        <TrashSweeper />
+        <RestorePointMaker />
+        <WhatsNew labels={labels.settings.versions} />
+        <UpdateRunner />
+        <UpdateDialog labels={labels.settings.versions} />
+        <NotesScreen labels={labels} />
+      </AppLockGate>
+    </>
   )
 }
