@@ -23,6 +23,7 @@ export type AccountStore = {
   signOut: () => Promise<Done>
   requestPasswordReset: (email: string) => Promise<Done>
   resetPassword: (email: string, code: string, password: string) => Promise<Done>
+  changePassword: (current: string, password: string) => Promise<Done>
 }
 
 function failure(reason: AccountError): { ok: false; reason: AccountError } {
@@ -101,6 +102,14 @@ export function createAccountStore(api: AccountApi | null, storage: AccountStora
       if (!isValidCode(code)) return failure('invalid-code')
       if (!isValidPassword(password)) return failure('weak-password')
       return call((service) => service.resetPassword(email, code, password))
+    },
+    changePassword: async (current, password) => {
+      const { email } = snapshot
+      if (email === null) return failure('unknown')
+      if (current === '') return failure('invalid-credentials')
+      if (!isValidPassword(password)) return failure('weak-password')
+      if (password === current) return failure('same-password')
+      return call((service) => service.changePassword(email, current, password))
     },
   }
 }

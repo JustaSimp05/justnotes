@@ -187,3 +187,24 @@ describe('onChange', () => {
     expect(unsubscribe).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('changing the password', () => {
+  it('enters with the current password before saving the new one', async () => {
+    const { auth } = fakeAuth()
+    const result = await createSupabaseApi(auth).changePassword('A@b.co', 'old-one', 'new-one-1')
+    expect(result).toEqual({ ok: true })
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'a@b.co', password: 'old-one' })
+    expect(auth.updateUser).toHaveBeenCalledWith({ password: 'new-one-1' })
+  })
+
+  it('changes nothing when the current password is wrong', async () => {
+    const { auth } = fakeAuth({
+      signInWithPassword: vi
+        .fn()
+        .mockResolvedValue({ data: {}, error: { code: 'invalid_credentials' } }),
+    })
+    const result = await createSupabaseApi(auth).changePassword('a@b.co', 'bad', 'new-one-1')
+    expect(result).toEqual({ ok: false, reason: 'invalid-credentials' })
+    expect(auth.updateUser).not.toHaveBeenCalled()
+  })
+})

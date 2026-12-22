@@ -615,6 +615,14 @@ export const hi: NotesScreenLabels = {
       deviceName: 'इस डिवाइस का नाम',
       deviceNameHint: 'अगर किसी नोट का डिवाइसों के बीच टकराव हो तो यह दिखाया जाता है।',
       deviceNameSave: 'नाम सहेजें',
+      passwordChange: {
+        title: 'पासवर्ड बदलें',
+        current: 'मौजूदा पासवर्ड',
+        save: 'पासवर्ड सहेजें',
+        cancel: 'रद्द करें',
+        wrongCurrent: 'मौजूदा पासवर्ड सही नहीं है।',
+        done: 'पासवर्ड बदल दिया गया।',
+      },
       sync: {
         title: 'सिंक',
         syncNow: 'अभी सिंक करें',
@@ -667,6 +675,7 @@ export const hi: NotesScreenLabels = {
       errors: {
         'invalid-email': 'सही ईमेल लिखें।',
         'weak-password': 'पासवर्ड में कम से कम 8 अक्षर होने चाहिए।',
+        'same-password': 'नया पासवर्ड मौजूदा पासवर्ड से अलग होना चाहिए।',
         'invalid-credentials': 'ईमेल या पासवर्ड गलत है।',
         'email-not-confirmed': 'पहले अपना ईमेल पक्का करें।',
         'user-exists': 'इस ईमेल का खाता पहले से है।',

@@ -2,6 +2,8 @@
 export type AccountError =
   | 'invalid-email'
   | 'weak-password'
+  // The new password is the one the account already has.
+  | 'same-password'
   | 'invalid-credentials'
   | 'email-not-confirmed'
   | 'user-exists'
@@ -28,4 +30,6 @@ export type AccountApi = {
   signOut: () => Promise<Done>
   requestPasswordReset: (email: string) => Promise<Done>
   resetPassword: (email: string, code: string, password: string) => Promise<Done>
+  // For the user that is in. The current password is checked first.
+  changePassword: (email: string, current: string, password: string) => Promise<Done>
 }

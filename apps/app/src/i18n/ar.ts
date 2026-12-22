@@ -656,6 +656,14 @@ export const ar: NotesScreenLabels = {
       deviceName: 'اسم هذا الجهاز',
       deviceNameHint: 'يظهر إذا حدث تعارض في ملاحظة بين الأجهزة.',
       deviceNameSave: 'حفظ الاسم',
+      passwordChange: {
+        title: 'تغيير كلمة المرور',
+        current: 'كلمة المرور الحالية',
+        save: 'حفظ كلمة المرور',
+        cancel: 'إلغاء',
+        wrongCurrent: 'كلمة المرور الحالية غير صحيحة.',
+        done: 'تم تغيير كلمة المرور.',
+      },
       sync: {
         title: 'المزامنة',
         syncNow: 'زامن الآن',
@@ -709,6 +717,7 @@ export const ar: NotesScreenLabels = {
       errors: {
         'invalid-email': 'اكتب بريدًا إلكترونيًا صالحًا.',
         'weak-password': 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.',
+        'same-password': 'يجب أن تختلف كلمة المرور الجديدة عن الحالية.',
         'invalid-credentials': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
         'email-not-confirmed': 'أكّد بريدك الإلكتروني أولًا.',
         'user-exists': 'هذا البريد الإلكتروني لديه حساب بالفعل.',

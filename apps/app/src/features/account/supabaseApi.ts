@@ -88,5 +88,17 @@ export function createSupabaseApi(auth: AuthClient): AccountApi {
       const { error } = await auth.updateUser({ password })
       return error ? fail(error) : { ok: true }
     },
+
+    async changePassword(email, current, password) {
+      // Someone who finds the app open must not be able to take the account: entering again with
+      // the current password proves who is asking.
+      const entered = await auth.signInWithPassword({
+        email: normalizeEmail(email),
+        password: current,
+      })
+      if (entered.error) return fail(entered.error)
+      const { error } = await auth.updateUser({ password })
+      return error ? fail(error) : { ok: true }
+    },
   }
 }

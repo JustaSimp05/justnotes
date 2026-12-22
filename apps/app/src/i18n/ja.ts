@@ -621,6 +621,14 @@ export const ja: NotesScreenLabels = {
       deviceName: 'この端末の名前',
       deviceNameHint: 'ノートが端末間で競合したときに表示されます。',
       deviceNameSave: '名前を保存',
+      passwordChange: {
+        title: 'パスワードを変更',
+        current: '現在のパスワード',
+        save: 'パスワードを保存',
+        cancel: 'キャンセル',
+        wrongCurrent: '現在のパスワードが正しくありません。',
+        done: 'パスワードを変更しました。',
+      },
       sync: {
         title: '同期',
         syncNow: '今すぐ同期',
@@ -674,6 +682,7 @@ export const ja: NotesScreenLabels = {
       errors: {
         'invalid-email': '正しいメールアドレスを入力してください。',
         'weak-password': 'パスワードは8文字以上にしてください。',
+        'same-password': '新しいパスワードは現在のものと異なる必要があります。',
         'invalid-credentials': 'メールアドレスまたはパスワードが違います。',
         'email-not-confirmed': '先にメールアドレスを確認してください。',
         'user-exists': 'このメールアドレスにはすでにアカウントがあります。',

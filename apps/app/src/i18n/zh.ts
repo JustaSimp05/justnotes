@@ -608,6 +608,14 @@ export const zh: NotesScreenLabels = {
       deviceName: '此设备的名称',
       deviceNameHint: '当笔记在设备之间发生冲突时会显示。',
       deviceNameSave: '保存名称',
+      passwordChange: {
+        title: '修改密码',
+        current: '当前密码',
+        save: '保存密码',
+        cancel: '取消',
+        wrongCurrent: '当前密码不正确。',
+        done: '密码已修改。',
+      },
       sync: {
         title: '同步',
         syncNow: '立即同步',
@@ -660,6 +668,7 @@ export const zh: NotesScreenLabels = {
       errors: {
         'invalid-email': '请输入有效的邮箱。',
         'weak-password': '密码至少需要 8 个字符。',
+        'same-password': '新密码必须与当前密码不同。',
         'invalid-credentials': '邮箱或密码不正确。',
         'email-not-confirmed': '请先确认你的邮箱。',
         'user-exists': '该邮箱已有账户。',

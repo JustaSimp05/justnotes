@@ -662,6 +662,14 @@ export const ru: NotesScreenLabels = {
       deviceName: 'Название этого устройства',
       deviceNameHint: 'Показывается, если заметка конфликтует между устройствами.',
       deviceNameSave: 'Сохранить название',
+      passwordChange: {
+        title: 'Изменить пароль',
+        current: 'Текущий пароль',
+        save: 'Сохранить пароль',
+        cancel: 'Отмена',
+        wrongCurrent: 'Текущий пароль неверен.',
+        done: 'Пароль изменён.',
+      },
       sync: {
         title: 'Синхронизация',
         syncNow: 'Синхронизировать сейчас',
@@ -715,6 +723,7 @@ export const ru: NotesScreenLabels = {
       errors: {
         'invalid-email': 'Введите корректный адрес почты.',
         'weak-password': 'Пароль должен содержать не менее 8 символов.',
+        'same-password': 'Новый пароль должен отличаться от текущего.',
         'invalid-credentials': 'Неверная почта или пароль.',
         'email-not-confirmed': 'Сначала подтвердите почту.',
         'user-exists': 'Для этой почты уже есть аккаунт.',

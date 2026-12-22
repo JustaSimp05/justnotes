@@ -625,6 +625,14 @@ export const ur: NotesScreenLabels = {
       deviceName: 'اس آلے کا نام',
       deviceNameHint: 'اگر کسی نوٹ میں آلات کے درمیان ٹکراؤ ہو تو یہ دکھایا جاتا ہے۔',
       deviceNameSave: 'نام محفوظ کریں',
+      passwordChange: {
+        title: 'پاس ورڈ تبدیل کریں',
+        current: 'موجودہ پاس ورڈ',
+        save: 'پاس ورڈ محفوظ کریں',
+        cancel: 'منسوخ کریں',
+        wrongCurrent: 'موجودہ پاس ورڈ درست نہیں ہے۔',
+        done: 'پاس ورڈ تبدیل ہو گیا۔',
+      },
       sync: {
         title: 'سنک',
         syncNow: 'ابھی سنک کریں',
@@ -678,6 +686,7 @@ export const ur: NotesScreenLabels = {
       errors: {
         'invalid-email': 'درست ای میل لکھیں۔',
         'weak-password': 'پاس ورڈ میں کم از کم 8 حروف ہونے چاہییں۔',
+        'same-password': 'نیا پاس ورڈ موجودہ سے مختلف ہونا چاہیے۔',
         'invalid-credentials': 'ای میل یا پاس ورڈ غلط ہے۔',
         'email-not-confirmed': 'پہلے اپنی ای میل کی تصدیق کریں۔',
         'user-exists': 'اس ای میل کا اکاؤنٹ پہلے سے موجود ہے۔',

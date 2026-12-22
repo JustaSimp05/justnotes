@@ -634,6 +634,14 @@ export const es: NotesScreenLabels = {
       deviceName: 'Nombre de este dispositivo',
       deviceNameHint: 'Se muestra si una nota queda en conflicto entre dispositivos.',
       deviceNameSave: 'Guardar nombre',
+      passwordChange: {
+        title: 'Cambiar contraseña',
+        current: 'Contraseña actual',
+        save: 'Guardar contraseña',
+        cancel: 'Cancelar',
+        wrongCurrent: 'La contraseña actual no es correcta.',
+        done: 'Contraseña cambiada.',
+      },
       sync: {
         title: 'Sincronización',
         syncNow: 'Sincronizar ahora',
@@ -687,6 +695,7 @@ export const es: NotesScreenLabels = {
       errors: {
         'invalid-email': 'Escribe un correo válido.',
         'weak-password': 'La contraseña debe tener al menos 8 caracteres.',
+        'same-password': 'La contraseña nueva debe ser distinta de la actual.',
         'invalid-credentials': 'Correo o contraseña incorrectos.',
         'email-not-confirmed': 'Primero confirma tu correo.',
         'user-exists': 'Ese correo ya tiene una cuenta.',

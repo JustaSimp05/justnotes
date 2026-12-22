@@ -15,6 +15,7 @@ const api: AccountApi = {
   resendCode: async () => ({ ok: true }),
   signIn: async () => ({ ok: true }),
   signOut: async () => ({ ok: true }),
+  changePassword: vi.fn().mockResolvedValue({ ok: true }),
   requestPasswordReset: async () => ({ ok: true }),
   resetPassword: async () => ({ ok: true }),
 }

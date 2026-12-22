@@ -20,6 +20,7 @@ function fakeApi(overrides: Partial<AccountApi> = {}) {
     resendCode: vi.fn().mockResolvedValue({ ok: true }),
     signIn: vi.fn().mockResolvedValue({ ok: true }),
     signOut: vi.fn().mockResolvedValue({ ok: true }),
+    changePassword: vi.fn().mockResolvedValue({ ok: true }),
     requestPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
     resetPassword: vi.fn().mockResolvedValue({ ok: true }),
     ...overrides,
@@ -164,5 +165,36 @@ describe('signing out', () => {
     const store = createAccountStore(api, storage('ana@example.com'))
     expect(await store.signOut()).toEqual({ ok: true })
     expect(store.getSnapshot()).toEqual({ status: 'signedOut', email: null })
+  })
+})
+
+describe('changing the password', () => {
+  function signedIn() {
+    const changePassword = vi.fn().mockResolvedValue({ ok: true })
+    const api = { onChange: () => () => {}, changePassword } as unknown as AccountApi
+    const store = createAccountStore(api, {
+      getItem: () => JSON.stringify({ user: { email: 'ana@example.com' } }),
+    })
+    return { store, changePassword }
+  }
+
+  it('uses the email of the account that is in', async () => {
+    const { store, changePassword } = signedIn()
+    expect(await store.changePassword('old-secret', 'new-secret')).toEqual({ ok: true })
+    expect(changePassword).toHaveBeenCalledWith('ana@example.com', 'old-secret', 'new-secret')
+  })
+
+  it('sends nothing when a password is missing, too short or the same', async () => {
+    const { store, changePassword } = signedIn()
+    expect(await store.changePassword('', 'new-secret')).toMatchObject({
+      reason: 'invalid-credentials',
+    })
+    expect(await store.changePassword('old-secret', 'short')).toMatchObject({
+      reason: 'weak-password',
+    })
+    expect(await store.changePassword('old-secret', 'old-secret')).toMatchObject({
+      reason: 'same-password',
+    })
+    expect(changePassword).not.toHaveBeenCalled()
   })
 })

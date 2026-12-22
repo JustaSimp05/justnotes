@@ -35,6 +35,7 @@ function setup(overrides: Partial<AccountApi> = {}, savedEmail: string | null = 
       return { ok: true } as const
     }),
     signOut: vi.fn().mockResolvedValue({ ok: true }),
+    changePassword: vi.fn().mockResolvedValue({ ok: true }),
     requestPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
     resetPassword: vi.fn(async () => {
       emit('ana@example.com')
@@ -301,5 +302,45 @@ describe('AccountSection password field', () => {
     await user.click(screen.getByRole('button', { name: labels.sendCode }))
     expect(await screen.findByLabelText(labels.newPassword)).toHaveAttribute('type', 'password')
     expect(screen.getByRole('button', { name: labels.showPassword })).toBeInTheDocument()
+  })
+})
+
+describe('AccountSection changing the password', () => {
+  const texts = labels.passwordChange
+
+  async function open(overrides: Partial<AccountApi> = {}) {
+    const result = setup(overrides, 'ana@example.com')
+    await result.user.click(screen.getByRole('button', { name: texts.title }))
+    return result
+  }
+
+  it('sends the current and the new password, then closes and says it was changed', async () => {
+    const { api, user } = await open()
+    await user.type(screen.getByLabelText(texts.current), 'old-secret')
+    await user.type(screen.getByLabelText(labels.newPassword), 'new-secret')
+    await user.click(screen.getByRole('button', { name: texts.save }))
+    expect(api.changePassword).toHaveBeenCalledWith('ana@example.com', 'old-secret', 'new-secret')
+    expect(await screen.findByText(texts.done)).toBeInTheDocument()
+    expect(screen.queryByLabelText(texts.current)).not.toBeInTheDocument()
+  })
+
+  it('says it when the current password is wrong and keeps the form', async () => {
+    const { user } = await open({
+      changePassword: vi.fn().mockResolvedValue({ ok: false, reason: 'invalid-credentials' }),
+    })
+    await user.type(screen.getByLabelText(texts.current), 'bad-secret')
+    await user.type(screen.getByLabelText(labels.newPassword), 'new-secret')
+    await user.click(screen.getByRole('button', { name: texts.save }))
+    expect(await screen.findByText(texts.wrongCurrent)).toBeInTheDocument()
+    expect(screen.getByLabelText(texts.current)).toBeInTheDocument()
+  })
+
+  it('forgets what was typed when it is cancelled', async () => {
+    const { api, user } = await open()
+    await user.type(screen.getByLabelText(texts.current), 'old-secret')
+    await user.click(screen.getByRole('button', { name: texts.cancel }))
+    await user.click(screen.getByRole('button', { name: texts.title }))
+    expect(screen.getByLabelText(texts.current)).toHaveValue('')
+    expect(api.changePassword).not.toHaveBeenCalled()
   })
 })

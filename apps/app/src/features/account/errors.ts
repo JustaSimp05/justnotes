@@ -13,6 +13,7 @@ const BY_CODE: Record<string, AccountError> = {
   user_already_exists: 'user-exists',
   email_exists: 'user-exists',
   weak_password: 'weak-password',
+  same_password: 'same-password',
   // Supabase answers the same for a wrong code and for one that expired.
   otp_expired: 'invalid-code',
   otp_disabled: 'invalid-code',
