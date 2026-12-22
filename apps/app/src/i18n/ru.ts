@@ -174,6 +174,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'Сверху', middle: 'Посередине', bottom: 'Снизу' },
     },
   },
+  find: {
+    button: 'Поиск в заметке',
+    query: 'Найти',
+    replacement: 'Заменить на',
+    previous: 'Назад',
+    next: 'Далее',
+    replace: 'Заменить',
+    replaceAll: 'Заменить все',
+    close: 'Закрыть',
+    none: 'Ничего не найдено',
+    count: (current, total) => `${current} из ${total}`,
+  },
   link: {
     button: 'Ссылка',
     insertTitle: 'Вставить ссылку',
@@ -905,7 +917,11 @@ export const ru: NotesScreenLabels = {
       title: 'Сочетания клавиш',
       description:
         'Сочетания клавиш для форматирования заметок. Каждое можно заменить на любое другое.',
-      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      names: {
+        ...editorToolbar.actions,
+        link: editorToolbar.link.button,
+        find: editorToolbar.find.button,
+      },
       change: 'Изменить',
       recording: 'Нажмите новые клавиши…',
       restore: 'Сбросить',

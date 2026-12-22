@@ -181,6 +181,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'أعلى', middle: 'منتصف', bottom: 'أسفل' },
     },
   },
+  find: {
+    button: 'البحث في الملاحظة',
+    query: 'بحث',
+    replacement: 'استبدال بـ',
+    previous: 'السابق',
+    next: 'التالي',
+    replace: 'استبدال',
+    replaceAll: 'استبدال الكل',
+    close: 'إغلاق',
+    none: 'لا نتائج',
+    count: (current, total) => `${current} من ${total}`,
+  },
   link: {
     button: 'رابط',
     insertTitle: 'إدراج رابط',
@@ -897,7 +909,11 @@ export const ar: NotesScreenLabels = {
     shortcuts: {
       title: 'اختصارات لوحة المفاتيح',
       description: 'تركيبات مفاتيح لتنسيق ملاحظاتك. يمكنك تغيير كل واحد منها إلى ما تفضّله.',
-      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      names: {
+        ...editorToolbar.actions,
+        link: editorToolbar.link.button,
+        find: editorToolbar.find.button,
+      },
       change: 'تغيير',
       recording: 'اضغط المفاتيح الجديدة…',
       restore: 'استعادة',

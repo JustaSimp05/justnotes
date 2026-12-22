@@ -4,7 +4,9 @@ import type { EditorActionId } from './editorActions'
 import { LINK_SHORTCUT } from './linkShortcutExtension'
 
 // Every action that can have a keyboard shortcut: the buttons of the toolbar, and the link.
-export type ExtraShortcutId = 'link'
+export type ExtraShortcutId = 'link' | 'find'
+
+export const FIND_SHORTCUT = 'Ctrl+F'
 export type ShortcutId = EditorActionId | ExtraShortcutId
 
 // The shortcuts of each action, as the user reads them (for example "Ctrl+Shift+S").
@@ -19,6 +21,7 @@ export const DEFAULT_SHORTCUTS: ShortcutMap = (() => {
     if (action.shortcut) defaults[action.id] = action.shortcut
   }
   defaults.link = LINK_SHORTCUT
+  defaults.find = FIND_SHORTCUT
   return defaults
 })()
 

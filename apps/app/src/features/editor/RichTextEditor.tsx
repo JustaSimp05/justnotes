@@ -10,6 +10,8 @@ import { parseContent, serializeContent } from './content'
 import { createContentExtensions } from './contentExtensions'
 import { createEchoTracker } from './echoTracker'
 import { EditorToolbar } from './EditorToolbar'
+import { FindBar } from './FindBar'
+import { FindInNote } from './findExtension'
 import { insertImage } from './imageActions'
 import { ImagePaste } from './imagePasteExtension'
 import { LinkDialog } from './LinkDialog'
@@ -32,7 +34,7 @@ import { TableBordersDialog } from './TableBordersDialog'
 import { TableInsertDialog } from './TableInsertDialog'
 import type { MathEditDialogLabels } from './MathEditDialog'
 import type { MathMenuLabels } from './MathMenu'
-import { handleShortcutKey, resolveShortcuts } from './shortcuts'
+import { handleShortcutKey, resolveShortcuts, sameShortcut, shortcutFromEvent } from './shortcuts'
 import type { Editor } from '@tiptap/react'
 
 // Everything the math button and the formula dialog write on the screen.
@@ -80,6 +82,8 @@ export function RichTextEditor({
   // The window where the color behind the text of the selected cells is chosen.
   const [cellColorDialog, setCellColorDialog] = useState(false)
   const [recentColors, setRecentColors] = useSetting('recentColors')
+  // The bar that looks for words in the note.
+  const [findOpen, setFindOpen] = useState(false)
   // What went wrong when a picture could not be added. It goes away with the next try.
   const [imageError, setImageError] = useState<string | null>(null)
 
@@ -109,6 +113,7 @@ export function RichTextEditor({
       // Reads markdown when it is pasted. A line break in the text is a line break in the note.
       Markdown.configure({ markedOptions: { breaks: true } }),
       MathPaste,
+      FindInNote,
       // Keeps "5 * 3 * 2" as typed instead of making " 3 " italic.
       PlainEmphasis,
       // Without a note there is nowhere to keep the pictures, so they are left to the browser.
@@ -137,6 +142,14 @@ export function RichTextEditor({
       handleKeyDown: (_view, event) => {
         const current = editorRef.current
         if (!current) return false
+        const pressed = shortcutFromEvent(event)
+        const findKeys = shortcutsRef.current.find
+        if (pressed !== null && findKeys !== undefined && sameShortcut(pressed, findKeys)) {
+          // Not the search of the browser, which would look in the whole window.
+          event.preventDefault()
+          setFindOpen(true)
+          return true
+        }
         return handleShortcutKey(current, event, shortcutsRef.current, (target) =>
           setLinkEdit(readLink(target)),
         )
@@ -226,6 +239,13 @@ export function RichTextEditor({
           labels={toolbarLabels}
           shortcuts={shortcuts}
           link={{ onOpen: () => setLinkEdit(readLink(editor)) }}
+          find={{
+            open: findOpen,
+            onToggle: () => {
+              setFindOpen((open) => !open)
+              if (findOpen) editor.commands.focus()
+            },
+          }}
           image={
             noteId === undefined ? undefined : { onFiles: (files) => void addImageFiles(files) }
           }
@@ -239,6 +259,16 @@ export function RichTextEditor({
             onWrite: (kind, latex) => setMathEdit({ kind, pos: null, latex }),
           }}
         />
+        {findOpen ? (
+          <FindBar
+            editor={editor}
+            labels={toolbarLabels.find}
+            onClose={() => {
+              setFindOpen(false)
+              editor.commands.focus()
+            }}
+          />
+        ) : null}
         {imageError ? (
           // An error is never yellow: that colour is for sync conflicts only.
           <p role="alert" className="px-3 pt-2 text-sm text-accent">

@@ -142,6 +142,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'Top', middle: 'Middle', bottom: 'Bottom' },
     },
   },
+  find: {
+    button: 'Find in note',
+    query: 'Find',
+    replacement: 'Replace with',
+    previous: 'Previous',
+    next: 'Next',
+    replace: 'Replace',
+    replaceAll: 'Replace all',
+    close: 'Close',
+    none: 'No results',
+    count: (current, total) => `${current} of ${total}`,
+  },
   link: {
     button: 'Link',
     insertTitle: 'Insert link',
@@ -880,7 +892,11 @@ export const en: NotesScreenLabels = {
       title: 'Keyboard shortcuts',
       description:
         'Key combinations to format your notes. You can change each one to whatever you prefer.',
-      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      names: {
+        ...editorToolbar.actions,
+        link: editorToolbar.link.button,
+        find: editorToolbar.find.button,
+      },
       change: 'Change',
       recording: 'Press the new keys…',
       restore: 'Restore',

@@ -137,6 +137,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'اوپر', middle: 'درمیان', bottom: 'نیچے' },
     },
   },
+  find: {
+    button: 'نوٹ میں تلاش کریں',
+    query: 'تلاش',
+    replacement: 'اس سے بدلیں',
+    previous: 'پچھلا',
+    next: 'اگلا',
+    replace: 'بدلیں',
+    replaceAll: 'سب بدلیں',
+    close: 'بند کریں',
+    none: 'کوئی نتیجہ نہیں',
+    count: (current, total) => `${current} / ${total}`,
+  },
   link: {
     button: 'لنک',
     insertTitle: 'لنک شامل کریں',
@@ -865,7 +877,11 @@ export const ur: NotesScreenLabels = {
       title: 'کی بورڈ شارٹ کٹس',
       description:
         'اپنے نوٹ کی فارمیٹنگ کے لیے کلیدوں کے مجموعے۔ آپ ہر ایک کو اپنی پسند سے بدل سکتے ہیں۔',
-      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      names: {
+        ...editorToolbar.actions,
+        link: editorToolbar.link.button,
+        find: editorToolbar.find.button,
+      },
       change: 'بدلیں',
       recording: 'نئی کلیدیں دبائیں…',
       restore: 'بحال کریں',

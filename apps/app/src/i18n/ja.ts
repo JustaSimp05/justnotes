@@ -137,6 +137,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: '上', middle: '中央', bottom: '下' },
     },
   },
+  find: {
+    button: 'ノート内を検索',
+    query: '検索',
+    replacement: '置換後の文字',
+    previous: '前へ',
+    next: '次へ',
+    replace: '置換',
+    replaceAll: 'すべて置換',
+    close: '閉じる',
+    none: '一致なし',
+    count: (current, total) => `${current} / ${total}`,
+  },
   link: {
     button: 'リンク',
     insertTitle: 'リンクを挿入',
@@ -860,7 +872,11 @@ export const ja: NotesScreenLabels = {
     shortcuts: {
       title: 'キーボードショートカット',
       description: 'ノートの書式を変えるキーの組み合わせです。それぞれ好きなキーに変更できます。',
-      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      names: {
+        ...editorToolbar.actions,
+        link: editorToolbar.link.button,
+        find: editorToolbar.find.button,
+      },
       change: '変更',
       recording: '新しいキーを押してください…',
       restore: '元に戻す',

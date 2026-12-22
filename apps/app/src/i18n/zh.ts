@@ -136,6 +136,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: '顶部', middle: '中间', bottom: '底部' },
     },
   },
+  find: {
+    button: '在笔记中查找',
+    query: '查找',
+    replacement: '替换为',
+    previous: '上一个',
+    next: '下一个',
+    replace: '替换',
+    replaceAll: '全部替换',
+    close: '关闭',
+    none: '无结果',
+    count: (current, total) => `${current} / ${total}`,
+  },
   link: {
     button: '链接',
     insertTitle: '插入链接',
@@ -838,7 +850,11 @@ export const zh: NotesScreenLabels = {
     shortcuts: {
       title: '键盘快捷键',
       description: '用于设置笔记格式的组合键。每一个都可以改成你喜欢的。',
-      names: { ...editorToolbar.actions, link: editorToolbar.link.button },
+      names: {
+        ...editorToolbar.actions,
+        link: editorToolbar.link.button,
+        find: editorToolbar.find.button,
+      },
       change: '更改',
       recording: '请按下新的按键…',
       restore: '恢复',
