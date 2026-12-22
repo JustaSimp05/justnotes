@@ -35,3 +35,12 @@ export function groupSubjects(
   })
   return groups.filter((group) => group.subjects.length > 0)
 }
+
+// The choice that an entry of a schedule belongs to, if it is still there.
+export function findChoice(
+  groups: readonly SubjectGroup[],
+  subjectId: string | null,
+): SubjectChoice | undefined {
+  if (subjectId === null) return undefined
+  return groups.flatMap((group) => group.subjects).find((choice) => choice.ids.includes(subjectId))
+}

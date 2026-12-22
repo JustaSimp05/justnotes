@@ -233,6 +233,9 @@ export const en: NotesScreenLabels = {
   deleteNote: 'Delete note',
   noteOptions: 'Note options',
   subjectLink: {
+    filter: 'Filter by subject',
+    all: 'All subjects',
+    noResults: 'This subject has no notes',
     menu: 'Link to a subject',
     none: 'You have no subjects yet. Add them in Schedules.',
     remove: 'Remove from the subject',

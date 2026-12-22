@@ -265,6 +265,9 @@ export const ru: NotesScreenLabels = {
   deleteNote: 'Удалить заметку',
   noteOptions: 'Параметры заметки',
   subjectLink: {
+    filter: 'Фильтр по предмету',
+    all: 'Все предметы',
+    noResults: 'По этому предмету нет заметок',
     menu: 'Привязать к предмету',
     none: 'Пока нет предметов. Добавьте их в расписании.',
     remove: 'Отвязать от предмета',

@@ -228,6 +228,9 @@ export const ur: NotesScreenLabels = {
   deleteNote: 'نوٹ حذف کریں',
   noteOptions: 'نوٹ کے اختیارات',
   subjectLink: {
+    filter: 'مضمون کے مطابق چھانٹیں',
+    all: 'تمام مضامین',
+    noResults: 'اس مضمون میں کوئی نوٹ نہیں',
     menu: 'مضمون سے جوڑیں',
     none: 'ابھی کوئی مضمون نہیں۔ انہیں ٹائم ٹیبل میں شامل کریں۔',
     remove: 'مضمون سے ہٹائیں',

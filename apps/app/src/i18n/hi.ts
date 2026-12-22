@@ -228,6 +228,9 @@ export const hi: NotesScreenLabels = {
   deleteNote: 'नोट हटाएँ',
   noteOptions: 'नोट के विकल्प',
   subjectLink: {
+    filter: 'विषय के अनुसार छाँटें',
+    all: 'सभी विषय',
+    noResults: 'इस विषय में कोई नोट नहीं है',
     menu: 'विषय से जोड़ें',
     none: 'अभी कोई विषय नहीं है। उन्हें समय-सारणी में जोड़ें।',
     remove: 'विषय से हटाएँ',

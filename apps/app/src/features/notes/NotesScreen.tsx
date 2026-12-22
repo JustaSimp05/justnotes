@@ -69,6 +69,11 @@ import type { Note } from './types'
 import { useExportNote } from '../export/useExportNote'
 import { useExportPdf } from '../export/useExportPdf'
 import { NoteWithMenu } from './NoteWithMenu'
+import { SubjectFilter } from '../noteSubjects/SubjectFilter'
+import type { SubjectFilterLabels } from '../noteSubjects/SubjectFilter'
+import { findChoice } from '../noteSubjects/subjectGroups'
+import { useNoteSubjects } from '../noteSubjects/useNoteSubjects'
+import { useSubjectGroups } from '../noteSubjects/useSubjectGroups'
 import { SubjectLinkDialog } from '../noteSubjects/SubjectLinkDialog'
 import type { SubjectLinkLabels } from '../noteSubjects/SubjectLinkDialog'
 import { NoteSidebarList } from './NoteSidebarList'
@@ -144,7 +149,7 @@ export type NotesScreenLabels = {
   deleteNote: string
   // The button next to the title of the open note, which opens its options.
   noteOptions: string
-  subjectLink: SubjectLinkLabels
+  subjectLink: SubjectLinkLabels & SubjectFilterLabels
   exportMarkdown: ExportNoteLabels
   exportPdf: ExportPdfLabels
   tabs: TabBarLabels
@@ -239,6 +244,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [query, setQuery] = useState('')
   // The tags the list is filtered by.
   const [filterTagIds, setFilterTagIds] = useState<string[]>([])
+  const [filterSubjectId, setFilterSubjectId] = useState<string | null>(null)
+  const subjectGroups = useSubjectGroups()
+  const noteSubjects = useNoteSubjects()
   const [filters, setFilters] = useState<SearchFilters>(noFilters)
   const imageNoteIds = useNoteIdsWithImages()
   const now = useNow()
@@ -302,7 +310,18 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   // The filters of the search: the date, the pictures, the pins, and the open folder.
   const hasOpenFolder = activeFolderId !== null
   const filtersNarrow = narrowsList(filters, hasOpenFolder)
-  const filtering = searching || filtersNarrow
+  // The notes of one subject. A subject that was deleted filters nothing.
+  const filterSubject = findChoice(subjectGroups ?? [], filterSubjectId)
+  const subjectNoteIds = filterSubject
+    ? new Set(
+        (noteSubjects ?? [])
+          .filter((link) => filterSubject.ids.includes(link.subjectId))
+          .map((link) => link.noteId),
+      )
+    : null
+  // Like a search, a subject is looked for in every folder.
+  const listNarrows = filtersNarrow || subjectNoteIds !== null
+  const filtering = searching || listNarrows
   const filterContext = {
     now,
     folderIds:
@@ -313,7 +332,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     pinnedIds,
   }
   const filteredNotes = shownNotes
-    ? applyFilters(filterByTags(shownNotes, activeTagIds), filters, filterContext)
+    ? applyFilters(filterByTags(shownNotes, activeTagIds), filters, filterContext).filter(
+        (note) => subjectNoteIds === null || subjectNoteIds.has(note.id),
+      )
     : undefined
   // A search looks in every note that can be seen, whatever folder is open. So does a list that
   // is filtered, unless the filter asks for the open folder.
@@ -324,7 +345,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             titleOnly: filters.titleOnly,
           })
           .map((hit) => hit.note)
-      : filtersNarrow
+      : listNarrows
         ? sortNotes(filteredNotes, noteSort, language)
         : pinnedOnTop(
             sortNotes(
@@ -616,6 +637,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                   onToggle={(id) => setFilterTagIds(toggleTagId(activeTagIds, id))}
                   onClear={() => setFilterTagIds([])}
                 />
+                <SubjectFilter
+                  groups={subjectGroups ?? []}
+                  selected={filterSubjectId}
+                  labels={labels.subjectLink}
+                  onChange={setFilterSubjectId}
+                />
                 {conflictCount > 0 ? (
                   <p
                     role="status"
@@ -677,7 +704,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                         filtering || tagFiltering
                           ? tagFiltering && !searching
                             ? labels.tagFilter.noResults
-                            : labels.search.noResults
+                            : subjectNoteIds && !searching
+                              ? labels.subjectLink.noResults
+                              : labels.search.noResults
                           : activeFolderId === null
                             ? labels.emptyList
                             : labels.emptyFolder,

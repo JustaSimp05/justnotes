@@ -228,6 +228,9 @@ export const ja: NotesScreenLabels = {
   deleteNote: 'ノートを削除',
   noteOptions: 'ノートのオプション',
   subjectLink: {
+    filter: '科目で絞り込む',
+    all: 'すべての科目',
+    noResults: 'この科目のノートはありません',
     menu: '科目に関連付ける',
     none: 'まだ科目がありません。時間割で追加してください。',
     remove: '科目から外す',

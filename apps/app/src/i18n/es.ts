@@ -236,6 +236,9 @@ export const es: NotesScreenLabels = {
   deleteNote: 'Borrar nota',
   noteOptions: 'Opciones de la nota',
   subjectLink: {
+    filter: 'Filtrar por materia',
+    all: 'Todas las materias',
+    noResults: 'Esta materia no tiene notas',
     menu: 'Enlazar a una materia',
     none: 'Todavía no tienes materias. Añádelas en Horarios.',
     remove: 'Quitar de la materia',

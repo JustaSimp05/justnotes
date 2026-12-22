@@ -227,6 +227,9 @@ export const zh: NotesScreenLabels = {
   deleteNote: '删除笔记',
   noteOptions: '笔记选项',
   subjectLink: {
+    filter: '按科目筛选',
+    all: '全部科目',
+    noResults: '该科目没有笔记',
     menu: '关联到科目',
     none: '还没有科目。请在课程表中添加。',
     remove: '从科目中移除',

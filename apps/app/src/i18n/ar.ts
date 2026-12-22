@@ -272,6 +272,9 @@ export const ar: NotesScreenLabels = {
   deleteNote: 'حذف الملاحظة',
   noteOptions: 'خيارات الملاحظة',
   subjectLink: {
+    filter: 'تصفية حسب المادة',
+    all: 'كل المواد',
+    noResults: 'لا توجد ملاحظات في هذه المادة',
     menu: 'ربط بمادة',
     none: 'لا توجد مواد بعد. أضفها في الجداول.',
     remove: 'إزالة من المادة',
