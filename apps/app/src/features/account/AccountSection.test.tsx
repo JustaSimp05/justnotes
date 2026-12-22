@@ -36,6 +36,8 @@ function setup(overrides: Partial<AccountApi> = {}, savedEmail: string | null = 
     }),
     signOut: vi.fn().mockResolvedValue({ ok: true }),
     changePassword: vi.fn().mockResolvedValue({ ok: true }),
+    requestEmailChange: vi.fn().mockResolvedValue({ ok: true }),
+    confirmEmailChange: vi.fn().mockResolvedValue({ ok: true, done: true }),
     requestPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
     resetPassword: vi.fn(async () => {
       emit('ana@example.com')
@@ -342,5 +344,63 @@ describe('AccountSection changing the password', () => {
     await user.click(screen.getByRole('button', { name: texts.title }))
     expect(screen.getByLabelText(texts.current)).toHaveValue('')
     expect(api.changePassword).not.toHaveBeenCalled()
+  })
+})
+
+describe('AccountSection changing the email', () => {
+  const texts = labels.emailChange
+  const codeNew = () => screen.getByLabelText(texts.codeNew('new@example.com'))
+  const codeCurrent = () => screen.getByLabelText(texts.codeCurrent('ana@example.com'))
+
+  async function askForCodes(overrides: Partial<AccountApi> = {}) {
+    const result = setup(overrides, 'ana@example.com')
+    await result.user.click(screen.getByRole('button', { name: texts.title }))
+    await result.user.type(screen.getByLabelText(texts.newEmail), 'new@example.com')
+    await result.user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await result.user.click(screen.getByRole('button', { name: texts.send }))
+    return result
+  }
+
+  it('asks for the codes and, when one is enough, says the email changed', async () => {
+    const { api, user } = await askForCodes()
+    expect(api.requestEmailChange).toHaveBeenCalledWith(
+      'ana@example.com',
+      'secret-pass',
+      'new@example.com',
+    )
+    await user.type(codeNew(), '123456')
+    await user.click(screen.getByRole('button', { name: texts.confirm }))
+    expect(api.confirmEmailChange).toHaveBeenCalledWith('new@example.com', '123456')
+    expect(await screen.findByText(texts.done)).toBeInTheDocument()
+  })
+
+  it('keeps an accepted code and asks only for the other one', async () => {
+    const confirmEmailChange = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, done: false })
+      .mockResolvedValueOnce({ ok: false, reason: 'invalid-code' })
+      .mockResolvedValueOnce({ ok: true, done: true })
+    const { user } = await askForCodes({ confirmEmailChange })
+    await user.type(codeNew(), '111111')
+    await user.type(codeCurrent(), '222222')
+    await user.click(screen.getByRole('button', { name: texts.confirm }))
+    expect(await screen.findByText(labels.errors['invalid-code'])).toBeInTheDocument()
+    expect(codeNew()).toBeDisabled()
+    expect(screen.getByText(texts.needOther)).toBeInTheDocument()
+
+    await user.clear(codeCurrent())
+    await user.type(codeCurrent(), '333333')
+    await user.click(screen.getByRole('button', { name: texts.confirm }))
+    expect(confirmEmailChange).toHaveBeenLastCalledWith('ana@example.com', '333333')
+    expect(confirmEmailChange).toHaveBeenCalledTimes(3)
+    expect(await screen.findByText(texts.done)).toBeInTheDocument()
+  })
+
+  it('says it when the password is wrong and sends no codes', async () => {
+    await askForCodes({
+      requestEmailChange: vi.fn().mockResolvedValue({ ok: false, reason: 'invalid-credentials' }),
+    })
+    expect(await screen.findByText(labels.passwordChange.wrongCurrent)).toBeInTheDocument()
+    expect(screen.getByLabelText(texts.newEmail)).toBeInTheDocument()
   })
 })

@@ -625,6 +625,19 @@ export const ur: NotesScreenLabels = {
       deviceName: 'اس آلے کا نام',
       deviceNameHint: 'اگر کسی نوٹ میں آلات کے درمیان ٹکراؤ ہو تو یہ دکھایا جاتا ہے۔',
       deviceNameSave: 'نام محفوظ کریں',
+      emailChange: {
+        title: 'ای میل تبدیل کریں',
+        newEmail: 'نئی ای میل',
+        notice:
+          'تبدیل کرنے سے پہلے اپنی دوسری ڈیوائسز پر ایپ اپ ڈیٹ کریں اور انہیں ایک بار سنک ہونے دیں۔',
+        send: 'کوڈ بھیجیں',
+        codeNew: (email) => `${email} پر بھیجا گیا کوڈ`,
+        codeCurrent: (email) => `آپ کی موجودہ ای میل (${email}) پر بھیجا گیا کوڈ، اگر ملا ہو`,
+        confirm: 'ای میل کی تصدیق کریں',
+        accepted: 'کوڈ قبول ہو گیا۔',
+        needOther: 'دوسری ای میل کا کوڈ ابھی باقی ہے۔',
+        done: 'ای میل تبدیل ہو گئی۔',
+      },
       passwordChange: {
         title: 'پاس ورڈ تبدیل کریں',
         current: 'موجودہ پاس ورڈ',
@@ -687,6 +700,7 @@ export const ur: NotesScreenLabels = {
         'invalid-email': 'درست ای میل لکھیں۔',
         'weak-password': 'پاس ورڈ میں کم از کم 8 حروف ہونے چاہییں۔',
         'same-password': 'نیا پاس ورڈ موجودہ سے مختلف ہونا چاہیے۔',
+        'same-email': 'یہ پہلے ہی آپ کے اکاؤنٹ کی ای میل ہے۔',
         'invalid-credentials': 'ای میل یا پاس ورڈ غلط ہے۔',
         'email-not-confirmed': 'پہلے اپنی ای میل کی تصدیق کریں۔',
         'user-exists': 'اس ای میل کا اکاؤنٹ پہلے سے موجود ہے۔',

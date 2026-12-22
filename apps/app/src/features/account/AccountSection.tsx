@@ -7,6 +7,8 @@ import { useDeviceName } from '../sync/useDeviceName'
 import { SyncPanel } from '../sync/SyncPanel'
 import type { SyncLabels } from '../sync/SyncPanel'
 import { useAccount } from './useAccount'
+import { ChangeEmailForm } from './ChangeEmailForm'
+import type { EmailChangeLabels } from './ChangeEmailForm'
 import { ChangePasswordForm } from './ChangePasswordForm'
 import type { PasswordChangeLabels } from './ChangePasswordForm'
 import { MAX_CODE_LENGTH } from './validate'
@@ -55,6 +57,7 @@ export type AccountLabels = {
   back: string
   errors: Record<AccountError, string>
   passwordChange: PasswordChangeLabels
+  emailChange: EmailChangeLabels
 }
 
 type Mode = 'signIn' | 'signUp' | 'confirm' | 'forgot' | 'reset'
@@ -65,6 +68,7 @@ const FIELD_OF: Record<AccountError, Field> = {
   'invalid-email': 'email',
   'weak-password': 'password',
   'same-password': 'password',
+  'same-email': 'email',
   'invalid-credentials': 'password',
   'email-not-confirmed': 'form',
   'user-exists': 'email',
@@ -120,6 +124,7 @@ function SignedIn({ labels }: { labels: AccountLabels }) {
       <p className="text-sm text-ink-muted">{labels.signedInNotice}</p>
       <SyncPanel labels={labels.sync} email={snapshot.email ?? ''} />
       <DeviceNameForm labels={labels} />
+      <ChangeEmailForm labels={labels} />
       <ChangePasswordForm labels={labels} />
       <div>
         <Button

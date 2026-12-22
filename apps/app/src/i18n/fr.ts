@@ -641,6 +641,20 @@ export const fr: NotesScreenLabels = {
       deviceName: 'Nom de cet appareil',
       deviceNameHint: 'Affiché si une note est en conflit entre appareils.',
       deviceNameSave: 'Enregistrer le nom',
+      emailChange: {
+        title: 'Changer d’adresse e-mail',
+        newEmail: 'Nouvelle adresse e-mail',
+        notice:
+          'Avant de la changer, mettez à jour l’application sur vos autres appareils et laissez-les se synchroniser une fois.',
+        send: 'Envoyer les codes',
+        codeNew: (email) => `Code envoyé à ${email}`,
+        codeCurrent: (email) =>
+          `Code envoyé à votre adresse actuelle (${email}), si vous l’avez reçu`,
+        confirm: 'Confirmer l’adresse',
+        accepted: 'Code accepté.',
+        needOther: 'Il manque le code de l’autre adresse.',
+        done: 'Adresse e-mail modifiée.',
+      },
       passwordChange: {
         title: 'Changer le mot de passe',
         current: 'Mot de passe actuel',
@@ -704,6 +718,7 @@ export const fr: NotesScreenLabels = {
         'invalid-email': 'Saisissez un e-mail valide.',
         'weak-password': 'Le mot de passe doit contenir au moins 8 caractères.',
         'same-password': 'Le nouveau mot de passe doit être différent de l’actuel.',
+        'same-email': 'C’est déjà l’adresse de votre compte.',
         'invalid-credentials': 'E-mail ou mot de passe incorrect.',
         'email-not-confirmed': "Confirmez d'abord votre e-mail.",
         'user-exists': 'Cet e-mail a déjà un compte.',

@@ -208,3 +208,42 @@ describe('changing the password', () => {
     expect(auth.updateUser).not.toHaveBeenCalled()
   })
 })
+
+describe('changing the email', () => {
+  it('asks for it only after the password is checked', async () => {
+    const { auth } = fakeAuth()
+    await createSupabaseApi(auth).requestEmailChange('a@b.co', 'secret', ' New@B.co ')
+    expect(auth.updateUser).toHaveBeenCalledWith({ email: 'new@b.co' })
+
+    const wrong = fakeAuth({
+      signInWithPassword: vi
+        .fn()
+        .mockResolvedValue({ data: {}, error: { code: 'invalid_credentials' } }),
+    })
+    await createSupabaseApi(wrong.auth).requestEmailChange('a@b.co', 'bad', 'new@b.co')
+    expect(wrong.auth.updateUser).not.toHaveBeenCalled()
+  })
+
+  it('is done only once there is a session', async () => {
+    const waiting = fakeAuth({
+      verifyOtp: vi.fn().mockResolvedValue({ data: { session: null }, error: null }),
+    })
+    expect(await createSupabaseApi(waiting.auth).confirmEmailChange('A@b.co', '123 456')).toEqual({
+      ok: true,
+      done: false,
+    })
+    expect(waiting.auth.verifyOtp).toHaveBeenCalledWith({
+      email: 'a@b.co',
+      token: '123456',
+      type: 'email_change',
+    })
+
+    const complete = fakeAuth({
+      verifyOtp: vi.fn().mockResolvedValue({ data: { session: {} }, error: null }),
+    })
+    expect(await createSupabaseApi(complete.auth).confirmEmailChange('a@b.co', '123456')).toEqual({
+      ok: true,
+      done: true,
+    })
+  })
+})

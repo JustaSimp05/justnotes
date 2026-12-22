@@ -100,5 +100,23 @@ export function createSupabaseApi(auth: AuthClient): AccountApi {
       const { error } = await auth.updateUser({ password })
       return error ? fail(error) : { ok: true }
     },
+
+    async requestEmailChange(email, password, newEmail) {
+      const entered = await auth.signInWithPassword({ email: normalizeEmail(email), password })
+      if (entered.error) return fail(entered.error)
+      const { error } = await auth.updateUser({ email: normalizeEmail(newEmail) })
+      return error ? fail(error) : { ok: true }
+    },
+
+    async confirmEmailChange(address, code) {
+      const { data, error } = await auth.verifyOtp({
+        email: normalizeEmail(address),
+        token: normalizeCode(code),
+        type: 'email_change',
+      })
+      if (error) return fail(error)
+      // Supabase can ask for a code from each address: there is no session until both arrived.
+      return { ok: true, done: data.session !== null }
+    },
   }
 }

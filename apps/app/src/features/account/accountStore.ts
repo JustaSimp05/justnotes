@@ -1,7 +1,7 @@
-import { isValidCode, isValidEmail, isValidPassword } from './validate'
+import { isValidCode, isValidEmail, isValidPassword, normalizeEmail } from './validate'
 import { readStoredEmail, readStoredUserId } from './storedAccount'
 import type { AccountStorage } from './storedAccount'
-import type { AccountApi, AccountError, Done, SignUpResult } from './types'
+import type { AccountApi, AccountError, Done, EmailCodeResult, SignUpResult } from './types'
 
 // 'unavailable': the app has no service of accounts set up, so there is nothing to show.
 export type AccountStatus = 'unavailable' | 'signedOut' | 'signedIn'
@@ -26,6 +26,8 @@ export type AccountStore = {
   requestPasswordReset: (email: string) => Promise<Done>
   resetPassword: (email: string, code: string, password: string) => Promise<Done>
   changePassword: (current: string, password: string) => Promise<Done>
+  requestEmailChange: (password: string, newEmail: string) => Promise<Done>
+  confirmEmailChange: (address: string, code: string) => Promise<EmailCodeResult>
 }
 
 function failure(reason: AccountError): { ok: false; reason: AccountError } {
@@ -52,7 +54,9 @@ export function createAccountStore(api: AccountApi | null, storage: AccountStora
   )
 
   // A call that needs accounts. Without them it says so instead of failing in a strange way.
-  async function call<T extends Done | SignUpResult>(run: (api: AccountApi) => Promise<T>) {
+  async function call<T extends Done | SignUpResult | EmailCodeResult>(
+    run: (api: AccountApi) => Promise<T>,
+  ) {
     if (api === null) return failure('unknown') as T
     try {
       return await run(api)
@@ -113,6 +117,18 @@ export function createAccountStore(api: AccountApi | null, storage: AccountStora
       if (!isValidPassword(password)) return failure('weak-password')
       if (password === current) return failure('same-password')
       return call((service) => service.changePassword(email, current, password))
+    },
+    requestEmailChange: async (password, newEmail) => {
+      const { email } = snapshot
+      if (email === null) return failure('unknown')
+      if (!isValidEmail(newEmail)) return failure('invalid-email')
+      if (normalizeEmail(newEmail) === normalizeEmail(email)) return failure('same-email')
+      if (password === '') return failure('invalid-credentials')
+      return call((service) => service.requestEmailChange(email, password, newEmail))
+    },
+    confirmEmailChange: async (address, code) => {
+      if (!isValidCode(code)) return failure('invalid-code')
+      return call((service) => service.confirmEmailChange(address, code))
     },
   }
 }

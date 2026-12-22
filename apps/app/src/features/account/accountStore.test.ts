@@ -21,6 +21,8 @@ function fakeApi(overrides: Partial<AccountApi> = {}) {
     signIn: vi.fn().mockResolvedValue({ ok: true }),
     signOut: vi.fn().mockResolvedValue({ ok: true }),
     changePassword: vi.fn().mockResolvedValue({ ok: true }),
+    requestEmailChange: vi.fn().mockResolvedValue({ ok: true }),
+    confirmEmailChange: vi.fn().mockResolvedValue({ ok: true, done: true }),
     requestPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
     resetPassword: vi.fn().mockResolvedValue({ ok: true }),
     ...overrides,
@@ -196,5 +198,23 @@ describe('changing the password', () => {
       reason: 'same-password',
     })
     expect(changePassword).not.toHaveBeenCalled()
+  })
+})
+
+describe('changing the email', () => {
+  it('sends nothing for an email that is wrong or already the one of the account', async () => {
+    const requestEmailChange = vi.fn().mockResolvedValue({ ok: true })
+    const api = { onChange: () => () => {}, requestEmailChange } as unknown as AccountApi
+    const store = createAccountStore(api, {
+      getItem: () => JSON.stringify({ user: { email: 'ana@example.com' } }),
+    })
+    expect(await store.requestEmailChange('secret-pass', 'nope')).toMatchObject({
+      reason: 'invalid-email',
+    })
+    expect(await store.requestEmailChange('secret-pass', ' Ana@Example.com ')).toMatchObject({
+      reason: 'same-email',
+    })
+    expect(requestEmailChange).not.toHaveBeenCalled()
+    expect(await store.requestEmailChange('secret-pass', 'new@example.com')).toEqual({ ok: true })
   })
 })

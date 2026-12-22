@@ -634,6 +634,19 @@ export const es: NotesScreenLabels = {
       deviceName: 'Nombre de este dispositivo',
       deviceNameHint: 'Se muestra si una nota queda en conflicto entre dispositivos.',
       deviceNameSave: 'Guardar nombre',
+      emailChange: {
+        title: 'Cambiar correo',
+        newEmail: 'Correo nuevo',
+        notice:
+          'Antes de cambiarlo, actualiza la app en tus otros dispositivos y deja que sincronicen una vez.',
+        send: 'Enviar códigos',
+        codeNew: (email) => `Código enviado a ${email}`,
+        codeCurrent: (email) => `Código enviado a tu correo actual (${email}), si te llegó`,
+        confirm: 'Confirmar correo',
+        accepted: 'Código aceptado.',
+        needOther: 'Falta el código del otro correo.',
+        done: 'Correo cambiado.',
+      },
       passwordChange: {
         title: 'Cambiar contraseña',
         current: 'Contraseña actual',
@@ -696,6 +709,7 @@ export const es: NotesScreenLabels = {
         'invalid-email': 'Escribe un correo válido.',
         'weak-password': 'La contraseña debe tener al menos 8 caracteres.',
         'same-password': 'La contraseña nueva debe ser distinta de la actual.',
+        'same-email': 'Ese ya es el correo de tu cuenta.',
         'invalid-credentials': 'Correo o contraseña incorrectos.',
         'email-not-confirmed': 'Primero confirma tu correo.',
         'user-exists': 'Ese correo ya tiene una cuenta.',
