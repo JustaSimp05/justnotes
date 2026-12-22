@@ -1,5 +1,6 @@
 import { useEffect, useId, useImperativeHandle, useState } from 'react'
 import type { ReactNode, Ref } from 'react'
+import { useBackAction } from './back/useBackAction'
 import { Button } from './ui/Button'
 
 export type SidebarControls = {
@@ -36,6 +37,17 @@ export function AppLayout({
 
   const closeSidebar = () => setSidebarOpen(false)
   const openSidebar = () => setSidebarOpen(true)
+
+  // With nothing open over it, "back" on a phone goes from the note to the list.
+  useBackAction(
+    true,
+    () => {
+      const phone = window.matchMedia?.('(max-width: 767px)').matches ?? false
+      if (!phone || sidebarOpen) return false
+      openSidebar()
+    },
+    { base: true },
+  )
 
   useImperativeHandle(
     controlsRef,

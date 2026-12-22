@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useBackAction } from '../back/useBackAction'
 
 export type MenuItem = {
   id: string
@@ -231,6 +232,7 @@ function OpenMenu({
   useEffect(() => {
     closeRef.current = onClose
   })
+  useBackAction(true, onClose)
 
   // Keep the menu inside the window.
   useLayoutEffect(() => {

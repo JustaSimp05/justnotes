@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import type { MouseEvent, ReactNode } from 'react'
+import { useBackAction } from '../back/useBackAction'
 
 export type ModalProps = {
   open: boolean
@@ -16,6 +17,7 @@ export type ModalProps = {
 export function Modal({ open, onClose, title, children, footer, wide, scroll }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  useBackAction(open, onClose)
 
   useEffect(() => {
     const dialog = dialogRef.current

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useBackAction } from '../../components/back/useBackAction'
 import { APP_VERSION } from '../../appVersion'
 import { AboutSection } from './AboutSection'
 import { AccessibilitySection } from './AccessibilitySection'
@@ -115,6 +116,8 @@ function SettingsContent({ onClose, labels }: { onClose: () => void; labels: Set
     (id) => (isDesktop || !DESKTOP_ONLY.includes(id)) && (hasAccounts || id !== 'account'),
   )
   const shown = section !== null && sections.includes(section) ? section : sections[0]
+  // On a phone, "back" goes from a section to the list of sections.
+  useBackAction(section !== null && !isDesktop, () => setSection(null))
 
   return (
     <div className="flex h-full w-full pt-[var(--sat)] pr-[var(--sar)] pb-[var(--sab)] pl-[var(--sal)]">
@@ -186,6 +189,7 @@ function SettingsContent({ onClose, labels }: { onClose: () => void; labels: Set
 // A window over the whole app, like the settings of Discord: the list of sections on the left,
 // the chosen section on the right. On a phone it is two pages: the list, then the section.
 export function SettingsWindow({ open, onClose, labels }: SettingsWindowProps) {
+  useBackAction(open, onClose)
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
