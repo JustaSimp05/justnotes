@@ -146,6 +146,10 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: 'Haut', middle: 'Milieu', bottom: 'Bas' },
     },
   },
+  video: {
+    play: 'Lire la vidéo',
+    open: 'Ouvrir dans YouTube',
+  },
   find: {
     button: 'Chercher dans la note',
     query: 'Chercher',

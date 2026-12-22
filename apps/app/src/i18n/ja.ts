@@ -137,6 +137,10 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: '上', middle: '中央', bottom: '下' },
     },
   },
+  video: {
+    play: '動画を再生',
+    open: 'YouTube で開く',
+  },
   find: {
     button: 'ノート内を検索',
     query: '検索',
