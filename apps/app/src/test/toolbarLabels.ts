@@ -82,6 +82,10 @@ export const toolbarLabels: EditorToolbarLabels = {
       verticalAlignments: { top: 'Top', middle: 'Middle', bottom: 'Bottom' },
     },
   },
+  video: {
+    play: 'Play video',
+    open: 'Open in YouTube',
+  },
   find: {
     button: 'Find in note',
     query: 'Find',

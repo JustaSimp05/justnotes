@@ -12,6 +12,7 @@ import { createEchoTracker } from './echoTracker'
 import { EditorToolbar } from './EditorToolbar'
 import { FindBar } from './FindBar'
 import { FindInNote } from './findExtension'
+import { YouTubePlayers } from './videoExtension'
 import { insertImage } from './imageActions'
 import { ImagePaste } from './imagePasteExtension'
 import { LinkDialog } from './LinkDialog'
@@ -114,6 +115,7 @@ export function RichTextEditor({
       Markdown.configure({ markedOptions: { breaks: true } }),
       MathPaste,
       FindInNote,
+      YouTubePlayers.configure({ labels: toolbarLabels.video }),
       // Keeps "5 * 3 * 2" as typed instead of making " 3 " italic.
       PlainEmphasis,
       // Without a note there is nowhere to keep the pictures, so they are left to the browser.

@@ -136,6 +136,10 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
       verticalAlignments: { top: '顶部', middle: '中间', bottom: '底部' },
     },
   },
+  video: {
+    play: '播放视频',
+    open: '在 YouTube 中打开',
+  },
   find: {
     button: '在笔记中查找',
     query: '查找',

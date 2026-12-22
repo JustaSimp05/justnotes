@@ -9,6 +9,7 @@ import {
   type EditorActionId,
 } from './editorActions'
 import type { FindLabels } from './FindBar'
+import type { VideoLabels } from './videoExtension'
 import type { ImageLabels } from './imageExtension'
 import type { LinkLabels } from './LinkDialog'
 import { insertMath } from './mathActions'
@@ -30,6 +31,8 @@ export type EditorToolbarLabels = {
   find: FindLabels
   // The link button and its dialog.
   link: LinkLabels
+  // The player of the videos linked in the note.
+  video: VideoLabels
   // How the pictures of the note are described.
   image: ImageLabels
   // The table button, its menu and its dialog.
