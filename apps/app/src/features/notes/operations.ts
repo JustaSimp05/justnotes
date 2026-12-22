@@ -18,11 +18,15 @@ export async function editNote(
   changes: NoteInput,
   now: number = Date.now(),
 ): Promise<Note | undefined> {
-  const note = await getNote(id)
-  if (!note || note.deletedAt !== null) return undefined
-  const updated = updateNote(note, changes, now)
-  await saveNote(updated)
-  return updated
+  // Read and written in one step: a change made in between (the sync brings one, for example)
+  // would otherwise be written over with what was read before it.
+  return db.transaction('rw', db.notes, db.pending, async () => {
+    const note = await getNote(id)
+    if (!note || note.deletedAt !== null) return undefined
+    const updated = updateNote(note, changes, now)
+    await saveNote(updated)
+    return updated
+  })
 }
 
 export async function moveNoteToFolder(

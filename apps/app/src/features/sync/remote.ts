@@ -2,6 +2,7 @@ import type {
   DeviceInfo,
   FolderUpload,
   ImageUpload,
+  IndexEntry,
   NoteUpload,
   RemoteFolder,
   RemoteImage,
@@ -53,6 +54,9 @@ export class RemoteError extends Error {
   }
 }
 
+// The tables that are asked for by the place in the order of changes, with the full rows.
+export type PullTable = 'notes' | 'folders' | 'tags' | 'pins' | 'schedules' | 'schedule_subjects'
+
 // What the sync needs from the server. The app uses Supabase; tests use a fake one.
 export type RemoteStore = {
   pushNote: (
@@ -63,21 +67,34 @@ export type RemoteStore = {
   // Sends a tag. It never conflicts: the server keeps the most recent change and answers with the
   // tag as it is there after the call.
   pushTag: (row: TagUpload) => Promise<RemoteTag>
-  pullTags: (afterSeq: number, limit: number) => Promise<RemoteTag[]>
+  pullTags: (afterSeq: number, limit: number, ids?: readonly string[]) => Promise<RemoteTag[]>
   // Sends a pinned note. Like a tag, it never conflicts: the most recent change wins and the
   // answer is the pin as it is on the server after the call.
   pushPin: (row: PinUpload) => Promise<RemotePin>
-  pullPins: (afterSeq: number, limit: number) => Promise<RemotePin[]>
+  pullPins: (afterSeq: number, limit: number, ids?: readonly string[]) => Promise<RemotePin[]>
   // Sends a schedule and a subject of one. Like a tag, neither conflicts: the most recent change
   // wins and the answer is the row as it is on the server after the call.
   pushSchedule: (row: ScheduleUpload) => Promise<RemoteSchedule>
-  pullSchedules: (afterSeq: number, limit: number) => Promise<RemoteSchedule[]>
+  pullSchedules: (
+    afterSeq: number,
+    limit: number,
+    ids?: readonly string[],
+  ) => Promise<RemoteSchedule[]>
   pushScheduleSubject: (row: ScheduleSubjectUpload) => Promise<RemoteScheduleSubject>
-  pullScheduleSubjects: (afterSeq: number, limit: number) => Promise<RemoteScheduleSubject[]>
+  pullScheduleSubjects: (
+    afterSeq: number,
+    limit: number,
+    ids?: readonly string[],
+  ) => Promise<RemoteScheduleSubject[]>
   // What changed on the server after that place in the order of changes, oldest first, at most
-  // `limit` rows. Rows that are not valid are left out.
-  pullNotes: (afterSeq: number, limit: number) => Promise<RemoteNote[]>
-  pullFolders: (afterSeq: number, limit: number) => Promise<RemoteFolder[]>
+  // `limit` rows. Rows that are not valid are left out. With `ids`, only the rows with those ids
+  // are given (and `afterSeq` is not looked at).
+  pullNotes: (afterSeq: number, limit: number, ids?: readonly string[]) => Promise<RemoteNote[]>
+  pullFolders: (afterSeq: number, limit: number, ids?: readonly string[]) => Promise<RemoteFolder[]>
+  // Only the id and the version of the rows of a table that are after `afterSeq` and up to
+  // `upToSeq` in the order of changes. It is a few bytes per row: it tells which of them this
+  // device does not have yet, so only those are asked for in full.
+  pullIndex: (table: PullTable, afterSeq: number, upToSeq: number) => Promise<IndexEntry[]>
   // Puts the file of a picture in the storage of the server. A file that is already there (a
   // retry) counts as done: files never change, so there is nothing to overwrite.
   uploadImage: (id: string, file: Blob) => Promise<void>

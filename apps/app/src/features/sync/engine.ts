@@ -8,6 +8,7 @@ import {
   queueExistingSchedules,
 } from './link'
 import { pullChanges } from './pull'
+import type { PullGroup } from './pull'
 import { pushPending } from './push'
 import type { RemoteStore } from './remote'
 import type { DeviceInfo } from './rows'
@@ -39,8 +40,10 @@ export type SyncSnapshot = {
 export type SyncEngine = {
   getSnapshot: () => SyncSnapshot
   subscribe: (listener: () => void) => () => void
-  // Syncs now. If a round is already running, one more follows it, so nothing is missed.
-  syncNow: () => Promise<void>
+  // Syncs now. If a round is already running, one more follows it, so nothing is missed. Without
+  // `scope` everything is asked for; with it, only those parts of the account are (what was sent
+  // from here always goes).
+  syncNow: (scope?: ReadonlySet<PullGroup>) => Promise<void>
   // The user agrees to send the notes of this device to the account they signed in with.
   acceptLink: () => Promise<void>
   // The user does not want that.
@@ -83,7 +86,7 @@ export function createSyncEngine({
     listeners.forEach((listener) => listener())
   }
 
-  async function cycle(): Promise<void> {
+  async function cycle(scope?: ReadonlySet<PullGroup>): Promise<void> {
     const { status, email } = account.getSnapshot()
     const remote = getRemote()
     if (status !== 'signedIn' || email === null || remote === null) {
@@ -110,7 +113,7 @@ export function createSyncEngine({
     const device = await getDevice()
     // Sending goes first, so a change made here is not held up by what comes in.
     const pushed = await pushPending(remote, device)
-    const pulled = pushed.stopped === null ? await pullChanges(remote) : null
+    const pulled = pushed.stopped === null ? await pullChanges(remote, scope) : null
     const stopped = pushed.stopped ?? pulled?.stopped ?? null
     const held = await countHeld()
     if (stopped === null) return update({ status: 'idle', lastSyncAt: now(), held })
@@ -118,24 +121,32 @@ export function createSyncEngine({
   }
 
   let running: Promise<void> | null = null
-  let again = false
+  // What the next round has to ask for: everything ('all'), some parts, or nothing is waiting.
+  let queued: 'all' | Set<PullGroup> | null = null
 
-  function syncNow(): Promise<void> {
-    if (running) {
-      again = true
-      return running
+  function queue(scope?: ReadonlySet<PullGroup>) {
+    if (scope === undefined || queued === 'all') {
+      queued = 'all'
+    } else {
+      queued = new Set([...(queued ?? []), ...scope])
     }
+  }
+
+  function syncNow(scope?: ReadonlySet<PullGroup>): Promise<void> {
+    queue(scope)
+    if (running) return running
     running = (async () => {
       try {
-        do {
-          again = false
+        while (queued !== null) {
+          const wanted = queued === 'all' ? undefined : queued
+          queued = null
           try {
-            await cycle()
+            await cycle(wanted)
           } catch {
             // Whatever went wrong, nothing is lost: changes wait on the list for the next round.
             update({ status: 'error' })
           }
-        } while (again)
+        }
       } finally {
         running = null
       }

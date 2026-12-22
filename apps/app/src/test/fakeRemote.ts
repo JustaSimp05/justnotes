@@ -1,4 +1,5 @@
 import { RemoteError } from '../features/sync/remote'
+import type { IndexEntry } from '../features/sync/rows'
 import type { PurgedAnswer, PurgeResult, PushResult, RemoteStore } from '../features/sync/remote'
 import {
   parseFolderRow,
@@ -56,6 +57,8 @@ export function createFakeRemote() {
     // Throws away the answer of a call that did write, as if the connection dropped after.
     loseAnswerOnCall: null as number | null,
     calls: 0,
+    // How many full rows were given to pulls (the index is not counted).
+    rowsPulled: 0,
     // Acts like a server that was not updated for tags yet: the notes have no tag list and the
     // tags are refused.
     withoutTags: false,
@@ -105,14 +108,21 @@ export function createFakeRemote() {
     afterSeq: number,
     limit: number,
     parse: (row: unknown) => T | null,
+    ids?: readonly string[],
   ): T[] {
     check()
-    return [...table.values()]
-      .filter((row) => row.change_seq > afterSeq)
+    const found = [...table.values()]
+      .filter((row) =>
+        ids === undefined
+          ? row.change_seq > afterSeq
+          : ids.includes((row as { id?: string }).id ?? ''),
+      )
       .sort((a, b) => a.change_seq - b.change_seq)
       .slice(0, limit)
       .map(parse)
       .filter((row): row is T => row !== null)
+    state.rowsPulled += found.length
+    return found
   }
 
   const noteKeys = [
@@ -260,46 +270,65 @@ export function createFakeRemote() {
       if (remote === null) throw new RemoteError('server', 'bad row')
       return remote
     },
-    async pullSchedules(afterSeq, limit): Promise<RemoteSchedule[]> {
+    async pullIndex(table, afterSeq, upToSeq): Promise<IndexEntry[]> {
+      check()
+      const source = {
+        notes,
+        folders,
+        tags,
+        pins,
+        schedules,
+        schedule_subjects: scheduleSubjects,
+      }[table] as Map<string, { id?: string; revision: number; change_seq: number }>
+      return [...source.values()]
+        .filter((row) => row.change_seq > afterSeq && row.change_seq <= upToSeq)
+        .sort((a, b) => a.change_seq - b.change_seq)
+        .flatMap((row) =>
+          typeof row.id === 'string'
+            ? [{ id: row.id, revision: row.revision, changeSeq: row.change_seq }]
+            : [],
+        )
+    },
+    async pullSchedules(afterSeq, limit, ids): Promise<RemoteSchedule[]> {
       if (state.withoutSchedules) {
         check()
         throw new RemoteError('server', 'relation does not exist')
       }
-      return changesAfter(schedules, afterSeq, limit, parseScheduleRow)
+      return changesAfter(schedules, afterSeq, limit, parseScheduleRow, ids)
     },
-    async pullScheduleSubjects(afterSeq, limit): Promise<RemoteScheduleSubject[]> {
+    async pullScheduleSubjects(afterSeq, limit, ids): Promise<RemoteScheduleSubject[]> {
       if (state.withoutSchedules) {
         check()
         throw new RemoteError('server', 'relation does not exist')
       }
-      return changesAfter(scheduleSubjects, afterSeq, limit, parseScheduleSubjectRow)
+      return changesAfter(scheduleSubjects, afterSeq, limit, parseScheduleSubjectRow, ids)
     },
-    async pullPins(afterSeq, limit): Promise<RemotePin[]> {
+    async pullPins(afterSeq, limit, ids): Promise<RemotePin[]> {
       if (state.withoutPins) {
         check()
         throw new RemoteError('server', 'relation does not exist')
       }
-      return changesAfter(pins, afterSeq, limit, parsePinRow)
+      return changesAfter(pins, afterSeq, limit, parsePinRow, ids)
     },
-    async pullTags(afterSeq, limit): Promise<RemoteTag[]> {
+    async pullTags(afterSeq, limit, ids): Promise<RemoteTag[]> {
       if (state.withoutTags) {
         check()
         throw new RemoteError('server', 'relation does not exist')
       }
-      return changesAfter(tags, afterSeq, limit, parseTagRow)
+      return changesAfter(tags, afterSeq, limit, parseTagRow, ids)
     },
     async pushFolder(row, base) {
       check()
       const call = state.calls
       return answer(call, push(folders, row, base, folderKeys), parseFolderRow)
     },
-    async pullNotes(afterSeq, limit): Promise<RemoteNote[]> {
-      const rows = changesAfter(notes, afterSeq, limit, parseNoteRow)
+    async pullNotes(afterSeq, limit, ids): Promise<RemoteNote[]> {
+      const rows = changesAfter(notes, afterSeq, limit, parseNoteRow, ids)
       // A server without tags has no list in its rows.
       return state.withoutTags ? rows.map((row) => ({ ...row, hasTags: false })) : rows
     },
-    async pullFolders(afterSeq, limit): Promise<RemoteFolder[]> {
-      return changesAfter(folders, afterSeq, limit, parseFolderRow)
+    async pullFolders(afterSeq, limit, ids): Promise<RemoteFolder[]> {
+      return changesAfter(folders, afterSeq, limit, parseFolderRow, ids)
     },
     async uploadImage(id, file) {
       check()

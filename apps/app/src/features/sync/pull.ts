@@ -17,7 +17,7 @@ import {
 } from './link'
 import { recordFolderConflict, recordNoteConflict } from './conflicts'
 import { RemoteError } from './remote'
-import type { RemoteStore } from './remote'
+import type { PullTable, RemoteStore } from './remote'
 import type {
   RemoteFolder,
   RemoteImage,
@@ -37,6 +37,33 @@ export const PULL_PAGE_SIZE = 200
 export const PULL_OVERLAP = 1000
 
 export type PullStop = 'offline' | 'auth' | 'error'
+
+// The parts of the account that can be asked for apart from the rest.
+export type PullGroup = 'tags' | 'folders' | 'notes' | 'pins' | 'schedules' | 'purges' | 'images'
+
+// The part of the account that a table of the server belongs to, or null for a table this app does
+// not know (then everything is asked for, to be safe).
+export function pullGroupOfTable(table: string): PullGroup | null {
+  switch (table) {
+    case 'tags':
+      return 'tags'
+    case 'folders':
+      return 'folders'
+    case 'notes':
+      return 'notes'
+    case 'pins':
+      return 'pins'
+    case 'schedules':
+    case 'schedule_subjects':
+      return 'schedules'
+    case 'purged_notes':
+      return 'purges'
+    case 'images':
+      return 'images'
+    default:
+      return null
+  }
+}
 
 export type PullSummary = {
   // Notes and folders written on this device because they are new or changed on the server.
@@ -164,23 +191,26 @@ async function applyOne<T extends Note | Folder>(
   return 'conflict'
 }
 
+// How many rows are asked for in full at once when only some of them are missing.
+const MISSING_CHUNK = 50
+
 async function pullTable<
   T extends
     RemoteNote | RemoteFolder | RemoteTag | RemotePin | RemoteSchedule | RemoteScheduleSubject,
 >(
+  remote: RemoteStore,
+  table: PullTable,
+  kind: ChangeKind,
   cursorKey: string,
-  fetchPage: (afterSeq: number, limit: number) => Promise<T[]>,
+  fetchPage: (afterSeq: number, limit: number, ids?: readonly string[]) => Promise<T[]>,
   apply: (row: T) => Promise<Outcome>,
   summary: PullSummary,
 ): Promise<void> {
   const saved = await db.syncState.get(cursorKey)
   let cursor = Number(saved?.value ?? 0)
-  // Only the first page looks back a little; the others go on from the last row.
-  let after = Math.max(0, cursor - PULL_OVERLAP)
-  for (;;) {
-    const page = await fetchPage(after, PULL_PAGE_SIZE)
-    if (page.length === 0) return
-    // A page is applied whole or not at all, together with the place where it ended.
+
+  // A page is applied whole or not at all, together with the place where it ended.
+  async function applyPage(page: T[]): Promise<number> {
     const last = Math.max(...page.map((row) => row.meta.changeSeq))
     await db.transaction(
       'rw',
@@ -206,7 +236,32 @@ async function pullTable<
         await db.syncState.put({ key: cursorKey, value: String(cursor) })
       },
     )
-    after = last
+    return last
+  }
+
+  // A little before the place where it got to, a change may have become visible after a later
+  // one. Those rows are asked for by their id and version only, and in full just the ones this
+  // device does not have yet (or has an older version of), so looking back costs a few bytes.
+  if (cursor > 0) {
+    const index = await remote.pullIndex(table, Math.max(0, cursor - PULL_OVERLAP), cursor)
+    const missing: string[] = []
+    for (const entry of index) {
+      const known = await db.serverRevisions.get([kind, entry.id])
+      if (!known || entry.revision > known.revision) missing.push(entry.id)
+    }
+    for (let start = 0; start < missing.length; start += MISSING_CHUNK) {
+      const ids = missing.slice(start, start + MISSING_CHUNK)
+      const page = await fetchPage(0, ids.length, ids)
+      if (page.length > 0) await applyPage(page)
+    }
+  }
+
+  // What is after the place where it got to.
+  let after = cursor
+  for (;;) {
+    const page = await fetchPage(after, PULL_PAGE_SIZE)
+    if (page.length === 0) return
+    after = await applyPage(page)
     if (page.length < PULL_PAGE_SIZE) return
   }
 }
@@ -353,8 +408,11 @@ async function applyTag(row: RemoteTag): Promise<Outcome> {
 async function pullTags(remote: RemoteStore, summary: PullSummary): Promise<void> {
   try {
     await pullTable(
+      remote,
+      'tags',
+      'tag',
       TAGS_CURSOR_KEY,
-      (after, limit) => remote.pullTags(after, limit),
+      (after, limit, ids) => remote.pullTags(after, limit, ids),
       (row) => applyTag(row),
       summary,
     )
@@ -388,8 +446,11 @@ async function applyPin(row: RemotePin): Promise<Outcome> {
 async function pullPins(remote: RemoteStore, summary: PullSummary): Promise<void> {
   try {
     await pullTable(
+      remote,
+      'pins',
+      'pin',
       PINS_CURSOR_KEY,
-      (after, limit) => remote.pullPins(after, limit),
+      (after, limit, ids) => remote.pullPins(after, limit, ids),
       (row) => applyPin(row),
       summary,
     )
@@ -430,8 +491,11 @@ async function applyScheduleRow<T extends { id: string; updatedAt: number }>(
 async function pullSchedules(remote: RemoteStore, summary: PullSummary): Promise<void> {
   try {
     await pullTable(
+      remote,
+      'schedules',
+      'schedule',
       SCHEDULES_CURSOR_KEY,
-      (after, limit) => remote.pullSchedules(after, limit),
+      (after, limit, ids) => remote.pullSchedules(after, limit, ids),
       (row) =>
         applyScheduleRow(
           'schedule',
@@ -444,8 +508,11 @@ async function pullSchedules(remote: RemoteStore, summary: PullSummary): Promise
       summary,
     )
     await pullTable(
+      remote,
+      'schedule_subjects',
+      'scheduleSubject',
       SUBJECTS_CURSOR_KEY,
-      (after, limit) => remote.pullScheduleSubjects(after, limit),
+      (after, limit, ids) => remote.pullScheduleSubjects(after, limit, ids),
       (row) =>
         applyScheduleRow(
           'scheduleSubject',
@@ -465,50 +532,64 @@ async function pullSchedules(remote: RemoteStore, summary: PullSummary): Promise
 // Brings to this device what changed in the account. A thing that changed here and there is never
 // overwritten: it is held back (see applyOne). If the connection fails in the middle, what was
 // applied stays, the place it got to is saved, and the next time goes on from there.
-export async function pullChanges(remote: RemoteStore): Promise<PullSummary> {
+// With `only`, just those parts are asked for (a change that was heard in real time says where it
+// is, so there is no need to ask for the rest). Without it, everything is.
+export async function pullChanges(
+  remote: RemoteStore,
+  only?: ReadonlySet<PullGroup>,
+): Promise<PullSummary> {
   const summary: PullSummary = { applied: 0, conflicts: 0, stopped: null }
+  const wants = (group: PullGroup) => only === undefined || only.has(group)
   try {
-    await pullTags(remote, summary)
-    await pullTable(
-      FOLDERS_CURSOR_KEY,
-      (after, limit) => remote.pullFolders(after, limit),
-      (row) =>
-        applyOne(
-          'folder',
-          row,
-          row.folder,
-          (id) => db.folders.get(id),
-          (folder) => db.folders.put(folder),
-          sameFolder,
-        ),
-      summary,
-    )
-    await pullTable(
-      NOTES_CURSOR_KEY,
-      (after, limit) => remote.pullNotes(after, limit),
-      async (row) => {
-        // A server that was not updated yet says nothing of tags: the note keeps the ones it has.
-        const note = row.hasTags
-          ? row.note
-          : { ...row.note, tagIds: (await db.notes.get(row.note.id))?.tagIds ?? [] }
-        return applyOne(
-          'note',
-          { ...row, note },
-          note,
-          (id) => db.notes.get(id),
-          (saved) => db.notes.put(saved),
-          sameNote,
-        )
-      },
-      summary,
-    )
-    await pullPins(remote, summary)
-    await pullSchedules(remote, summary)
+    if (wants('tags')) await pullTags(remote, summary)
+    if (wants('folders'))
+      await pullTable(
+        remote,
+        'folders',
+        'folder',
+        FOLDERS_CURSOR_KEY,
+        (after, limit, ids) => remote.pullFolders(after, limit, ids),
+        (row) =>
+          applyOne(
+            'folder',
+            row,
+            row.folder,
+            (id) => db.folders.get(id),
+            (folder) => db.folders.put(folder),
+            sameFolder,
+          ),
+        summary,
+      )
+    if (wants('notes'))
+      await pullTable(
+        remote,
+        'notes',
+        'note',
+        NOTES_CURSOR_KEY,
+        (after, limit, ids) => remote.pullNotes(after, limit, ids),
+        async (row) => {
+          // A server that was not updated yet says nothing of tags: the note keeps the ones it has.
+          const note = row.hasTags
+            ? row.note
+            : { ...row.note, tagIds: (await db.notes.get(row.note.id))?.tagIds ?? [] }
+          return applyOne(
+            'note',
+            { ...row, note },
+            note,
+            (id) => db.notes.get(id),
+            (saved) => db.notes.put(saved),
+            sameNote,
+          )
+        },
+        summary,
+      )
+    if (wants('pins')) await pullPins(remote, summary)
+    if (wants('schedules')) await pullSchedules(remote, summary)
     // The notes deleted for good on other devices, before the pictures so none is downloaded for a
     // note that is going away.
-    await pullPurgeTable(remote, summary)
+    if (wants('purges')) await pullPurgeTable(remote, summary)
     // Pictures last, so the notes that show them are already here.
-    await pullImageTable(remote, summary)
+    if (wants('images')) await pullImageTable(remote, summary)
   } catch (error) {
     summary.stopped = stopFor(error)
   }

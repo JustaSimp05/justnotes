@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import type { DragEvent, MouseEvent } from 'react'
 import { ContextMenu } from '../../components/ui/ContextMenu'
 import type { MenuItem } from '../../components/ui/ContextMenu'
@@ -83,6 +83,130 @@ export type NoteSidebarListProps = {
 
 // The most tags a note shows in the list; the rest are counted.
 const MAX_LIST_TAGS = 3
+
+type NoteRowTextProps = {
+  title: string
+  content: string
+  untitled: string
+  // Said about a note in conflict, or null when it is not in one.
+  conflictLabel: string | null
+  // What the pin before the title says, or null when the note is not pinned.
+  pinnedLabel: string | null
+  // The date of the preview, or null when the list shows only titles.
+  date: string | null
+  // The words of the search, joined with a space (they never have one).
+  highlight: string
+  snippets: boolean
+  folderName: string | null
+  tags: Tag[]
+}
+
+function sameRow(a: NoteRowTextProps, b: NoteRowTextProps): boolean {
+  return (Object.keys(a) as (keyof NoteRowTextProps)[]).every((key) =>
+    key === 'tags'
+      ? a.tags.length === b.tags.length && a.tags.every((tag, i) => tag === b.tags[i])
+      : a[key] === b[key],
+  )
+}
+
+// The text of one note of the list. It is only drawn again when something it shows changed: while
+// a note is being typed, the others are left as they are, however many there are.
+const NoteRowText = memo(function NoteRowText({
+  title: rawTitle,
+  content,
+  untitled,
+  conflictLabel,
+  pinnedLabel,
+  date,
+  highlight: words,
+  snippets,
+  folderName,
+  tags,
+}: NoteRowTextProps) {
+  const highlight = words === '' ? [] : words.split(' ')
+  const empty = rawTitle.trim() === ''
+  const titleView = empty ? untitled : <Highlighted text={rawTitle} terms={highlight} />
+  const snippet =
+    snippets && highlight.length > 0 ? matchSnippet(contentToPlainText(content), highlight) : null
+  const pinMark =
+    pinnedLabel === null ? null : (
+      <span
+        role="img"
+        aria-label={pinnedLabel}
+        className="me-1 inline-block align-middle text-accent"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="currentColor">
+          <path d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l1.6 5.2 1.4 1.4a1 1 0 0 1-.7 1.7H13v6l-1 1-1-1v-6H6.3a1 1 0 0 1-.7-1.7L7 11.2 8.6 6 7.3 4.7A1 1 0 0 1 8 3h8z" />
+        </svg>
+      </span>
+    )
+  return (
+    <>
+      {date !== null ? (
+        <>
+          <span className="block truncate font-medium">
+            {pinMark}
+            {titleView}
+          </span>
+          <span className="flex gap-2 text-xs text-ink-muted">
+            <span className="shrink-0">{date}</span>
+            <span dir="auto" className="truncate">
+              {snippet ? (
+                <Highlighted text="" terms={highlight} segments={snippet} />
+              ) : (
+                notePreview(content)
+              )}
+            </span>
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="block truncate">
+            {pinMark}
+            {titleView}
+          </span>
+          {snippet ? (
+            <span dir="auto" className="block truncate text-xs text-ink-muted">
+              <Highlighted text="" terms={highlight} segments={snippet} />
+            </span>
+          ) : null}
+        </>
+      )}
+      {folderName !== null ? (
+        <span dir="auto" className="block truncate text-xs text-ink-muted">
+          {folderName}
+        </span>
+      ) : null}
+      {tags.length > 0 ? (
+        <span className="mt-1 flex flex-wrap items-center gap-1">
+          {tags.slice(0, MAX_LIST_TAGS).map((tag) => (
+            <span
+              key={tag.id}
+              className="inline-flex max-w-full items-center gap-1 rounded-full border border-line px-1.5 text-xs text-ink-muted"
+            >
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: getTagColor(tag) }}
+                className="size-2 shrink-0 rounded-full"
+              />
+              <span dir="auto" className="truncate">
+                {tag.name}
+              </span>
+            </span>
+          ))}
+          {tags.length > MAX_LIST_TAGS ? (
+            <span className="text-xs text-ink-muted">+{tags.length - MAX_LIST_TAGS}</span>
+          ) : null}
+        </span>
+      ) : null}
+      {conflictLabel !== null ? (
+        <span className="mt-1 inline-block rounded border border-conflict bg-conflict-soft px-1.5 text-xs font-medium">
+          {conflictLabel}
+        </span>
+      ) : null}
+    </>
+  )
+}, sameRow)
 
 type OpenMenu = { noteId: string; x: number; y: number }
 
@@ -213,22 +337,6 @@ export function NoteSidebarList({
     ]
   }
 
-  // The small pin before the title of a pinned note.
-  function pinMark(note: Note) {
-    if (!pinnedIds?.has(note.id)) return null
-    return (
-      <span
-        role="img"
-        aria-label={labels.pinned}
-        className="me-1 inline-block align-middle text-accent"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="currentColor">
-          <path d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l1.6 5.2 1.4 1.4a1 1 0 0 1-.7 1.7H13v6l-1 1-1-1v-6H6.3a1 1 0 0 1-.7-1.7L7 11.2 8.6 6 7.3 4.7A1 1 0 0 1 8 3h8z" />
-        </svg>
-      </span>
-    )
-  }
-
   // Right click, the menu key or Shift+F10 on a note.
   function openAtPointer(note: Note, event: MouseEvent<HTMLElement>) {
     event.preventDefault()
@@ -295,13 +403,6 @@ export function NoteSidebarList({
           const moving = reorder.active?.noteId === note.id
           const movingOver =
             reorder.active !== null && !moving && pinnedOrder[reorder.active.toIndex] === note.id
-          const title = note.title.trim() === '' ? labels.untitled : note.title
-          const titleView =
-            note.title.trim() === '' ? title : <Highlighted text={title} terms={highlight} />
-          const snippet =
-            snippets && highlight.length > 0
-              ? matchSnippet(contentToPlainText(note.content), highlight)
-              : null
           return (
             <li
               key={note.id}
@@ -336,74 +437,24 @@ export function NoteSidebarList({
                 onClick={() => onSelect(note.id)}
                 className="min-w-0 flex-1 rounded-lg px-3 py-2 text-start text-sm text-ink outline-none focus-visible:outline-2 focus-visible:outline-accent"
               >
-                {preview ? (
-                  <>
-                    <span className="block truncate font-medium">
-                      {pinMark(note)}
-                      {titleView}
-                    </span>
-                    <span className="flex gap-2 text-xs text-ink-muted">
-                      <span className="shrink-0">
-                        {formatNoteDate(note[preview.dateField], now, preview.language)}
-                      </span>
-                      <span dir="auto" className="truncate">
-                        {snippet ? (
-                          <Highlighted text="" terms={highlight} segments={snippet} />
-                        ) : (
-                          notePreview(note.content)
-                        )}
-                      </span>
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span className="block truncate">
-                      {pinMark(note)}
-                      {titleView}
-                    </span>
-                    {snippet ? (
-                      <span dir="auto" className="block truncate text-xs text-ink-muted">
-                        <Highlighted text="" terms={highlight} segments={snippet} />
-                      </span>
-                    ) : null}
-                  </>
-                )}
-                {showFolder && note.folderId !== null && folderNames.has(note.folderId) ? (
-                  <span dir="auto" className="block truncate text-xs text-ink-muted">
-                    {folderNames.get(note.folderId)}
-                  </span>
-                ) : null}
-                {noteTags(note).length > 0 ? (
-                  <span className="mt-1 flex flex-wrap items-center gap-1">
-                    {noteTags(note)
-                      .slice(0, MAX_LIST_TAGS)
-                      .map((tag) => (
-                        <span
-                          key={tag.id}
-                          className="inline-flex max-w-full items-center gap-1 rounded-full border border-line px-1.5 text-xs text-ink-muted"
-                        >
-                          <span
-                            aria-hidden="true"
-                            style={{ backgroundColor: getTagColor(tag) }}
-                            className="size-2 shrink-0 rounded-full"
-                          />
-                          <span dir="auto" className="truncate">
-                            {tag.name}
-                          </span>
-                        </span>
-                      ))}
-                    {noteTags(note).length > MAX_LIST_TAGS ? (
-                      <span className="text-xs text-ink-muted">
-                        +{noteTags(note).length - MAX_LIST_TAGS}
-                      </span>
-                    ) : null}
-                  </span>
-                ) : null}
-                {inConflict ? (
-                  <span className="mt-1 inline-block rounded border border-conflict bg-conflict-soft px-1.5 text-xs font-medium">
-                    {labels.conflict}
-                  </span>
-                ) : null}
+                <NoteRowText
+                  title={note.title}
+                  content={note.content}
+                  untitled={labels.untitled}
+                  conflictLabel={inConflict ? labels.conflict : null}
+                  pinnedLabel={pinnedIds?.has(note.id) ? labels.pinned : null}
+                  date={
+                    preview ? formatNoteDate(note[preview.dateField], now, preview.language) : null
+                  }
+                  highlight={highlight.join(' ')}
+                  snippets={snippets}
+                  folderName={
+                    showFolder && note.folderId !== null
+                      ? (folderNames.get(note.folderId) ?? null)
+                      : null
+                  }
+                  tags={noteTags(note)}
+                />
               </button>
               <button
                 type="button"

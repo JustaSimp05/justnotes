@@ -37,7 +37,7 @@ function accountApi() {
 }
 
 function fakeFeed() {
-  const state = { listening: 0, stopped: 0, knock: () => {} }
+  const state = { listening: 0, stopped: 0, knock: (() => {}) as (table?: string) => void }
   const feed: ChangeFeed = {
     listen(onChange) {
       state.listening += 1
@@ -120,6 +120,63 @@ describe('startRealtime', () => {
     expect(syncNow).not.toHaveBeenCalled()
     vi.advanceTimersByTime(1)
     expect(syncNow).toHaveBeenCalledTimes(1)
+    stop()
+  })
+
+  it('asks only for the parts that changed, and for everything when it cannot tell', () => {
+    const { engine, syncNow } = fakeEngine()
+    const { api, emit } = accountApi()
+    const { feed, state } = fakeFeed()
+    const stop = startRealtime(engine, {
+      account: createAccountStore(api, { getItem: () => null }),
+      feed,
+      debounceMs: 1000,
+    })
+    emit('ana@example.com')
+
+    state.knock('notes')
+    state.knock('schedule_subjects')
+    state.knock('notes')
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).toHaveBeenCalledTimes(1)
+    expect(syncNow).toHaveBeenLastCalledWith(new Set(['notes', 'schedules']))
+
+    // The connection came back: any table may have changed.
+    state.knock()
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).toHaveBeenLastCalledWith()
+
+    // A table this app does not know also asks for everything, and the lists do not carry over.
+    state.knock('notes')
+    state.knock('something_new')
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).toHaveBeenLastCalledWith()
+    state.knock('tags')
+    vi.advanceTimersByTime(1000)
+    expect(syncNow).toHaveBeenLastCalledWith(new Set(['tags']))
+    stop()
+  })
+
+  it('passes on whether the feed is connected, and says it is not when it stops', () => {
+    const { engine } = fakeEngine()
+    const { api, emit } = accountApi()
+    const connections: boolean[] = []
+    let report: (connected: boolean) => void = () => {}
+    const feed: ChangeFeed = {
+      listen(_onChange, onConnection) {
+        report = onConnection ?? (() => {})
+        return () => {}
+      },
+    }
+    const stop = startRealtime(engine, {
+      account: createAccountStore(api, { getItem: () => null }),
+      feed,
+      onConnection: (connected) => connections.push(connected),
+    })
+    emit('ana@example.com')
+    report(true)
+    emit(null)
+    expect(connections).toEqual([true, false])
     stop()
   })
 
@@ -243,6 +300,22 @@ describe('createSupabaseChangeFeed', () => {
     fake.status('CHANNEL_ERROR')
     fake.status('SUBSCRIBED')
     expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('says whether it is connected', async () => {
+    const fake = fakeClient()
+    const onConnection = vi.fn()
+    const stop = createSupabaseChangeFeed(fake.client).listen(() => {}, onConnection)
+    await ready()
+
+    fake.status('SUBSCRIBED')
+    expect(onConnection).toHaveBeenLastCalledWith(true)
+    fake.status('CHANNEL_ERROR')
+    expect(onConnection).toHaveBeenLastCalledWith(false)
+    fake.status('SUBSCRIBED')
+    expect(onConnection).toHaveBeenLastCalledWith(true)
+    stop()
+    expect(onConnection).toHaveBeenLastCalledWith(false)
   })
 
   it('closes the channel when it stops listening', async () => {
