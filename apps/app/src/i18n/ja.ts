@@ -293,6 +293,8 @@ export const ja: NotesScreenLabels = {
     modalities: { inPerson: '対面', virtual: 'オンライン' },
     subject: {
       add: '科目を追加',
+      viewNotes: 'ノートを見る',
+      viewDetails: '詳細を見る',
       addTitle: '新しい科目',
       editTitle: '科目を編集',
       name: '名前',

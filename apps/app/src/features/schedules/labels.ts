@@ -5,6 +5,9 @@ export type ScheduleGuideStep = { title: string; text: string }
 // The texts of the subjects of a schedule: the button, the form, the details and the messages.
 export type SubjectLabels = {
   add: string
+  // What can be done with a subject that is pressed.
+  viewNotes: string
+  viewDetails: string
   addTitle: string
   editTitle: string
   name: string

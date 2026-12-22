@@ -53,4 +53,37 @@ describe('NotesScreen subject filter', () => {
     await user.selectOptions(select, en.subjectLink.all)
     await waitFor(() => expect(shown('Shopping')).toBeInTheDocument())
   })
+
+  it('shows the notes of a subject from its block in the schedule', async () => {
+    await db.schedules.put({ ...base, id: 's', name: 'Semester' })
+    await db.scheduleSubjects.put({
+      ...base,
+      id: 'math',
+      scheduleId: 's',
+      name: 'Math',
+      days: [1],
+      kind: null,
+      modality: null,
+      startMinutes: null,
+      endMinutes: null,
+      room: '',
+      teacher: '',
+      color: '#2563eb',
+    })
+    const linked = await addNote({ title: 'Limits' })
+    await addNote({ title: 'Shopping' })
+    await setNoteSubject(linked.id, 'math')
+    render(<NotesScreen labels={en} />)
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('button', { name: en.schedules.section }))
+    await user.click(await screen.findByRole('button', { name: /Semester/ }))
+    await user.click(await screen.findByRole('button', { name: 'Math' }))
+    await user.click(await screen.findByRole('button', { name: en.schedules.subject.viewNotes }))
+
+    await waitFor(() => expect(shown('Limits')).toBeInTheDocument())
+    expect(shown('Shopping')).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: en.subjectLink.filter })).toHaveValue('math')
+    expect(screen.getByRole('button', { name: en.menu })).toHaveAttribute('aria-expanded', 'true')
+  })
 })

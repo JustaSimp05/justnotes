@@ -334,6 +334,8 @@ export const ar: NotesScreenLabels = {
     modalities: { inPerson: 'حضوري', virtual: 'عن بُعد' },
     subject: {
       add: 'إضافة مادة',
+      viewNotes: 'عرض الملاحظات',
+      viewDetails: 'عرض التفاصيل',
       addTitle: 'مادة جديدة',
       editTitle: 'تعديل المادة',
       name: 'الاسم',

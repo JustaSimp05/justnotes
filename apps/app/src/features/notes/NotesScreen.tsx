@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
 import { AppLayout } from '../../components/AppLayout'
+import type { SidebarControls } from '../../components/AppLayout'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import type { EditorToolbarLabels } from '../editor/EditorToolbar'
@@ -245,6 +246,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   // The tags the list is filtered by.
   const [filterTagIds, setFilterTagIds] = useState<string[]>([])
   const [filterSubjectId, setFilterSubjectId] = useState<string | null>(null)
+  const sidebar = useRef<SidebarControls>(null)
   const subjectGroups = useSubjectGroups()
   const noteSubjects = useNoteSubjects()
   const [filters, setFilters] = useState<SearchFilters>(noFilters)
@@ -507,6 +509,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
 
   return (
     <AppLayout
+      controlsRef={sidebar}
       menuLabel={labels.menu}
       banner={<UpdateBanner labels={labels.settings.versions} />}
       headerAction={<UpdateIconButton labels={labels.settings.versions} />}
@@ -727,7 +730,21 @@ export function NotesScreen({ labels }: NotesScreenProps) {
       )}
     >
       {activeSchedule ? (
-        <ScheduleView key={activeSchedule.id} schedule={activeSchedule} labels={labels.schedules} />
+        <ScheduleView
+          key={activeSchedule.id}
+          schedule={activeSchedule}
+          labels={labels.schedules}
+          onViewNotes={(subjectId) => {
+            // Every note of the subject: nothing else narrows the list.
+            setQuery('')
+            setFilters(noFilters)
+            setFilterTagIds([])
+            setFilterSubjectId(subjectId)
+            setSection('notes')
+            // On a phone the list is in the menu at the side.
+            sidebar.current?.openSidebar()
+          }}
+        />
       ) : selectedNote ? (
         <NoteWithMenu
           key={selectedNote.id}

@@ -298,6 +298,8 @@ export const en: NotesScreenLabels = {
     modalities: { inPerson: 'In person', virtual: 'Virtual' },
     subject: {
       add: 'Add subject',
+      viewNotes: 'View notes',
+      viewDetails: 'View details',
       addTitle: 'New subject',
       editTitle: 'Edit subject',
       name: 'Name',

@@ -300,6 +300,8 @@ export const pt: NotesScreenLabels = {
     modalities: { inPerson: 'Presencial', virtual: 'Virtual' },
     subject: {
       add: 'Adicionar disciplina',
+      viewNotes: 'Ver notas',
+      viewDetails: 'Ver detalhes',
       addTitle: 'Nova disciplina',
       editTitle: 'Editar disciplina',
       name: 'Nome',

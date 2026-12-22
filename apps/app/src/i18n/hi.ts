@@ -290,6 +290,8 @@ export const hi: NotesScreenLabels = {
     modalities: { inPerson: 'आमने-सामने', virtual: 'वर्चुअल' },
     subject: {
       add: 'विषय जोड़ें',
+      viewNotes: 'नोट देखें',
+      viewDetails: 'विवरण देखें',
       addTitle: 'नया विषय',
       editTitle: 'विषय संपादित करें',
       name: 'नाम',

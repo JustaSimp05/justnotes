@@ -301,6 +301,8 @@ export const es: NotesScreenLabels = {
     modalities: { inPerson: 'Presencial', virtual: 'Virtual' },
     subject: {
       add: 'Agregar asignatura',
+      viewNotes: 'Ver notas',
+      viewDetails: 'Ver detalles',
       addTitle: 'Nueva asignatura',
       editTitle: 'Editar asignatura',
       name: 'Nombre',

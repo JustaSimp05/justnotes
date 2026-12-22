@@ -292,6 +292,8 @@ export const zh: NotesScreenLabels = {
     modalities: { inPerson: '线下', virtual: '线上' },
     subject: {
       add: '添加科目',
+      viewNotes: '查看笔记',
+      viewDetails: '查看详情',
       addTitle: '新科目',
       editTitle: '编辑科目',
       name: '名称',

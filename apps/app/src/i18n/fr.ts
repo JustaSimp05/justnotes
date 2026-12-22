@@ -305,6 +305,8 @@ export const fr: NotesScreenLabels = {
     modalities: { inPerson: 'En présentiel', virtual: 'À distance' },
     subject: {
       add: 'Ajouter une matière',
+      viewNotes: 'Voir les notes',
+      viewDetails: 'Voir les détails',
       addTitle: 'Nouvelle matière',
       editTitle: 'Modifier la matière',
       name: 'Nom',

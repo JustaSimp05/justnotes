@@ -330,6 +330,8 @@ export const ru: NotesScreenLabels = {
     modalities: { inPerson: 'Очно', virtual: 'Онлайн' },
     subject: {
       add: 'Добавить предмет',
+      viewNotes: 'Заметки',
+      viewDetails: 'Подробности',
       addTitle: 'Новый предмет',
       editTitle: 'Изменить предмет',
       name: 'Название',

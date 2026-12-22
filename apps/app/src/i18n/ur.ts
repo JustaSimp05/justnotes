@@ -293,6 +293,8 @@ export const ur: NotesScreenLabels = {
     modalities: { inPerson: 'بالمشافہ', virtual: 'ورچوئل' },
     subject: {
       add: 'مضمون شامل کریں',
+      viewNotes: 'نوٹس دیکھیں',
+      viewDetails: 'تفصیلات دیکھیں',
       addTitle: 'نیا مضمون',
       editTitle: 'مضمون میں ترمیم کریں',
       name: 'نام',
