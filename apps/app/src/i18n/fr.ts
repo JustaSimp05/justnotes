@@ -638,9 +638,51 @@ export const fr: NotesScreenLabels = {
       signedInNotice:
         'Vos notes sont d’abord enregistrées sur cet appareil et fonctionnent sans internet. Avec votre compte, elles se synchronisent avec vos autres appareils.',
       signOut: 'Se déconnecter',
+      deletion: {
+        title: 'Supprimer le compte',
+        warning:
+          'Votre compte, vos notes, dossiers, étiquettes, emplois du temps, images et photo sont supprimés du cloud. Les notes de cet appareil restent.',
+        understood:
+          'Je comprends que c’est irréversible et que ce qui n’est pas sur cet appareil sera perdu.',
+        confirm: 'Supprimer mon compte définitivement',
+        syncFailed:
+          'La synchronisation avant suppression a échoué. Rien n’a été supprimé. Vérifiez votre connexion et réessayez.',
+        done: 'Compte supprimé. Vos notes sont toujours sur cet appareil.',
+      },
+      photo: {
+        choose: 'Choisir une photo',
+        change: 'Changer la photo',
+        remove: 'Retirer la photo',
+        unreadable: 'Impossible de lire cette image.',
+      },
+      profileName: 'Votre nom',
+      profileNameHint: 'Affiché dans votre profil, sur tous vos appareils.',
+      profileNameSave: 'Enregistrer mon nom',
       deviceName: 'Nom de cet appareil',
       deviceNameHint: 'Affiché si une note est en conflit entre appareils.',
       deviceNameSave: 'Enregistrer le nom',
+      emailChange: {
+        title: 'Changer d’adresse e-mail',
+        newEmail: 'Nouvelle adresse e-mail',
+        notice:
+          'Avant de la changer, mettez à jour l’application sur vos autres appareils et laissez-les se synchroniser une fois.',
+        send: 'Envoyer les codes',
+        codeNew: (email) => `Code envoyé à ${email}`,
+        codeCurrent: (email) =>
+          `Code envoyé à votre adresse actuelle (${email}), si vous l’avez reçu`,
+        confirm: 'Confirmer l’adresse',
+        accepted: 'Code accepté.',
+        needOther: 'Il manque le code de l’autre adresse.',
+        done: 'Adresse e-mail modifiée.',
+      },
+      passwordChange: {
+        title: 'Changer le mot de passe',
+        current: 'Mot de passe actuel',
+        save: 'Enregistrer le mot de passe',
+        cancel: 'Annuler',
+        wrongCurrent: 'Le mot de passe actuel est incorrect.',
+        done: 'Mot de passe modifié.',
+      },
       sync: {
         title: 'Synchronisation',
         syncNow: 'Synchroniser maintenant',
@@ -695,6 +737,8 @@ export const fr: NotesScreenLabels = {
       errors: {
         'invalid-email': 'Saisissez un e-mail valide.',
         'weak-password': 'Le mot de passe doit contenir au moins 8 caractères.',
+        'same-password': 'Le nouveau mot de passe doit être différent de l’actuel.',
+        'same-email': 'C’est déjà l’adresse de votre compte.',
         'invalid-credentials': 'E-mail ou mot de passe incorrect.',
         'email-not-confirmed': "Confirmez d'abord votre e-mail.",
         'user-exists': 'Cet e-mail a déjà un compte.',

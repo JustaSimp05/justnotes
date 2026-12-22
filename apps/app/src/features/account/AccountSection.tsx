@@ -7,6 +7,15 @@ import { useDeviceName } from '../sync/useDeviceName'
 import { SyncPanel } from '../sync/SyncPanel'
 import type { SyncLabels } from '../sync/SyncPanel'
 import { useAccount } from './useAccount'
+import { DeleteAccountForm } from './DeleteAccountForm'
+import type { DeletionLabels } from './DeleteAccountForm'
+import { ProfilePhotoForm } from './ProfilePhotoForm'
+import type { ProfilePhotoLabels } from './ProfilePhotoForm'
+import { cleanName, MAX_NAME_LENGTH } from './profile'
+import { ChangeEmailForm } from './ChangeEmailForm'
+import type { EmailChangeLabels } from './ChangeEmailForm'
+import { ChangePasswordForm } from './ChangePasswordForm'
+import type { PasswordChangeLabels } from './ChangePasswordForm'
 import { MAX_CODE_LENGTH } from './validate'
 import type { AccountError } from './types'
 
@@ -20,6 +29,12 @@ export type AccountLabels = {
   signedInNotice: string
   signOut: string
   sync: SyncLabels
+  photo: ProfilePhotoLabels
+  deletion: DeletionLabels
+  // The name of the person.
+  profileName: string
+  profileNameHint: string
+  profileNameSave: string
   // The name of this device, shown when a note has a conflict between devices.
   deviceName: string
   deviceNameHint: string
@@ -52,6 +67,8 @@ export type AccountLabels = {
   forgot: string
   back: string
   errors: Record<AccountError, string>
+  passwordChange: PasswordChangeLabels
+  emailChange: EmailChangeLabels
 }
 
 type Mode = 'signIn' | 'signUp' | 'confirm' | 'forgot' | 'reset'
@@ -61,6 +78,8 @@ type Field = 'email' | 'password' | 'code' | 'form'
 const FIELD_OF: Record<AccountError, Field> = {
   'invalid-email': 'email',
   'weak-password': 'password',
+  'same-password': 'password',
+  'same-email': 'email',
   'invalid-credentials': 'password',
   'email-not-confirmed': 'form',
   'user-exists': 'email',
@@ -106,16 +125,66 @@ function DeviceNameForm({ labels }: { labels: AccountLabels }) {
   )
 }
 
-function SignedIn({ labels }: { labels: AccountLabels }) {
+function ProfileNameForm({ labels }: { labels: AccountLabels }) {
+  const { snapshot, store } = useAccount()
+  // What the user is typing. It is null until they type, so the field shows the saved name.
+  const [draft, setDraft] = useState<string | null>(null)
+  const [error, setError] = useState<AccountError | null>(null)
+  const [busy, setBusy] = useState(false)
+  const saved = snapshot.name ?? ''
+  const changed = draft !== null && cleanName(draft) !== saved
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (busy || !changed) return
+    setBusy(true)
+    setError(null)
+    const result = await store.updateName(draft ?? '')
+    setBusy(false)
+    if (result.ok) setDraft(null)
+    else setError(result.reason)
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <TextField
+        label={labels.profileName}
+        hint={labels.profileNameHint}
+        autoComplete="name"
+        dir="auto"
+        maxLength={MAX_NAME_LENGTH}
+        value={draft ?? saved}
+        error={error === null ? undefined : labels.errors[error]}
+        onChange={(event) => setDraft(event.target.value)}
+      />
+      <div>
+        <Button type="submit" variant="secondary" disabled={busy || !changed}>
+          {labels.profileNameSave}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function SignedIn({ labels, onDeleted }: { labels: AccountLabels; onDeleted: () => void }) {
   const { snapshot, store } = useAccount()
   const [busy, setBusy] = useState(false)
 
   return (
     <div className="flex flex-col gap-3">
+      {snapshot.name ? (
+        <p dir="auto" className="text-lg font-semibold break-words">
+          {snapshot.name}
+        </p>
+      ) : null}
       <p className="text-sm font-medium break-all">{labels.signedInAs(snapshot.email ?? '')}</p>
       <p className="text-sm text-ink-muted">{labels.signedInNotice}</p>
+      <ProfilePhotoForm labels={labels} />
+      <ProfileNameForm labels={labels} />
       <SyncPanel labels={labels.sync} email={snapshot.email ?? ''} />
       <DeviceNameForm labels={labels} />
+      <ChangeEmailForm labels={labels} />
+      <ChangePasswordForm labels={labels} />
       <div>
         <Button
           variant="secondary"
@@ -129,6 +198,7 @@ function SignedIn({ labels }: { labels: AccountLabels }) {
           {labels.signOut}
         </Button>
       </div>
+      <DeleteAccountForm labels={labels} onDeleted={onDeleted} />
     </div>
   )
 }
@@ -326,6 +396,7 @@ function LinkButton({ onClick, children }: { onClick: () => void; children: stri
 
 export function AccountSection({ labels }: { labels: AccountLabels }) {
   const { snapshot } = useAccount()
+  const [deleted, setDeleted] = useState(false)
 
   return (
     <div className="flex flex-col gap-8">
@@ -335,9 +406,16 @@ export function AccountSection({ labels }: { labels: AccountLabels }) {
           <p className="text-sm text-ink-muted">{labels.description}</p>
         </div>
         {snapshot.status === 'signedIn' ? (
-          <SignedIn labels={labels} />
+          <SignedIn labels={labels} onDeleted={() => setDeleted(true)} />
         ) : (
-          <SignedOut labels={labels} />
+          <>
+            {deleted ? (
+              <p role="status" className="text-sm text-ink-muted">
+                {labels.deletion.done}
+              </p>
+            ) : null}
+            <SignedOut labels={labels} />
+          </>
         )}
         <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs text-ink-muted">
           {labels.offlineNotice}

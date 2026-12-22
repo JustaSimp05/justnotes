@@ -3,6 +3,7 @@ import { ContextMenu } from '../../components/ui/ContextMenu'
 import type { MenuItem } from '../../components/ui/ContextMenu'
 import { useSync } from '../sync/useSync'
 import { useAccount } from './useAccount'
+import { useAvatar } from './useAvatar'
 
 export type ProfileLabels = {
   // The button at the bottom of the folder column.
@@ -35,12 +36,15 @@ export function ProfileButton({
   onOpenTrash,
 }: ProfileButtonProps) {
   const { snapshot: account } = useAccount()
+  const { picture } = useAvatar()
   const { snapshot: sync, engine } = useSync()
   const buttonRef = useRef<HTMLButtonElement>(null)
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
 
   const email = account.email
-  const initial = email ? (Array.from(email.trim())[0]?.toUpperCase() ?? null) : null
+  // The name of the person when there is one, or else the email.
+  const who = account.name ?? email
+  const initial = who ? (Array.from(who.trim())[0]?.toUpperCase() ?? null) : null
 
   function handleOpen() {
     const button = buttonRef.current
@@ -70,34 +74,38 @@ export function ProfileButton({
       <button
         ref={buttonRef}
         type="button"
-        title={email ?? labels.open}
+        title={who ?? labels.open}
         aria-label={labels.open}
         aria-haspopup="menu"
         aria-expanded={menu !== null}
         onClick={handleOpen}
         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span
-          aria-hidden="true"
-          className={`flex h-9 w-9 items-center justify-center rounded-full text-base font-semibold ${
-            initial ? 'bg-accent text-on-accent' : 'bg-accent-soft text-ink-muted'
-          }`}
-        >
-          {initial ?? (
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21a8 8 0 0 1 16 0" />
-            </svg>
-          )}
-        </span>
+        {email !== null && picture ? (
+          <img src={picture} alt="" className="h-9 w-9 rounded-full object-cover" />
+        ) : (
+          <span
+            aria-hidden="true"
+            className={`flex h-9 w-9 items-center justify-center rounded-full text-base font-semibold ${
+              initial ? 'bg-accent text-on-accent' : 'bg-accent-soft text-ink-muted'
+            }`}
+          >
+            {initial ?? (
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21a8 8 0 0 1 16 0" />
+              </svg>
+            )}
+          </span>
+        )}
       </button>
       <ContextMenu
         open={menu !== null}

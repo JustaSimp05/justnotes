@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { mapAuthError } from './errors'
+import { NAME_KEY, nameFromMetadata } from './profile'
 import type { AuthErrorLike } from './errors'
 import { normalizeCode, normalizeEmail } from './validate'
 import type { AccountApi, Done, Failure } from './types'
@@ -31,7 +32,10 @@ export function createSupabaseApi(auth: AuthClient): AccountApi {
     onChange(listener) {
       const { data } = auth.onAuthStateChange((event, session) => {
         if (!EVENTS_THAT_CHANGE_THE_USER.includes(event)) return
-        listener(session?.user.email ?? null)
+        const email = session?.user.email ?? null
+        const name = nameFromMetadata(session?.user.user_metadata)
+        if (name === null) listener(email)
+        else listener(email, name)
       })
       return () => data.subscription.unsubscribe()
     },
@@ -87,6 +91,41 @@ export function createSupabaseApi(auth: AuthClient): AccountApi {
       if (verified.error) return fail(verified.error)
       const { error } = await auth.updateUser({ password })
       return error ? fail(error) : { ok: true }
+    },
+
+    async changePassword(email, current, password) {
+      // Someone who finds the app open must not be able to take the account: entering again with
+      // the current password proves who is asking.
+      const entered = await auth.signInWithPassword({
+        email: normalizeEmail(email),
+        password: current,
+      })
+      if (entered.error) return fail(entered.error)
+      const { error } = await auth.updateUser({ password })
+      return error ? fail(error) : { ok: true }
+    },
+
+    async updateName(name) {
+      const { error } = await auth.updateUser({ data: { [NAME_KEY]: name } })
+      return error ? fail(error) : { ok: true }
+    },
+
+    async requestEmailChange(email, password, newEmail) {
+      const entered = await auth.signInWithPassword({ email: normalizeEmail(email), password })
+      if (entered.error) return fail(entered.error)
+      const { error } = await auth.updateUser({ email: normalizeEmail(newEmail) })
+      return error ? fail(error) : { ok: true }
+    },
+
+    async confirmEmailChange(address, code) {
+      const { data, error } = await auth.verifyOtp({
+        email: normalizeEmail(address),
+        token: normalizeCode(code),
+        type: 'email_change',
+      })
+      if (error) return fail(error)
+      // Supabase can ask for a code from each address: there is no session until both arrived.
+      return { ok: true, done: data.session !== null }
     },
   }
 }

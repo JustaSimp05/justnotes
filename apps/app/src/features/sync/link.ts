@@ -35,17 +35,30 @@ export type LinkGate =
   // The user chose not to send the notes of this device to this account: sync stays paused.
   | 'declined'
 
-function accountKey(email: string): string {
+function emailKey(email: string): string {
   return email.trim().toLowerCase()
 }
 
-export async function getLinkGate(email: string): Promise<LinkGate> {
-  const account = accountKey(email)
+// An account is remembered by its id, which stays when the user changes the email. The email is
+// used when the id is not known.
+function accountKey(email: string, userId: string | null): string {
+  return userId ?? emailKey(email)
+}
+
+export async function getLinkGate(email: string, userId: string | null = null): Promise<LinkGate> {
+  const account = accountKey(email, userId)
   const linked = await db.syncState.get(LINKED_KEY)
   if (linked?.value === account) return 'ready'
   if (!linked) return 'first-time'
+  // Older versions remembered the account by its email: it is written down again by its id, so a
+  // later change of email is not taken for another account.
+  if (linked.value === emailKey(email)) {
+    await db.syncState.put({ key: LINKED_KEY, value: account })
+    return 'ready'
+  }
   const declined = await db.syncState.get(DECLINED_KEY)
-  return declined?.value === account ? 'declined' : 'choose'
+  const refused = declined?.value === account || declined?.value === emailKey(email)
+  return refused ? 'declined' : 'choose'
 }
 
 // Writes down every note and folder, deleted ones too, so the trash goes with them.
@@ -76,8 +89,12 @@ async function enqueueEverything(now: number): Promise<void> {
 // Links this device to the account and sends everything that is here. Nothing is deleted: the
 // notes stay on the device, and what the account already has is never overwritten (a note that
 // exists on both sides becomes a conflict, see push).
-export async function linkAccount(email: string, now: number = Date.now()): Promise<void> {
-  const account = accountKey(email)
+export async function linkAccount(
+  email: string,
+  now: number = Date.now(),
+  userId: string | null = null,
+): Promise<void> {
+  const account = accountKey(email, userId)
   await db.transaction(
     'rw',
     [
@@ -95,7 +112,7 @@ export async function linkAccount(email: string, now: number = Date.now()): Prom
     ],
     async () => {
       const linked = await db.syncState.get(LINKED_KEY)
-      if (linked?.value === account) return
+      if (linked?.value === account || linked?.value === emailKey(email)) return
       // What this device knew of the server belonged to the other account.
       await db.serverRevisions.clear()
       await db.syncState.bulkDelete([
@@ -159,6 +176,6 @@ export async function queueExistingSchedules(now: number = Date.now()): Promise<
 
 // The user does not want the notes of this device in this account. Nothing is sent, and the sync
 // stays paused until the user changes their mind.
-export async function declineAccount(email: string): Promise<void> {
-  await db.syncState.put({ key: DECLINED_KEY, value: accountKey(email) })
+export async function declineAccount(email: string, userId: string | null = null): Promise<void> {
+  await db.syncState.put({ key: DECLINED_KEY, value: accountKey(email, userId) })
 }

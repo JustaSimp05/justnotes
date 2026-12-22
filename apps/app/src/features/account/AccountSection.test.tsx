@@ -7,6 +7,7 @@ import { defaultDeviceName, getDeviceName } from '../sync/device'
 import { settingsLabels } from '../../test/settingsLabels'
 import { AccountProvider } from './AccountProvider'
 import { AccountSection } from './AccountSection'
+import { AvatarContext } from './avatarContext'
 import { createAccountStore } from './accountStore'
 import { ACCOUNT_STORAGE_KEY } from './storedAccount'
 import type { AccountApi } from './types'
@@ -35,6 +36,10 @@ function setup(overrides: Partial<AccountApi> = {}, savedEmail: string | null = 
       return { ok: true } as const
     }),
     signOut: vi.fn().mockResolvedValue({ ok: true }),
+    changePassword: vi.fn().mockResolvedValue({ ok: true }),
+    updateName: vi.fn().mockResolvedValue({ ok: true }),
+    requestEmailChange: vi.fn().mockResolvedValue({ ok: true }),
+    confirmEmailChange: vi.fn().mockResolvedValue({ ok: true, done: true }),
     requestPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
     resetPassword: vi.fn(async () => {
       emit('ana@example.com')
@@ -301,5 +306,162 @@ describe('AccountSection password field', () => {
     await user.click(screen.getByRole('button', { name: labels.sendCode }))
     expect(await screen.findByLabelText(labels.newPassword)).toHaveAttribute('type', 'password')
     expect(screen.getByRole('button', { name: labels.showPassword })).toBeInTheDocument()
+  })
+})
+
+describe('AccountSection changing the password', () => {
+  const texts = labels.passwordChange
+
+  async function open(overrides: Partial<AccountApi> = {}) {
+    const result = setup(overrides, 'ana@example.com')
+    await result.user.click(screen.getByRole('button', { name: texts.title }))
+    return result
+  }
+
+  it('sends the current and the new password, then closes and says it was changed', async () => {
+    const { api, user } = await open()
+    await user.type(screen.getByLabelText(texts.current), 'old-secret')
+    await user.type(screen.getByLabelText(labels.newPassword), 'new-secret')
+    await user.click(screen.getByRole('button', { name: texts.save }))
+    expect(api.changePassword).toHaveBeenCalledWith('ana@example.com', 'old-secret', 'new-secret')
+    expect(await screen.findByText(texts.done)).toBeInTheDocument()
+    expect(screen.queryByLabelText(texts.current)).not.toBeInTheDocument()
+  })
+
+  it('says it when the current password is wrong and keeps the form', async () => {
+    const { user } = await open({
+      changePassword: vi.fn().mockResolvedValue({ ok: false, reason: 'invalid-credentials' }),
+    })
+    await user.type(screen.getByLabelText(texts.current), 'bad-secret')
+    await user.type(screen.getByLabelText(labels.newPassword), 'new-secret')
+    await user.click(screen.getByRole('button', { name: texts.save }))
+    expect(await screen.findByText(texts.wrongCurrent)).toBeInTheDocument()
+    expect(screen.getByLabelText(texts.current)).toBeInTheDocument()
+  })
+
+  it('forgets what was typed when it is cancelled', async () => {
+    const { api, user } = await open()
+    await user.type(screen.getByLabelText(texts.current), 'old-secret')
+    await user.click(screen.getByRole('button', { name: texts.cancel }))
+    await user.click(screen.getByRole('button', { name: texts.title }))
+    expect(screen.getByLabelText(texts.current)).toHaveValue('')
+    expect(api.changePassword).not.toHaveBeenCalled()
+  })
+})
+
+describe('AccountSection changing the email', () => {
+  const texts = labels.emailChange
+  const codeNew = () => screen.getByLabelText(texts.codeNew('new@example.com'))
+  const codeCurrent = () => screen.getByLabelText(texts.codeCurrent('ana@example.com'))
+
+  async function askForCodes(overrides: Partial<AccountApi> = {}) {
+    const result = setup(overrides, 'ana@example.com')
+    await result.user.click(screen.getByRole('button', { name: texts.title }))
+    await result.user.type(screen.getByLabelText(texts.newEmail), 'new@example.com')
+    await result.user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    await result.user.click(screen.getByRole('button', { name: texts.send }))
+    return result
+  }
+
+  it('asks for the codes and, when one is enough, says the email changed', async () => {
+    const { api, user } = await askForCodes()
+    expect(api.requestEmailChange).toHaveBeenCalledWith(
+      'ana@example.com',
+      'secret-pass',
+      'new@example.com',
+    )
+    await user.type(codeNew(), '123456')
+    await user.click(screen.getByRole('button', { name: texts.confirm }))
+    expect(api.confirmEmailChange).toHaveBeenCalledWith('new@example.com', '123456')
+    expect(await screen.findByText(texts.done)).toBeInTheDocument()
+  })
+
+  it('keeps an accepted code and asks only for the other one', async () => {
+    const confirmEmailChange = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: true, done: false })
+      .mockResolvedValueOnce({ ok: false, reason: 'invalid-code' })
+      .mockResolvedValueOnce({ ok: true, done: true })
+    const { user } = await askForCodes({ confirmEmailChange })
+    await user.type(codeNew(), '111111')
+    await user.type(codeCurrent(), '222222')
+    await user.click(screen.getByRole('button', { name: texts.confirm }))
+    expect(await screen.findByText(labels.errors['invalid-code'])).toBeInTheDocument()
+    expect(codeNew()).toBeDisabled()
+    expect(screen.getByText(texts.needOther)).toBeInTheDocument()
+
+    await user.clear(codeCurrent())
+    await user.type(codeCurrent(), '333333')
+    await user.click(screen.getByRole('button', { name: texts.confirm }))
+    expect(confirmEmailChange).toHaveBeenLastCalledWith('ana@example.com', '333333')
+    expect(confirmEmailChange).toHaveBeenCalledTimes(3)
+    expect(await screen.findByText(texts.done)).toBeInTheDocument()
+  })
+
+  it('says it when the password is wrong and sends no codes', async () => {
+    await askForCodes({
+      updateName: vi.fn().mockResolvedValue({ ok: true }),
+      requestEmailChange: vi.fn().mockResolvedValue({ ok: false, reason: 'invalid-credentials' }),
+    })
+    expect(await screen.findByText(labels.passwordChange.wrongCurrent)).toBeInTheDocument()
+    expect(screen.getByLabelText(texts.newEmail)).toBeInTheDocument()
+  })
+})
+
+describe('AccountSection name of the person', () => {
+  it('saves the name, without extra spaces, and shows it', async () => {
+    const { api, user } = setup({}, 'ana@example.com')
+    await user.type(screen.getByLabelText(labels.profileName), '  Ana   Ruiz ')
+    await user.click(screen.getByRole('button', { name: labels.profileNameSave }))
+    expect(api.updateName).toHaveBeenCalledWith('Ana Ruiz')
+    expect(await screen.findByText('Ana Ruiz')).toBeInTheDocument()
+  })
+
+  it('keeps what was typed and says it when there is no internet', async () => {
+    const { user } = setup(
+      { updateName: vi.fn().mockResolvedValue({ ok: false, reason: 'offline' }) },
+      'ana@example.com',
+    )
+    await user.type(screen.getByLabelText(labels.profileName), 'Ana')
+    await user.click(screen.getByRole('button', { name: labels.profileNameSave }))
+    expect(await screen.findByText(labels.errors.offline)).toBeInTheDocument()
+    expect(screen.getByLabelText(labels.profileName)).toHaveValue('Ana')
+  })
+})
+
+describe('AccountSection profile picture', () => {
+  it('sends the chosen picture and says it when it cannot be read', async () => {
+    const change = vi.fn().mockResolvedValue({ ok: false, reason: 'unreadable' })
+    const avatar = { getSnapshot: () => null, subscribe: () => () => {}, change, remove: vi.fn() }
+    const account = createAccountStore({ onChange: () => () => {} } as unknown as AccountApi, {
+      getItem: () => JSON.stringify({ user: { email: 'ana@example.com' } }),
+    })
+    const user = userEvent.setup()
+    const { container } = render(
+      <AccountProvider store={account}>
+        <AvatarContext.Provider value={avatar}>
+          <AccountSection labels={labels} />
+        </AvatarContext.Provider>
+      </AccountProvider>,
+    )
+    const file = new File(['x'], 'me.png', { type: 'image/png' })
+    await user.upload(container.querySelector('input[type="file"]') as HTMLInputElement, file)
+    expect(change).toHaveBeenCalledWith(file)
+    expect(await screen.findByText(labels.photo.unreadable)).toBeInTheDocument()
+  })
+})
+
+describe('AccountSection deleting the account', () => {
+  it('asks for the password and the box before it can be done', async () => {
+    const { user } = setup({}, 'ana@example.com')
+    await user.click(screen.getByRole('button', { name: labels.deletion.title }))
+    const confirm = screen.getByRole('button', { name: labels.deletion.confirm })
+    expect(confirm).toBeDisabled()
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    expect(confirm).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: labels.deletion.understood }))
+    expect(confirm).toBeEnabled()
+    await user.click(screen.getByRole('button', { name: labels.passwordChange.cancel }))
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 })
