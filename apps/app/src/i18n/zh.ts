@@ -605,6 +605,15 @@ export const zh: NotesScreenLabels = {
       signedInNotice:
         '笔记会先保存在此设备上，无需联网即可使用。登录账户后，它们会与你的其他设备同步。',
       signOut: '退出登录',
+      deletion: {
+        title: '删除账户',
+        warning:
+          '你的账户、笔记、文件夹、标签、课程表、图片和头像将从云端删除。本设备上的笔记会保留。',
+        understood: '我明白此操作无法撤销，且本设备上没有的内容将会丢失。',
+        confirm: '永久删除我的账户',
+        syncFailed: '删除前无法同步，因此未删除任何内容。请检查网络后重试。',
+        done: '账户已删除。你的笔记仍保留在本设备上。',
+      },
       photo: {
         choose: '选择照片',
         change: '更换照片',

@@ -638,6 +638,17 @@ export const fr: NotesScreenLabels = {
       signedInNotice:
         'Vos notes sont d’abord enregistrées sur cet appareil et fonctionnent sans internet. Avec votre compte, elles se synchronisent avec vos autres appareils.',
       signOut: 'Se déconnecter',
+      deletion: {
+        title: 'Supprimer le compte',
+        warning:
+          'Votre compte, vos notes, dossiers, étiquettes, emplois du temps, images et photo sont supprimés du cloud. Les notes de cet appareil restent.',
+        understood:
+          'Je comprends que c’est irréversible et que ce qui n’est pas sur cet appareil sera perdu.',
+        confirm: 'Supprimer mon compte définitivement',
+        syncFailed:
+          'La synchronisation avant suppression a échoué. Rien n’a été supprimé. Vérifiez votre connexion et réessayez.',
+        done: 'Compte supprimé. Vos notes sont toujours sur cet appareil.',
+      },
       photo: {
         choose: 'Choisir une photo',
         change: 'Changer la photo',

@@ -7,6 +7,8 @@ import { useDeviceName } from '../sync/useDeviceName'
 import { SyncPanel } from '../sync/SyncPanel'
 import type { SyncLabels } from '../sync/SyncPanel'
 import { useAccount } from './useAccount'
+import { DeleteAccountForm } from './DeleteAccountForm'
+import type { DeletionLabels } from './DeleteAccountForm'
 import { ProfilePhotoForm } from './ProfilePhotoForm'
 import type { ProfilePhotoLabels } from './ProfilePhotoForm'
 import { cleanName, MAX_NAME_LENGTH } from './profile'
@@ -28,6 +30,7 @@ export type AccountLabels = {
   signOut: string
   sync: SyncLabels
   photo: ProfilePhotoLabels
+  deletion: DeletionLabels
   // The name of the person.
   profileName: string
   profileNameHint: string
@@ -163,7 +166,7 @@ function ProfileNameForm({ labels }: { labels: AccountLabels }) {
   )
 }
 
-function SignedIn({ labels }: { labels: AccountLabels }) {
+function SignedIn({ labels, onDeleted }: { labels: AccountLabels; onDeleted: () => void }) {
   const { snapshot, store } = useAccount()
   const [busy, setBusy] = useState(false)
 
@@ -195,6 +198,7 @@ function SignedIn({ labels }: { labels: AccountLabels }) {
           {labels.signOut}
         </Button>
       </div>
+      <DeleteAccountForm labels={labels} onDeleted={onDeleted} />
     </div>
   )
 }
@@ -392,6 +396,7 @@ function LinkButton({ onClick, children }: { onClick: () => void; children: stri
 
 export function AccountSection({ labels }: { labels: AccountLabels }) {
   const { snapshot } = useAccount()
+  const [deleted, setDeleted] = useState(false)
 
   return (
     <div className="flex flex-col gap-8">
@@ -401,9 +406,16 @@ export function AccountSection({ labels }: { labels: AccountLabels }) {
           <p className="text-sm text-ink-muted">{labels.description}</p>
         </div>
         {snapshot.status === 'signedIn' ? (
-          <SignedIn labels={labels} />
+          <SignedIn labels={labels} onDeleted={() => setDeleted(true)} />
         ) : (
-          <SignedOut labels={labels} />
+          <>
+            {deleted ? (
+              <p role="status" className="text-sm text-ink-muted">
+                {labels.deletion.done}
+              </p>
+            ) : null}
+            <SignedOut labels={labels} />
+          </>
         )}
         <p className="rounded-lg bg-accent-soft px-3 py-2 text-xs text-ink-muted">
           {labels.offlineNotice}

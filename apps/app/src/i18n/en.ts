@@ -632,6 +632,17 @@ export const en: NotesScreenLabels = {
       signedInNotice:
         'Your notes are saved on this device first and work without internet. With your account they sync with your other devices.',
       signOut: 'Sign out',
+      deletion: {
+        title: 'Delete account',
+        warning:
+          'Your account, notes, folders, tags, schedules, pictures and photo are deleted from the cloud. The notes on this device stay.',
+        understood:
+          'I understand that this cannot be undone and that what is not on this device will be lost.',
+        confirm: 'Delete my account forever',
+        syncFailed:
+          'It could not sync before deleting. Nothing was deleted. Check your connection and try again.',
+        done: 'Account deleted. Your notes are still on this device.',
+      },
       photo: {
         choose: 'Choose photo',
         change: 'Change photo',

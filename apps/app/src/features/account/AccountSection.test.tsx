@@ -450,3 +450,18 @@ describe('AccountSection profile picture', () => {
     expect(await screen.findByText(labels.photo.unreadable)).toBeInTheDocument()
   })
 })
+
+describe('AccountSection deleting the account', () => {
+  it('asks for the password and the box before it can be done', async () => {
+    const { user } = setup({}, 'ana@example.com')
+    await user.click(screen.getByRole('button', { name: labels.deletion.title }))
+    const confirm = screen.getByRole('button', { name: labels.deletion.confirm })
+    expect(confirm).toBeDisabled()
+    await user.type(screen.getByLabelText(labels.password), 'secret-pass')
+    expect(confirm).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: labels.deletion.understood }))
+    expect(confirm).toBeEnabled()
+    await user.click(screen.getByRole('button', { name: labels.passwordChange.cancel }))
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
+})

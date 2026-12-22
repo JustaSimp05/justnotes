@@ -631,6 +631,17 @@ export const es: NotesScreenLabels = {
       signedInNotice:
         'Tus notas se guardan primero en este dispositivo y funcionan sin internet. Con tu cuenta se sincronizan con tus otros dispositivos.',
       signOut: 'Cerrar sesión',
+      deletion: {
+        title: 'Borrar cuenta',
+        warning:
+          'Se borran de la nube tu cuenta, notas, carpetas, etiquetas, horarios, imágenes y foto. Las notas de este dispositivo se quedan.',
+        understood:
+          'Entiendo que no se puede deshacer y que lo que no esté en este dispositivo se perderá.',
+        confirm: 'Borrar mi cuenta para siempre',
+        syncFailed:
+          'No se pudo sincronizar antes de borrar. No se borró nada. Revisa tu conexión e inténtalo de nuevo.',
+        done: 'Cuenta borrada. Tus notas siguen en este dispositivo.',
+      },
       photo: {
         choose: 'Elegir foto',
         change: 'Cambiar foto',
