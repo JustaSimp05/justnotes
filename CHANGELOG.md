@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.10] - 2026-12-22
+
+### Added
+
+- Find and replace inside a note.
+- A YouTube link on its own shows a small video player in the note.
+- Read the text of a photo into the note, in Spanish and English, without internet.
+- Link notes to the subjects of your schedules: filter the notes by subject, and see the notes of a subject from its schedule.
+- Mark a schedule as the current one, so only its subjects are offered when linking a note. A checkbox shows the rest, and a box searches the subjects.
+- Select several notes at once to move them, link them to a subject or delete them.
+- On Android, the back button closes what is open and goes back to the list.
+
+### Notes
+
+- Update from inside the app. Your notes are kept. The database on the device gets one new table for the subjects of notes, so do not go back to an older version afterwards.
+- The server needs `supabase/migrations/012_note_subjects.sql`, run once, to sync the subjects of notes.
+- The current schedule is marked on each device, and is not synced.
+- The app is bigger, because it carries what it needs to read text from photos.
+- Videos, the text of photos and the back button have not been tried on a phone or in the Windows app yet.
+
 ## [0.9.0-alpha.9] - 2026-12-22
 
 ### Added
