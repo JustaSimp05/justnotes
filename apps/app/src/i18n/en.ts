@@ -243,6 +243,9 @@ export const en: NotesScreenLabels = {
   deleteNote: 'Delete note',
   noteOptions: 'Note options',
   subjectLink: {
+    search: 'Search subjects',
+    noMatch: 'No subject matches',
+    showRest: 'Show the rest',
     filter: 'Filter by subject',
     all: 'All subjects',
     noResults: 'This subject has no notes',
@@ -277,6 +280,9 @@ export const en: NotesScreenLabels = {
     moreOptions: 'More options for the schedule',
     rename: 'Rename',
     delete: 'Delete',
+    markCurrent: 'Mark as current',
+    unmarkCurrent: 'Unmark as current',
+    current: 'Current',
     pickOne: 'Pick a schedule from the list.',
     guide: {
       title: 'Your first schedule',

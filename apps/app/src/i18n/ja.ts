@@ -238,6 +238,9 @@ export const ja: NotesScreenLabels = {
   deleteNote: 'ノートを削除',
   noteOptions: 'ノートのオプション',
   subjectLink: {
+    search: '科目を検索',
+    noMatch: '一致する科目がありません',
+    showRest: 'ほかの科目も表示',
     filter: '科目で絞り込む',
     all: 'すべての科目',
     noResults: 'この科目のノートはありません',
@@ -272,6 +275,9 @@ export const ja: NotesScreenLabels = {
     moreOptions: '時間割のその他のオプション',
     rename: '名前を変更',
     delete: '削除',
+    markCurrent: '現在の時間割にする',
+    unmarkCurrent: '現在の指定を解除',
+    current: '現在',
     pickOne: 'リストから時間割を選んでください。',
     guide: {
       title: 'はじめての時間割',

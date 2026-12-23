@@ -238,6 +238,9 @@ export const hi: NotesScreenLabels = {
   deleteNote: 'नोट हटाएँ',
   noteOptions: 'नोट के विकल्प',
   subjectLink: {
+    search: 'विषय खोजें',
+    noMatch: 'कोई विषय नहीं मिला',
+    showRest: 'बाकी दिखाएँ',
     filter: 'विषय के अनुसार छाँटें',
     all: 'सभी विषय',
     noResults: 'इस विषय में कोई नोट नहीं है',
@@ -272,6 +275,9 @@ export const hi: NotesScreenLabels = {
     moreOptions: 'समय-सारणी के और विकल्प',
     rename: 'नाम बदलें',
     delete: 'हटाएँ',
+    markCurrent: 'वर्तमान चिह्नित करें',
+    unmarkCurrent: 'वर्तमान से हटाएँ',
+    current: 'वर्तमान',
     pickOne: 'सूची से एक समय-सारणी चुनें।',
     guide: {
       title: 'आपकी पहली समय-सारणी',

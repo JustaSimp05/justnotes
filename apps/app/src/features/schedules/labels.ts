@@ -63,6 +63,10 @@ export type SchedulesLabels = {
   moreOptions: string
   rename: string
   delete: string
+  // Marking the schedule that is being taken now, and what its row says.
+  markCurrent: string
+  unmarkCurrent: string
+  current: string
   // What the main area says when the section is open and no schedule is.
   pickOne: string
   // The guide shown while there are no schedules.

@@ -238,6 +238,9 @@ export const ur: NotesScreenLabels = {
   deleteNote: 'نوٹ حذف کریں',
   noteOptions: 'نوٹ کے اختیارات',
   subjectLink: {
+    search: 'مضمون تلاش کریں',
+    noMatch: 'کوئی مضمون نہیں ملا',
+    showRest: 'باقی دکھائیں',
     filter: 'مضمون کے مطابق چھانٹیں',
     all: 'تمام مضامین',
     noResults: 'اس مضمون میں کوئی نوٹ نہیں',
@@ -272,6 +275,9 @@ export const ur: NotesScreenLabels = {
     moreOptions: 'ٹائم ٹیبل کے مزید اختیارات',
     rename: 'نام تبدیل کریں',
     delete: 'حذف کریں',
+    markCurrent: 'موجودہ نشان زد کریں',
+    unmarkCurrent: 'موجودہ سے ہٹائیں',
+    current: 'موجودہ',
     pickOne: 'فہرست میں سے ایک ٹائم ٹیبل چنیں۔',
     guide: {
       title: 'آپ کا پہلا ٹائم ٹیبل',

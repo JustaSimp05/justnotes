@@ -36,6 +36,23 @@ export function groupSubjects(
   return groups.filter((group) => group.subjects.length > 0)
 }
 
+// Capitals and the accents of Latin letters do not count when searching.
+const searchable = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase()
+    .trim()
+
+// The subjects whose name has what was typed. A schedule without any is left out.
+export function matchSubjects(groups: readonly SubjectGroup[], query: string): SubjectGroup[] {
+  const wanted = searchable(query)
+  return groups.flatMap((group) => {
+    const subjects = group.subjects.filter((subject) => searchable(subject.name).includes(wanted))
+    return subjects.length > 0 ? [{ ...group, subjects }] : []
+  })
+}
+
 // The choice that an entry of a schedule belongs to, if it is still there.
 export function findChoice(
   groups: readonly SubjectGroup[],

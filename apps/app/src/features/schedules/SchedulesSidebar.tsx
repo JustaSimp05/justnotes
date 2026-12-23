@@ -3,6 +3,7 @@ import type { KeyboardEvent, MouseEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { ContextMenu } from '../../components/ui/ContextMenu'
 import type { MenuItem } from '../../components/ui/ContextMenu'
+import { useSetting } from '../settings/useSettings'
 import type { SchedulesLabels } from './labels'
 import { ScheduleIcon } from './ScheduleIcon'
 import type { Schedule } from './types'
@@ -21,7 +22,8 @@ export type SchedulesSidebarProps = {
 type MenuState = { schedule: Schedule; x: number; y: number }
 
 // The list of the schedules, in the place where the list of notes is. Each one has a menu (with
-// the right button, the menu key or its "more options" button) to rename and delete it.
+// the right button, the menu key or its "more options" button) to mark it as the current one,
+// rename it and delete it.
 export function SchedulesSidebar({
   schedules,
   selectedId,
@@ -32,9 +34,16 @@ export function SchedulesSidebar({
   onDelete,
 }: SchedulesSidebarProps) {
   const [menu, setMenu] = useState<MenuState | null>(null)
+  const [currentId, setCurrentId] = useSetting('currentScheduleId')
 
   function items(schedule: Schedule): MenuItem[] {
+    const current = schedule.id === currentId
     return [
+      {
+        id: 'current',
+        label: current ? labels.unmarkCurrent : labels.markCurrent,
+        onSelect: () => setCurrentId(current ? '' : schedule.id),
+      },
       { id: 'rename', label: labels.rename, onSelect: () => onRename(schedule) },
       {
         id: 'delete',
@@ -96,6 +105,11 @@ export function SchedulesSidebar({
                   <span dir="auto" className="truncate text-sm font-medium">
                     {schedule.name}
                   </span>
+                  {schedule.id === currentId ? (
+                    <span className="ms-auto shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-on-accent">
+                      {labels.current}
+                    </span>
+                  ) : null}
                 </button>
                 <button
                   type="button"

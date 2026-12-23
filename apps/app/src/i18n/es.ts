@@ -246,6 +246,9 @@ export const es: NotesScreenLabels = {
   deleteNote: 'Borrar nota',
   noteOptions: 'Opciones de la nota',
   subjectLink: {
+    search: 'Buscar materia',
+    noMatch: 'Ninguna materia coincide',
+    showRest: 'Mostrar las restantes',
     filter: 'Filtrar por materia',
     all: 'Todas las materias',
     noResults: 'Esta materia no tiene notas',
@@ -280,6 +283,9 @@ export const es: NotesScreenLabels = {
     moreOptions: 'Más opciones del horario',
     rename: 'Renombrar',
     delete: 'Borrar',
+    markCurrent: 'Marcar como actual',
+    unmarkCurrent: 'Quitar como actual',
+    current: 'Actual',
     pickOne: 'Elige un horario de la lista.',
     guide: {
       title: 'Tu primer horario',
