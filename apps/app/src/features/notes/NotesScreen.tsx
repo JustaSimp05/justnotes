@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
 import { AppLayout } from '../../components/AppLayout'
+import type { SidebarControls } from '../../components/AppLayout'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import type { EditorToolbarLabels } from '../editor/EditorToolbar'
@@ -69,6 +70,13 @@ import type { Note } from './types'
 import { useExportNote } from '../export/useExportNote'
 import { useExportPdf } from '../export/useExportPdf'
 import { NoteWithMenu } from './NoteWithMenu'
+import { SubjectFilter } from '../noteSubjects/SubjectFilter'
+import type { SubjectFilterLabels } from '../noteSubjects/SubjectFilter'
+import { findChoice } from '../noteSubjects/subjectGroups'
+import { useNoteSubjects } from '../noteSubjects/useNoteSubjects'
+import { useSubjectGroups } from '../noteSubjects/useSubjectGroups'
+import { SubjectLinkDialog } from '../noteSubjects/SubjectLinkDialog'
+import type { SubjectLinkLabels } from '../noteSubjects/SubjectLinkDialog'
 import { NoteSidebarList } from './NoteSidebarList'
 import { sortNotes } from './noteOrder'
 import { useLanguage, useSetting } from '../settings/useSettings'
@@ -105,7 +113,7 @@ type FolderRailLabels = ComponentProps<typeof FolderRail>['labels']
 // The export texts of the list are the ones of the export buttons, so they are not repeated.
 type NoteListLabels = Omit<
   ComponentProps<typeof NoteSidebarList>['labels'],
-  'exportMarkdown' | 'exportPdf'
+  'exportMarkdown' | 'exportPdf' | 'linkSubject'
 >
 
 export type FolderDialogLabels = {
@@ -142,6 +150,7 @@ export type NotesScreenLabels = {
   deleteNote: string
   // The button next to the title of the open note, which opens its options.
   noteOptions: string
+  subjectLink: SubjectLinkLabels & SubjectFilterLabels
   exportMarkdown: ExportNoteLabels
   exportPdf: ExportPdfLabels
   tabs: TabBarLabels
@@ -203,6 +212,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const tags = useTags()
   const schedules = useSchedules()
   const pins = usePins()
+  // The notes whose subject is being chosen.
+  const [linkingNoteIds, setLinkingNoteIds] = useState<string[]>([])
+  // The selected notes that are about to go to the trash. The number of the list makes it start
+  // over, without a selection, once they are gone.
+  const [deletingNoteIds, setDeletingNoteIds] = useState<string[]>([])
+  const [listRound, setListRound] = useState(0)
   const folders = useFolders()
   const conflictIds = useConflictIds()
   const { snapshot: folderLockSnapshot, store: folderLocks } = useFolderLocks()
@@ -234,6 +249,10 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [query, setQuery] = useState('')
   // The tags the list is filtered by.
   const [filterTagIds, setFilterTagIds] = useState<string[]>([])
+  const [filterSubjectId, setFilterSubjectId] = useState<string | null>(null)
+  const sidebar = useRef<SidebarControls>(null)
+  const subjectGroups = useSubjectGroups()
+  const noteSubjects = useNoteSubjects()
   const [filters, setFilters] = useState<SearchFilters>(noFilters)
   const imageNoteIds = useNoteIdsWithImages()
   const now = useNow()
@@ -297,7 +316,18 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   // The filters of the search: the date, the pictures, the pins, and the open folder.
   const hasOpenFolder = activeFolderId !== null
   const filtersNarrow = narrowsList(filters, hasOpenFolder)
-  const filtering = searching || filtersNarrow
+  // The notes of one subject. A subject that was deleted filters nothing.
+  const filterSubject = findChoice(subjectGroups ?? [], filterSubjectId)
+  const subjectNoteIds = filterSubject
+    ? new Set(
+        (noteSubjects ?? [])
+          .filter((link) => filterSubject.ids.includes(link.subjectId))
+          .map((link) => link.noteId),
+      )
+    : null
+  // Like a search, a subject is looked for in every folder.
+  const listNarrows = filtersNarrow || subjectNoteIds !== null
+  const filtering = searching || listNarrows
   const filterContext = {
     now,
     folderIds:
@@ -308,7 +338,9 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     pinnedIds,
   }
   const filteredNotes = shownNotes
-    ? applyFilters(filterByTags(shownNotes, activeTagIds), filters, filterContext)
+    ? applyFilters(filterByTags(shownNotes, activeTagIds), filters, filterContext).filter(
+        (note) => subjectNoteIds === null || subjectNoteIds.has(note.id),
+      )
     : undefined
   // A search looks in every note that can be seen, whatever folder is open. So does a list that
   // is filtered, unless the filter asks for the open folder.
@@ -319,7 +351,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             titleOnly: filters.titleOnly,
           })
           .map((hit) => hit.note)
-      : filtersNarrow
+      : listNarrows
         ? sortNotes(filteredNotes, noteSort, language)
         : pinnedOnTop(
             sortNotes(
@@ -436,6 +468,15 @@ export function NotesScreen({ labels }: NotesScreenProps) {
     closeSidebar()
   }
 
+  async function handleConfirmDeleteSelected() {
+    for (const noteId of deletingNoteIds) await deleteNote(noteId)
+    setTabsState((state) =>
+      deletingNoteIds.reduce((next, id) => closeTab(next, { kind: 'note', id }), state),
+    )
+    setDeletingNoteIds([])
+    setListRound((round) => round + 1)
+  }
+
   async function handleConfirmDeleteNote() {
     if (deletingNoteId !== null) await deleteNote(deletingNoteId)
     if (deletingNoteId !== null) closeNoteTab(deletingNoteId)
@@ -481,6 +522,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
 
   return (
     <AppLayout
+      controlsRef={sidebar}
       menuLabel={labels.menu}
       banner={<UpdateBanner labels={labels.settings.versions} />}
       headerAction={<UpdateIconButton labels={labels.settings.versions} />}
@@ -611,6 +653,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                   onToggle={(id) => setFilterTagIds(toggleTagId(activeTagIds, id))}
                   onClear={() => setFilterTagIds([])}
                 />
+                <SubjectFilter
+                  groups={subjectGroups ?? []}
+                  selected={filterSubjectId}
+                  labels={labels.subjectLink}
+                  onChange={setFilterSubjectId}
+                />
                 {conflictCount > 0 ? (
                   <p
                     role="status"
@@ -628,8 +676,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                 {listPdf.status}
                 {visibleNotes ? (
                   <NoteSidebarList
+                    key={listRound}
+                    onDeleteNotes={setDeletingNoteIds}
+                    onLinkSubjects={setLinkingNoteIds}
                     onExportMarkdown={(noteId) => listMarkdown.run(noteId)}
                     onExportPdf={(noteId) => listPdf.run(noteId)}
+                    onLinkSubject={(noteId) => setLinkingNoteIds([noteId])}
                     notes={visibleNotes}
                     folders={folderChoices}
                     showFolder={filtering}
@@ -666,11 +718,14 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                       ...labels.noteList,
                       exportMarkdown: labels.exportMarkdown.button,
                       exportPdf: labels.exportPdf.button,
+                      linkSubject: labels.subjectLink.menu,
                       empty:
                         filtering || tagFiltering
                           ? tagFiltering && !searching
                             ? labels.tagFilter.noResults
-                            : labels.search.noResults
+                            : subjectNoteIds && !searching
+                              ? labels.subjectLink.noResults
+                              : labels.search.noResults
                           : activeFolderId === null
                             ? labels.emptyList
                             : labels.emptyFolder,
@@ -691,7 +746,21 @@ export function NotesScreen({ labels }: NotesScreenProps) {
       )}
     >
       {activeSchedule ? (
-        <ScheduleView key={activeSchedule.id} schedule={activeSchedule} labels={labels.schedules} />
+        <ScheduleView
+          key={activeSchedule.id}
+          schedule={activeSchedule}
+          labels={labels.schedules}
+          onViewNotes={(subjectId) => {
+            // Every note of the subject: nothing else narrows the list.
+            setQuery('')
+            setFilters(noFilters)
+            setFilterTagIds([])
+            setFilterSubjectId(subjectId)
+            setSection('notes')
+            // On a phone the list is in the menu at the side.
+            sidebar.current?.openSidebar()
+          }}
+        />
       ) : selectedNote ? (
         <NoteWithMenu
           key={selectedNote.id}
@@ -699,6 +768,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           labels={labels}
           onChange={(changes) => editNote(selectedNote.id, changes)}
           onDelete={() => setDeletingNoteId(selectedNote.id)}
+          onLinkSubject={() => setLinkingNoteIds([selectedNote.id])}
           tags={tags ?? []}
           recentColors={recentColors}
           onAddTag={(name) => addTagNamedToNote(selectedNote.id, name)}
@@ -858,6 +928,34 @@ export function NotesScreen({ labels }: NotesScreenProps) {
             }
           }}
           onClose={closeFolderDialog}
+        />
+      ) : null}
+
+      <Modal
+        open={deletingNoteIds.length > 0}
+        onClose={() => setDeletingNoteIds([])}
+        title={labels.deleteTitle}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDeletingNoteIds([])}>
+              {labels.cancel}
+            </Button>
+            <Button onClick={() => void handleConfirmDeleteSelected()}>
+              {labels.confirmDelete}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-ink-muted">
+          {labels.noteList.deleteSelectedMessage(deletingNoteIds.length)}
+        </p>
+      </Modal>
+
+      {linkingNoteIds.length > 0 ? (
+        <SubjectLinkDialog
+          noteIds={linkingNoteIds}
+          labels={labels.subjectLink}
+          onClose={() => setLinkingNoteIds([])}
         />
       ) : null}
 

@@ -8,6 +8,7 @@ import {
   toFolderRow,
   toImageRow,
   toNoteRow,
+  toNoteSubjectRow,
   toPinRow,
   toScheduleRow,
   toScheduleSubjectRow,
@@ -231,6 +232,47 @@ async function sendPins(
   }
 }
 
+// Sends the subject of a note, like a pin: the server keeps the most recent change.
+async function sendNoteSubject(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  change: PendingChange,
+): Promise<boolean> {
+  const link = await db.noteSubjects.get(change.id)
+  if (!link || !(await db.notes.get(change.id))) {
+    await clearSent([change])
+    return false
+  }
+  const saved = await remote.pushNoteSubject(toNoteSubjectRow(link, device))
+  await db.transaction('rw', db.noteSubjects, db.serverRevisions, db.pending, async () => {
+    const revision = saved.meta.revision
+    await db.serverRevisions.put({ kind: 'noteSubject', id: change.id, revision })
+    const current = await db.pending.get(['noteSubject', change.id])
+    if (current?.version === change.version && saved.link.updatedAt > link.updatedAt) {
+      await db.noteSubjects.put(saved.link)
+    }
+    await clearSent([change])
+  })
+  return true
+}
+
+// Like the pins: a server without their table refuses them, and they wait on the list.
+async function sendNoteSubjects(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  changes: PendingChange[],
+  summary: PushSummary,
+): Promise<void> {
+  for (const change of changes.filter((candidate) => candidate.kind === 'noteSubject')) {
+    try {
+      if (await sendNoteSubject(remote, device, change)) summary.saved += 1
+    } catch (error) {
+      if (error instanceof RemoteError && error.kind === 'server') return
+      throw error
+    }
+  }
+}
+
 // Sends a schedule, like a tag: the server keeps the most recent change, so there is nothing to
 // fight about. A schedule that is not on this device any more has nothing to say.
 async function sendSchedule(
@@ -366,6 +408,8 @@ export async function pushPending(remote: RemoteStore, device: DeviceInfo): Prom
     }
     await sendPins(remote, device, toSend, summary)
     await sendSchedules(remote, device, toSend, summary)
+    // After the notes and the subjects they join.
+    await sendNoteSubjects(remote, device, toSend, summary)
     for (const change of toSend.filter((candidate) => candidate.kind === 'image')) {
       if (await sendImage(remote, device, change)) summary.saved += 1
     }

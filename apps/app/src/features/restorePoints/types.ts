@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
+import type { NoteSubject } from '../noteSubjects/types'
 import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
 
@@ -16,6 +17,8 @@ export type RestorePointData = {
   tags: Tag[]
   schedules: Schedule[]
   scheduleSubjects: ScheduleSubject[]
+  // The subject of each note. Older points do not have it.
+  noteSubjects?: NoteSubject[]
 }
 
 // How much there was, for the list: only what was not deleted.

@@ -1,6 +1,7 @@
 import type { Folder } from '../folders/types'
 import { db } from '../notes/db'
 import type { Note } from '../notes/types'
+import type { NoteSubject } from '../noteSubjects/types'
 import type { Pin } from '../pins/types'
 import type { Schedule, ScheduleSubject } from '../schedules/types'
 import { recordChange } from '../sync/pending'
@@ -53,8 +54,12 @@ export async function readBackupData(
     (pin): pin is Pin => pin !== undefined,
   )
 
+  const noteSubjects = (await db.noteSubjects.bulkGet(notes.map((note) => note.id))).filter(
+    (link): link is NoteSubject => link !== undefined,
+  )
+
   return {
-    data: { notes, folders, tags, images, pins, schedules, scheduleSubjects },
+    data: { notes, folders, tags, images, pins, noteSubjects, schedules, scheduleSubjects },
     leftOut: {
       folders: allFolders.length - folders.length,
       notes: allNotes.length - notes.length,
@@ -82,6 +87,7 @@ export async function readLocalState(incoming: BackupData): Promise<LocalState> 
     schedules,
     allScheduleIds,
     subjects,
+    links,
   ] = await Promise.all([
     db.notes.bulkGet(noteIds),
     db.notes.toCollection().primaryKeys(),
@@ -93,6 +99,7 @@ export async function readLocalState(incoming: BackupData): Promise<LocalState> 
     db.schedules.bulkGet(incoming.schedules.map((schedule) => schedule.id)),
     db.schedules.toCollection().primaryKeys(),
     db.scheduleSubjects.bulkGet(incoming.scheduleSubjects.map((subject) => subject.id)),
+    db.noteSubjects.bulkGet(incoming.noteSubjects.map((link) => link.noteId)),
   ])
   return {
     schedules: new Map(
@@ -105,6 +112,9 @@ export async function readLocalState(incoming: BackupData): Promise<LocalState> 
       subjects.flatMap((subject): [string, ScheduleSubject][] =>
         subject ? [[subject.id, subject]] : [],
       ),
+    ),
+    noteSubjects: new Map(
+      links.flatMap((link): [string, NoteSubject][] => (link ? [[link.noteId, link]] : [])),
     ),
     pins: new Map(pins.flatMap((pin): [string, Pin][] => (pin ? [[pin.noteId, pin]] : []))),
     notes: new Map(notes.flatMap((note): [string, Note][] => (note ? [[note.id, note]] : []))),
@@ -142,6 +152,7 @@ export async function writeMerge(
       db.tags,
       db.images,
       db.pins,
+      db.noteSubjects,
       db.schedules,
       db.scheduleSubjects,
       db.pending,
@@ -162,6 +173,10 @@ export async function writeMerge(
       for (const pin of plan.pins) {
         await db.pins.put(pin)
         await recordChange('pin', pin.noteId, now)
+      }
+      for (const link of plan.noteSubjects) {
+        await db.noteSubjects.put(link)
+        await recordChange('noteSubject', link.noteId, now)
       }
       for (const schedule of plan.schedules) {
         await db.schedules.put(schedule)

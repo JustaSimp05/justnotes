@@ -5,6 +5,7 @@ import {
   parseImageRow,
   parseIndexRow,
   parseNoteRow,
+  parseNoteSubjectRow,
   parsePinRow,
   parsePurgeRow,
   parseScheduleRow,
@@ -30,6 +31,7 @@ export type RpcClient = {
       | 'purged_notes'
       | 'tags'
       | 'pins'
+      | 'note_subjects'
       | 'schedules'
       | 'schedule_subjects',
     afterSeq: number,
@@ -278,6 +280,20 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
     async pullPins(afterSeq, limit, ids) {
       const data = await call(() => rowsOf(client, 'pins', afterSeq, limit, ids))
       return readRows(data).map(parsePinRow).filter(present)
+    },
+    async pushNoteSubject(row) {
+      const data = await call(() => client.rpc('sync_push_note_subject', { p_row: row }))
+      const saved =
+        typeof data === 'object' && data !== null ? (data as { row?: unknown }).row : undefined
+      const remote = parseNoteSubjectRow(saved)
+      if (remote === null) {
+        throw new RemoteError('server', 'The server sent a row that is not valid')
+      }
+      return remote
+    },
+    async pullNoteSubjects(afterSeq, limit, ids) {
+      const data = await call(() => rowsOf(client, 'note_subjects', afterSeq, limit, ids))
+      return readRows(data).map(parseNoteSubjectRow).filter(present)
     },
     async pushSchedule(row) {
       const data = await call(() => client.rpc('sync_push_schedule', { p_row: row }))

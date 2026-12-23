@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
+import { Modal } from '../../components/ui/Modal'
 import { useLanguage } from '../settings/useSettings'
 import { weekdayOf } from './calendarLayout'
 import type { SchedulesLabels } from './labels'
@@ -10,17 +11,21 @@ import { SubjectForm } from './SubjectForm'
 import type { Schedule } from './types'
 import { useScheduleSubjects } from './useScheduleSubjects'
 
-// What is open over the calendar: the form to add a subject, the data of one, the form to change
+// What is open over the calendar: the choice of what to do with a subject, the form to add a subject, the data of one, the form to change
 // it, or the question before deleting it.
-type SubjectDialog = { kind: 'add' } | { kind: 'view' | 'edit' | 'delete'; subjectId: string }
+type SubjectDialog =
+  { kind: 'add' } | { kind: 'choose' | 'view' | 'edit' | 'delete'; subjectId: string }
 
 // A schedule that is open: its name, the button to add a subject, and its week.
 export function ScheduleView({
   schedule,
   labels,
+  onViewNotes,
 }: {
   schedule: Schedule
   labels: SchedulesLabels
+  // Shows the notes of a subject. Without it, a subject opens straight to its details.
+  onViewNotes?: (subjectId: string) => void
 }) {
   const subjects = useScheduleSubjects(schedule.id)
   const language = useLanguage()
@@ -46,7 +51,9 @@ export function ScheduleView({
         language={language}
         today={weekdayOf(new Date())}
         name={schedule.name}
-        onOpenSubject={(opened) => setDialog({ kind: 'view', subjectId: opened.id })}
+        onOpenSubject={(opened) =>
+          setDialog({ kind: onViewNotes ? 'choose' : 'view', subjectId: opened.id })
+        }
         labels={labels}
       />
 
@@ -59,6 +66,35 @@ export function ScheduleView({
           labels={labels}
           onClose={close}
         />
+      ) : null}
+      {subject && dialog?.kind === 'choose' ? (
+        <Modal
+          open
+          onClose={close}
+          title={subject.name}
+          footer={
+            <Button variant="ghost" onClick={close}>
+              {labels.subject.close}
+            </Button>
+          }
+        >
+          <div className="flex flex-col gap-2">
+            <Button
+              onClick={() => {
+                close()
+                onViewNotes?.(subject.id)
+              }}
+            >
+              {labels.subject.viewNotes}
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => setDialog({ kind: 'view', subjectId: subject.id })}
+            >
+              {labels.subject.viewDetails}
+            </Button>
+          </div>
+        </Modal>
       ) : null}
       {subject && dialog?.kind === 'view' ? (
         <SubjectDetail

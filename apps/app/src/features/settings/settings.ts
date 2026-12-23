@@ -64,6 +64,9 @@ export type SettingsValues = {
   restorePointsOn: boolean
   restorePointsKeep: RestorePointsKeep
   restorePointsEvery: RestorePointsEvery
+  // The schedule the user is taking now, or an empty text when none is marked. It is of this
+  // device only, like the rest of the settings.
+  currentScheduleId: string
 }
 
 export type SettingKey = keyof SettingsValues
@@ -84,6 +87,7 @@ export const DEFAULT_SETTINGS: SettingsValues = {
   restorePointsOn: true,
   restorePointsKeep: 7,
   restorePointsEvery: 'day',
+  currentScheduleId: '',
 }
 
 // What is kept on the device: only the settings the user changed.
@@ -116,6 +120,7 @@ const ACCEPTED_VALUES: { [K in SettingKey]: (value: unknown) => value is Setting
     RESTORE_POINTS_KEEP_CHOICES.some((choice) => choice === value),
   restorePointsEvery: (value): value is RestorePointsEvery =>
     value === 'open' || value === 'day' || value === 'week',
+  currentScheduleId: (value): value is string => typeof value === 'string',
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -174,6 +179,8 @@ export function parseStoredSettings(text: string | null): StoredSettings {
   if (restorePointsKeep) stored.restorePointsKeep = restorePointsKeep
   const restorePointsEvery = readSetting('restorePointsEvery', raw)
   if (restorePointsEvery) stored.restorePointsEvery = restorePointsEvery
+  const currentScheduleId = readSetting('currentScheduleId', raw)
+  if (currentScheduleId) stored.currentScheduleId = currentScheduleId
   return stored
 }
 
@@ -195,6 +202,7 @@ export function resolveSettings(stored: StoredSettings): SettingsValues {
     restorePointsOn: stored.restorePointsOn?.value ?? DEFAULT_SETTINGS.restorePointsOn,
     restorePointsKeep: stored.restorePointsKeep?.value ?? DEFAULT_SETTINGS.restorePointsKeep,
     restorePointsEvery: stored.restorePointsEvery?.value ?? DEFAULT_SETTINGS.restorePointsEvery,
+    currentScheduleId: stored.currentScheduleId?.value ?? DEFAULT_SETTINGS.currentScheduleId,
   }
 }
 

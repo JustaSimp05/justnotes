@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { NoteImage } from '../images/types'
+import type { NoteSubject } from '../noteSubjects/types'
 import type { Pin } from '../pins/types'
 import type { Schedule, ScheduleSubject, Weekday } from '../schedules/types'
 import { WEEKDAYS } from '../schedules/types'
@@ -45,6 +46,16 @@ export type TagUpload = {
 export type PinUpload = {
   id: string
   pin_rank: number
+  updated_at: number
+  deleted_at: number | null
+  device_id: string
+  device_name: string
+}
+
+// The subject of a note. Its id is the id of the note.
+export type NoteSubjectUpload = {
+  id: string
+  subject_id: string
   updated_at: number
   deleted_at: number | null
   device_id: string
@@ -449,6 +460,44 @@ export function parsePinRow(value: unknown): RemotePin | null {
     deletedAt: value.deleted_at,
   }
   return { pin, meta, device: readDevice(value) }
+}
+
+export function toNoteSubjectRow(link: NoteSubject, device: DeviceInfo): NoteSubjectUpload {
+  return {
+    id: link.noteId,
+    subject_id: link.subjectId,
+    updated_at: link.updatedAt,
+    deleted_at: link.deletedAt,
+    device_id: device.id,
+    device_name: device.name,
+  }
+}
+
+export type RemoteNoteSubject = {
+  link: NoteSubject
+  meta: NonNullable<ReturnType<typeof readMeta>>
+  device: ReturnType<typeof readDevice>
+}
+
+export function parseNoteSubjectRow(value: unknown): RemoteNoteSubject | null {
+  if (!isRow(value)) return null
+  const meta = readMeta(value)
+  if (
+    meta === null ||
+    !isText(value.id) ||
+    !isText(value.subject_id) ||
+    !isNumber(value.updated_at) ||
+    !isNumberOrNull(value.deleted_at)
+  ) {
+    return null
+  }
+  const link: NoteSubject = {
+    noteId: value.id,
+    subjectId: value.subject_id,
+    updatedAt: value.updated_at,
+    deletedAt: value.deleted_at,
+  }
+  return { link, meta, device: readDevice(value) }
 }
 
 export function parseScheduleRow(value: unknown): RemoteSchedule | null {

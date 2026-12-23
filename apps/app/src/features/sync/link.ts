@@ -20,6 +20,7 @@ export const IMAGES_CURSOR_KEY = 'cursor.images'
 export const PURGES_CURSOR_KEY = 'cursor.purges'
 export const TAGS_CURSOR_KEY = 'cursor.tags'
 export const PINS_CURSOR_KEY = 'cursor.pins'
+export const NOTE_SUBJECTS_CURSOR_KEY = 'cursor.noteSubjects'
 export const SCHEDULES_CURSOR_KEY = 'cursor.schedules'
 export const SUBJECTS_CURSOR_KEY = 'cursor.scheduleSubjects'
 // Set once the schedules that were on the device before they could sync have been written down.
@@ -78,6 +79,9 @@ async function enqueueEverything(now: number): Promise<void> {
   for (const id of await db.pins.toCollection().primaryKeys()) {
     await recordChange('pin', id, now)
   }
+  for (const id of await db.noteSubjects.toCollection().primaryKeys()) {
+    await recordChange('noteSubject', id, now)
+  }
   for (const id of await db.schedules.toCollection().primaryKeys()) {
     await recordChange('schedule', id, now)
   }
@@ -102,6 +106,7 @@ export async function linkAccount(
       db.folders,
       db.tags,
       db.pins,
+      db.noteSubjects,
       db.schedules,
       db.scheduleSubjects,
       db.images,
@@ -121,6 +126,7 @@ export async function linkAccount(
         IMAGES_CURSOR_KEY,
         TAGS_CURSOR_KEY,
         PINS_CURSOR_KEY,
+        NOTE_SUBJECTS_CURSOR_KEY,
         SCHEDULES_CURSOR_KEY,
         SUBJECTS_CURSOR_KEY,
       ])

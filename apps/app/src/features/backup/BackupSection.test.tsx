@@ -38,7 +38,16 @@ const note = (id: string, updatedAt = 10) => ({
 
 const backup = (notes: BackupData['notes']) =>
   packBackup(
-    { notes, folders: [], tags: [], images: [], pins: [], schedules: [], scheduleSubjects: [] },
+    {
+      notes,
+      folders: [],
+      tags: [],
+      images: [],
+      pins: [],
+      noteSubjects: [],
+      schedules: [],
+      scheduleSubjects: [],
+    },
     { now: 1_000_000, appVersion: 'x' },
   )
 
@@ -104,6 +113,7 @@ describe('BackupSection', () => {
         folders: [],
         tags: [],
         images: [],
+        noteSubjects: [],
         pins: [{ noteId: 'a', rank: 1, updatedAt: 5, deletedAt: null }],
         schedules: [],
         scheduleSubjects: [],
@@ -127,6 +137,7 @@ describe('BackupSection', () => {
         tags: [],
         images: [],
         pins: [],
+        noteSubjects: [],
         schedules: [{ id: 's', name: 'Semester', createdAt: 1, updatedAt: 2, deletedAt: null }],
         scheduleSubjects: [
           {

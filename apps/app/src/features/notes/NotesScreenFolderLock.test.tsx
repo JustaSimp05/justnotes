@@ -24,6 +24,7 @@ import type { LockStorage } from '../lock/lockStorage'
 import { db } from './db'
 import { NotesScreen } from './NotesScreen'
 import type { NotesScreenLabels } from './NotesScreen'
+import { subjectLinkLabels } from '../../test/subjectLinkLabels'
 import { addNote, deleteNote } from './operations'
 import { getNote } from './storage'
 
@@ -39,6 +40,7 @@ const labels: NotesScreenLabels = {
   editorMath: mathLabels,
   deleteNote: 'Delete note',
   noteOptions: 'Note options',
+  subjectLink: subjectLinkLabels,
   exportMarkdown: {
     button: 'Export to Markdown',
     working: 'Exporting…',
@@ -99,6 +101,11 @@ const labels: NotesScreenLabels = {
     moveToFolder: 'Move to folder',
     noFolder: 'No folder',
     unnamedFolder: 'Unnamed folder',
+    select: 'Select',
+    selectAll: 'Select all',
+    cancelSelection: 'Cancel',
+    selectedCount: (count) => `Selected: ${count}`,
+    deleteSelectedMessage: (count) => `Notes that will go to the trash: ${count}`,
     conflict: 'In conflict',
     deleteNote: 'Remove note',
     pin: 'Pin note',

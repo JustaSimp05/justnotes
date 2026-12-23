@@ -27,6 +27,8 @@ export function dataStamp(data: RestorePointData): string {
     data.tags,
     data.schedules,
     data.scheduleSubjects,
+    // Only when there are any, so the stamps of older points stay the same.
+    ...(data.noteSubjects?.length ? [data.noteSubjects] : []),
   ]
   return groups.map((group) => `${group.length}:${newest(group)}`).join('|')
 }

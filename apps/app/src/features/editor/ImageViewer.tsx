@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useBackAction } from '../../components/back/useBackAction'
 import type { MouseEvent, PointerEvent, WheelEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -52,6 +53,7 @@ export function ImageViewer({ url, alt, labels, onClose }: ImageViewerProps) {
   const lastTap = useRef<{ time: number; point: Point } | null>(null)
   const moved = useRef(0)
   const lastPointerType = useRef('')
+  useBackAction(true, onClose)
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null

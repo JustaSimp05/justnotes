@@ -1,5 +1,6 @@
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
+import type { NoteSubject } from '../noteSubjects/types'
 import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
 import type { RestorePoint, RestorePointData } from './types'
@@ -28,6 +29,8 @@ export type RestorePlan = {
   putTags: Tag[]
   putSchedules: Schedule[]
   putSubjects: ScheduleSubject[]
+  // The subjects of the notes that are added as new ones.
+  putNoteSubjects: NoteSubject[]
   summary: RestoreSummary
 }
 
@@ -105,6 +108,13 @@ export function planRestore(
 
   const reviveNotes: string[] = []
   const addNotes: Note[] = []
+  const putNoteSubjects: NoteSubject[] = []
+  const links = new Map((data.noteSubjects ?? []).map((link) => [link.noteId, link]))
+  // A note added as a new one keeps the subject it had.
+  const keepSubject = (oldId: string, noteId: string) => {
+    const link = links.get(oldId)
+    if (link && link.deletedAt === null) putNoteSubjects.push({ ...link, noteId, updatedAt: now })
+  }
   let notesBack = 0
   let notesCopied = 0
   for (const wanted of data.notes) {
@@ -114,15 +124,19 @@ export function planRestore(
       wanted.folderId !== null && liveFolderIds.has(wanted.folderId) ? wanted.folderId : null
     const tagIds = wanted.tagIds.filter((tagId) => liveTagIds.has(tagId))
     if (current === undefined) {
-      addNotes.push({ ...wanted, id: newId(), folderId, tagIds, updatedAt: now, deletedAt: null })
+      const id = newId()
+      addNotes.push({ ...wanted, id, folderId, tagIds, updatedAt: now, deletedAt: null })
+      keepSubject(wanted.id, id)
       notesBack += 1
     } else if (current.deletedAt !== null) {
       reviveNotes.push(current.id)
       notesBack += 1
     } else if (current.title !== wanted.title || current.content !== wanted.content) {
+      const id = newId()
+      keepSubject(wanted.id, id)
       addNotes.push({
         ...wanted,
-        id: newId(),
+        id,
         title: copyTitle(wanted.title, point.createdAt),
         folderId,
         tagIds,
@@ -140,6 +154,7 @@ export function planRestore(
     putTags,
     putSchedules,
     putSubjects,
+    putNoteSubjects,
     summary: {
       notesBack,
       notesCopied,

@@ -5,6 +5,9 @@ export type ScheduleGuideStep = { title: string; text: string }
 // The texts of the subjects of a schedule: the button, the form, the details and the messages.
 export type SubjectLabels = {
   add: string
+  // What can be done with a subject that is pressed.
+  viewNotes: string
+  viewDetails: string
   addTitle: string
   editTitle: string
   name: string
@@ -60,6 +63,10 @@ export type SchedulesLabels = {
   moreOptions: string
   rename: string
   delete: string
+  // Marking the schedule that is being taken now, and what its row says.
+  markCurrent: string
+  unmarkCurrent: string
+  current: string
   // What the main area says when the section is open and no schedule is.
   pickOne: string
   // The guide shown while there are no schedules.

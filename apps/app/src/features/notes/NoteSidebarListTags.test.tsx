@@ -7,12 +7,18 @@ import type { NoteSidebarListLabels } from './NoteSidebarList'
 
 const labels: NoteSidebarListLabels = {
   untitled: 'Untitled',
+  linkSubject: 'Link to a subject',
   empty: 'No notes here',
   options: 'Note options',
   moreOptions: 'More options',
   moveToFolder: 'Move to folder',
   noFolder: 'No folder',
   unnamedFolder: 'Unnamed folder',
+  select: 'Select',
+  selectAll: 'Select all',
+  cancelSelection: 'Cancel',
+  selectedCount: (count) => `Selected: ${count}`,
+  deleteSelectedMessage: (count) => `Notes that will go to the trash: ${count}`,
   conflict: 'In conflict',
   deleteNote: 'Delete note',
   exportMarkdown: 'Export to Markdown',

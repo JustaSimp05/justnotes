@@ -593,4 +593,33 @@ describe('database version 14', () => {
     ).toEqual(['p30', 'p20', 'p10'])
     await upgraded.delete()
   })
+
+  it('keeps everything when the subjects of the notes are added', async () => {
+    const legacy = new Dexie('legacy-before-note-subjects')
+    legacy.version(14).stores({
+      notes: 'id, updatedAt, *tagIds',
+      scheduleSubjects: 'id, scheduleId, updatedAt',
+      pins: 'noteId',
+    })
+    const note = {
+      id: 'a',
+      title: 'Kept',
+      content: 'text',
+      folderId: null,
+      tagIds: [],
+      createdAt: 1,
+      updatedAt: 3,
+      deletedAt: null,
+    }
+    const pin = { noteId: 'a', rank: 0, updatedAt: 4, deletedAt: null }
+    await legacy.table('notes').put(note)
+    await legacy.table('pins').put(pin)
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-note-subjects')
+    expect(await upgraded.notes.get('a')).toEqual(note)
+    expect(await upgraded.pins.get('a')).toEqual(pin)
+    expect(await upgraded.noteSubjects.count()).toBe(0)
+    await upgraded.delete()
+  })
 })

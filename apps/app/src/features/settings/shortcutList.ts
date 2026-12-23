@@ -25,6 +25,7 @@ export function listShortcuts(overrides: ShortcutOverrides = {}): ShortcutEntry[
       (action) => action.id,
     ),
     'link',
+    'find',
   ]
   return ids.flatMap((id) => {
     const shortcut = current[id]

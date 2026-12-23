@@ -8,6 +8,7 @@ import {
   readFolder,
   readImageMeta,
   readNote,
+  readNoteSubject,
   readPin,
   readSchedule,
   readScheduleSubject,
@@ -53,6 +54,7 @@ export function packBackup(
     tags: data.tags,
     images: pictures,
     pins: data.pins,
+    noteSubjects: data.noteSubjects,
     schedules: data.schedules,
     scheduleSubjects: data.scheduleSubjects,
   }
@@ -140,6 +142,12 @@ export function unpackBackup(
       images,
       // Older backups have no pins.
       pins: uniqueBy(asArray(manifest.pins ?? [], 'pins').map(readPin), (pin) => pin.noteId, 'pin'),
+      // Older backups have no subjects of notes.
+      noteSubjects: uniqueBy(
+        asArray(manifest.noteSubjects ?? [], 'noteSubjects').map(readNoteSubject),
+        (link) => link.noteId,
+        'subject of a note',
+      ),
       // Older backups have no schedules.
       schedules: unique(
         asArray(manifest.schedules ?? [], 'schedules').map(readSchedule),
