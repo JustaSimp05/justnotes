@@ -282,6 +282,9 @@ export const ar: NotesScreenLabels = {
   deleteNote: 'حذف الملاحظة',
   noteOptions: 'خيارات الملاحظة',
   subjectLink: {
+    search: 'ابحث عن مادة',
+    noMatch: 'لا توجد مادة مطابقة',
+    showRest: 'إظهار البقية',
     filter: 'تصفية حسب المادة',
     all: 'كل المواد',
     noResults: 'لا توجد ملاحظات في هذه المادة',
@@ -316,6 +319,9 @@ export const ar: NotesScreenLabels = {
     moreOptions: 'مزيد من خيارات الجدول',
     rename: 'إعادة التسمية',
     delete: 'حذف',
+    markCurrent: 'تعيين كالحالي',
+    unmarkCurrent: 'إلغاء التعيين كالحالي',
+    current: 'الحالي',
     pickOne: 'اختر جدولًا من القائمة.',
     guide: {
       title: 'جدولك الأول',

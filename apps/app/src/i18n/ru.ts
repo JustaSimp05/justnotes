@@ -275,6 +275,9 @@ export const ru: NotesScreenLabels = {
   deleteNote: 'Удалить заметку',
   noteOptions: 'Параметры заметки',
   subjectLink: {
+    search: 'Найти предмет',
+    noMatch: 'Предметы не найдены',
+    showRest: 'Показать остальные',
     filter: 'Фильтр по предмету',
     all: 'Все предметы',
     noResults: 'По этому предмету нет заметок',
@@ -309,6 +312,9 @@ export const ru: NotesScreenLabels = {
     moreOptions: 'Дополнительные параметры расписания',
     rename: 'Переименовать',
     delete: 'Удалить',
+    markCurrent: 'Отметить как текущее',
+    unmarkCurrent: 'Снять отметку текущего',
+    current: 'Текущее',
     pickOne: 'Выберите расписание из списка.',
     guide: {
       title: 'Ваше первое расписание',

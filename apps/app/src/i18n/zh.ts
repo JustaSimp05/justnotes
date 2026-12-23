@@ -237,6 +237,9 @@ export const zh: NotesScreenLabels = {
   deleteNote: '删除笔记',
   noteOptions: '笔记选项',
   subjectLink: {
+    search: '搜索科目',
+    noMatch: '没有匹配的科目',
+    showRest: '显示其余科目',
     filter: '按科目筛选',
     all: '全部科目',
     noResults: '该科目没有笔记',
@@ -271,6 +274,9 @@ export const zh: NotesScreenLabels = {
     moreOptions: '课程表更多选项',
     rename: '重命名',
     delete: '删除',
+    markCurrent: '设为当前课表',
+    unmarkCurrent: '取消当前课表',
+    current: '当前',
     pickOne: '请从列表中选择一个课程表。',
     guide: {
       title: '你的第一个课程表',

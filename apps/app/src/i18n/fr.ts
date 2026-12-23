@@ -247,6 +247,9 @@ export const fr: NotesScreenLabels = {
   deleteNote: 'Supprimer la note',
   noteOptions: 'Options de la note',
   subjectLink: {
+    search: 'Rechercher une matière',
+    noMatch: 'Aucune matière ne correspond',
+    showRest: 'Afficher les autres',
     filter: 'Filtrer par matière',
     all: 'Toutes les matières',
     noResults: "Cette matière n'a pas de notes",
@@ -281,6 +284,9 @@ export const fr: NotesScreenLabels = {
     moreOptions: 'Plus d’options pour l’emploi du temps',
     rename: 'Renommer',
     delete: 'Supprimer',
+    markCurrent: 'Marquer comme actuel',
+    unmarkCurrent: 'Ne plus marquer comme actuel',
+    current: 'Actuel',
     pickOne: 'Choisissez un emploi du temps dans la liste.',
     guide: {
       title: 'Votre premier emploi du temps',
