@@ -220,6 +220,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const ru: NotesScreenLabels = {
   menu: 'Открыть меню',
   newNote: 'Новая заметка',
+  share: 'Поделиться',
   importFiles: 'Импортировать файлы',
   importFailed: (files) => `Не удалось импортировать: ${files}`,
   emptyList: 'Заметок пока нет',
