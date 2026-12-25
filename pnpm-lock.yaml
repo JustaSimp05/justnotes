@@ -215,6 +215,9 @@ importers:
       '@capacitor/core':
         specifier: ^8.6.3
         version: 8.6.3
+      '@capacitor/share':
+        specifier: ^8.0.4
+        version: 8.0.4(@capacitor/core@8.6.3)
       '@fontsource-variable/inter':
         specifier: ^5.3.0
         version: 5.3.0
@@ -468,6 +471,11 @@ packages:
     resolution: {integrity: sha512-FQD0pshjQnU9KsysiGEdn9hkllna41SPTMCiX3Dj/9fN7mqOzPz+eJiQuukej/7mfJQAGVgMa9QDTfWlnhZ85w==}
     peerDependencies:
       '@capacitor/core': ^8.7.0
+
+  '@capacitor/share@8.0.4':
+    resolution: {integrity: sha512-ylDnqKDdCPI/1oOVPDw9kXC513L86GpW14JIx1MZHpM8uQdNWEVL+POSd9CyySgeUuDBPDHO/8tFJVC73rKHDQ==}
+    peerDependencies:
+      '@capacitor/core': '>=8.0.0'
 
   '@commitlint/cli@21.2.4':
     resolution: {integrity: sha512-g3M/wrQdElqGH5vROIeL2QiYIxrzqUkhCgsDyDlWfKEyQdCt10OyMB28W2cJtpZ+VNGMvmaN923infr1hOfyrg==}
@@ -2889,6 +2897,10 @@ snapshots:
       tslib: 2.9.1
 
   '@capacitor/ios@8.7.1(@capacitor/core@8.6.3)':
+    dependencies:
+      '@capacitor/core': 8.6.3
+
+  '@capacitor/share@8.0.4(@capacitor/core@8.6.3)':
     dependencies:
       '@capacitor/core': 8.6.3
 

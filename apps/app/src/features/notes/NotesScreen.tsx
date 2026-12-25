@@ -69,6 +69,7 @@ import type { ExportPdfLabels } from '../export/ExportPdfButton'
 import type { Note } from './types'
 import { useExportNote } from '../export/useExportNote'
 import { ImportButton } from '../import/ImportButton'
+import { useShareNote } from '../share/useShareNote'
 import type { ImportLabels } from '../import/ImportButton'
 import { useExportPdf } from '../export/useExportPdf'
 import { NoteWithMenu } from './NoteWithMenu'
@@ -115,7 +116,7 @@ type FolderRailLabels = ComponentProps<typeof FolderRail>['labels']
 // The export texts of the list are the ones of the export buttons, so they are not repeated.
 type NoteListLabels = Omit<
   ComponentProps<typeof NoteSidebarList>['labels'],
-  'exportMarkdown' | 'exportPdf' | 'linkSubject'
+  'exportMarkdown' | 'exportPdf' | 'linkSubject' | 'share'
 >
 
 export type FolderDialogLabels = {
@@ -156,6 +157,7 @@ export type NotesScreenLabels = {
   noteOptions: string
   subjectLink: SubjectLinkLabels & SubjectFilterLabels
   exportMarkdown: ExportNoteLabels
+  share: string
   exportPdf: ExportPdfLabels
   tabs: TabBarLabels
   schedules: SchedulesLabels
@@ -228,6 +230,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [restoreKeep] = useSetting('restorePointsKeep')
   // The exports started from the menu of a note in the list, which is not always the open one.
   const listMarkdown = useExportNote(null, labels.exportMarkdown)
+  const share = useShareNote()
   const listPdf = useExportPdf(null, labels.exportPdf)
   // Deleting for good cannot be undone, so a copy of what is on the device is made first.
   const deleteForeverAfterCopy = async (remove: () => Promise<unknown>) => {
@@ -692,6 +695,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                     onDeleteNotes={setDeletingNoteIds}
                     onLinkSubjects={setLinkingNoteIds}
                     onExportMarkdown={(noteId) => listMarkdown.run(noteId)}
+                    onShareNote={share}
                     onExportPdf={(noteId) => listPdf.run(noteId)}
                     onLinkSubject={(noteId) => setLinkingNoteIds([noteId])}
                     notes={visibleNotes}
@@ -729,6 +733,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                     labels={{
                       ...labels.noteList,
                       exportMarkdown: labels.exportMarkdown.button,
+                      share: labels.share,
                       exportPdf: labels.exportPdf.button,
                       linkSubject: labels.subjectLink.menu,
                       empty:
@@ -781,6 +786,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           onChange={(changes) => editNote(selectedNote.id, changes)}
           onDelete={() => setDeletingNoteId(selectedNote.id)}
           onLinkSubject={() => setLinkingNoteIds([selectedNote.id])}
+          onShare={share && (() => share(selectedNote.id))}
           tags={tags ?? []}
           recentColors={recentColors}
           onAddTag={(name) => addTagNamedToNote(selectedNote.id, name)}

@@ -8,6 +8,7 @@ import type { NoteSidebarListLabels } from './NoteSidebarList'
 const labels: NoteSidebarListLabels = {
   untitled: 'Untitled',
   linkSubject: 'Link to a subject',
+  share: 'Share',
   empty: 'No notes here',
   options: 'Note options',
   moreOptions: 'More options',

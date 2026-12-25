@@ -32,6 +32,7 @@ import { getNote, listNotesInFolder } from './storage'
 const labels: NotesScreenLabels = {
   menu: 'Open menu',
   newNote: 'New note',
+  share: 'Share',
   importFiles: 'Import files',
   importFailed: (files) => `Could not import: ${files}`,
   emptyList: 'No notes yet',

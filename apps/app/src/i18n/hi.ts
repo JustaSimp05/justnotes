@@ -183,6 +183,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const hi: NotesScreenLabels = {
   menu: 'मेनू खोलें',
   newNote: 'नया नोट',
+  share: 'साझा करें',
   importFiles: 'फ़ाइलें आयात करें',
   importFailed: (files) => `आयात नहीं हो सका: ${files}`,
   emptyList: 'अभी कोई नोट नहीं है',

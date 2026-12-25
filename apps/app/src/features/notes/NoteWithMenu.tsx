@@ -24,6 +24,7 @@ export type NoteWithMenuLabels = {
   noteOptions: string
   subjectLink: SubjectLinkLabels
   deleteNote: string
+  share: string
   tags: TagLabels
   colorPicker: ColorPickerLabels
   exportMarkdown: ExportNoteLabels
@@ -37,6 +38,8 @@ export type NoteWithMenuProps = {
   onDelete: () => void
   // Opens the window to choose the subject of the note.
   onLinkSubject: () => void
+  // Sends the note to another app. Without it there is no option to.
+  onShare?: () => void
   tags: readonly Tag[]
   recentColors: readonly string[]
   onAddTag: (name: string) => Promise<NoteTagResult>
@@ -55,6 +58,7 @@ export function NoteWithMenu({
   onChange,
   onDelete,
   onLinkSubject,
+  onShare,
   tags,
   recentColors,
   onAddTag,
@@ -71,6 +75,7 @@ export function NoteWithMenu({
   const menuItems: MenuItem[] = [
     { id: 'tag', label: labels.tags.add, onSelect: () => setAddingTag(true) },
     { id: 'subject', label: labels.subjectLink.menu, onSelect: onLinkSubject },
+    ...(onShare ? [{ id: 'share', label: labels.share, onSelect: onShare }] : []),
     {
       id: 'export-markdown',
       label: labels.exportMarkdown.button,
