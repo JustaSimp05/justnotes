@@ -227,6 +227,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const ar: NotesScreenLabels = {
   menu: 'فتح القائمة',
   newNote: 'ملاحظة جديدة',
+  importFiles: 'استيراد ملفات',
+  importFailed: (files) => `تعذّر استيراد: ${files}`,
   emptyList: 'لا توجد ملاحظات بعد',
   emptyFolder: 'هذا المجلد فارغ',
   noNoteSelected: 'اختر ملاحظة أو أنشئ واحدة جديدة.',

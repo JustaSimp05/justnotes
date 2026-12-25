@@ -182,6 +182,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const zh: NotesScreenLabels = {
   menu: '打开菜单',
   newNote: '新建笔记',
+  importFiles: '导入文件',
+  importFailed: (files) => `无法导入: ${files}`,
   emptyList: '还没有笔记',
   emptyFolder: '此文件夹是空的',
   noNoteSelected: '选择一条笔记，或新建一条。',

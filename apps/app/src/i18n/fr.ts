@@ -192,6 +192,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const fr: NotesScreenLabels = {
   menu: 'Ouvrir le menu',
   newNote: 'Nouvelle note',
+  importFiles: 'Importer des fichiers',
+  importFailed: (files) => `Impossible d’importer: ${files}`,
   emptyList: 'Aucune note pour le moment',
   emptyFolder: 'Ce dossier est vide',
   noNoteSelected: 'Choisissez une note ou créez-en une nouvelle.',

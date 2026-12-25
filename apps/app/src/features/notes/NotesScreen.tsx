@@ -68,6 +68,8 @@ import type { TabsState } from '../tabs/tabs'
 import type { ExportPdfLabels } from '../export/ExportPdfButton'
 import type { Note } from './types'
 import { useExportNote } from '../export/useExportNote'
+import { ImportButton } from '../import/ImportButton'
+import type { ImportLabels } from '../import/ImportButton'
 import { useExportPdf } from '../export/useExportPdf'
 import { NoteWithMenu } from './NoteWithMenu'
 import { SubjectFilter } from '../noteSubjects/SubjectFilter'
@@ -140,6 +142,8 @@ export type FolderDialogLabels = {
 export type NotesScreenLabels = {
   menu: string
   newNote: string
+  importFiles: ImportLabels['importFiles']
+  importFailed: ImportLabels['importFailed']
   emptyList: string
   emptyFolder: string
   noNoteSelected: string
@@ -634,6 +638,14 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                   />
                 ) : null}
                 <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
+                <ImportButton
+                  folderId={activeFolderId}
+                  labels={labels}
+                  onImported={(noteId) => {
+                    openNote(noteId)
+                    closeSidebar()
+                  }}
+                />
                 <SearchBox
                   value={query}
                   labels={labels.search}
