@@ -11,6 +11,7 @@ import { createContentExtensions } from './contentExtensions'
 import { createEchoTracker } from './echoTracker'
 import { EditorToolbar } from './EditorToolbar'
 import { FindBar } from './FindBar'
+import { WordCountLine } from './WordCountLine'
 import { ScanTextDialog } from '../ocr/ScanTextDialog'
 import { textToParagraphs } from '../ocr/textToParagraphs'
 import { FindInNote } from './findExtension'
@@ -286,6 +287,7 @@ export function RichTextEditor({
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <EditorContent editor={editor} className="flex flex-1 flex-col" />
         </div>
+        <WordCountLine editor={editor} label={toolbarLabels.wordCount} />
       </div>
       {tableDialog ? (
         <TableInsertDialog

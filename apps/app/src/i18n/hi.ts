@@ -151,6 +151,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: 'वीडियो चलाएँ',
     open: 'YouTube में खोलें',
   },
+  wordCount: (words, characters) => `शब्द: ${words} · अक्षर: ${characters}`,
   find: {
     button: 'नोट में खोजें',
     query: 'खोजें',

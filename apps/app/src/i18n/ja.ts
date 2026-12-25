@@ -151,6 +151,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: '動画を再生',
     open: 'YouTube で開く',
   },
+  wordCount: (words, characters) => `単語: ${words} · 文字: ${characters}`,
   find: {
     button: 'ノート内を検索',
     query: '検索',
