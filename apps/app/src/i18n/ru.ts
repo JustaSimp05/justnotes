@@ -188,6 +188,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: 'Воспроизвести видео',
     open: 'Открыть на YouTube',
   },
+  wordCount: (words, characters) => `Слов: ${words} · Знаков: ${characters}`,
   find: {
     button: 'Поиск в заметке',
     query: 'Найти',

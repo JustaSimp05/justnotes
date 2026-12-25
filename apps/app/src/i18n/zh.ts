@@ -150,6 +150,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: '播放视频',
     open: '在 YouTube 中打开',
   },
+  wordCount: (words, characters) => `字词: ${words} · 字符: ${characters}`,
   find: {
     button: '在笔记中查找',
     query: '查找',
