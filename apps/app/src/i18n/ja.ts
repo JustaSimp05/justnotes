@@ -183,6 +183,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const ja: NotesScreenLabels = {
   menu: 'メニューを開く',
   newNote: '新しいノート',
+  importFiles: 'ファイルを読み込む',
+  importFailed: (files) => `読み込めませんでした: ${files}`,
   emptyList: 'ノートはまだありません',
   emptyFolder: 'このフォルダーは空です',
   noNoteSelected: 'ノートを選ぶか、新しく作成してください。',

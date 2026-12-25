@@ -183,6 +183,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const ur: NotesScreenLabels = {
   menu: 'مینو کھولیں',
   newNote: 'نیا نوٹ',
+  importFiles: 'فائلیں درآمد کریں',
+  importFailed: (files) => `درآمد نہیں ہو سکی: ${files}`,
   emptyList: 'ابھی کوئی نوٹ نہیں ہے',
   emptyFolder: 'یہ فولڈر خالی ہے',
   noNoteSelected: 'کوئی نوٹ منتخب کریں یا نیا بنائیں۔',

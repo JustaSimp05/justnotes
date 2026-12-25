@@ -11,7 +11,8 @@ import { createContentExtensions } from '../editor/contentExtensions'
 // Gives the file of a picture, or null when it is not there any more.
 export type PictureLoader = (imageId: string) => Promise<Blob | null>
 
-const NO_LABELS = {
+// For an editor that is never on the screen.
+export const NO_LABELS = {
   alt: '',
   missing: '',
   button: '',
