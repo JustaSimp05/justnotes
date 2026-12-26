@@ -7,6 +7,7 @@ import {
   parseNoteRow,
   parseNoteSubjectRow,
   parseNoteVersionRow,
+  parseAttachmentRow,
   parsePinRow,
   parsePurgeRow,
   parseScheduleRow,
@@ -21,6 +22,19 @@ type RpcAnswer = {
 }
 
 // The part of the client of Supabase that the sync uses.
+// Where the attached files go.
+const FILE_BUCKET = 'note-files'
+
+// What a client that cannot list the files to remove answers: none.
+const noFiles = async () => ({ data: [], error: null, status: 200 })
+
+function readAttachmentIds(data: unknown): string[] {
+  if (!Array.isArray(data)) return []
+  return data
+    .map((row) => (row as { attachment_id?: unknown }).attachment_id)
+    .filter((id): id is string => typeof id === 'string')
+}
+
 export type RpcClient = {
   rpc: (name: string, args: Record<string, unknown>) => Promise<RpcAnswer>
   // The rows of a table whose place in the order of changes is after `afterSeq`, oldest first.
@@ -34,6 +48,7 @@ export type RpcClient = {
       | 'pins'
       | 'note_subjects'
       | 'note_versions'
+      | 'attachments'
       | 'schedules'
       | 'schedule_subjects',
     afterSeq: number,
@@ -47,14 +62,17 @@ export type RpcClient = {
   // The id of the signed-in user, which names the folder of their files. null: nobody is signed in.
   userId: () => Promise<string | null>
   // Files of pictures. The path is "<user id>/<picture id>".
-  upload: (path: string, file: Blob) => Promise<RpcAnswer>
-  download: (path: string) => Promise<RpcAnswer>
+  upload: (path: string, file: Blob, bucket?: string) => Promise<RpcAnswer>
+  download: (path: string, bucket?: string) => Promise<RpcAnswer>
   // The ids of the pictures whose files are waiting to be removed (the server limits the list).
   purgedFiles: () => Promise<RpcAnswer>
   // Removes files from the storage. A file that is not there is not an error.
-  remove: (paths: string[]) => Promise<RpcAnswer>
+  remove: (paths: string[], bucket?: string) => Promise<RpcAnswer>
   // Takes pictures off the list of files to remove.
   clearPurgedFiles: (ids: string[]) => Promise<RpcAnswer>
+  // The same for the attached files.
+  purgedAttachments?: () => Promise<RpcAnswer>
+  clearPurgedAttachments?: (ids: string[]) => Promise<RpcAnswer>
 }
 
 // What the storage says when the file was already there.
@@ -201,6 +219,17 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
       return readRows(data).map(parseImageRow).filter(present)
     },
     async removePurgedFiles() {
+      // The attached files first. A server without them yet does not stop the pictures.
+      try {
+        const ids = readAttachmentIds(await call(() => client.purgedAttachments?.() ?? noFiles()))
+        if (ids.length > 0) {
+          const paths = await Promise.all(ids.map(pathOf))
+          await call(() => client.remove(paths, FILE_BUCKET))
+          await call(() => client.clearPurgedAttachments?.(ids) ?? noFiles())
+        }
+      } catch (error) {
+        if (!(error instanceof RemoteError && error.kind === 'server')) throw error
+      }
       for (let group = 0; group < REMOVE_GROUPS; group += 1) {
         const ids = readIds(await call(() => client.purgedFiles()))
         if (ids.length === 0) return 0
@@ -296,6 +325,35 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
     async pullNoteSubjects(afterSeq, limit, ids) {
       const data = await call(() => rowsOf(client, 'note_subjects', afterSeq, limit, ids))
       return readRows(data).map(parseNoteSubjectRow).filter(present)
+    },
+    async uploadAttachment(id, file) {
+      const path = await pathOf(id)
+      try {
+        await call(() => client.upload(path, file, FILE_BUCKET))
+      } catch (error) {
+        if (error instanceof RemoteError && error.kind === 'server' && error.duplicate) return
+        throw error
+      }
+    },
+    async downloadAttachment(id) {
+      const path = await pathOf(id)
+      const data = await call(() => client.download(path, FILE_BUCKET))
+      if (!(data instanceof Blob)) {
+        throw new RemoteError('server', 'The server answered something unexpected')
+      }
+      return data
+    },
+    async pushAttachment(row) {
+      const data = await call(() => client.rpc('sync_push_attachment', { p_row: row }))
+      const answer = typeof data === 'object' && data !== null ? data : {}
+      if ((answer as { purged?: unknown }).purged === true) return { status: 'purged' as const }
+      const saved = parseAttachmentRow((answer as { row?: unknown }).row)
+      if (saved === null) throw new RemoteError('server', 'The server sent a row that is not valid')
+      return saved
+    },
+    async pullAttachments(afterSeq, limit) {
+      const data = await call(() => client.rows('attachments', afterSeq, limit))
+      return readRows(data).map(parseAttachmentRow).filter(present)
     },
     async pushNoteVersion(row) {
       await call(() => client.rpc('sync_push_note_version', { p_row: row }))

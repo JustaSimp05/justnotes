@@ -4,7 +4,7 @@ import type { NoteSubject } from '../noteSubjects/types'
 import type { Pin } from '../pins/types'
 import type { Schedule, ScheduleSubject } from '../schedules/types'
 import type { Tag } from '../tags/types'
-import type { BackupData, BackupImage } from './types'
+import type { BackupAttachment, BackupData, BackupImage } from './types'
 
 // How a backup is put together with what is already on the device. The rule is one: importing
 // never deletes or hides anything. A thing that is not here is added; a thing that is in both
@@ -45,6 +45,7 @@ export type LocalState = {
   tags: ReadonlyMap<string, Tag>
   // The pictures of the backup that are also here (without their files).
   images: ReadonlyMap<string, { updatedAt: number; deletedAt: number | null }>
+  attachments: ReadonlyMap<string, { updatedAt: number; deletedAt: number | null }>
   // The pins of the backup that are also here.
   pins: ReadonlyMap<string, Pin>
   // The subjects of notes of the backup that are also here.
@@ -62,6 +63,7 @@ export type MergePlan = {
   folders: Folder[]
   tags: Tag[]
   images: BackupImage[]
+  attachments: BackupAttachment[]
   pins: Pin[]
   noteSubjects: NoteSubject[]
   schedules: Schedule[]
@@ -176,6 +178,14 @@ export function planMerge(local: LocalState, incoming: BackupData): MergePlan {
     if (result !== 'keep') images.push(image)
   }
 
+  // An attached file follows its note, like a picture.
+  const attachments = incoming.attachments.filter(
+    (file) =>
+      knownNoteIds.has(file.noteId) &&
+      !local.purgedNoteIds.has(file.noteId) &&
+      wins(local.attachments.get(file.id), file) !== 'keep',
+  )
+
   // A pin follows its note: it is left out when the note is not here nor in the backup, or was
   // deleted for good. The same rule as the rest: only a newer pin replaces one of the device, and
   // a pin that is on is never taken off by a backup.
@@ -230,6 +240,7 @@ export function planMerge(local: LocalState, incoming: BackupData): MergePlan {
     folders: fixedFolders,
     tags,
     images,
+    attachments,
     pins,
     noteSubjects,
     schedules,

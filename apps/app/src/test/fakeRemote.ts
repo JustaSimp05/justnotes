@@ -7,6 +7,7 @@ import {
   parseNoteRow,
   parseNoteSubjectRow,
   parseNoteVersionRow,
+  parseAttachmentRow,
   parsePinRow,
   parseScheduleRow,
   parseScheduleSubjectRow,
@@ -30,6 +31,7 @@ import type {
   NoteUpload,
   NoteSubjectUpload,
   NoteVersionUpload,
+  AttachmentUpload,
   PinUpload,
   ScheduleSubjectUpload,
   ScheduleUpload,
@@ -53,6 +55,8 @@ export function createFakeRemote() {
   const scheduleSubjects = new Map<string, Stored<ScheduleSubjectUpload>>()
   // The files of the pictures, by picture id.
   const files = new Map<string, Blob>()
+  const attachments = new Map<string, Stored<AttachmentUpload>>()
+  const attachedFiles = new Map<string, Blob>()
   // The notes deleted for good, and the files of their pictures that are still to be removed.
   const purgedNotes = new Map<string, { change_seq: number }>()
   const purgedFiles = new Set<string>()
@@ -76,6 +80,8 @@ export function createFakeRemote() {
     withoutNoteSubjects: false,
     // Acts like a server without the history of the notes.
     withoutNoteVersions: false,
+    // Acts like a server without the attached files.
+    withoutAttachments: false,
     // Acts like a server that was not updated for schedules yet: they are refused.
     withoutSchedules: false,
   }
@@ -329,6 +335,7 @@ export function createFakeRemote() {
         schedule_subjects: scheduleSubjects,
         note_subjects: noteSubjects,
         note_versions: noteVersions,
+        attachments,
       }[table] as Map<string, { id?: string; revision: number; change_seq: number }>
       return [...source.values()]
         .filter((row) => row.change_seq > afterSeq && row.change_seq <= upToSeq)
@@ -379,6 +386,46 @@ export function createFakeRemote() {
     },
     async pullFolders(afterSeq, limit, ids): Promise<RemoteFolder[]> {
       return changesAfter(folders, afterSeq, limit, parseFolderRow, ids)
+    },
+    async uploadAttachment(id, file) {
+      check()
+      if (state.withoutAttachments) throw new RemoteError('server', 'Bucket not found')
+      if (!attachedFiles.has(id)) attachedFiles.set(id, file)
+    },
+    async downloadAttachment(id) {
+      check()
+      const file = attachedFiles.get(id)
+      if (!file) throw new RemoteError('server', 'Object not found')
+      return file
+    },
+    // Follows sync_push_attachment.
+    async pushAttachment(row) {
+      check()
+      if (purgedNotes.has(row.note_id)) return { status: 'purged' as const }
+      const found = attachments.get(row.id)
+      let stored = found
+      if (!found) {
+        stored = { ...row, user_id: 'user-1', revision: 1, change_seq: ++seq }
+      } else if (row.updated_at > found.updated_at && row.deleted_at !== found.deleted_at) {
+        stored = {
+          ...found,
+          updated_at: row.updated_at,
+          deleted_at: row.deleted_at,
+          revision: found.revision + 1,
+          change_seq: ++seq,
+        }
+      }
+      attachments.set(row.id, stored!)
+      const remote = parseAttachmentRow(stored)
+      if (remote === null) throw new RemoteError('server', 'bad row')
+      return remote
+    },
+    async pullAttachments(afterSeq, limit) {
+      if (state.withoutAttachments) {
+        check()
+        throw new RemoteError('server', 'relation does not exist')
+      }
+      return changesAfter(attachments, afterSeq, limit, parseAttachmentRow)
     },
     async uploadImage(id, file) {
       check()
@@ -472,6 +519,8 @@ export function createFakeRemote() {
     schedules,
     scheduleSubjects,
     files,
+    attachments,
+    attachedFiles,
     purgedNotes,
     purgedFiles,
     // Another device writes a note straight into the server, as the SQL would.

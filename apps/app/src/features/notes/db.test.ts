@@ -651,4 +651,29 @@ describe('database version 14', () => {
     expect(await upgraded.noteVersions.count()).toBe(0)
     await upgraded.delete()
   })
+
+  it('keeps everything when the attached files are added', async () => {
+    const legacy = new Dexie('legacy-before-attachments')
+    legacy.version(16).stores({ notes: 'id, updatedAt, *tagIds', noteVersions: 'id, noteId' })
+    const note = {
+      id: 'a',
+      title: 'Kept',
+      content: 'text',
+      folderId: null,
+      tagIds: [],
+      createdAt: 1,
+      updatedAt: 3,
+      deletedAt: null,
+    }
+    const version = { id: 'v', noteId: 'a', title: 'Old', content: 'was', savedAt: 1, createdAt: 2 }
+    await legacy.table('notes').put(note)
+    await legacy.table('noteVersions').put(version)
+    legacy.close()
+
+    const upgraded = new JustNotesDatabase('legacy-before-attachments')
+    expect(await upgraded.notes.get('a')).toEqual(note)
+    expect(await upgraded.noteVersions.get('v')).toEqual(version)
+    expect(await upgraded.attachments.count()).toBe(0)
+    await upgraded.delete()
+  })
 })

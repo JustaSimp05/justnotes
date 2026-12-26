@@ -5,6 +5,7 @@ import type { BackupData, BackupImage, BackupInfo } from './types'
 import {
   asArray,
   asRecord,
+  readAttachmentMeta,
   readFolder,
   readImageMeta,
   readNote,
@@ -21,6 +22,7 @@ import {
 export const BACKUP_FORMAT_VERSION = 1
 export const BACKUP_FILE = 'backup.json'
 const IMAGES_FOLDER = 'images/'
+const FILES_FOLDER = 'files/'
 const APP_NAME = 'justnotes'
 
 // What a backup may hold when it is read. A zip can say it is small and unpack into gigabytes, so
@@ -44,6 +46,10 @@ export function packBackup(
     files[`${IMAGES_FOLDER}${meta.id}`] = [bytes, { level: 0 }]
     return meta
   })
+  const attached = data.attachments.map(({ bytes, ...meta }) => {
+    files[`${FILES_FOLDER}${meta.id}`] = bytes
+    return meta
+  })
   const manifest = {
     app: APP_NAME,
     formatVersion: BACKUP_FORMAT_VERSION,
@@ -53,6 +59,7 @@ export function packBackup(
     folders: data.folders,
     tags: data.tags,
     images: pictures,
+    attachments: attached,
     pins: data.pins,
     noteSubjects: data.noteSubjects,
     schedules: data.schedules,
@@ -134,12 +141,25 @@ export function unpackBackup(
     return { ...meta, bytes }
   })
 
+  // Older backups have no attached files.
+  const attachments = unique(
+    asArray(manifest.attachments ?? [], 'attachments').map(readAttachmentMeta),
+    'attached file',
+  ).map((meta) => {
+    const bytes = files[`${FILES_FOLDER}${meta.id}`]
+    if (bytes === undefined) {
+      throw new BackupError('corrupt', 'The backup is broken: an attached file is missing')
+    }
+    return { ...meta, bytes }
+  })
+
   return {
     data: {
       notes: unique(asArray(manifest.notes, 'notes').map(readNote), 'note'),
       folders: unique(asArray(manifest.folders, 'folders').map(readFolder), 'folder'),
       tags: unique(asArray(manifest.tags, 'tags').map(readTag), 'tag'),
       images,
+      attachments,
       // Older backups have no pins.
       pins: uniqueBy(asArray(manifest.pins ?? [], 'pins').map(readPin), (pin) => pin.noteId, 'pin'),
       // Older backups have no subjects of notes.

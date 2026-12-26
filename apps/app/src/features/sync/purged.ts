@@ -1,3 +1,4 @@
+import { dropNoteAttachments } from '../attachments/operations'
 import { dropNoteVersions } from '../history/operations'
 import { listAllNoteImages } from '../images/storage'
 import { db } from '../notes/db'
@@ -15,6 +16,7 @@ export async function dropPurgedNote(id: string): Promise<void> {
     db.pins,
     db.noteSubjects,
     db.noteVersions,
+    db.attachments,
     db.pending,
     db.conflicts,
   ]
@@ -28,6 +30,7 @@ export async function dropPurgedNote(id: string): Promise<void> {
     await db.noteSubjects.delete(id)
     await db.pending.delete(['noteSubject', id])
     await dropNoteVersions(id)
+    await dropNoteAttachments(id)
     await db.notes.delete(id)
     await db.pending.delete(['note', id])
     await db.conflicts.delete(['note', id])
@@ -41,7 +44,16 @@ export async function dropPurgedNote(id: string): Promise<void> {
 export async function keepAsNewNote(id: string, now: number = Date.now()): Promise<string | null> {
   return db.transaction(
     'rw',
-    [db.notes, db.images, db.pins, db.noteSubjects, db.noteVersions, db.pending, db.conflicts],
+    [
+      db.notes,
+      db.images,
+      db.pins,
+      db.noteSubjects,
+      db.noteVersions,
+      db.attachments,
+      db.pending,
+      db.conflicts,
+    ],
     async () => {
       const note = await db.notes.get(id)
       if (!note) return null
@@ -85,6 +97,13 @@ export async function keepAsNewNote(id: string, now: number = Date.now()): Promi
         await recordChange('noteVersion', versionId, now)
       }
       await dropNoteVersions(id)
+      // The files too, with new ids, so they are sent again under the new note.
+      for (const file of await db.attachments.where('noteId').equals(id).toArray()) {
+        const fileId = crypto.randomUUID()
+        await db.attachments.put({ ...file, id: fileId, noteId: newId, updatedAt: now })
+        await recordChange('attachment', fileId, now)
+      }
+      await dropNoteAttachments(id)
       return newId
     },
   )

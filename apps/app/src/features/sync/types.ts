@@ -9,6 +9,7 @@ export type ChangeKind =
   | 'pin'
   | 'noteSubject'
   | 'noteVersion'
+  | 'attachment'
   | 'schedule'
   | 'scheduleSubject'
 

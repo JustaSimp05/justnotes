@@ -1,3 +1,4 @@
+import type { Attachment } from '../attachments/types'
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Folder } from '../folders/types'
 import type { Pin } from '../pins/types'
@@ -44,6 +45,7 @@ export class JustNotesDatabase extends Dexie {
   pins!: EntityTable<Pin, 'noteId'>
   noteSubjects!: EntityTable<NoteSubject, 'noteId'>
   noteVersions!: EntityTable<NoteVersion, 'id'>
+  attachments!: EntityTable<Attachment, 'id'>
   versionHistory!: EntityTable<VersionEntry, 'version'>
   schedules!: EntityTable<Schedule, 'id'>
   scheduleSubjects!: EntityTable<ScheduleSubject, 'id'>
@@ -135,6 +137,8 @@ export class JustNotesDatabase extends Dexie {
     this.version(15).stores({ noteSubjects: 'noteId, subjectId' })
     // The history of the notes. A new table: nothing that is already kept is touched.
     this.version(16).stores({ noteVersions: 'id, noteId' })
+    // The files attached to the notes. A new table: nothing that is already kept is touched.
+    this.version(17).stores({ attachments: 'id, noteId' })
   }
 }
 

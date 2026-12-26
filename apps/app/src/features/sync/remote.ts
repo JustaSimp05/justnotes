@@ -9,9 +9,11 @@ import type {
   RemoteNote,
   NoteSubjectUpload,
   NoteVersionUpload,
+  AttachmentUpload,
   PinUpload,
   RemoteNoteSubject,
   RemoteNoteVersion,
+  RemoteAttachment,
   RemotePin,
   RemoteSchedule,
   RemoteScheduleSubject,
@@ -66,6 +68,7 @@ export type PullTable =
   | 'pins'
   | 'note_subjects'
   | 'note_versions'
+  | 'attachments'
   | 'schedules'
   | 'schedule_subjects'
 
@@ -87,6 +90,11 @@ export type RemoteStore = {
     limit: number,
     ids?: readonly string[],
   ) => Promise<RemoteNoteSubject[]>
+  // The content of an attached file, and its data.
+  uploadAttachment: (id: string, file: Blob) => Promise<void>
+  downloadAttachment: (id: string) => Promise<Blob>
+  pushAttachment: (row: AttachmentUpload) => Promise<RemoteAttachment | { status: 'purged' }>
+  pullAttachments: (afterSeq: number, limit: number) => Promise<RemoteAttachment[]>
   // Sends a version of a note. It never conflicts: it is written once.
   pushNoteVersion: (row: NoteVersionUpload) => Promise<void>
   pullNoteVersions: (

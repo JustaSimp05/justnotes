@@ -52,6 +52,15 @@ export function createDeletionApi(
         // Nothing removed and no error: the permission is missing, and it would never end.
         if (removed.data.length === 0) return { ok: false, reason: 'unknown' }
       }
+      // The attached files. A project without their bucket lists nothing, or fails: both are fine.
+      const attached = client.storage.from('note-files')
+      for (;;) {
+        const listed = await attached.list(userId, { limit: PAGE })
+        if (listed.error || listed.data.length === 0) break
+        const removed = await attached.remove(listed.data.map((file) => `${userId}/${file.name}`))
+        if (removed.error) return failure(removed.error)
+        if (removed.data.length === 0) return { ok: false, reason: 'unknown' }
+      }
       const avatar = await client.storage.from('avatars').remove([`${userId}/avatar.jpg`])
       return avatar.error ? failure(avatar.error) : { ok: true }
     },

@@ -1,3 +1,4 @@
+import type { Attachment } from '../attachments/types'
 import type { Folder } from '../folders/types'
 import type { Note } from '../notes/types'
 import type { NoteSubject } from '../noteSubjects/types'
@@ -18,6 +19,9 @@ export type BackupImage = {
   bytes: Uint8Array
 }
 
+// An attached file, with its content as bytes.
+export type BackupAttachment = Omit<Attachment, 'blob'> & { bytes: Uint8Array }
+
 // Everything a backup holds. Notes and pictures in the trash are part of it, and so are the pinned
 // notes with their order; the settings, the PINs of the folders and the account are not (a PIN
 // belongs to one device, the account signs in again). A backup made before notes could be pinned
@@ -27,6 +31,7 @@ export type BackupData = {
   folders: Folder[]
   tags: Tag[]
   images: BackupImage[]
+  attachments: BackupAttachment[]
   pins: Pin[]
   // The subject of each note.
   noteSubjects: NoteSubject[]

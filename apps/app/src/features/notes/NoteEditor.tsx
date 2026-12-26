@@ -29,6 +29,8 @@ export type NoteEditorProps = {
   onResolve?: () => void
   // The tags of the note, shown under the title.
   tags?: ReactNode
+  // The files of the note, shown under its text.
+  attachments?: ReactNode
 }
 
 // The editor keeps its own copy of the text while the user types.
@@ -47,6 +49,7 @@ export function NoteEditor({
   resolveLabel,
   onResolve,
   tags,
+  attachments,
 }: NoteEditorProps) {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   const [title, setTitle] = useState(note.title)
@@ -125,6 +128,7 @@ export function NoteEditor({
         mathLabels={mathLabels}
         noteId={note.id}
       />
+      {attachments}
       <ContextMenu
         open={menu !== null}
         x={menu?.x ?? 0}
