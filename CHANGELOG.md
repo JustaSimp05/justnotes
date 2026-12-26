@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0-alpha.11] - 2026-12-25
+
+### Added
+
+- History of each note: see its earlier versions and restore one, without losing the current one. It is synced.
+- Import markdown and text files as new notes.
+- On Android, share a note with other apps, and receive text and pictures from them as new notes.
+- The number of words and characters under each note.
+
+### Notes
+
+- Update from inside the app. Your notes are kept. The database on the device gets one new table for the history, so do not go back to an older version afterwards.
+- The server needs `supabase/migrations/013_note_versions.sql`, run once, to sync the history.
+- The history starts with this version, keeps the 20 newest versions of each note and is not part of backups.
+- Pictures of a markdown file are not imported.
+- None of this has been tried on a phone or in the Windows app yet.
+
 ## [0.9.0-alpha.10] - 2026-12-22
 
 ### Added
