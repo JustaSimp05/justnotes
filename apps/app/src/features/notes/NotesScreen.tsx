@@ -68,6 +68,7 @@ import type { TabsState } from '../tabs/tabs'
 import type { ExportPdfLabels } from '../export/ExportPdfButton'
 import type { Note } from './types'
 import { useExportNote } from '../export/useExportNote'
+import type { HistoryLabels } from '../history/HistoryDialog'
 import { ImportButton } from '../import/ImportButton'
 import { useReceiveShared } from '../share/useReceiveShared'
 import { useShareNote } from '../share/useShareNote'
@@ -159,6 +160,7 @@ export type NotesScreenLabels = {
   subjectLink: SubjectLinkLabels & SubjectFilterLabels
   exportMarkdown: ExportNoteLabels
   share: string
+  history: HistoryLabels
   shareFailed: (count: number) => string
   exportPdf: ExportPdfLabels
   tabs: TabBarLabels

@@ -7,6 +7,8 @@ import { useExportNote } from '../export/useExportNote'
 import type { ExportNoteLabels } from '../export/ExportNoteButton'
 import { useExportPdf } from '../export/useExportPdf'
 import type { ExportPdfLabels } from '../export/ExportPdfButton'
+import { HistoryDialog } from '../history/HistoryDialog'
+import type { HistoryLabels } from '../history/HistoryDialog'
 import type { SubjectLinkLabels } from '../noteSubjects/SubjectLinkDialog'
 import type { NoteTagResult } from '../tags/operations'
 import { NoteTags } from '../tags/NoteTags'
@@ -25,6 +27,7 @@ export type NoteWithMenuLabels = {
   subjectLink: SubjectLinkLabels
   deleteNote: string
   share: string
+  history: HistoryLabels
   tags: TagLabels
   colorPicker: ColorPickerLabels
   exportMarkdown: ExportNoteLabels
@@ -69,12 +72,22 @@ export function NoteWithMenu({
   onResolve,
 }: NoteWithMenuProps) {
   const [addingTag, setAddingTag] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  // Going back to a version starts the editor over, once the note has arrived as it was put back:
+  // the text it gets may be one the editor wrote itself, which it would not take as news.
+  const [restoredAt, setRestoredAt] = useState<number | null>(null)
+  const [round, setRound] = useState(0)
+  if (restoredAt !== null && note.updatedAt >= restoredAt) {
+    setRestoredAt(null)
+    setRound(round + 1)
+  }
   const markdown = useExportNote(note.id, labels.exportMarkdown)
   const pdf = useExportPdf(note.id, labels.exportPdf)
 
   const menuItems: MenuItem[] = [
     { id: 'tag', label: labels.tags.add, onSelect: () => setAddingTag(true) },
     { id: 'subject', label: labels.subjectLink.menu, onSelect: onLinkSubject },
+    { id: 'history', label: labels.history.menu, onSelect: () => setHistoryOpen(true) },
     ...(onShare ? [{ id: 'share', label: labels.share, onSelect: onShare }] : []),
     {
       id: 'export-markdown',
@@ -98,38 +111,49 @@ export function NoteWithMenu({
   ]
 
   return (
-    <NoteEditor
-      note={note}
-      onChange={onChange}
-      titleLabel={labels.title}
-      contentLabel={labels.content}
-      toolbarLabels={labels.editorToolbar}
-      mathLabels={labels.editorMath}
-      menuLabel={labels.noteOptions}
-      menuItems={menuItems}
-      status={
-        <>
-          {markdown.status}
-          {pdf.status}
-        </>
-      }
-      conflictNotice={conflictNotice}
-      resolveLabel={resolveLabel}
-      onResolve={onResolve}
-      tags={
-        <NoteTags
-          tagIds={note.tagIds}
-          tags={tags}
-          labels={labels.tags}
-          pickerLabels={labels.colorPicker}
-          recentColors={recentColors}
-          onAdd={onAddTag}
-          onRemove={onRemoveTag}
-          onChooseColor={onChooseTagColor}
-          adding={addingTag}
-          onAddingChange={setAddingTag}
+    <>
+      <NoteEditor
+        key={round}
+        note={note}
+        onChange={onChange}
+        titleLabel={labels.title}
+        contentLabel={labels.content}
+        toolbarLabels={labels.editorToolbar}
+        mathLabels={labels.editorMath}
+        menuLabel={labels.noteOptions}
+        menuItems={menuItems}
+        status={
+          <>
+            {markdown.status}
+            {pdf.status}
+          </>
+        }
+        conflictNotice={conflictNotice}
+        resolveLabel={resolveLabel}
+        onResolve={onResolve}
+        tags={
+          <NoteTags
+            tagIds={note.tagIds}
+            tags={tags}
+            labels={labels.tags}
+            pickerLabels={labels.colorPicker}
+            recentColors={recentColors}
+            onAdd={onAddTag}
+            onRemove={onRemoveTag}
+            onChooseColor={onChooseTagColor}
+            adding={addingTag}
+            onAddingChange={setAddingTag}
+          />
+        }
+      />
+      {historyOpen ? (
+        <HistoryDialog
+          noteId={note.id}
+          labels={labels.history}
+          onClose={() => setHistoryOpen(false)}
+          onRestored={setRestoredAt}
         />
-      }
-    />
+      ) : null}
+    </>
   )
 }

@@ -1,3 +1,4 @@
+import { dropNoteVersions } from '../history/operations'
 import { listAllNoteImages } from '../images/storage'
 import { db } from '../notes/db'
 import { recordChange } from './pending'
@@ -8,7 +9,15 @@ import { recordChange } from './pending'
 
 // Drops a note and its pictures from this device, with what was waiting to be sent about them.
 export async function dropPurgedNote(id: string): Promise<void> {
-  const tables = [db.notes, db.images, db.pins, db.noteSubjects, db.pending, db.conflicts]
+  const tables = [
+    db.notes,
+    db.images,
+    db.pins,
+    db.noteSubjects,
+    db.noteVersions,
+    db.pending,
+    db.conflicts,
+  ]
   await db.transaction('rw', tables, async () => {
     for (const image of await listAllNoteImages(id)) {
       await db.images.delete(image.id)
@@ -18,6 +27,7 @@ export async function dropPurgedNote(id: string): Promise<void> {
     await db.pending.delete(['pin', id])
     await db.noteSubjects.delete(id)
     await db.pending.delete(['noteSubject', id])
+    await dropNoteVersions(id)
     await db.notes.delete(id)
     await db.pending.delete(['note', id])
     await db.conflicts.delete(['note', id])
@@ -31,7 +41,7 @@ export async function dropPurgedNote(id: string): Promise<void> {
 export async function keepAsNewNote(id: string, now: number = Date.now()): Promise<string | null> {
   return db.transaction(
     'rw',
-    [db.notes, db.images, db.pins, db.noteSubjects, db.pending, db.conflicts],
+    [db.notes, db.images, db.pins, db.noteSubjects, db.noteVersions, db.pending, db.conflicts],
     async () => {
       const note = await db.notes.get(id)
       if (!note) return null
@@ -68,6 +78,13 @@ export async function keepAsNewNote(id: string, now: number = Date.now()): Promi
         await db.noteSubjects.put({ ...link, noteId: newId, updatedAt: now })
         await recordChange('noteSubject', newId, now)
       }
+      // The history goes along too, as new versions: the server dropped the ones of the old id.
+      for (const version of await db.noteVersions.where('noteId').equals(id).toArray()) {
+        const versionId = crypto.randomUUID()
+        await db.noteVersions.put({ ...version, id: versionId, noteId: newId })
+        await recordChange('noteVersion', versionId, now)
+      }
+      await dropNoteVersions(id)
       return newId
     },
   )

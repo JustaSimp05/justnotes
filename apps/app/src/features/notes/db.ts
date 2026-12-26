@@ -7,6 +7,7 @@ import type { Tag } from '../tags/types'
 import type { VersionEntry } from '../updates/versionHistory'
 import type { NoteImage } from '../images/types'
 import type { NoteSubject } from '../noteSubjects/types'
+import type { NoteVersion } from '../history/types'
 import type {
   ChangeKind,
   ConflictRecord,
@@ -42,6 +43,7 @@ export class JustNotesDatabase extends Dexie {
   tags!: EntityTable<Tag, 'id'>
   pins!: EntityTable<Pin, 'noteId'>
   noteSubjects!: EntityTable<NoteSubject, 'noteId'>
+  noteVersions!: EntityTable<NoteVersion, 'id'>
   versionHistory!: EntityTable<VersionEntry, 'version'>
   schedules!: EntityTable<Schedule, 'id'>
   scheduleSubjects!: EntityTable<ScheduleSubject, 'id'>
@@ -131,6 +133,8 @@ export class JustNotesDatabase extends Dexie {
     this.version(14).stores({ restorePoints: 'id, createdAt' })
     // The subject of each note. A new table: nothing that is already kept is touched.
     this.version(15).stores({ noteSubjects: 'noteId, subjectId' })
+    // The history of the notes. A new table: nothing that is already kept is touched.
+    this.version(16).stores({ noteVersions: 'id, noteId' })
   }
 }
 

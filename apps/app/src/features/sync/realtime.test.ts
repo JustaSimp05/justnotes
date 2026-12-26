@@ -279,6 +279,7 @@ describe('createSupabaseChangeFeed', () => {
       'purged_notes',
       'pins',
       'note_subjects',
+      'note_versions',
       'tags',
       'schedules',
       'schedule_subjects',

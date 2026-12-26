@@ -1,5 +1,6 @@
 import { db } from '../notes/db'
 import type { Folder } from '../folders/types'
+import { dropNoteVersions, trimNoteVersions } from '../history/operations'
 import type { NoteSubject } from '../noteSubjects/types'
 import type { Pin } from '../pins/types'
 import type { Schedule, ScheduleSubject } from '../schedules/types'
@@ -11,6 +12,7 @@ import {
   IMAGES_CURSOR_KEY,
   NOTES_CURSOR_KEY,
   NOTE_SUBJECTS_CURSOR_KEY,
+  NOTE_VERSIONS_CURSOR_KEY,
   PINS_CURSOR_KEY,
   PURGES_CURSOR_KEY,
   SCHEDULES_CURSOR_KEY,
@@ -25,6 +27,7 @@ import type {
   RemoteImage,
   RemoteNote,
   RemoteNoteSubject,
+  RemoteNoteVersion,
   RemotePin,
   RemoteSchedule,
   RemoteScheduleSubject,
@@ -43,7 +46,15 @@ export type PullStop = 'offline' | 'auth' | 'error'
 
 // The parts of the account that can be asked for apart from the rest.
 export type PullGroup =
-  'tags' | 'folders' | 'notes' | 'pins' | 'noteSubjects' | 'schedules' | 'purges' | 'images'
+  | 'tags'
+  | 'folders'
+  | 'notes'
+  | 'pins'
+  | 'noteSubjects'
+  | 'noteVersions'
+  | 'schedules'
+  | 'purges'
+  | 'images'
 
 // The part of the account that a table of the server belongs to, or null for a table this app does
 // not know (then everything is asked for, to be safe).
@@ -59,6 +70,8 @@ export function pullGroupOfTable(table: string): PullGroup | null {
       return 'pins'
     case 'note_subjects':
       return 'noteSubjects'
+    case 'note_versions':
+      return 'noteVersions'
     case 'schedules':
     case 'schedule_subjects':
       return 'schedules'
@@ -211,6 +224,7 @@ async function pullTable<
     | RemoteTag
     | RemotePin
     | RemoteNoteSubject
+    | RemoteNoteVersion
     | RemoteSchedule
     | RemoteScheduleSubject,
 >(
@@ -236,6 +250,7 @@ async function pullTable<
         db.tags,
         db.pins,
         db.noteSubjects,
+        db.noteVersions,
         db.schedules,
         db.scheduleSubjects,
         db.pending,
@@ -371,6 +386,7 @@ async function applyPurge(id: string): Promise<boolean> {
     await db.images.delete(image.id)
     await db.pending.delete(['image', image.id])
   }
+  await dropNoteVersions(id)
   await db.notes.delete(id)
   await db.conflicts.delete(['note', id])
   return true
@@ -386,7 +402,7 @@ async function pullPurgeTable(remote: RemoteStore, summary: PullSummary): Promis
     const last = Math.max(...page.map((row) => row.changeSeq))
     await db.transaction(
       'rw',
-      [db.notes, db.images, db.pending, db.conflicts, db.syncState],
+      [db.notes, db.images, db.noteVersions, db.pending, db.conflicts, db.syncState],
       async () => {
         for (const row of page) {
           if (await applyPurge(row.id)) summary.applied += 1
@@ -504,6 +520,31 @@ async function pullNoteSubjects(remote: RemoteStore, summary: PullSummary): Prom
       NOTE_SUBJECTS_CURSOR_KEY,
       (after, limit, ids) => remote.pullNoteSubjects(after, limit, ids),
       (row) => applyNoteSubject(row),
+      summary,
+    )
+  } catch (error) {
+    if (!(error instanceof RemoteError && error.kind === 'server')) throw error
+  }
+}
+
+// A version that came from the server. It never changes, so one that is here stays as it is.
+async function applyNoteVersion({ version, meta }: RemoteNoteVersion): Promise<Outcome> {
+  await db.serverRevisions.put({ kind: 'noteVersion', id: version.id, revision: meta.revision })
+  if (await db.noteVersions.get(version.id)) return 'skipped'
+  await db.noteVersions.put(version)
+  await trimNoteVersions(version.noteId)
+  return 'applied'
+}
+
+async function pullNoteVersions(remote: RemoteStore, summary: PullSummary): Promise<void> {
+  try {
+    await pullTable(
+      remote,
+      'note_versions',
+      'noteVersion',
+      NOTE_VERSIONS_CURSOR_KEY,
+      (after, limit, ids) => remote.pullNoteVersions(after, limit, ids),
+      (row) => applyNoteVersion(row),
       summary,
     )
   } catch (error) {
@@ -638,6 +679,7 @@ export async function pullChanges(
     if (wants('pins')) await pullPins(remote, summary)
     if (wants('schedules')) await pullSchedules(remote, summary)
     if (wants('noteSubjects')) await pullNoteSubjects(remote, summary)
+    if (wants('noteVersions')) await pullNoteVersions(remote, summary)
     // The notes deleted for good on other devices, before the pictures so none is downloaded for a
     // note that is going away.
     if (wants('purges')) await pullPurgeTable(remote, summary)
