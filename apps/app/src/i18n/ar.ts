@@ -195,6 +195,11 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: 'تشغيل الفيديو',
     open: 'فتح في YouTube',
   },
+  codeLanguage: {
+    label: 'اللغة',
+    auto: 'تلقائي',
+    plain: 'نص عادي',
+  },
   wordCount: (words, characters) => `الكلمات: ${words} · الأحرف: ${characters}`,
   find: {
     button: 'البحث في الملاحظة',

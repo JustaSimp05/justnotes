@@ -1,3 +1,4 @@
+import { CodeLanguageBar } from './CodeLanguageBar'
 import { Markdown } from '@tiptap/markdown'
 import { EditorContent, useEditor } from '@tiptap/react'
 import 'katex/dist/katex.min.css'
@@ -267,6 +268,7 @@ export function RichTextEditor({
             onWrite: (kind, latex) => setMathEdit({ kind, pos: null, latex }),
           }}
         />
+        <CodeLanguageBar editor={editor} labels={toolbarLabels.codeLanguage} />
         {findOpen ? (
           <FindBar
             editor={editor}

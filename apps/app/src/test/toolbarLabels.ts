@@ -96,6 +96,11 @@ export const toolbarLabels: EditorToolbarLabels = {
     play: 'Play video',
     open: 'Open in YouTube',
   },
+  codeLanguage: {
+    label: 'Language',
+    auto: 'Automatic',
+    plain: 'Plain text',
+  },
   wordCount: (words, characters) => `Words: ${words} · Characters: ${characters}`,
   find: {
     button: 'Find in note',

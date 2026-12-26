@@ -160,6 +160,11 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: 'Lire la vidéo',
     open: 'Ouvrir dans YouTube',
   },
+  codeLanguage: {
+    label: 'Langage',
+    auto: 'Automatique',
+    plain: 'Texte brut',
+  },
   wordCount: (words, characters) => `Mots: ${words} · Caractères: ${characters}`,
   find: {
     button: 'Chercher dans la note',
