@@ -33,6 +33,7 @@ const labels: NotesScreenLabels = {
   menu: 'Open menu',
   newNote: 'New note',
   share: 'Share',
+  shareFailed: (count) => `Files that could not be received: ${count}`,
   importFiles: 'Import files',
   importFailed: (files) => `Could not import: ${files}`,
   emptyList: 'No notes yet',

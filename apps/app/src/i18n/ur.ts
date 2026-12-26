@@ -184,6 +184,7 @@ export const ur: NotesScreenLabels = {
   menu: 'مینو کھولیں',
   newNote: 'نیا نوٹ',
   share: 'شیئر کریں',
+  shareFailed: (count) => `وہ فائلیں جو موصول نہ ہو سکیں: ${count}`,
   importFiles: 'فائلیں درآمد کریں',
   importFailed: (files) => `درآمد نہیں ہو سکی: ${files}`,
   emptyList: 'ابھی کوئی نوٹ نہیں ہے',

@@ -183,6 +183,7 @@ export const zh: NotesScreenLabels = {
   menu: '打开菜单',
   newNote: '新建笔记',
   share: '分享',
+  shareFailed: (count) => `无法接收的文件: ${count}`,
   importFiles: '导入文件',
   importFailed: (files) => `无法导入: ${files}`,
   emptyList: '还没有笔记',

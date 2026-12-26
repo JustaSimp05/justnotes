@@ -192,6 +192,7 @@ export const es: NotesScreenLabels = {
   menu: 'Abrir menú',
   newNote: 'Nueva nota',
   share: 'Compartir',
+  shareFailed: (count) => `Archivos que no se pudieron recibir: ${count}`,
   importFiles: 'Importar archivos',
   importFailed: (files) => `No se pudo importar: ${files}`,
   emptyList: 'Todavía no hay notas',

@@ -221,6 +221,7 @@ export const ru: NotesScreenLabels = {
   menu: 'Открыть меню',
   newNote: 'Новая заметка',
   share: 'Поделиться',
+  shareFailed: (count) => `Не удалось получить файлов: ${count}`,
   importFiles: 'Импортировать файлы',
   importFailed: (files) => `Не удалось импортировать: ${files}`,
   emptyList: 'Заметок пока нет',

@@ -69,6 +69,7 @@ import type { ExportPdfLabels } from '../export/ExportPdfButton'
 import type { Note } from './types'
 import { useExportNote } from '../export/useExportNote'
 import { ImportButton } from '../import/ImportButton'
+import { useReceiveShared } from '../share/useReceiveShared'
 import { useShareNote } from '../share/useShareNote'
 import type { ImportLabels } from '../import/ImportButton'
 import { useExportPdf } from '../export/useExportPdf'
@@ -158,6 +159,7 @@ export type NotesScreenLabels = {
   subjectLink: SubjectLinkLabels & SubjectFilterLabels
   exportMarkdown: ExportNoteLabels
   share: string
+  shareFailed: (count: number) => string
   exportPdf: ExportPdfLabels
   tabs: TabBarLabels
   schedules: SchedulesLabels
@@ -404,6 +406,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   )
   const openNote = (id: string) => setTabsState(openTab(tabsView, { kind: 'note', id }))
   const closeNoteTab = (id: string) => setTabsState(closeTab(tabsView, { kind: 'note', id }))
+  // A note made of what another app shared is shown at once.
+  const [sharedLost, dismissSharedLost] = useReceiveShared((noteId) => {
+    setSection('notes')
+    setTabsState((state) => openTab(state, { kind: 'note', id: noteId }))
+    sidebar.current?.closeSidebar()
+  })
   // These two are called after something was waited for, so they start from the latest state.
   const openSchedule = (id: string) =>
     setTabsState((state) => openTab(state, { kind: 'schedule', id }))
@@ -948,6 +956,15 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           onClose={closeFolderDialog}
         />
       ) : null}
+
+      <Modal
+        open={sharedLost > 0}
+        onClose={dismissSharedLost}
+        title={labels.share}
+        footer={<Button onClick={dismissSharedLost}>{labels.subjectLink.close}</Button>}
+      >
+        <p className="text-ink-muted">{labels.shareFailed(sharedLost)}</p>
+      </Modal>
 
       <Modal
         open={deletingNoteIds.length > 0}

@@ -228,6 +228,7 @@ export const ar: NotesScreenLabels = {
   menu: 'فتح القائمة',
   newNote: 'ملاحظة جديدة',
   share: 'مشاركة',
+  shareFailed: (count) => `ملفات تعذّر استلامها: ${count}`,
   importFiles: 'استيراد ملفات',
   importFailed: (files) => `تعذّر استيراد: ${files}`,
   emptyList: 'لا توجد ملاحظات بعد',
