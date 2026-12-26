@@ -9,6 +9,7 @@ import {
   toImageRow,
   toNoteRow,
   toNoteSubjectRow,
+  toNoteVersionRow,
   toPinRow,
   toScheduleRow,
   toScheduleSubjectRow,
@@ -394,6 +395,29 @@ async function pushNoteOrFolder(
   summary.saved += 1
 }
 
+// Sends the history of the notes. A server without its table refuses it, and it waits.
+async function sendNoteVersions(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  changes: PendingChange[],
+): Promise<void> {
+  for (const change of changes.filter((candidate) => candidate.kind === 'noteVersion')) {
+    const version = await db.noteVersions.get(change.id)
+    if (!version) {
+      await clearSent([change])
+      continue
+    }
+    try {
+      await remote.pushNoteVersion(toNoteVersionRow(version, device))
+    } catch (error) {
+      if (error instanceof RemoteError && error.kind === 'server') return
+      throw error
+    }
+    // Not counted as saved: it is not a change of the user, only the memory of one.
+    await clearSent([change])
+  }
+}
+
 // Sends what changed on this device. It never overwrites the work of another device: if the server
 // has a version this device did not know, that thing is held back (nothing is written, nothing is
 // lost) and the rest goes on. A thing is only forgotten after the server says it has it. Notes and
@@ -410,6 +434,7 @@ export async function pushPending(remote: RemoteStore, device: DeviceInfo): Prom
     await sendSchedules(remote, device, toSend, summary)
     // After the notes and the subjects they join.
     await sendNoteSubjects(remote, device, toSend, summary)
+    await sendNoteVersions(remote, device, toSend)
     for (const change of toSend.filter((candidate) => candidate.kind === 'image')) {
       if (await sendImage(remote, device, change)) summary.saved += 1
     }
