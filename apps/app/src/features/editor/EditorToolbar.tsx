@@ -30,6 +30,8 @@ export type EditorToolbarLabels = {
   actions: Record<EditorActionId, string>
   // The button that looks for words in the note, and its bar.
   find: FindLabels
+  // How long the note is, shown under its text.
+  wordCount: (words: number, characters: number) => string
   // The link button and its dialog.
   link: LinkLabels
   // The button that reads the text of a photo, and its window.

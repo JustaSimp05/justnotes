@@ -150,6 +150,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: '播放视频',
     open: '在 YouTube 中打开',
   },
+  wordCount: (words, characters) => `字词: ${words} · 字符: ${characters}`,
   find: {
     button: '在笔记中查找',
     query: '查找',
@@ -181,6 +182,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const zh: NotesScreenLabels = {
   menu: '打开菜单',
   newNote: '新建笔记',
+  share: '分享',
+  shareFailed: (count) => `无法接收的文件: ${count}`,
+  history: {
+    menu: '历史记录',
+    none: '此笔记还没有以前的版本',
+    hint: '会先保存当前版本，之后可以恢复',
+    restore: '恢复此版本',
+    back: '返回',
+    close: '关闭',
+  },
+  importFiles: '导入文件',
+  importFailed: (files) => `无法导入: ${files}`,
   emptyList: '还没有笔记',
   emptyFolder: '此文件夹是空的',
   noNoteSelected: '选择一条笔记，或新建一条。',

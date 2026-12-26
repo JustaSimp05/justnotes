@@ -35,6 +35,7 @@ export type NoteSidebarListLabels = {
   deleteSelectedMessage: (count: number) => string
   // The export options of a note.
   exportMarkdown: string
+  share: string
   exportPdf: string
   // Pin a note to the top of its folder, take the pin off, and what a pinned note says.
   pin: string
@@ -90,6 +91,7 @@ export type NoteSidebarListProps = {
   onDeleteNote: (noteId: string) => void
   // Export a note without opening it. Without them the menu has no export entries.
   onExportMarkdown?: (noteId: string) => void
+  onShareNote?: (noteId: string) => void
   onExportPdf?: (noteId: string) => void
   // A note was dropped on another note.
   onDropNoteOnNote: (sourceId: string, targetId: string) => void
@@ -242,6 +244,7 @@ export function NoteSidebarList({
   onMoveToFolder,
   onDeleteNote,
   onExportMarkdown,
+  onShareNote,
   onExportPdf,
   onDropNoteOnNote,
   onLinkSubject,
@@ -342,6 +345,9 @@ export function NoteSidebarList({
           })),
         ],
       },
+      ...(onShareNote
+        ? [{ id: 'share', label: labels.share, onSelect: () => onShareNote(note.id) }]
+        : []),
       ...(onExportMarkdown
         ? [
             {

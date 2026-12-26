@@ -195,6 +195,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: 'تشغيل الفيديو',
     open: 'فتح في YouTube',
   },
+  wordCount: (words, characters) => `الكلمات: ${words} · الأحرف: ${characters}`,
   find: {
     button: 'البحث في الملاحظة',
     query: 'بحث',
@@ -226,6 +227,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const ar: NotesScreenLabels = {
   menu: 'فتح القائمة',
   newNote: 'ملاحظة جديدة',
+  share: 'مشاركة',
+  shareFailed: (count) => `ملفات تعذّر استلامها: ${count}`,
+  history: {
+    menu: 'السجل',
+    none: 'لا توجد نسخ سابقة لهذه الملاحظة بعد',
+    hint: 'تُحفظ النسخة الحالية أولاً، ويمكنك العودة إليها',
+    restore: 'استعادة هذه النسخة',
+    back: 'رجوع',
+    close: 'إغلاق',
+  },
+  importFiles: 'استيراد ملفات',
+  importFailed: (files) => `تعذّر استيراد: ${files}`,
   emptyList: 'لا توجد ملاحظات بعد',
   emptyFolder: 'هذا المجلد فارغ',
   noNoteSelected: 'اختر ملاحظة أو أنشئ واحدة جديدة.',

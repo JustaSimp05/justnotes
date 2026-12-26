@@ -133,7 +133,8 @@ describe('when bringing changes finds a conflict', () => {
     await pullChanges(server.remote)
 
     expect(await listConflicts()).toEqual([])
-    expect(await listPending()).toEqual([])
+    // Only the version of how the note was is left to send.
+    expect((await listPending()).filter((change) => change.kind !== 'noteVersion')).toEqual([])
   })
 })
 

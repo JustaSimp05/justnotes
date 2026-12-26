@@ -8,8 +8,10 @@ import type {
   RemoteImage,
   RemoteNote,
   NoteSubjectUpload,
+  NoteVersionUpload,
   PinUpload,
   RemoteNoteSubject,
+  RemoteNoteVersion,
   RemotePin,
   RemoteSchedule,
   RemoteScheduleSubject,
@@ -58,7 +60,14 @@ export class RemoteError extends Error {
 
 // The tables that are asked for by the place in the order of changes, with the full rows.
 export type PullTable =
-  'notes' | 'folders' | 'tags' | 'pins' | 'note_subjects' | 'schedules' | 'schedule_subjects'
+  | 'notes'
+  | 'folders'
+  | 'tags'
+  | 'pins'
+  | 'note_subjects'
+  | 'note_versions'
+  | 'schedules'
+  | 'schedule_subjects'
 
 // What the sync needs from the server. The app uses Supabase; tests use a fake one.
 export type RemoteStore = {
@@ -78,6 +87,13 @@ export type RemoteStore = {
     limit: number,
     ids?: readonly string[],
   ) => Promise<RemoteNoteSubject[]>
+  // Sends a version of a note. It never conflicts: it is written once.
+  pushNoteVersion: (row: NoteVersionUpload) => Promise<void>
+  pullNoteVersions: (
+    afterSeq: number,
+    limit: number,
+    ids?: readonly string[],
+  ) => Promise<RemoteNoteVersion[]>
   // Sends a pinned note. Like a tag, it never conflicts: the most recent change wins and the
   // answer is the pin as it is on the server after the call.
   pushPin: (row: PinUpload) => Promise<RemotePin>

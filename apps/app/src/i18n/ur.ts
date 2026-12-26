@@ -151,6 +151,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: 'ویڈیو چلائیں',
     open: 'YouTube میں کھولیں',
   },
+  wordCount: (words, characters) => `الفاظ: ${words} · حروف: ${characters}`,
   find: {
     button: 'نوٹ میں تلاش کریں',
     query: 'تلاش',
@@ -182,6 +183,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const ur: NotesScreenLabels = {
   menu: 'مینو کھولیں',
   newNote: 'نیا نوٹ',
+  share: 'شیئر کریں',
+  shareFailed: (count) => `وہ فائلیں جو موصول نہ ہو سکیں: ${count}`,
+  history: {
+    menu: 'تاریخچہ',
+    none: 'اس نوٹ کے ابھی کوئی پرانے ورژن نہیں',
+    hint: 'موجودہ ورژن پہلے محفوظ ہوتا ہے، تاکہ آپ اس پر لوٹ سکیں',
+    restore: 'یہ ورژن بحال کریں',
+    back: 'واپس',
+    close: 'بند کریں',
+  },
+  importFiles: 'فائلیں درآمد کریں',
+  importFailed: (files) => `درآمد نہیں ہو سکی: ${files}`,
   emptyList: 'ابھی کوئی نوٹ نہیں ہے',
   emptyFolder: 'یہ فولڈر خالی ہے',
   noNoteSelected: 'کوئی نوٹ منتخب کریں یا نیا بنائیں۔',

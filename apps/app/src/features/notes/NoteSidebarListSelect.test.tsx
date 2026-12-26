@@ -20,6 +20,7 @@ const labels = {
   ...en.noteList,
   empty: 'Empty',
   linkSubject: en.subjectLink.menu,
+  share: 'Share',
   exportMarkdown: 'md',
   exportPdf: 'pdf',
 }

@@ -68,6 +68,11 @@ import type { TabsState } from '../tabs/tabs'
 import type { ExportPdfLabels } from '../export/ExportPdfButton'
 import type { Note } from './types'
 import { useExportNote } from '../export/useExportNote'
+import type { HistoryLabels } from '../history/HistoryDialog'
+import { ImportButton } from '../import/ImportButton'
+import { useReceiveShared } from '../share/useReceiveShared'
+import { useShareNote } from '../share/useShareNote'
+import type { ImportLabels } from '../import/ImportButton'
 import { useExportPdf } from '../export/useExportPdf'
 import { NoteWithMenu } from './NoteWithMenu'
 import { SubjectFilter } from '../noteSubjects/SubjectFilter'
@@ -113,7 +118,7 @@ type FolderRailLabels = ComponentProps<typeof FolderRail>['labels']
 // The export texts of the list are the ones of the export buttons, so they are not repeated.
 type NoteListLabels = Omit<
   ComponentProps<typeof NoteSidebarList>['labels'],
-  'exportMarkdown' | 'exportPdf' | 'linkSubject'
+  'exportMarkdown' | 'exportPdf' | 'linkSubject' | 'share'
 >
 
 export type FolderDialogLabels = {
@@ -140,6 +145,8 @@ export type FolderDialogLabels = {
 export type NotesScreenLabels = {
   menu: string
   newNote: string
+  importFiles: ImportLabels['importFiles']
+  importFailed: ImportLabels['importFailed']
   emptyList: string
   emptyFolder: string
   noNoteSelected: string
@@ -152,6 +159,9 @@ export type NotesScreenLabels = {
   noteOptions: string
   subjectLink: SubjectLinkLabels & SubjectFilterLabels
   exportMarkdown: ExportNoteLabels
+  share: string
+  history: HistoryLabels
+  shareFailed: (count: number) => string
   exportPdf: ExportPdfLabels
   tabs: TabBarLabels
   schedules: SchedulesLabels
@@ -224,6 +234,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   const [restoreKeep] = useSetting('restorePointsKeep')
   // The exports started from the menu of a note in the list, which is not always the open one.
   const listMarkdown = useExportNote(null, labels.exportMarkdown)
+  const share = useShareNote()
   const listPdf = useExportPdf(null, labels.exportPdf)
   // Deleting for good cannot be undone, so a copy of what is on the device is made first.
   const deleteForeverAfterCopy = async (remove: () => Promise<unknown>) => {
@@ -397,6 +408,12 @@ export function NotesScreen({ labels }: NotesScreenProps) {
   )
   const openNote = (id: string) => setTabsState(openTab(tabsView, { kind: 'note', id }))
   const closeNoteTab = (id: string) => setTabsState(closeTab(tabsView, { kind: 'note', id }))
+  // A note made of what another app shared is shown at once.
+  const [sharedLost, dismissSharedLost] = useReceiveShared((noteId) => {
+    setSection('notes')
+    setTabsState((state) => openTab(state, { kind: 'note', id: noteId }))
+    sidebar.current?.closeSidebar()
+  })
   // These two are called after something was waited for, so they start from the latest state.
   const openSchedule = (id: string) =>
     setTabsState((state) => openTab(state, { kind: 'schedule', id }))
@@ -634,6 +651,14 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                   />
                 ) : null}
                 <Button onClick={() => handleNewNote(closeSidebar)}>{labels.newNote}</Button>
+                <ImportButton
+                  folderId={activeFolderId}
+                  labels={labels}
+                  onImported={(noteId) => {
+                    openNote(noteId)
+                    closeSidebar()
+                  }}
+                />
                 <SearchBox
                   value={query}
                   labels={labels.search}
@@ -680,6 +705,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                     onDeleteNotes={setDeletingNoteIds}
                     onLinkSubjects={setLinkingNoteIds}
                     onExportMarkdown={(noteId) => listMarkdown.run(noteId)}
+                    onShareNote={share}
                     onExportPdf={(noteId) => listPdf.run(noteId)}
                     onLinkSubject={(noteId) => setLinkingNoteIds([noteId])}
                     notes={visibleNotes}
@@ -717,6 +743,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
                     labels={{
                       ...labels.noteList,
                       exportMarkdown: labels.exportMarkdown.button,
+                      share: labels.share,
                       exportPdf: labels.exportPdf.button,
                       linkSubject: labels.subjectLink.menu,
                       empty:
@@ -769,6 +796,7 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           onChange={(changes) => editNote(selectedNote.id, changes)}
           onDelete={() => setDeletingNoteId(selectedNote.id)}
           onLinkSubject={() => setLinkingNoteIds([selectedNote.id])}
+          onShare={share && (() => share(selectedNote.id))}
           tags={tags ?? []}
           recentColors={recentColors}
           onAddTag={(name) => addTagNamedToNote(selectedNote.id, name)}
@@ -930,6 +958,15 @@ export function NotesScreen({ labels }: NotesScreenProps) {
           onClose={closeFolderDialog}
         />
       ) : null}
+
+      <Modal
+        open={sharedLost > 0}
+        onClose={dismissSharedLost}
+        title={labels.share}
+        footer={<Button onClick={dismissSharedLost}>{labels.subjectLink.close}</Button>}
+      >
+        <p className="text-ink-muted">{labels.shareFailed(sharedLost)}</p>
+      </Modal>
 
       <Modal
         open={deletingNoteIds.length > 0}

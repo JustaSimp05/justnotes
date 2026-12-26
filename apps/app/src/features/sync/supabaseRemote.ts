@@ -6,6 +6,7 @@ import {
   parseIndexRow,
   parseNoteRow,
   parseNoteSubjectRow,
+  parseNoteVersionRow,
   parsePinRow,
   parsePurgeRow,
   parseScheduleRow,
@@ -32,6 +33,7 @@ export type RpcClient = {
       | 'tags'
       | 'pins'
       | 'note_subjects'
+      | 'note_versions'
       | 'schedules'
       | 'schedule_subjects',
     afterSeq: number,
@@ -294,6 +296,13 @@ export function createSupabaseRemote(client: RpcClient): RemoteStore {
     async pullNoteSubjects(afterSeq, limit, ids) {
       const data = await call(() => rowsOf(client, 'note_subjects', afterSeq, limit, ids))
       return readRows(data).map(parseNoteSubjectRow).filter(present)
+    },
+    async pushNoteVersion(row) {
+      await call(() => client.rpc('sync_push_note_version', { p_row: row }))
+    },
+    async pullNoteVersions(afterSeq, limit, ids) {
+      const data = await call(() => rowsOf(client, 'note_versions', afterSeq, limit, ids))
+      return readRows(data).map(parseNoteVersionRow).filter(present)
     },
     async pushSchedule(row) {
       const data = await call(() => client.rpc('sync_push_schedule', { p_row: row }))

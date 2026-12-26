@@ -277,7 +277,8 @@ describe('changes on both sides', () => {
     expect(summary).toEqual({ applied: 0, conflicts: 1, stopped: null })
     expect((await db.notes.get(note.id))?.title).toBe('Mine, edited')
     expect(server.notes.get(note.id)?.title).toBe('Theirs')
-    expect(await listPending()).toEqual([expect.objectContaining({ id: note.id, held: true })])
+    const waiting = (await listPending()).filter((change) => change.kind !== 'noteVersion')
+    expect(waiting).toEqual([expect.objectContaining({ id: note.id, held: true })])
     // The revision is not moved on, so the conflict can still be told apart later.
     expect(await db.serverRevisions.get(['note', note.id])).toMatchObject({ revision: 1 })
   })
@@ -359,7 +360,7 @@ describe('where it got to', () => {
     // A second round must end, not repeat the same page for ever: about one request per table.
     const summary = await pullChanges(server.remote)
     expect(summary.applied).toBe(0)
-    expect(server.state.calls).toBeLessThan(11)
+    expect(server.state.calls).toBeLessThan(12)
   })
 
   it('keeps what was applied and goes on from there when the connection drops', async () => {

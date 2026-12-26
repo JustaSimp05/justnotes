@@ -151,6 +151,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: 'वीडियो चलाएँ',
     open: 'YouTube में खोलें',
   },
+  wordCount: (words, characters) => `शब्द: ${words} · अक्षर: ${characters}`,
   find: {
     button: 'नोट में खोजें',
     query: 'खोजें',
@@ -182,6 +183,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const hi: NotesScreenLabels = {
   menu: 'मेनू खोलें',
   newNote: 'नया नोट',
+  share: 'साझा करें',
+  shareFailed: (count) => `जो फ़ाइलें प्राप्त नहीं हो सकीं: ${count}`,
+  history: {
+    menu: 'इतिहास',
+    none: 'इस नोट के अभी कोई पुराने संस्करण नहीं हैं',
+    hint: 'पहले मौजूदा संस्करण सहेजा जाता है, ताकि आप उस पर लौट सकें',
+    restore: 'यह संस्करण बहाल करें',
+    back: 'वापस',
+    close: 'बंद करें',
+  },
+  importFiles: 'फ़ाइलें आयात करें',
+  importFailed: (files) => `आयात नहीं हो सका: ${files}`,
   emptyList: 'अभी कोई नोट नहीं है',
   emptyFolder: 'यह फ़ोल्डर खाली है',
   noNoteSelected: 'कोई नोट चुनें या नया बनाएँ।',

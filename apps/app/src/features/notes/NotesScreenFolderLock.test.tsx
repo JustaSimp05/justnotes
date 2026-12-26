@@ -31,6 +31,18 @@ import { getNote } from './storage'
 const labels: NotesScreenLabels = {
   menu: 'Menu',
   newNote: 'New note',
+  share: 'Share',
+  shareFailed: (count) => `Files that could not be received: ${count}`,
+  history: {
+    menu: 'History',
+    none: 'This note has no earlier versions yet',
+    hint: 'The current version is kept first, so you can go back to it',
+    restore: 'Restore this version',
+    back: 'Back',
+    close: 'Close',
+  },
+  importFiles: 'Import files',
+  importFailed: (files) => `Could not import: ${files}`,
   emptyList: 'No notes yet',
   emptyFolder: 'This folder is empty',
   noNoteSelected: 'Pick a note',

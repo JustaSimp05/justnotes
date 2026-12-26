@@ -159,6 +159,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: 'Reproducir video',
     open: 'Abrir en YouTube',
   },
+  wordCount: (words, characters) => `Palabras: ${words} · Caracteres: ${characters}`,
   find: {
     button: 'Buscar en la nota',
     query: 'Buscar',
@@ -190,6 +191,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const es: NotesScreenLabels = {
   menu: 'Abrir menú',
   newNote: 'Nueva nota',
+  share: 'Compartir',
+  shareFailed: (count) => `Archivos que no se pudieron recibir: ${count}`,
+  history: {
+    menu: 'Historial',
+    none: 'Esta nota todavía no tiene versiones anteriores',
+    hint: 'La versión actual se guarda antes, así que puedes volver a ella',
+    restore: 'Restaurar esta versión',
+    back: 'Atrás',
+    close: 'Cerrar',
+  },
+  importFiles: 'Importar archivos',
+  importFailed: (files) => `No se pudo importar: ${files}`,
   emptyList: 'Todavía no hay notas',
   emptyFolder: 'Esta carpeta está vacía',
   noNoteSelected: 'Elige una nota o crea una nueva.',

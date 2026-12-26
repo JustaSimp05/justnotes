@@ -241,7 +241,11 @@ describe('edits made while sending', () => {
     }
 
     await pushPending(server.remote, device)
-    expect(await listPending()).toHaveLength(1)
+    // The note, and the version of how it was.
+    expect((await listPending()).map((change) => change.kind).sort()).toEqual([
+      'note',
+      'noteVersion',
+    ])
 
     server.remote.pushNote = original
     await pushPending(server.remote, device)

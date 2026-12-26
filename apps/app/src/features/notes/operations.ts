@@ -2,6 +2,7 @@ import { deleteNoteImages, restoreNoteImages } from '../images/operations'
 import { listAllNoteImages } from '../images/storage'
 import { getFolder } from '../folders/storage'
 import { expiresAt } from '../trash/retention'
+import { dropNoteVersions, keepVersion } from '../history/operations'
 import { db } from './db'
 import { createNote, markNoteDeleted, markNoteRestored, moveNote, updateNote } from './note'
 import { getNote, listDeletedNotes, saveNote } from './storage'
@@ -20,10 +21,14 @@ export async function editNote(
 ): Promise<Note | undefined> {
   // Read and written in one step: a change made in between (the sync brings one, for example)
   // would otherwise be written over with what was read before it.
-  return db.transaction('rw', db.notes, db.pending, async () => {
+  return db.transaction('rw', db.notes, db.noteVersions, db.pending, async () => {
     const note = await getNote(id)
     if (!note || note.deletedAt !== null) return undefined
     const updated = updateNote(note, changes, now)
+    // The history keeps how the note was before its title or its text change.
+    if (updated.title !== note.title || updated.content !== note.content) {
+      await keepVersion(note, now)
+    }
     await saveNote(updated)
     return updated
   })
@@ -84,7 +89,16 @@ export async function restoreNote(id: string, now: number = Date.now()): Promise
 export async function purgeNote(id: string, now: number = Date.now()): Promise<boolean> {
   return db.transaction(
     'rw',
-    [db.notes, db.images, db.pins, db.noteSubjects, db.pending, db.conflicts, db.purges],
+    [
+      db.notes,
+      db.images,
+      db.pins,
+      db.noteSubjects,
+      db.noteVersions,
+      db.pending,
+      db.conflicts,
+      db.purges,
+    ],
     async () => {
       const note = await getNote(id)
       if (!note || note.deletedAt === null) return false
@@ -106,6 +120,7 @@ export async function purgeNote(id: string, now: number = Date.now()): Promise<b
       // A pin has no use without its note.
       await db.pins.delete(id)
       await db.noteSubjects.delete(id)
+      await dropNoteVersions(id)
       await db.pending.delete(['pin', id])
       await db.pending.delete(['noteSubject', id])
       return true

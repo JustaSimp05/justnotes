@@ -151,6 +151,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: '動画を再生',
     open: 'YouTube で開く',
   },
+  wordCount: (words, characters) => `単語: ${words} · 文字: ${characters}`,
   find: {
     button: 'ノート内を検索',
     query: '検索',
@@ -182,6 +183,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const ja: NotesScreenLabels = {
   menu: 'メニューを開く',
   newNote: '新しいノート',
+  share: '共有',
+  shareFailed: (count) => `受け取れなかったファイル: ${count}`,
+  history: {
+    menu: '履歴',
+    none: 'このノートにはまだ以前の版がありません',
+    hint: '現在の版は先に保存されるので、元に戻せます',
+    restore: 'この版を復元',
+    back: '戻る',
+    close: '閉じる',
+  },
+  importFiles: 'ファイルを読み込む',
+  importFailed: (files) => `読み込めませんでした: ${files}`,
   emptyList: 'ノートはまだありません',
   emptyFolder: 'このフォルダーは空です',
   noNoteSelected: 'ノートを選ぶか、新しく作成してください。',

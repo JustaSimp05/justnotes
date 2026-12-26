@@ -1,6 +1,7 @@
 import type { Folder } from '../folders/types'
 import type { NoteImage } from '../images/types'
 import type { NoteSubject } from '../noteSubjects/types'
+import type { NoteVersion } from '../history/types'
 import type { Pin } from '../pins/types'
 import type { Schedule, ScheduleSubject, Weekday } from '../schedules/types'
 import { WEEKDAYS } from '../schedules/types'
@@ -48,6 +49,18 @@ export type PinUpload = {
   pin_rank: number
   updated_at: number
   deleted_at: number | null
+  device_id: string
+  device_name: string
+}
+
+// How a note was at some moment.
+export type NoteVersionUpload = {
+  id: string
+  note_id: string
+  title: string
+  content: string
+  saved_at: number
+  created_at: number
   device_id: string
   device_name: string
 }
@@ -460,6 +473,50 @@ export function parsePinRow(value: unknown): RemotePin | null {
     deletedAt: value.deleted_at,
   }
   return { pin, meta, device: readDevice(value) }
+}
+
+export function toNoteVersionRow(version: NoteVersion, device: DeviceInfo): NoteVersionUpload {
+  return {
+    id: version.id,
+    note_id: version.noteId,
+    title: version.title,
+    content: version.content,
+    saved_at: version.savedAt,
+    created_at: version.createdAt,
+    device_id: device.id,
+    device_name: device.name,
+  }
+}
+
+export type RemoteNoteVersion = {
+  version: NoteVersion
+  meta: NonNullable<ReturnType<typeof readMeta>>
+  device: ReturnType<typeof readDevice>
+}
+
+export function parseNoteVersionRow(value: unknown): RemoteNoteVersion | null {
+  if (!isRow(value)) return null
+  const meta = readMeta(value)
+  if (
+    meta === null ||
+    !isText(value.id) ||
+    !isText(value.note_id) ||
+    !isText(value.title) ||
+    !isText(value.content) ||
+    !isNumber(value.saved_at) ||
+    !isNumber(value.created_at)
+  ) {
+    return null
+  }
+  const version: NoteVersion = {
+    id: value.id,
+    noteId: value.note_id,
+    title: value.title,
+    content: value.content,
+    savedAt: value.saved_at,
+    createdAt: value.created_at,
+  }
+  return { version, meta, device: readDevice(value) }
 }
 
 export function toNoteSubjectRow(link: NoteSubject, device: DeviceInfo): NoteSubjectUpload {

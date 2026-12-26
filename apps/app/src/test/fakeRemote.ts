@@ -6,6 +6,7 @@ import {
   parseImageRow,
   parseNoteRow,
   parseNoteSubjectRow,
+  parseNoteVersionRow,
   parsePinRow,
   parseScheduleRow,
   parseScheduleSubjectRow,
@@ -16,6 +17,7 @@ import type {
   RemoteImage,
   RemoteNote,
   RemoteNoteSubject,
+  RemoteNoteVersion,
   RemotePin,
   RemotePurge,
   RemoteSchedule,
@@ -27,6 +29,7 @@ import type {
   ImageUpload,
   NoteUpload,
   NoteSubjectUpload,
+  NoteVersionUpload,
   PinUpload,
   ScheduleSubjectUpload,
   ScheduleUpload,
@@ -45,6 +48,7 @@ export function createFakeRemote() {
   const tags = new Map<string, Stored<TagUpload>>()
   const pins = new Map<string, Stored<PinUpload>>()
   const noteSubjects = new Map<string, Stored<NoteSubjectUpload>>()
+  const noteVersions = new Map<string, Stored<NoteVersionUpload>>()
   const schedules = new Map<string, Stored<ScheduleUpload>>()
   const scheduleSubjects = new Map<string, Stored<ScheduleSubjectUpload>>()
   // The files of the pictures, by picture id.
@@ -70,6 +74,8 @@ export function createFakeRemote() {
     withoutPins: false,
     // Acts like a server without the subjects of the notes.
     withoutNoteSubjects: false,
+    // Acts like a server without the history of the notes.
+    withoutNoteVersions: false,
     // Acts like a server that was not updated for schedules yet: they are refused.
     withoutSchedules: false,
   }
@@ -218,6 +224,20 @@ export function createFakeRemote() {
       }
       return changesAfter(noteSubjects, afterSeq, limit, parseNoteSubjectRow, ids)
     },
+    // Follows sync_push_note_version, without the limit of versions.
+    async pushNoteVersion(row) {
+      check()
+      if (state.withoutNoteVersions) throw new RemoteError('server', 'function not found')
+      if (noteVersions.has(row.id)) return
+      noteVersions.set(row.id, { ...row, user_id: 'user-1', revision: 1, change_seq: ++seq })
+    },
+    async pullNoteVersions(afterSeq, limit, ids): Promise<RemoteNoteVersion[]> {
+      if (state.withoutNoteVersions) {
+        check()
+        throw new RemoteError('server', 'relation does not exist')
+      }
+      return changesAfter(noteVersions, afterSeq, limit, parseNoteVersionRow, ids)
+    },
     // Follows sync_push_pin, like the tags.
     async pushPin(row): Promise<RemotePin> {
       check()
@@ -308,6 +328,7 @@ export function createFakeRemote() {
         schedules,
         schedule_subjects: scheduleSubjects,
         note_subjects: noteSubjects,
+        note_versions: noteVersions,
       }[table] as Map<string, { id?: string; revision: number; change_seq: number }>
       return [...source.values()]
         .filter((row) => row.change_seq > afterSeq && row.change_seq <= upToSeq)

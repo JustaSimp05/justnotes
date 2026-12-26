@@ -188,6 +188,7 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     play: 'Воспроизвести видео',
     open: 'Открыть на YouTube',
   },
+  wordCount: (words, characters) => `Слов: ${words} · Знаков: ${characters}`,
   find: {
     button: 'Поиск в заметке',
     query: 'Найти',
@@ -219,6 +220,18 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
 export const ru: NotesScreenLabels = {
   menu: 'Открыть меню',
   newNote: 'Новая заметка',
+  share: 'Поделиться',
+  shareFailed: (count) => `Не удалось получить файлов: ${count}`,
+  history: {
+    menu: 'История',
+    none: 'У этой заметки пока нет прежних версий',
+    hint: 'Сначала сохраняется текущая версия, к ней можно вернуться',
+    restore: 'Восстановить эту версию',
+    back: 'Назад',
+    close: 'Закрыть',
+  },
+  importFiles: 'Импортировать файлы',
+  importFailed: (files) => `Не удалось импортировать: ${files}`,
   emptyList: 'Заметок пока нет',
   emptyFolder: 'Эта папка пуста',
   noNoteSelected: 'Выберите заметку или создайте новую.',
