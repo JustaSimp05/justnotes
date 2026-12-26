@@ -184,6 +184,7 @@ export const ja: NotesScreenLabels = {
   menu: 'メニューを開く',
   newNote: '新しいノート',
   share: '共有',
+  shareFailed: (count) => `受け取れなかったファイル: ${count}`,
   importFiles: 'ファイルを読み込む',
   importFailed: (files) => `読み込めませんでした: ${files}`,
   emptyList: 'ノートはまだありません',

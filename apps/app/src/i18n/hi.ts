@@ -184,6 +184,7 @@ export const hi: NotesScreenLabels = {
   menu: 'मेनू खोलें',
   newNote: 'नया नोट',
   share: 'साझा करें',
+  shareFailed: (count) => `जो फ़ाइलें प्राप्त नहीं हो सकीं: ${count}`,
   importFiles: 'फ़ाइलें आयात करें',
   importFailed: (files) => `आयात नहीं हो सका: ${files}`,
   emptyList: 'अभी कोई नोट नहीं है',
