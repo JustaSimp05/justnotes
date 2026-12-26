@@ -6,7 +6,7 @@ import type { Pin } from '../pins/types'
 import type { Schedule, ScheduleSubject } from '../schedules/types'
 import { recordChange } from '../sync/pending'
 import type { LocalState, MergePlan } from './merge'
-import type { BackupData, BackupImage } from './types'
+import type { BackupAttachment, BackupData, BackupImage } from './types'
 
 export async function blobBytes(blob: Blob): Promise<Uint8Array> {
   if (typeof blob.arrayBuffer === 'function') return new Uint8Array(await blob.arrayBuffer())
@@ -49,6 +49,18 @@ export async function readBackupData(
     images.push({ ...meta, bytes: await blobBytes(blob) })
   }
 
+  const attachments: BackupAttachment[] = []
+  const fileIds = await db.attachments
+    .where('noteId')
+    .anyOf(notes.map((note) => note.id))
+    .primaryKeys()
+  for (const fileId of fileIds) {
+    const stored = await db.attachments.get(fileId)
+    if (stored === undefined) continue
+    const { blob, ...meta } = stored
+    attachments.push({ ...meta, bytes: await blobBytes(blob) })
+  }
+
   // The pins of those notes, also the ones that were taken off.
   const pins = (await db.pins.bulkGet(notes.map((note) => note.id))).filter(
     (pin): pin is Pin => pin !== undefined,
@@ -59,7 +71,17 @@ export async function readBackupData(
   )
 
   return {
-    data: { notes, folders, tags, images, pins, noteSubjects, schedules, scheduleSubjects },
+    data: {
+      notes,
+      folders,
+      tags,
+      images,
+      attachments,
+      pins,
+      noteSubjects,
+      schedules,
+      scheduleSubjects,
+    },
     leftOut: {
       folders: allFolders.length - folders.length,
       notes: allNotes.length - notes.length,
@@ -101,7 +123,13 @@ export async function readLocalState(incoming: BackupData): Promise<LocalState> 
     db.scheduleSubjects.bulkGet(incoming.scheduleSubjects.map((subject) => subject.id)),
     db.noteSubjects.bulkGet(incoming.noteSubjects.map((link) => link.noteId)),
   ])
+  const attached = await db.attachments.bulkGet(incoming.attachments.map((file) => file.id))
   return {
+    attachments: new Map(
+      attached.flatMap((file) =>
+        file ? [[file.id, { updatedAt: file.updatedAt, deletedAt: file.deletedAt }]] : [],
+      ),
+    ),
     schedules: new Map(
       schedules.flatMap((schedule): [string, Schedule][] =>
         schedule ? [[schedule.id, schedule]] : [],
@@ -151,6 +179,7 @@ export async function writeMerge(
       db.folders,
       db.tags,
       db.images,
+      db.attachments,
       db.pins,
       db.noteSubjects,
       db.schedules,
@@ -189,6 +218,10 @@ export async function writeMerge(
       for (const { bytes, ...meta } of plan.images) {
         await db.images.put({ ...meta, blob: makeBlob(bytes, meta.mimeType) })
         await recordChange('image', meta.id, now)
+      }
+      for (const { bytes, ...meta } of plan.attachments) {
+        await db.attachments.put({ ...meta, blob: makeBlob(bytes, meta.mimeType) })
+        await recordChange('attachment', meta.id, now)
       }
     },
   )

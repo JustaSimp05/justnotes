@@ -1,3 +1,4 @@
+import type { Attachment } from '../attachments/types'
 import type { Folder } from '../folders/types'
 import type { NoteImage } from '../images/types'
 import type { NoteSubject } from '../noteSubjects/types'
@@ -51,6 +52,70 @@ export type PinUpload = {
   deleted_at: number | null
   device_id: string
   device_name: string
+}
+
+export type AttachmentUpload = {
+  id: string
+  note_id: string
+  name: string
+  mime_type: string
+  size: number
+  created_at: number
+  updated_at: number
+  deleted_at: number | null
+  device_id: string
+  device_name: string
+}
+
+export function toAttachmentRow(file: Attachment, device: DeviceInfo): AttachmentUpload {
+  return {
+    id: file.id,
+    note_id: file.noteId,
+    name: file.name,
+    mime_type: file.mimeType,
+    size: file.size,
+    created_at: file.createdAt,
+    updated_at: file.updatedAt,
+    deleted_at: file.deletedAt,
+    device_id: device.id,
+    device_name: device.name,
+  }
+}
+
+// A file as the server describes it, without its content.
+export type RemoteAttachment = {
+  attachment: Omit<Attachment, 'blob'>
+  meta: NonNullable<ReturnType<typeof readMeta>>
+  device: ReturnType<typeof readDevice>
+}
+
+export function parseAttachmentRow(value: unknown): RemoteAttachment | null {
+  if (!isRow(value)) return null
+  const meta = readMeta(value)
+  if (
+    meta === null ||
+    !isText(value.id) ||
+    !isText(value.note_id) ||
+    !isText(value.name) ||
+    !isText(value.mime_type) ||
+    !isNumber(value.size) ||
+    !isNumber(value.created_at) ||
+    !isNumber(value.updated_at) ||
+    !(value.deleted_at === null || isNumber(value.deleted_at))
+  ) {
+    return null
+  }
+  const attachment = {
+    id: value.id,
+    noteId: value.note_id,
+    name: value.name,
+    mimeType: value.mime_type,
+    size: value.size,
+    createdAt: value.created_at,
+    updatedAt: value.updated_at,
+    deletedAt: value.deleted_at,
+  }
+  return { attachment, meta, device: readDevice(value) }
 }
 
 // How a note was at some moment.

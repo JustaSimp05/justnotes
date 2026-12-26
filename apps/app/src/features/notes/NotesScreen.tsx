@@ -1,3 +1,4 @@
+import type { AttachmentLabels } from '../attachments/AttachmentList'
 import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps } from 'react'
 import { AppLayout } from '../../components/AppLayout'
@@ -161,6 +162,7 @@ export type NotesScreenLabels = {
   exportMarkdown: ExportNoteLabels
   share: string
   history: HistoryLabels
+  attachments: AttachmentLabels
   shareFailed: (count: number) => string
   exportPdf: ExportPdfLabels
   tabs: TabBarLabels

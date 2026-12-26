@@ -10,6 +10,7 @@ import {
   toNoteRow,
   toNoteSubjectRow,
   toNoteVersionRow,
+  toAttachmentRow,
   toPinRow,
   toScheduleRow,
   toScheduleSubjectRow,
@@ -395,6 +396,49 @@ async function pushNoteOrFolder(
   summary.saved += 1
 }
 
+// Sends the attached files. A server that cannot take them yet refuses, and they wait.
+async function sendAttachments(
+  remote: RemoteStore,
+  device: DeviceInfo,
+  changes: PendingChange[],
+  summary: PushSummary,
+): Promise<void> {
+  for (const change of changes.filter((candidate) => candidate.kind === 'attachment')) {
+    const file = await db.attachments.get(change.id)
+    if (!file) {
+      await clearSent([change])
+      continue
+    }
+    try {
+      const known = await db.serverRevisions.get(['attachment', file.id])
+      if (!known) await remote.uploadAttachment(file.id, file.blob)
+      const saved = await remote.pushAttachment(toAttachmentRow(file, device))
+      if ('status' in saved) {
+        // The note was deleted for good. A live one has to be kept as a new one, like its pictures.
+        const note = await db.notes.get(file.noteId)
+        if (note && note.deletedAt === null) await keepAsNewNote(note.id)
+        else await db.attachments.delete(file.id)
+        await clearSent([change])
+        continue
+      }
+      await db.transaction('rw', db.attachments, db.serverRevisions, db.pending, async () => {
+        const revision = saved.meta.revision
+        await db.serverRevisions.put({ kind: 'attachment', id: file.id, revision })
+        const current = await db.pending.get(['attachment', file.id])
+        const { updatedAt, deletedAt } = saved.attachment
+        if (current?.version === change.version && updatedAt > file.updatedAt) {
+          await db.attachments.update(file.id, { updatedAt, deletedAt })
+        }
+        await clearSent([change])
+      })
+      summary.saved += 1
+    } catch (error) {
+      if (error instanceof RemoteError && error.kind === 'server') return
+      throw error
+    }
+  }
+}
+
 // Sends the history of the notes. A server without its table refuses it, and it waits.
 async function sendNoteVersions(
   remote: RemoteStore,
@@ -435,6 +479,7 @@ export async function pushPending(remote: RemoteStore, device: DeviceInfo): Prom
     // After the notes and the subjects they join.
     await sendNoteSubjects(remote, device, toSend, summary)
     await sendNoteVersions(remote, device, toSend)
+    await sendAttachments(remote, device, toSend, summary)
     for (const change of toSend.filter((candidate) => candidate.kind === 'image')) {
       if (await sendImage(remote, device, change)) summary.saved += 1
     }

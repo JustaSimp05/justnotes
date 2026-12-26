@@ -23,15 +23,29 @@ export function rpcClientOf(client: SupabaseClient): RpcClient {
       const { data } = await client.auth.getSession()
       return data.session?.user.id ?? null
     },
-    async upload(path, file) {
+    async upload(path, file, bucket = IMAGE_BUCKET) {
       const { error } = await client.storage
-        .from(IMAGE_BUCKET)
+        .from(bucket)
         .upload(path, file, { upsert: false, contentType: file.type })
       return { data: null, error, status: statusOf(error) }
     },
-    async download(path) {
-      const { data, error } = await client.storage.from(IMAGE_BUCKET).download(path)
+    async download(path, bucket = IMAGE_BUCKET) {
+      const { data, error } = await client.storage.from(bucket).download(path)
       return { data: data as unknown, error, status: statusOf(error) }
+    },
+    async purgedAttachments() {
+      const { data, error, status } = await client
+        .from('purged_attachments')
+        .select('attachment_id')
+        .limit(100)
+      return { data: data as unknown, error, status }
+    },
+    async clearPurgedAttachments(ids) {
+      const { data, error, status } = await client
+        .from('purged_attachments')
+        .delete()
+        .in('attachment_id', ids)
+      return { data: data as unknown, error, status }
     },
     async purgedFiles() {
       const { data, error, status } = await client
@@ -40,8 +54,8 @@ export function rpcClientOf(client: SupabaseClient): RpcClient {
         .limit(100)
       return { data: data as unknown, error, status }
     },
-    async remove(paths) {
-      const { data, error } = await client.storage.from(IMAGE_BUCKET).remove(paths)
+    async remove(paths, bucket = IMAGE_BUCKET) {
+      const { data, error } = await client.storage.from(bucket).remove(paths)
       return { data: data as unknown, error, status: statusOf(error) }
     },
     async clearPurgedFiles(ids) {

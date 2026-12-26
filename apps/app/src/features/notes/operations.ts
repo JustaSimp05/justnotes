@@ -1,3 +1,4 @@
+import { dropNoteAttachments } from '../attachments/operations'
 import { deleteNoteImages, restoreNoteImages } from '../images/operations'
 import { listAllNoteImages } from '../images/storage'
 import { getFolder } from '../folders/storage'
@@ -95,6 +96,7 @@ export async function purgeNote(id: string, now: number = Date.now()): Promise<b
       db.pins,
       db.noteSubjects,
       db.noteVersions,
+      db.attachments,
       db.pending,
       db.conflicts,
       db.purges,
@@ -121,6 +123,7 @@ export async function purgeNote(id: string, now: number = Date.now()): Promise<b
       await db.pins.delete(id)
       await db.noteSubjects.delete(id)
       await dropNoteVersions(id)
+      await dropNoteAttachments(id)
       await db.pending.delete(['pin', id])
       await db.pending.delete(['noteSubject', id])
       return true

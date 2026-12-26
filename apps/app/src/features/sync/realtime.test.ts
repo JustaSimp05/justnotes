@@ -280,6 +280,7 @@ describe('createSupabaseChangeFeed', () => {
       'pins',
       'note_subjects',
       'note_versions',
+      'attachments',
       'tags',
       'schedules',
       'schedule_subjects',

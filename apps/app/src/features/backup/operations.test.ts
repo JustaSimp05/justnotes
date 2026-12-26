@@ -54,6 +54,7 @@ const pack = (data: Partial<BackupData>) =>
       folders: [],
       tags: [],
       images: [],
+      attachments: [],
       pins: [],
       noteSubjects: [],
       schedules: [],
@@ -219,6 +220,7 @@ describe('pinned notes in a backup', () => {
           folders: [],
           tags: [],
           images: [],
+          attachments: [],
         }),
       ),
     })

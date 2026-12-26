@@ -200,6 +200,20 @@ export function readScheduleSubject(value: unknown): ScheduleSubject {
   }
 }
 
+export function readAttachmentMeta(value: unknown) {
+  const raw = asRecord(value, 'an attached file')
+  return {
+    id: id(raw, 'id', 'attached file'),
+    noteId: id(raw, 'noteId', 'attached file'),
+    name: text(raw, 'name', 'attached file'),
+    mimeType: text(raw, 'mimeType', 'attached file'),
+    size: time(raw, 'size', 'attached file'),
+    createdAt: time(raw, 'createdAt', 'attached file'),
+    updatedAt: time(raw, 'updatedAt', 'attached file'),
+    deletedAt: nullableTime(raw, 'deletedAt', 'attached file'),
+  }
+}
+
 export type ImageMeta = {
   id: string
   noteId: string

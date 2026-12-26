@@ -39,6 +39,7 @@ const data: BackupData = {
     },
   ],
   tags: [{ id: 't1', name: 'idea', createdAt: 1, updatedAt: 1, deletedAt: null }],
+  attachments: [],
   images: [
     {
       id: 'i1',
@@ -106,6 +107,7 @@ function manifestWith(changes: Record<string, unknown>): Uint8Array {
     folders: [],
     tags: [],
     images: [],
+    attachments: [],
   }
   return zipSync({ [BACKUP_FILE]: strToU8(JSON.stringify({ ...base, ...changes })) })
 }
@@ -133,6 +135,7 @@ describe('packBackup and unpackBackup', () => {
       folders: [],
       tags: [],
       images: [],
+      attachments: [],
       pins: [],
       noteSubjects: [],
       schedules: [],

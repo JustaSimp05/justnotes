@@ -1,3 +1,5 @@
+import { AttachmentList } from '../attachments/AttachmentList'
+import type { AttachmentLabels } from '../attachments/AttachmentList'
 import { useState } from 'react'
 import type { MenuItem } from '../../components/ui/ContextMenu'
 import type { ColorPickerLabels } from '../colors/ColorPicker'
@@ -28,6 +30,7 @@ export type NoteWithMenuLabels = {
   deleteNote: string
   share: string
   history: HistoryLabels
+  attachments: AttachmentLabels
   tags: TagLabels
   colorPicker: ColorPickerLabels
   exportMarkdown: ExportNoteLabels
@@ -131,6 +134,7 @@ export function NoteWithMenu({
         conflictNotice={conflictNotice}
         resolveLabel={resolveLabel}
         onResolve={onResolve}
+        attachments={<AttachmentList noteId={note.id} labels={labels.attachments} />}
         tags={
           <NoteTags
             tagIds={note.tagIds}

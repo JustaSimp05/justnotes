@@ -360,7 +360,7 @@ describe('where it got to', () => {
     // A second round must end, not repeat the same page for ever: about one request per table.
     const summary = await pullChanges(server.remote)
     expect(summary.applied).toBe(0)
-    expect(server.state.calls).toBeLessThan(12)
+    expect(server.state.calls).toBeLessThan(13)
   })
 
   it('keeps what was applied and goes on from there when the connection drops', async () => {

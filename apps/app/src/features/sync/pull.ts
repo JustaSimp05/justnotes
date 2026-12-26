@@ -1,3 +1,4 @@
+import { dropNoteAttachments } from '../attachments/operations'
 import { db } from '../notes/db'
 import type { Folder } from '../folders/types'
 import { dropNoteVersions, trimNoteVersions } from '../history/operations'
@@ -13,6 +14,7 @@ import {
   NOTES_CURSOR_KEY,
   NOTE_SUBJECTS_CURSOR_KEY,
   NOTE_VERSIONS_CURSOR_KEY,
+  ATTACHMENTS_CURSOR_KEY,
   PINS_CURSOR_KEY,
   PURGES_CURSOR_KEY,
   SCHEDULES_CURSOR_KEY,
@@ -52,6 +54,7 @@ export type PullGroup =
   | 'pins'
   | 'noteSubjects'
   | 'noteVersions'
+  | 'attachments'
   | 'schedules'
   | 'purges'
   | 'images'
@@ -72,6 +75,8 @@ export function pullGroupOfTable(table: string): PullGroup | null {
       return 'noteSubjects'
     case 'note_versions':
       return 'noteVersions'
+    case 'attachments':
+      return 'attachments'
     case 'schedules':
     case 'schedule_subjects':
       return 'schedules'
@@ -375,6 +380,56 @@ async function pullImageTable(remote: RemoteStore, summary: PullSummary): Promis
   }
 }
 
+// The attached files of other devices. Each file comes down before its data is written, so there
+// is never one without its content. Like with pictures, only "removed or not" can differ.
+async function pullAttachmentTable(remote: RemoteStore, summary: PullSummary): Promise<void> {
+  const saved = await db.syncState.get(ATTACHMENTS_CURSOR_KEY)
+  let cursor = Number(saved?.value ?? 0)
+  let after = Math.max(0, cursor - PULL_OVERLAP)
+  for (;;) {
+    const page = await remote.pullAttachments(after, PULL_PAGE_SIZE)
+    if (page.length === 0) return
+    for (const { attachment, meta } of page) {
+      const { id, updatedAt, deletedAt } = attachment
+      const known = await db.serverRevisions.get(['attachment', id])
+      if (known && meta.revision <= known.revision) continue
+      let blob: Blob | null = null
+      if (!(await db.attachments.get(id))) {
+        blob = await remote.downloadAttachment(id)
+        if (blob.size !== attachment.size) {
+          throw new RemoteError('server', 'An attached file came incomplete')
+        }
+      }
+      await db.transaction('rw', db.attachments, db.pending, db.serverRevisions, async () => {
+        const local = await db.attachments.get(id)
+        if (!local) {
+          if (!blob) return
+          await db.attachments.put({ ...attachment, blob })
+          summary.applied += 1
+        } else if (!(await db.pending.get(['attachment', id])) && updatedAt > local.updatedAt) {
+          await db.attachments.update(id, { updatedAt, deletedAt })
+          summary.applied += 1
+        }
+        await db.serverRevisions.put({ kind: 'attachment', id, revision: meta.revision })
+      })
+    }
+    const last = Math.max(...page.map((row) => row.meta.changeSeq))
+    cursor = Math.max(cursor, last)
+    await db.syncState.put({ key: ATTACHMENTS_CURSOR_KEY, value: String(cursor) })
+    after = last
+    if (page.length < PULL_PAGE_SIZE) return
+  }
+}
+
+// A server that has no attached files yet does not stop the rest.
+async function pullAttachments(remote: RemoteStore, summary: PullSummary): Promise<void> {
+  try {
+    await pullAttachmentTable(remote, summary)
+  } catch (error) {
+    if (!(error instanceof RemoteError && error.kind === 'server')) throw error
+  }
+}
+
 // Drops a note that was deleted for good on another device. Only a note that is in the trash here
 // and has nothing waiting to be sent is dropped: a note that is alive here, or that was changed
 // here and not sent yet, is the work of the user and is never deleted on its own.
@@ -387,6 +442,7 @@ async function applyPurge(id: string): Promise<boolean> {
     await db.pending.delete(['image', image.id])
   }
   await dropNoteVersions(id)
+  await dropNoteAttachments(id)
   await db.notes.delete(id)
   await db.conflicts.delete(['note', id])
   return true
@@ -402,7 +458,15 @@ async function pullPurgeTable(remote: RemoteStore, summary: PullSummary): Promis
     const last = Math.max(...page.map((row) => row.changeSeq))
     await db.transaction(
       'rw',
-      [db.notes, db.images, db.noteVersions, db.pending, db.conflicts, db.syncState],
+      [
+        db.notes,
+        db.images,
+        db.noteVersions,
+        db.attachments,
+        db.pending,
+        db.conflicts,
+        db.syncState,
+      ],
       async () => {
         for (const row of page) {
           if (await applyPurge(row.id)) summary.applied += 1
@@ -680,6 +744,7 @@ export async function pullChanges(
     if (wants('schedules')) await pullSchedules(remote, summary)
     if (wants('noteSubjects')) await pullNoteSubjects(remote, summary)
     if (wants('noteVersions')) await pullNoteVersions(remote, summary)
+    if (wants('attachments')) await pullAttachments(remote, summary)
     // The notes deleted for good on other devices, before the pictures so none is downloaded for a
     // note that is going away.
     if (wants('purges')) await pullPurgeTable(remote, summary)
