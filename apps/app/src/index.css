@@ -22,6 +22,11 @@
   --on-accent: #ffffff;
 
   --conflict: #eab308;
+  --syntax-keyword: #7c3aed;
+  --syntax-string: #15803d;
+  --syntax-number: #c2410c;
+  --syntax-title: #2563eb;
+  --syntax-type: #0f766e;
   --conflict-soft: #fef9c3;
 }
 
@@ -45,6 +50,11 @@
   --on-accent: #ffffff;
 
   --conflict: #eab308;
+  --syntax-keyword: #7c3aed;
+  --syntax-string: #15803d;
+  --syntax-number: #c2410c;
+  --syntax-title: #2563eb;
+  --syntax-type: #0f766e;
   --conflict-soft: #fef9c3;
 }
 
@@ -63,6 +73,11 @@
   --on-accent: #1c1917;
 
   --conflict: #facc15;
+  --syntax-keyword: #a78bfa;
+  --syntax-string: #4ade80;
+  --syntax-number: #fb923c;
+  --syntax-title: #60a5fa;
+  --syntax-type: #2dd4bf;
   --conflict-soft: rgb(250 204 21 / 0.16);
 }
 
@@ -80,6 +95,11 @@
     --on-accent: #1c1917;
 
     --conflict: #facc15;
+    --syntax-keyword: #a78bfa;
+    --syntax-string: #4ade80;
+    --syntax-number: #fb923c;
+    --syntax-title: #60a5fa;
+    --syntax-type: #2dd4bf;
     --conflict-soft: rgb(250 204 21 / 0.16);
   }
 }
@@ -594,6 +614,32 @@
 
   .rich-text pre code {
     @apply bg-transparent p-0 text-[1em];
+  }
+
+  /* The words of a block of code, colored by what they are. */
+  .rich-text pre :is(.hljs-comment, .hljs-quote, .hljs-meta) {
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .rich-text pre :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-name) {
+    color: var(--syntax-keyword);
+  }
+
+  .rich-text pre :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute) {
+    color: var(--syntax-string);
+  }
+
+  .rich-text pre :is(.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-deletion) {
+    color: var(--syntax-number);
+  }
+
+  .rich-text pre :is(.hljs-title, .hljs-section, .hljs-selector-id, .hljs-selector-class) {
+    color: var(--syntax-title);
+  }
+
+  .rich-text pre :is(.hljs-type, .hljs-built_in, .hljs-attr, .hljs-variable, .hljs-property) {
+    color: var(--syntax-type);
   }
 
   /*

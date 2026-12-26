@@ -1,3 +1,4 @@
+import type { CodeLanguageLabels } from './CodeLanguageBar'
 import { useEditorState } from '@tiptap/react'
 import type { Editor } from '@tiptap/react'
 import { useRef, useState } from 'react'
@@ -30,6 +31,8 @@ export type EditorToolbarLabels = {
   actions: Record<EditorActionId, string>
   // The button that looks for words in the note, and its bar.
   find: FindLabels
+  // The list of languages of a block of code.
+  codeLanguage: CodeLanguageLabels
   // How long the note is, shown under its text.
   wordCount: (words: number, characters: number) => string
   // The link button and its dialog.

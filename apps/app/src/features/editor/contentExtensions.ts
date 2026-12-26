@@ -1,13 +1,17 @@
+import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight'
 import { TaskItem, TaskList } from '@tiptap/extension-list'
 import { TableKit } from '@tiptap/extension-table'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import StarterKit from '@tiptap/starter-kit'
 import type { Extensions } from '@tiptap/react'
+import { common, createLowlight } from 'lowlight'
 import { BlockMathWithDollars } from './blockMathExtension'
 import { NoteImageNode } from './imageExtension'
 import type { ImageLabels } from './imageExtension'
 import { InlineMathWithDollars } from './inlineMathExtension'
 import { NoteTable, NoteTableCell, NoteTableHeader } from './tableExtension'
+
+const lowlight = createLowlight(common)
 
 export type ContentExtensionOptions = {
   imageLabels: ImageLabels
@@ -25,7 +29,14 @@ export function createContentExtensions(options: ContentExtensionOptions): Exten
   return [
     // A click or a tap on a link opens it (see handleDOMEvents in the editor). It is edited by
     // putting the cursor in it with the keyboard or by selecting it, and then using the link button.
-    StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false } }),
+    StarterKit.configure({
+      heading: { levels: [1, 2, 3] },
+      link: { openOnClick: false },
+      codeBlock: false,
+    }),
+    // The same block of code as before, with its words colored. The colors are only drawn: the
+    // note does not change.
+    CodeBlockLowlight.configure({ lowlight }),
     TaskList,
     TaskItem.configure({ nested: true }),
     TableKit.configure({ table: false, tableCell: false, tableHeader: false }),
