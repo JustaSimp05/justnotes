@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
+import { defaultHandwritingReader } from './handwriting'
+import type { ReadHandwriting } from './handwriting'
 import { recognizeText } from './recognize'
 
 export type ScanTextLabels = {
@@ -14,11 +16,15 @@ export type ScanTextLabels = {
   cancel: string
   nothing: string
   failed: string
+  // The box that says the photo is handwritten (only on Android).
+  handwriting: string
+  // Said while the phone downloads the reader of handwriting.
+  downloading: string
 }
 
 type Step =
   | { name: 'choose' }
-  | { name: 'reading'; percent: number }
+  | { name: 'reading'; percent: number | null }
   | { name: 'done'; text: string }
   | { name: 'problem'; message: string }
 
@@ -27,21 +33,32 @@ export function ScanTextDialog({
   onInsert,
   onClose,
   recognize = recognizeText,
+  handwriting = defaultHandwritingReader(),
 }: {
   labels: ScanTextLabels
   onInsert: (text: string) => void
   onClose: () => void
   recognize?: typeof recognizeText
+  handwriting?: ReadHandwriting
 }) {
+  const [byHand, setByHand] = useState(false)
   const [step, setStep] = useState<Step>({ name: 'choose' })
   const input = useRef<HTMLInputElement>(null)
 
   async function read(file: File) {
-    setStep({ name: 'reading', percent: 0 })
+    const hand = byHand ? handwriting : undefined
+    // The reader of handwriting does not say how far it got.
+    setStep({ name: 'reading', percent: hand ? null : 0 })
     try {
-      const text = await recognize(file, (progress) =>
-        setStep({ name: 'reading', percent: Math.round(progress * 100) }),
-      )
+      const text = hand
+        ? await hand(file)
+        : await recognize(file, (progress) =>
+            setStep({ name: 'reading', percent: Math.round(progress * 100) }),
+          )
+      if (text === null) {
+        setStep({ name: 'problem', message: labels.downloading })
+        return
+      }
       setStep(text === '' ? { name: 'problem', message: labels.nothing } : { name: 'done', text })
     } catch (error) {
       console.error('Could not read the text of the photo', error)
@@ -88,7 +105,18 @@ export function ScanTextDialog({
           if (file) void read(file)
         }}
       />
-      {step.name === 'reading' ? <p role="status">{labels.reading(step.percent)}</p> : null}
+      {handwriting && step.name !== 'reading' ? (
+        <label className="mb-2 flex min-h-10 items-center gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            checked={byHand}
+            onChange={(event) => setByHand(event.target.checked)}
+            className="size-4 accent-accent"
+          />
+          {labels.handwriting}
+        </label>
+      ) : null}
+      {step.name === 'reading' ? <p role="status">{labels.reading(step.percent ?? 0)}</p> : null}
       {step.name === 'problem' ? (
         // An error is never yellow: that colour is for sync conflicts only.
         <p role="alert" className="text-accent">

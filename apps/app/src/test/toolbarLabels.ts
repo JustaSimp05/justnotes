@@ -91,6 +91,8 @@ export const toolbarLabels: EditorToolbarLabels = {
     cancel: 'Cancel',
     nothing: 'No text was found in the photo',
     failed: 'The photo could not be read',
+    handwriting: 'It is handwriting (it may fail)',
+    downloading: 'The phone is downloading the reader. With internet, try again in a minute.',
   },
   video: {
     play: 'Play video',

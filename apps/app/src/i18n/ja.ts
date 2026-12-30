@@ -146,6 +146,9 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     cancel: 'キャンセル',
     nothing: '写真に文字が見つかりません',
     failed: '写真を読み取れませんでした',
+    handwriting: '手書きの文字（失敗することがあります）',
+    downloading:
+      '読み取り機能をダウンロード中です。インターネットに接続して、1分後にもう一度お試しください。',
   },
   video: {
     play: '動画を再生',
