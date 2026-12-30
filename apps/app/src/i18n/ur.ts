@@ -146,6 +146,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     cancel: 'منسوخ کریں',
     nothing: 'تصویر میں کوئی متن نہیں ملا',
     failed: 'تصویر پڑھی نہیں جا سکی',
+    handwriting: 'ہاتھ کی لکھائی (غلطی ہو سکتی ہے)',
+    downloading: 'فون ریڈر ڈاؤن لوڈ کر رہا ہے۔ انٹرنیٹ کے ساتھ ایک منٹ بعد دوبارہ کوشش کریں۔',
   },
   video: {
     play: 'ویڈیو چلائیں',

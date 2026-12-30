@@ -145,6 +145,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     cancel: '取消',
     nothing: '照片中没有找到文字',
     failed: '无法读取照片',
+    handwriting: '这是手写内容（可能出错）',
+    downloading: '手机正在下载识别组件。请连接网络，一分钟后再试。',
   },
   video: {
     play: '播放视频',

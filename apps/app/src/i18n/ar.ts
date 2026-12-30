@@ -190,6 +190,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     cancel: 'إلغاء',
     nothing: 'لم يُعثر على نص في الصورة',
     failed: 'تعذّرت قراءة الصورة',
+    handwriting: 'خط يدوي (قد تحدث أخطاء)',
+    downloading: 'يقوم الهاتف بتنزيل القارئ. مع وجود الإنترنت، حاول مرة أخرى بعد دقيقة.',
   },
   video: {
     play: 'تشغيل الفيديو',

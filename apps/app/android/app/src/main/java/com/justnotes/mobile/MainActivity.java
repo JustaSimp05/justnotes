@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     registerPlugin(BackupFilesPlugin.class);
     registerPlugin(PrintPagePlugin.class);
     registerPlugin(SharedContentPlugin.class);
+    registerPlugin(TextReaderPlugin.class);
     super.onCreate(savedInstanceState);
   }
 }

@@ -155,6 +155,8 @@ const editorToolbar: NotesScreenLabels['editorToolbar'] = {
     cancel: 'Annuler',
     nothing: 'Aucun texte trouvé dans la photo',
     failed: 'Impossible de lire la photo',
+    handwriting: 'C’est écrit à la main (peut échouer)',
+    downloading: 'Le téléphone télécharge le lecteur. Avec internet, réessayez dans une minute.',
   },
   video: {
     play: 'Lire la vidéo',
